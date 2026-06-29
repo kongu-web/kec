@@ -1,5 +1,4 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Placement.css";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -48,9 +47,10 @@ import II_card6 from "../../../assets/images/Placement/II_card6.webp";
 
 
 
-import companiesData from "./Data/companies_data.json";
+import staticCompaniesData from "./Data/companies_data.json";
 
 const categories = ["CS / IT / AI", "EIE / EEE / ECE", "Mechanical / Mechatronics / Auto", "Core Companies"];
+const API_URL = process.env.REACT_APP_API_URL || '';
 
 const companyLogos = require.context(
   "../../../assets/images/Placement/Companies",
@@ -62,6 +62,9 @@ const logoKeys = companyLogos.keys();
 const getLogo = (jsonPath) => {
   if (!jsonPath) return null;
   if (jsonPath.startsWith("http")) return jsonPath;
+  if (jsonPath.startsWith("/uploads")) {
+    return `${API_URL}${jsonPath}`;
+  }
 
   // 1. Try exact match first
   try {
@@ -86,13 +89,6 @@ const getLogo = (jsonPath) => {
   return null;
 };
 
-const recruitersByDept = {
-  "CS / IT / AI": companiesData.filter((c) => c.category === "CSE_IT"),
-  "EIE / EEE / ECE": companiesData.filter((c) => c.category === "EEE_ECE"),
-  "Mechanical / Mechatronics / Auto": companiesData.filter((c) => c.category === "MECH_AUTO"),
-  "Core Companies": companiesData.filter((c) => c.category === "CIVIL_CORE"),
-  "Bio / Food / Chemical": companiesData.filter((c) => c.category === "BIO_FOOD_CHEM"),
-};
 
 
 
@@ -136,6 +132,74 @@ export const teamData = [
 
 const Placement = () => {
   const [activeCategory, setActiveCategory] = useState(categories[0]);
+  const [companies, setCompanies] = useState(staticCompaniesData);
+  const [tpcStats, setTpcStats] = useState({
+    students_trained_annually: null,
+    industry_partners: null,
+    placement_success_rate: null,
+    training_programs: null,
+  });
+  const [placementStatData, setPlacementStatData] = useState(null);
+  const [overallStats, setOverallStats] = useState([]);
+  const [selectedOverallYear, setSelectedOverallYear] = useState("");
+  const [selectedOverallData, setSelectedOverallData] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/tpc`)
+      .then(res => res.json())
+      .then(data => setTpcStats(data))
+      .catch(() => {});
+
+    fetch(`${API_URL}/kec/placement-stats`)
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setPlacementStatData(data[0]); // most recent year first (ordered DESC)
+        }
+      })
+      .catch(() => {});
+
+    fetch(`${API_URL}/kec/companies`)
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCompanies(data);
+        }
+      })
+      .catch(() => {});
+
+    fetch(`${API_URL}/kec/placement-overall`)
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setOverallStats(data);
+          setSelectedOverallYear(data[0].year);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (selectedOverallYear && overallStats.length > 0) {
+      const match = overallStats.find(item => item.year === selectedOverallYear);
+      setSelectedOverallData(match || null);
+    } else {
+      setSelectedOverallData(null);
+    }
+  }, [selectedOverallYear, overallStats]);
+
+  const getRecruitersByDept = (deptCategory) => {
+    const catMap = {
+      "CS / IT / AI": "CSE_IT",
+      "EIE / EEE / ECE": "EEE_ECE",
+      "Mechanical / Mechatronics / Auto": "MECH_AUTO",
+      "Core Companies": "CIVIL_CORE",
+      "Bio / Food / Chemical": "BIO_FOOD_CHEM"
+    };
+    const targetCat = catMap[deptCategory] || deptCategory;
+    return companies.filter(c => c.category === targetCat);
+  };
+
 
   return (
     <div className="placement-page">
@@ -203,25 +267,25 @@ const Placement = () => {
             <div className="stat-card orange">
               <img src={stat1} alt="Students" className="stat-icon" />
 
-              <h3>4000+</h3>
+              <h3>{tpcStats.students_trained_annually !== null ? `${tpcStats.students_trained_annually}+` : '4000+'}</h3>
               <span>Students Trained Annually</span>
             </div>
             <div className="stat-card green">
               <img src={stat2} alt="Students" className="stat-icon" />
 
-              <h3>250+</h3>
+              <h3>{tpcStats.industry_partners !== null ? `${tpcStats.industry_partners}+` : '250+'}</h3>
               <span>Industry Partners</span>
             </div>
             <div className="stat-card purple">
               <img src={stat3} alt="Students" className="stat-icon" />
 
-              <h3>95%</h3>
+              <h3>{tpcStats.placement_success_rate !== null ? `${tpcStats.placement_success_rate}%` : '95%'}</h3>
               <span>Placement Success Rate</span>
             </div>
             <div className="stat-card blue">
               <img src={stat4} alt="Students" className="stat-icon" />
 
-              <h3>50+</h3>
+              <h3>{tpcStats.training_programs !== null ? `${tpcStats.training_programs}+` : '50+'}</h3>
               <span>Training Programs</span>
             </div>
           </div>
@@ -257,7 +321,7 @@ const Placement = () => {
 
         <div className="container">
           {" "}
-          <h2 className="section-title">Placement Statistics  2025 - 2026</h2>{" "}
+          <h2 className="section-title">Placement Statistics  {placementStatData ? placementStatData.year.replace('-', ' - ') : '2025 - 2026'}</h2>{" "}
           <p className="section-subtitle">
             {" "}
             A comprehensive overview of our placement performance{" "}
@@ -272,7 +336,7 @@ const Placement = () => {
                 <img src={card1} alt="Companies Visited Icon" />
               </div>
 
-              <div className="Placement-stat-valu">339</div>
+              <div className="Placement-stat-valu">{placementStatData ? placementStatData.total_companies_visited : 339}</div>
             </div>
 
             <div className="ps-stat-card blue center">
@@ -284,7 +348,7 @@ const Placement = () => {
                 <img src={card2} alt="Students Placed Icon" />
               </div>
 
-              <div className="Placement-stat-valu">1399</div>
+              <div className="Placement-stat-valu">{placementStatData ? placementStatData.total_students_placed : 1399}</div>
             </div>
 
             <div className="ps-stat-card green">
@@ -296,11 +360,65 @@ const Placement = () => {
                 <img src={card3} alt="Highest LPA Icon" />
               </div>
 
-              <div className="Placement-stat-value">61.21 LPA</div>
+              <div className="Placement-stat-value">{placementStatData ? `${placementStatData.highest_lpa} LPA` : '61.21 LPA'}</div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* OVERALL PLACEMENT STATISTICS */}
+      {overallStats.length > 0 && (
+        <section className="overall-stats-section">
+          <div className="container">
+            <h2 className="section-title">Overall Placement Statistics</h2>
+            <p className="section-subtitle">
+              A comprehensive overview of KEC overall placement metrics
+            </p>
+            
+            <div className="overall-year-selector">
+              <label htmlFor="overall-year-select">Select Academic Year: </label>
+              <select 
+                id="overall-year-select"
+                value={selectedOverallYear}
+                onChange={(e) => setSelectedOverallYear(e.target.value)}
+              >
+                {overallStats.map(item => (
+                  <option key={item.year} value={item.year}>{item.year}</option>
+                ))}
+              </select>
+            </div>
+
+            {selectedOverallData && (
+              <div className="overall-stats-grid">
+                <div className="overall-stat-card">
+                  <h4>Offers Received</h4>
+                  <div className="overall-stat-value">{selectedOverallData.offers_received}</div>
+                </div>
+                <div className="overall-stat-card">
+                  <h4>Average Salary</h4>
+                  <div className="overall-stat-value">{selectedOverallData.average_salary.toFixed(2)} LPA</div>
+                </div>
+                <div className="overall-stat-card">
+                  <h4>Above 8 LPA</h4>
+                  <div className="overall-stat-value">{selectedOverallData.above_8lpa}</div>
+                </div>
+                <div className="overall-stat-card">
+                  <h4>Highest Salary</h4>
+                  <div className="overall-stat-value">{selectedOverallData.highest_salary.toFixed(2)} LPA</div>
+                </div>
+                <div className="overall-stat-card">
+                  <h4>Companies Visited</h4>
+                  <div className="overall-stat-value">{selectedOverallData.companies_visited}</div>
+                </div>
+                <div className="overall-stat-card">
+                  <h4>Placement Success</h4>
+                  <div className="overall-stat-value">{selectedOverallData.placement_percentage.toFixed(2)}%</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="recruiters-section">
         <div className="recruiters-container">
@@ -320,7 +438,7 @@ const Placement = () => {
 
           <h2 className="category-heading">{activeCategory} Companies</h2>
           <div className="company-grid-container">
-            {recruitersByDept[activeCategory].map((company, index) => (
+            {getRecruitersByDept(activeCategory).map((company, index) => (
               <div className="company-info-box" key={index}>
                 <img
                   src={getLogo(company.logo)}

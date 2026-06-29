@@ -130,11 +130,37 @@ const facultyAwards = [
 ];
 
 const Endowments = () => {
+  const [students, setStudents] = useState(studentAwards);
+  const [faculty, setFaculty] = useState(facultyAwards);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    const api_url = process.env.REACT_APP_API_URL || '';
+
+    fetch(`${api_url}/kec/endowments`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch endowments");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          const studentList = data
+            .filter(item => item.category === "student")
+            .map(item => [item.award_name, item.instituted_by, item.granted_for]);
+          const facultyList = data
+            .filter(item => item.category === "faculty")
+            .map(item => [item.award_name, item.instituted_by, item.granted_for]);
+          
+          if (studentList.length > 0) setStudents(studentList);
+          if (facultyList.length > 0) setFaculty(facultyList);
+        }
+      })
+      .catch(err => {
+        console.log("Could not load endowments from DB, displaying static only", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   return loading ? (
@@ -157,7 +183,7 @@ const Endowments = () => {
             </tr>
           </thead>
           <tbody>
-            {studentAwards.map((row, index) => (
+            {students.map((row, index) => (
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>{row[0]}</td>
@@ -179,7 +205,7 @@ const Endowments = () => {
             </tr>
           </thead>
           <tbody>
-            {facultyAwards.map((row, index) => (
+            {faculty.map((row, index) => (
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>{row[0]}</td>

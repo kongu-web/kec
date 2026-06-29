@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
 
@@ -32,16 +32,41 @@ import img22 from "../../../assets/images/22.webp";
 import img23 from "../../../assets/images/23.webp";
 import img24 from "../../../assets/images/24.webp";
 
+const defaultImages = [img1];
+
 export default function Banner() {
-  const images = [img1, img24, img22, img23,img21, img19, img16, img17, img2, img3, img15, img14, img4, img5, img6, img7, img8, img9, img10, img11, img18, img13, img20, img12];
+  const [images, setImages] = useState(defaultImages);
+
+  useEffect(() => {
+    const fetchBanners = async () => {
+      const api_url = process.env.REACT_APP_API_URL || '';
+      try {
+        const res = await fetch(`${api_url}/kec/home-banners`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length > 0) {
+            const formatted = data.map(b => 
+              b.image.startsWith('http') ? b.image : `${api_url}${b.image}`
+            );
+            setImages(formatted);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch dynamic banners, using local defaults:", err);
+      }
+    };
+
+    fetchBanners();
+  }, []);
 
   return (
     <div className="Banner-container">
       <Swiper
+        key={images.length}
         modules={[Autoplay, Navigation]}
         autoplay={{ delay: 3000, disableOnInteraction: false }}
         navigation
-        loop
+        loop={images.length > 1}
       >
         {images.map((img, index) => (
           <SwiperSlide key={index}>
@@ -52,4 +77,5 @@ export default function Banner() {
     </div>
   );
 }
+
 

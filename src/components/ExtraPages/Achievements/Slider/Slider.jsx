@@ -33,9 +33,10 @@ const Slider = () => {
     return () => clearInterval(interval);
   }, []);
 
+  if (images.length === 0) return null;
+
   return (
     <div className="slider-container">
-    <h1>Explore the Achievements of Our Students</h1>
       <div className={`slider ${isSliding ? 'sliding' : ''}`}>
         <img src={images[currentIndex]} alt={`Slide ${currentIndex}`} className="slider-image" />
       </div>

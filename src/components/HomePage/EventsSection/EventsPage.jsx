@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../navbar/Navbar';
 import Footer from '../Footer/Footer';
@@ -14,9 +14,78 @@ const EventsPage = () => {
     const [selectedMonth, setSelectedMonth] = useState('All');
     const [selectedYear, setSelectedYear] = useState('All');
 
+    // Helper to parse date
+    const parseEventDate = (dateStr) => {
+        if (dateStr.includes('-')) {
+            const parts = dateStr.split(',');
+            if (parts.length === 2) {
+                const monthDayRange = parts[0].trim();
+                const year = parts[1].trim();
+                const monthDay = monthDayRange.split('-')[0].trim();
+                return new Date(`${monthDay}, ${year}`);
+            }
+        }
+        return new Date(dateStr);
+    };
+
+    const [allEvents, setAllEvents] = useState(() => {
+        const initial = eventsData.map(event => ({
+            ...event,
+            parsedDate: parseEventDate(event.date)
+        }));
+        return initial;
+    });
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
+
+        const formatDisplayDate = (dateObj) => {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const month = months[dateObj.getMonth()];
+            const day = dateObj.getDate();
+            const year = dateObj.getFullYear();
+            return `${month} ${day}, ${year}`;
+        };
+
+        fetch(`${api_url}/kec/events`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch custom events");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    const dbEvents = data.map(item => {
+                        const dateObj = new Date(item.date);
+                        return {
+                            id: `db-${item.id}`,
+                            image: item.image_path.startsWith('http') ? item.image_path : `${api_url}${item.image_path}`,
+                            title: item.title,
+                            date: formatDisplayDate(dateObj),
+                            description: item.description,
+                            location: item.location,
+                            time: item.time,
+                            category: item.category,
+                            department: item.department,
+                            parsedDate: dateObj
+                        };
+                    });
+
+                    const staticMapped = eventsData.map(event => ({
+                        ...event,
+                        parsedDate: parseEventDate(event.date)
+                    }));
+
+                    setAllEvents([...dbEvents, ...staticMapped]);
+                }
+            })
+            .catch(err => {
+                console.warn("Failed to load events from DB, using static only:", err);
+            });
+    }, []);
+
     // Get unique categories and departments
-    const categories = ['All', ...new Set(eventsData.map(e => e.category).filter(Boolean))];
-    const departments = ['All', ...new Set(eventsData.map(e => e.department).filter(Boolean))];
+    const categories = ['All', ...new Set(allEvents.map(e => e.category).filter(Boolean))];
+    const departments = ['All', ...new Set(allEvents.map(e => e.department).filter(Boolean))];
 
     // Generate years (e.g., current year +/- 2)
     const currentYear = new Date().getFullYear();
@@ -35,22 +104,8 @@ const EventsPage = () => {
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
 
-    // Helper to parse date
-    const parseEventDate = (dateStr) => {
-        if (dateStr.includes('-')) {
-            const parts = dateStr.split(',');
-            if (parts.length === 2) {
-                const monthDayRange = parts[0].trim();
-                const year = parts[1].trim();
-                const monthDay = monthDayRange.split('-')[0].trim();
-                return new Date(`${monthDay}, ${year}`);
-            }
-        }
-        return new Date(dateStr);
-    };
-
-    const filteredEvents = eventsData.filter(event => {
-        const eventDate = parseEventDate(event.date);
+    const filteredEvents = allEvents.filter(event => {
+        const eventDate = event.parsedDate;
         const matchesCategory = category === 'All' || event.category === category;
         const matchesDepartment = department === 'All' || event.department === department;
 
@@ -80,10 +135,10 @@ const EventsPage = () => {
 
     // Sort events
     const sortedEvents = (() => {
-        const upcoming = filteredEvents.filter(e => parseEventDate(e.date) >= currentDate)
-            .sort((a, b) => parseEventDate(a.date) - parseEventDate(b.date));
-        const completed = filteredEvents.filter(e => parseEventDate(e.date) < currentDate)
-            .sort((a, b) => parseEventDate(b.date) - parseEventDate(a.date));
+        const upcoming = filteredEvents.filter(e => e.parsedDate >= currentDate)
+            .sort((a, b) => a.parsedDate - b.parsedDate);
+        const completed = filteredEvents.filter(e => e.parsedDate < currentDate)
+            .sort((a, b) => b.parsedDate - a.parsedDate);
 
         if (filter === 'upcoming') return upcoming;
         if (filter === 'completed') return completed;

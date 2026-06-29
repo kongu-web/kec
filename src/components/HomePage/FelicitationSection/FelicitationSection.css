@@ -441,3 +441,55 @@
     right: 10px;
   }
 }
+
+/* Fallback section styles */
+.celebration-fallback-container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  background: #f8fafc;
+  border: 1px dashed #e2e8f0;
+  border-radius: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.celebration-fallback-card {
+  text-align: center;
+}
+
+.celebration-fallback-slogan {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #003d5b;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  letter-spacing: 3px;
+  display: inline-block;
+}
+
+.typed-text-celebration {
+  display: inline-block;
+  overflow: hidden;
+  border-right: 3px solid #009edb;
+  white-space: nowrap;
+  width: 18ch;
+  animation: typing-cel 3.5s steps(18, end) infinite alternate, blink-caret-cel 0.75s step-end infinite;
+}
+
+@keyframes typing-cel {
+  from { width: 0; }
+  to { width: 18ch; }
+}
+
+@keyframes blink-caret-cel {
+  from, to { border-color: transparent }
+  50% { border-color: #009edb; }
+}
+
+.celebration-fallback-message {
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 500;
+}

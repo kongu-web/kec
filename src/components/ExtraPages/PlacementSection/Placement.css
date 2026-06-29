@@ -1777,3 +1777,113 @@
   transform: translateX(4px);
   background: #0034c7;
 }
+
+
+/* ===============================
+   OVERALL PLACEMENT STATISTICS
+================================ */
+.overall-stats-section {
+  padding: 80px 20px;
+  background-color: #f8fbff;
+  text-align: center;
+}
+
+.overall-year-selector {
+  margin: 30px auto 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.overall-year-selector label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303877;
+}
+
+.overall-year-selector select {
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: #009edb;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 158, 219, 0.2);
+  transition: all 0.3s ease;
+}
+
+.overall-year-selector select:hover {
+  background: #0084b8;
+  transform: translateY(-2px);
+}
+
+.overall-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.overall-stat-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 35px 25px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+  border-left: 5px solid #009edb;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.overall-stat-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* Cycle different left borders for rich aesthetics */
+.overall-stat-card:nth-child(2n) {
+  border-left-color: #21c45d;
+}
+
+.overall-stat-card:nth-child(3n) {
+  border-left-color: #ff7a00;
+}
+
+.overall-stat-card h4 {
+  font-size: 16px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.overall-stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #303877;
+}
+
+@media (max-width: 992px) {
+  .overall-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .overall-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .overall-stats-section {
+    padding: 60px 15px;
+  }
+  .overall-stat-value {
+    font-size: 26px;
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./FelicitationSection.css";
 
 import video1 from "../../../assets/images/HomePage/video1thum.webp";
@@ -15,99 +15,157 @@ import video11 from "../../../assets/images/HomePage/video11thum.webp";
 import video12 from "../../../assets/images/HomePage/video12thum.webp";
 import video13 from "../../../assets/images/HomePage/video13thum.webp";
 
+const API_URL = process.env.REACT_APP_API_URL || '';
+
+const getYouTubeId = (url) => {
+  if (!url) return '';
+  const regExp = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|shorts\/)?([a-zA-Z0-9_-]{11})([\?&].*)?$/;
+  const match = url.match(regExp);
+  return (match && match[5]) ? match[5] : '';
+};
+
+const defaultVideos = [
+ {
+    id: "pvui6WqwwiY?si",
+    title: "38th Graduation Day",
+    desc: "38th Graduation Day",
+    thumb: video13,
+  },
+   {
+    id: "dQCXtJCeh7Q",
+    title: "Techno Cultural Fest",
+    desc: "Glimpse of the Techno Cultural Fest ",
+    thumb: video12,
+  },
+   {
+    id: "efHL1O6bFPI",
+    title: "SIH",
+    desc: "Cognitivex: GenAI Hackathon",
+    thumb: video11,
+  },
+   {
+    id: "-bfVWAnaC4U",
+    title: "Sports Event",
+    desc: "Kongu Trophy Day 3",
+    thumb: video10,
+  },
+   {
+    id: "-5a4A1TKyds",
+    title: "Sports Event",
+    desc: "Kongu Trophy Day 2",
+    thumb: video9,
+  },
+  {
+    id: "AziujvFBzmk",
+    title: "Banana Fiber",
+    desc: "Transforming banana fiber waste into drinking straws and Kraft paper creates eco-friendly alternatives ",
+    thumb: video8,
+  },
+  {
+    id: "FxDbwNgap4k",
+    title: "ENTHUSIA",
+    desc: "DAY 2 GLIMPSE",
+    thumb: video7,
+  },
+  {
+    id: "B7NsaTDIJ_8",
+    title: "ENTHUSIA",
+    desc: "DAY 1 GLIMPSE",
+    thumb: video6,
+  },
+  {
+    id: "mOQsJJ7bc5E",
+    title: "Grand Guest Lecture on Role of Youth in Nation Building",
+    desc: "Thiru.K.Annamalai IPS, Chief Servant",
+    thumb: video4,
+  },
+  {
+    id: "zCHAk4zMi5E?si",
+    title: "Shaping your life beyond the Class rooms",
+    desc: "Dr.Jayanthasri Balakrishnan at KEC",
+    thumb: video5,
+  },
+  {
+    id: "xFd5g7vmZeQ",
+    title: "New Logo Launch",
+    desc: "Cheers to New Heights and New Horizons",
+    thumb: video1,
+  },
+  {
+    id: "aHDwHF3gerg",
+    title: "Centre of Excellence",
+    desc: "Robotics and Automation Tour",
+    thumb: video2,
+  },
+  {
+    id: "4u7DNT-wEZ8",
+    title: "Entrepreneurship Journey - Idhayam Global Brand",
+    desc: "Thiru.V.R.Muthu CEO, Idhayam Family",
+    thumb: video3,
+  },
+];
 
 function FelicitationSection() {
   const [currentVideo, setCurrentVideo] = useState("xFd5g7vmZeQ");
   const [showVideo, setShowVideo] = useState(false);
   const [playVideo, setPlayVideo] = useState(false);
   const scrollRef = useRef(null);
-
-
-
-  const videos = [
-   {
-      id: "pvui6WqwwiY?si",
-      title: "38th Graduation Day",
-      desc: "38th Graduation Day",
-      thumb: video13,
-    },
-     {
-      id: "dQCXtJCeh7Q",
-      title: "Techno Cultural Fest",
-      desc: "Glimpse of the Techno Cultural Fest ",
-      thumb: video12,
-    },
-     {
-      id: "efHL1O6bFPI",
-      title: "SIH",
-      desc: "Cognitivex: GenAI Hackathon",
-      thumb: video11,
-    },
-     {
-      id: "-bfVWAnaC4U",
-      title: "Sports Event",
-      desc: "Kongu Trophy Day 3",
-      thumb: video10,
-    },
-     {
-      id: "-5a4A1TKyds",
-      title: "Sports Event",
-      desc: "Kongu Trophy Day 2",
-      thumb: video9,
-    },
-    {
-      id: "AziujvFBzmk",
-      title: "Banana Fiber",
-      desc: "Transforming banana fiber waste into drinking straws and Kraft paper creates eco-friendly alternatives ",
-      thumb: video8,
-    },
-    {
-      id: "FxDbwNgap4k",
-      title: "ENTHUSIA",
-      desc: "DAY 2 GLIMPSE",
-      thumb: video7,
-    },
-    {
-      id: "B7NsaTDIJ_8",
-      title: "ENTHUSIA",
-      desc: "DAY 1 GLIMPSE",
-     thumb: video6,
-    },
-    {
-      id: "mOQsJJ7bc5E",
-      title: "Grand Guest Lecture on Role of Youth in Nation Building",
-      desc: "Thiru.K.Annamalai IPS, Chief Servant",
-      thumb: video4,
-    },
-    {
-      id: "zCHAk4zMi5E?si",
-      title: "Shaping your life beyond the Class rooms",
-      desc: "Dr.Jayanthasri Balakrishnan at KEC",
-      thumb: video5,
-    },
-    {
-      id: "xFd5g7vmZeQ",
-      title: "New Logo Launch",
-      desc: "Cheers to New Heights and New Horizons",
-      thumb: video1,
-    },
-    {
-      id: "aHDwHF3gerg",
-      title: "Centre of Excellence",
-      desc: "Robotics and Automation Tour",
-      thumb: video2,
-    },
-    {
-      id: "4u7DNT-wEZ8",
-      title: "Entrepreneurship Journey - Idhayam Global Brand",
-      desc: "Thiru.V.R.Muthu CEO, Idhayam Family",
-      thumb: video3,
-    },
-  ];
-
+  const [videos, setVideos] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const activeVideo = videos[activeIndex];
+  useEffect(() => {
+    const fetchCelebrations = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/home-celebrations?page=1&limit=50`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.items && data.items.length > 0) {
+            const formatted = data.items.map(item => {
+              const ytId = getYouTubeId(item.youtube_link);
+              const thumbUrl = item.cover_image.startsWith('http')
+                ? item.cover_image
+                : `${API_URL}${item.cover_image}`;
+              return {
+                id: ytId,
+                title: item.event_name || 'Celebration Highlight',
+                desc: item.event_name || 'Celebration Highlight',
+                thumb: thumbUrl
+              };
+            });
+            setVideos(formatted);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch home celebrations:", err);
+      }
+      setVideos([]);
+    };
+    fetchCelebrations();
+  }, []);
+
+  if (videos.length === 0) {
+    return (
+      <section className="felicitation-section fallback-section">
+        <span className="section-pill">Felicitation Ceremony @ KEC</span>
+
+        <h2>Celebrating Excellence & Achievement</h2>
+        <p className="section-subtitle">
+          Witness our proud moments as we honor outstanding performers,
+          innovators, and achievers
+        </p>
+
+        <div className="celebration-fallback-container">
+          <div className="celebration-fallback-card">
+            <h3 className="celebration-fallback-slogan typed-text-celebration">Transform Yourself</h3>
+            <p className="celebration-fallback-message">New celebrations and event highlights are coming soon. Stay tuned!</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const activeVideo = videos[activeIndex] || videos[0] || { id: "", title: "", desc: "", thumb: "" };
 
   const handleThumbnailClick = (index) => {
     setActiveIndex(index);

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./LegacySection.css";
 import {
@@ -6,7 +6,6 @@ import {
   FaTrophy,
   FaChartLine,
   FaNewspaper,
-  HiBadgeCheck,
 } from "react-icons/fa";
 
 import award from "../../../assets/images/HomePage/award.webp";
@@ -15,7 +14,111 @@ import Group from "../../../assets/images/HomePage/Group.webp";
 import careergrowth from "../../../assets/images/HomePage/career-growth.webp";
 import nirf from "../../../assets/images/HomePage/nirf.webp";
 
+const API_URL = process.env.REACT_APP_API_URL || '';
+
+const localAssets = {
+  'award.webp': award,
+  'GraduationCap.webp': GraduationCap,
+  'Group.webp': Group,
+  'career-growth.webp': careergrowth,
+  'nirf.webp': nirf
+};
+
 export default function LegacySection() {
+  const [cards, setCards] = useState([]);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/legacy-cards`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch legacy cards");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data)) {
+          setCards(data);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch legacy cards:", err);
+      });
+  }, []);
+
+  const renderIcon = (iconVal) => {
+    if (!iconVal) return null;
+    if (iconVal.startsWith('/') || iconVal.startsWith('http')) {
+      const url = iconVal.startsWith('http') ? iconVal : `${API_URL}${iconVal}`;
+      return <img src={url} alt="Icon" />;
+    }
+    if (localAssets[iconVal]) {
+      return <img src={localAssets[iconVal]} alt="Icon" />;
+    }
+    return <div className="emoji-icon">{iconVal}</div>;
+  };
+
+  const renderLogo = (logoVal) => {
+    if (!logoVal) return null;
+    if (logoVal.startsWith('/') || logoVal.startsWith('http')) {
+      const url = logoVal.startsWith('http') ? logoVal : `${API_URL}${logoVal}`;
+      return <img src={url} alt="Logo" />;
+    }
+    if (localAssets[logoVal]) {
+      return <img src={localAssets[logoVal]} alt="Logo" />;
+    }
+    return null;
+  };
+
+  const renderTitleText = (title) => {
+    if (!title) return '';
+    const words = title.split(' ');
+    const renderedWords = words.map((word, index) => {
+      const ordMatch = word.match(/^(\d+)(st|nd|rd|th)(.*)$/i);
+      let content = word;
+      if (ordMatch) {
+        content = (
+          <>
+            {ordMatch[1]}<sup>{ordMatch[2]}</sup>{ordMatch[3]}
+          </>
+        );
+      }
+      if (word === 'Grade' || word === 'Position') {
+        return <span key={index}>{content}</span>;
+      }
+      return <React.Fragment key={index}>{content}</React.Fragment>;
+    });
+    
+    return renderedWords.reduce((prev, curr, index) => {
+      return index === 0 ? [curr] : [...prev, ' ', curr];
+    }, []);
+  };
+
+  const renderTitle = (card) => {
+    const titleContent = renderTitleText(card.title);
+    if (card.card_class === 'blue') {
+      return <h1>{titleContent}</h1>;
+    }
+    if (card.card_class === 'wide' || (card.title && card.title.includes('53rd'))) {
+      return <h2>{titleContent}</h2>;
+    }
+    return <h3>{titleContent}</h3>;
+  };
+
+  const renderIconWrapper = (card) => {
+    if (!card.icon) return null;
+    const isFirstAwardCard = card.icon === 'award.webp' || (card.card_class === 'light' && card.icon === 'award.webp');
+    const isEmoji = card.icon && !card.icon.includes('.');
+    
+    if (isEmoji) {
+      return <div className="star">{card.icon}</div>;
+    }
+    
+    const wrapClass = isFirstAwardCard ? "icon-circle" : "cap";
+    return (
+      <div className={wrapClass}>
+        {renderIcon(card.icon)}
+      </div>
+    );
+  };
+
   return (
     <section className="legacy-section">
       <div className="legacy-left">
@@ -38,58 +141,34 @@ export default function LegacySection() {
       </div>
 
       <div className="legacy-right">
-        <div className="legacy-card light">
-          <div className="icon-circle">
-            <img src={award} alt="Award" />
-          </div>
-          <h3>
-            AAAA <span>Grade</span>
-          </h3>
-          <p>Career 360, September 2025</p>
-        </div>
+        {cards.map((card) => (
+          <div key={card.id} className={`legacy-card ${card.card_class}`}>
+            {renderIconWrapper(card)}
+            {renderTitle(card)}
 
-        <div className="legacy-card dark">
-          <div className="cap">
-            <img src={GraduationCap} alt="Graduation Cap" />
-          </div>
-          <h3>Band 101–150</h3>
+            {card.card_class === 'dark' ? (
+              <small>{card.subtext}</small>
+            ) : (
+              <p>{card.subtext}</p>
+            )}
 
-          <small>National Ranking in India</small>
-          <div className="nirf">
-            <img src={nirf} alt="nirf" />
-          </div>
-        </div>
+            {card.tag && (
+              <span className={card.card_class === 'wide' ? 'green-tag' : 'tag'}>
+                {card.tag}
+              </span>
+            )}
 
-        <div className="legacy-card blue">
-          <div className="cap">
-            <img src={Group} alt="Group" />
-          </div>
-          <h1>
-            126<sup>th</sup>
-          </h1>
-          <p>Position in All India Rank</p>
-          <span className="tag">Education World, May 2025</span>
-        </div>
+            {card.logo && (
+              <div className="nirf">
+                {renderLogo(card.logo)}
+              </div>
+            )}
 
-        <div className="legacy-card light">
-          <div className="cap">
-            <img src={careergrowth} alt="Capcareergrowth" />
+            {card.card_class === 'light' && card.icon === 'career-growth.webp' && (
+              <div className="progress"></div>
+            )}
           </div>
-          <h2>
-            53<sup>rd</sup> <span>Position</span>
-          </h2>
-          <p>IIRF, January 2025</p>
-          <div className="progress"></div>
-        </div>
-
-        <div className="legacy-card wide">
-          <div className="star">⭐</div>
-          <h2>
-            55<sup>th</sup> in India
-          </h2>
-          <p>HANSA Research Survey, June 2025</p>
-          <span className="green-tag">INCLUDING IITS & NITS</span>
-        </div>
+        ))}
       </div>
 
       <div className="legacy-buttons">

@@ -100,11 +100,31 @@ const rankData = [
 ];
 
 const UniversityRanks = () => {
+  const [ranks, setRanks] = useState(rankData);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    const api_url = process.env.REACT_APP_API_URL || '';
+
+    fetch(`${api_url}/kec/university-ranks`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch ranks");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setRanks(data);
+        } else {
+          setRanks(rankData);
+        }
+      })
+      .catch(err => {
+        console.log("Could not load ranks from DB, displaying static only", err);
+        setRanks(rankData);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   return loading ? (
@@ -132,7 +152,7 @@ const UniversityRanks = () => {
               </tr>
             </thead>
             <tbody>
-              {rankData.map((row, index) => (
+              {ranks.map((row, index) => (
                 <tr key={index}>
                   <td>{row.year}</td>
                   <td>{row.university}</td>

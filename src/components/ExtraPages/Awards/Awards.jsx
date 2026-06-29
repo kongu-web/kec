@@ -4,36 +4,40 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
 import Spinner from "../../Spinner";
+import { staticAwards } from "./staticAwards";
 
 const Awards = () => {
-  const [pdfs, setPdfs] = useState([]);
+  const [pdfs, setPdfs] = useState(staticAwards);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchPDFs = async () => {
-      const context = require.context(
-        "../../../assets/docs/Awards",
-        false,
-        /\.pdf$/
-      );
-      let files = context.keys().map((key) => {
-        const fullName = key.replace("./", "").replace(".pdf", "");
-        const displayName = fullName.substring(3); // remove prefix
-        return {
-          name: displayName,
-          original: fullName, // use this for sorting
-          url: context(key),
-        };
+    const api_url = process.env.REACT_APP_API_URL || '';
+
+    // Fetch custom awards from DB
+    fetch(`${api_url}/kec/awards`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch custom awards");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          const dbFormatted = data.map(item => ({
+            name: item.description,
+            url: item.file_path.startsWith('http') ? item.file_path : `${api_url}${item.file_path}`
+          }));
+          // Combine DB custom awards first, followed by hardcoded static awards
+          setPdfs([...dbFormatted, ...staticAwards]);
+        } else {
+          setPdfs(staticAwards);
+        }
+      })
+      .catch(err => {
+        console.log("Could not load awards from DB, displaying static only", err);
+        setPdfs(staticAwards);
+      })
+      .finally(() => {
+        setLoading(false);
       });
-
-      // Sort based on original name (with aa, ab...) in descending order
-      files.sort((a, b) => b.original.localeCompare(a.original));
-
-      setPdfs(files);
-      setTimeout(() => setLoading(false), 1800);
-    };
-
-    fetchPDFs();
   }, []);
 
   return (

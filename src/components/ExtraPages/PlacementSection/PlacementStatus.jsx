@@ -1,45 +1,84 @@
 import React, { useState, useEffect } from "react";
 import "./PlacementStatus.css";
 
-const placementFiles = require.context(
-  "../../../assets/docs/Placement/Placement Status",
-  false,
-  /\.json$/
-);
+const API_URL = process.env.REACT_APP_API_URL || '';
 
 const PlacementStatus = () => {
   const [year, setYear] = useState("");
   const [availableYears, setAvailableYears] = useState([]);
   const [data, setData] = useState(null);
+  const [dbSummaries, setDbSummaries] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const yearList = placementFiles.keys().map((path) => {
-      const match = path.match(/status-(\d{4}-\d{4})\.json$/);
-      if (match) return match[1];
-      return null;
-    }).filter(Boolean)
-      .sort((a, b) => {
-        const aStart = parseInt(a.split("-")[0]);
-        const bStart = parseInt(b.split("-")[0]);
-        return bStart - aStart;
-      });
+    const loadYears = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch(`${API_URL}/kec/placement-summary`);
+        if (res.ok) {
+          const fetchedSummaries = await res.json();
+          setDbSummaries(fetchedSummaries);
+          
+          const dbYears = fetchedSummaries.map((s) => s.year).sort((a, b) => {
+            const aStart = parseInt(a.split("-")[0]);
+            const bStart = parseInt(b.split("-")[0]);
+            return bStart - aStart; // latest year first
+          });
 
-    setAvailableYears(yearList);
-    if (yearList.length > 0) setYear(yearList[0]);
+          setAvailableYears(dbYears);
+          if (dbYears.length > 0) {
+            setYear(dbYears[0]);
+          } else {
+            setData(null);
+          }
+        } else {
+          setError("Failed to fetch placement summaries.");
+        }
+      } catch (err) {
+        console.error("Error fetching placement summaries from DB:", err);
+        setError("Error connecting to server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadYears();
   }, []);
 
   useEffect(() => {
-    if (!year) return;
-
-    const filePath = `./status-${year}.json`;
-
-    try {
-      const fileData = placementFiles(filePath);
-      setData(fileData);
-    } catch (err) {
-      console.error("Error loading data for year:", year, err);
+    if (!year) {
+      setData(null);
+      return;
     }
-  }, [year]);
+
+    const fetchYearData = async () => {
+      setLoading(true);
+      setError("");
+      const dbMatch = dbSummaries.find((s) => s.year === year);
+      if (dbMatch) {
+        try {
+          const res = await fetch(`${API_URL}/kec/placement-summary/${dbMatch.id}`);
+          if (res.ok) {
+            const details = await res.json();
+            setData(details);
+          } else {
+            setError("Failed to load details for " + year);
+          }
+        } catch (err) {
+          console.error("Error fetching details for year from DB:", year, err);
+          setError("Error loading details from server.");
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
+    };
+
+    fetchYearData();
+  }, [year, dbSummaries]);
 
   const renderSummary = () => {
     if (data?.summary) {
@@ -53,12 +92,11 @@ const PlacementStatus = () => {
         </div>
       );
     }
-
     return null;
   };
 
   const renderCompaniesTable = () => {
-    if (data?.companies) {
+    if (data?.companies && data.companies.length > 0) {
       return (
         <table className="status-table">
           <thead>
@@ -80,20 +118,40 @@ const PlacementStatus = () => {
     }
     return null;
   };
+
   return (
     <div className="placement-status-wrapper">
       <div className="status-header">
         <h2>Placement Status {year === availableYears[0] && "(As on June,2026*)"}</h2>
-        <select value={year} onChange={(e) => setYear(e.target.value)}>
-          {availableYears.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+        {availableYears.length > 0 && (
+          <select value={year} onChange={(e) => setYear(e.target.value)}>
+            {availableYears.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
-      {renderSummary()}
-      {renderCompaniesTable()}
+
+      {loading ? (
+        <div className="status-loading" style={{ textAlign: "center", padding: "40px 20px", color: "#666", fontSize: "16px" }}>
+          Loading placement status...
+        </div>
+      ) : error ? (
+        <div className="status-error" style={{ textAlign: "center", padding: "40px 20px", color: "red", fontSize: "16px" }}>
+          {error}
+        </div>
+      ) : availableYears.length === 0 ? (
+        <div className="status-empty" style={{ textAlign: "center", padding: "40px 20px", color: "#888", fontSize: "16px" }}>
+          No placement records uploaded yet by admin.
+        </div>
+      ) : (
+        <>
+          {renderSummary()}
+          {renderCompaniesTable()}
+        </>
+      )}
     </div>
   );
 };

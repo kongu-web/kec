@@ -76,22 +76,106 @@ const EventsSection = () => {
         return new Date(dateStr);
     };
 
-    const upcomingEvents = eventsData.filter(event => {
-        const eventDate = parseEventDate(event.date);
-        return eventDate >= currentDate;
+    const [displayEvents, setDisplayEvents] = React.useState(() => {
+        const initial = eventsData.map(event => ({
+            ...event,
+            parsedDate: parseEventDate(event.date)
+        }));
+        const upcoming = initial.filter(event => event.parsedDate >= currentDate);
+        if (upcoming.length > 0) {
+            upcoming.sort((a, b) => a.parsedDate - b.parsedDate);
+            return upcoming;
+        } else {
+            const completed = initial.filter(event => event.parsedDate < currentDate);
+            completed.sort((a, b) => b.parsedDate - a.parsedDate);
+            return completed;
+        }
     });
 
-    const completedEvents = eventsData.filter(event => {
-        const eventDate = parseEventDate(event.date);
-        return eventDate < currentDate;
+    const [title, setTitle] = React.useState(() => {
+        const initial = eventsData.map(event => ({
+            ...event,
+            parsedDate: parseEventDate(event.date)
+        }));
+        const hasAnyUpcoming = initial.some(event => event.parsedDate >= currentDate);
+        return hasAnyUpcoming ? "Upcoming" : "Completed";
     });
 
-    const hasUpcoming = upcomingEvents.length > 0;
-    const displayEvents = hasUpcoming ? upcomingEvents : completedEvents;
-    const title = hasUpcoming ? "Upcoming" : "Completed";
+    React.useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
 
-    // Determine if we should duplicate and loop (only if more than 3 events)
-    const shouldLoop = displayEvents.length > 3;
+        const formatDisplayDate = (dateObj) => {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const month = months[dateObj.getMonth()];
+            const day = dateObj.getDate();
+            const year = dateObj.getFullYear();
+            return `${month} ${day}, ${year}`;
+        };
+
+        fetch(`${api_url}/kec/events`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch custom events");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    const dbEvents = data.map(item => {
+                        const dateObj = new Date(item.date);
+                        return {
+                            id: `db-${item.id}`,
+                            image: item.image_path.startsWith('http') ? item.image_path : `${api_url}${item.image_path}`,
+                            title: item.title,
+                            date: formatDisplayDate(dateObj),
+                            description: item.description,
+                            location: item.location,
+                            time: item.time,
+                            category: item.category,
+                            department: item.department,
+                            parsedDate: dateObj
+                        };
+                    });
+
+                    const staticMapped = eventsData.map(event => ({
+                        ...event,
+                        parsedDate: parseEventDate(event.date)
+                    }));
+
+                    const combined = [...dbEvents, ...staticMapped];
+                    const upcoming = combined.filter(event => event.parsedDate >= currentDate);
+                    if (upcoming.length > 0) {
+                        upcoming.sort((a, b) => a.parsedDate - b.parsedDate);
+                        setTitle("Upcoming");
+                        setDisplayEvents(upcoming);
+                    } else {
+                        const completed = combined.filter(event => event.parsedDate < currentDate);
+                        completed.sort((a, b) => b.parsedDate - a.parsedDate);
+                        setTitle("Completed");
+                        setDisplayEvents(completed);
+                    }
+                }
+            })
+            .catch(err => {
+                console.warn("Failed to load custom events from DB, showing static only:", err);
+                const staticMapped = eventsData.map(event => ({
+                    ...event,
+                    parsedDate: parseEventDate(event.date)
+                }));
+                const upcoming = staticMapped.filter(event => event.parsedDate >= currentDate);
+                if (upcoming.length > 0) {
+                    upcoming.sort((a, b) => a.parsedDate - b.parsedDate);
+                    setTitle("Upcoming");
+                    setDisplayEvents(upcoming);
+                } else {
+                    const completed = staticMapped.filter(event => event.parsedDate < currentDate);
+                    completed.sort((a, b) => b.parsedDate - a.parsedDate);
+                    setTitle("Completed");
+                    setDisplayEvents(completed);
+                }
+            });
+    }, []);
+
+    // Determine if we should duplicate and loop
+    const shouldLoop = title === "Completed" && displayEvents.length >= 1;
 
     // Duplicate data for continuous scrolling only if looping is enabled
     const extendedEvents = shouldLoop ? [...displayEvents, ...displayEvents] : displayEvents;
@@ -141,7 +225,7 @@ const EventsSection = () => {
                     className="events-container"
                     ref={scrollRef}
                     onScroll={shouldLoop ? handleScroll : undefined}
-                    style={{ justifyContent: shouldLoop ? 'flex-start' : 'center' }}
+                    style={{ justifyContent: (shouldLoop || displayEvents.length > 3) ? 'flex-start' : 'center' }}
                 >
                     {extendedEvents.map((event, index) => (
                         <div

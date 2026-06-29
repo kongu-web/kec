@@ -1,64 +1,66 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './FlashNews.css';
 
-
+const API_URL = process.env.REACT_APP_API_URL || '';
 
 const FlashNews = () => {
   const [showAdmissionNews, setShowAdmissionNews] = useState(true);
-  const [showJRFNews, setShowJRFNews] = useState(true);
+  const [flashNews, setFlashNews] = useState([]);
+
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const response = await fetch(`${API_URL}/common/settings`);
+        if (response.ok) {
+          const data = await response.json();
+          const activeNews = (data.flash_news || []).filter(item => item.active);
+          setFlashNews(activeNews);
+        }
+      } catch (err) {
+        console.error("Failed to fetch flash news:", err);
+      }
+    };
+    fetchNews();
+  }, []);
+
+  if (!showAdmissionNews || flashNews.length === 0) {
+    return null;
+  }
 
   return (
     <>
-      {showAdmissionNews && (
-        <div className="flash-news-popup">
-          <button className="flash-news-close-btn" onClick={() => setShowAdmissionNews(false)}>
-            ×
-          </button>
-          <div className="flash-news-content">
-            {/* <span>
-              <a href="https://kongu.ac.in/admission"target="_blank" rel="noopener noreferrer">
-                📢  BE/BTech Admission 2025-26 [TNEA Category]
-              </a>
-            </span>
-            <br/> */}
-             <span>
-              <a href="https://grad2026.kongu.edu/"target="_blank" rel="noopener noreferrer">
-                📢  38th Graduation Day Registration Link
-              </a>
-            </span>
-            <br/>
-            <span>
-              <a href="https://forms.office.com/pages/responsepage.aspx?id=M1G4uEkE1UKRnJzJJ-FblOaVkm1VBqhLqiQwpjtHzPpUNk5YMk1UVUJYVlhZRDdDMlcyWUU0UFNFSC4u&origin=lprLink&route=shorturl"target="_blank" rel="noopener noreferrer">
-                📢 Sports Quota Admissions 2026
-              </a>
-            </span>
-            
-            
-          </div>
+      <div className="flash-news-popup">
+        <button className="flash-news-close-btn" onClick={() => setShowAdmissionNews(false)}>
+          ×
+        </button>
+        <div className="flash-news-content">
+          {flashNews.map((item, idx) => (
+            <React.Fragment key={item.id || idx}>
+              <span>
+                {item.link ? (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer">
+                    {item.text}
+                  </a>
+                ) : (
+                  <span style={{ 
+                    background: 'linear-gradient(90deg, #ffdd57, #ffffff, #ffdd57)',
+                    backgroundSize: '200% auto',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    fontWeight: 700,
+                    fontSize: '1rem',
+                    display: 'inline-block'
+                  }}>
+                    {item.text}
+                  </span>
+                )}
+              </span>
+              {idx < flashNews.length - 1 && <br />}
+            </React.Fragment>
+          ))}
         </div>
-      )}
-
-
-      {/* {showJRFNews && (
-  <div className="flash-news-popup">
-    <button className="flash-news-close-btn" onClick={() => setShowJRFNews(false)}>
-      ×
-    </button>
-    <div className="flash-news-content">
-      <span>
-        <a href="others/ai_jrf2025.pdf" target="_blank" rel="noopener noreferrer">
-          📢 Recruitment of Junior Research Fellow (JRF) - Department of Artificial Intelligence.
-        </a>
-      </span>
-      <span>
-        <a href="others/mech_jrf2025.pdf" target="_blank" rel="noopener noreferrer">
-          📢 Recruitment of Junior Research Fellow (JRF) - Department of Mechanical Engineering.
-        </a>
-      </span>
-    </div>
-  </div>
-)} */}
-
+      </div>
     </>
   );
 };

@@ -7,6 +7,8 @@ import PlacementStatus from "./PlacementStatus";
 import Spinner from "../../Spinner";
 import Slider from "./Slider";
 
+const API_URL = process.env.REACT_APP_API_URL || '';
+
 const PlacementSection = () => {
   const importSliderImages = (r) => r.keys().map(r);
   const sliderImages = importSliderImages(
@@ -34,31 +36,45 @@ const PlacementSection = () => {
     ));
   };
 
-  const importAllPdfs = (r) =>
-    r.keys().map((key) => ({
-      name: key.replace("./", "").replace(".pdf", "").replace(/-/g, "-"),
-      file: r(key),
-    }));
-
-  const trainingDetailsFiles = importAllPdfs(
-    require.context(
-      "../../../assets/docs/Placement/Training Details",
-      false,
-      /\.pdf$/
-    )
-  );
-
-  const trainingSchedulesFiles = importAllPdfs(
-    require.context(
-      "../../../assets/docs/Placement/Training Schedules",
-      false,
-      /\.pdf$/
-    )
-  );
-
+  const [trainingDetailsFiles, setTrainingDetailsFiles] = useState([]);
+  const [trainingSchedulesFiles, setTrainingSchedulesFiles] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Fetch dynamic training details from the API
+    fetch(`${API_URL}/kec/training-details`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          // Sort year wise: least year first, latest year last
+          const sorted = data.sort((a, b) => a.year.localeCompare(b.year));
+          setTrainingDetailsFiles(
+            sorted.map((item) => ({
+              name: item.year,
+              file: `${API_URL}${item.file_path}`,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.error("Error loading training details:", err));
+
+    // Fetch dynamic training schedules from the API
+    fetch(`${API_URL}/kec/training-schedules`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          // Sort year wise: least year first, latest year last
+          const sorted = data.sort((a, b) => a.year.localeCompare(b.year));
+          setTrainingSchedulesFiles(
+            sorted.map((item) => ({
+              name: item.year,
+              file: `${API_URL}${item.file_path}`,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.error("Error loading training schedules:", err));
+
     const timer = setTimeout(() => setLoading(false), 1800);
     return () => clearTimeout(timer);
   }, []);

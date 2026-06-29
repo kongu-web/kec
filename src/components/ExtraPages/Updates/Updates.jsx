@@ -5,56 +5,66 @@ import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Spinner from "../../Spinner";
 
-// Import all images from Updates folder
-const importAll = (r) =>
-  r.keys().map((key) => ({
-    src: r(key),
-    name: key
-      .split("/")
-      .pop()
-      .replace(/\.[^/.]+$/, ""),
-  }));
-
-// Load and sort images by year (descending)
-let images = importAll(
-  require.context(
-    "../../../assets/images/Updates",
-    false,
-    /\.(png|jpe?g|JPG|jpg|webp|svg)$/
-  )
-);
-
-images.sort((a, b) => {
-  const extractDate = (name) => {
-    const match = name.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-    if (match) {
-      const [day, month, year] = match.slice(1);
-      const formattedDate = `${year}-${month.padStart(2, "0")}-${day.padStart(
-        2,
-        "0"
-      )}`;
-      return new Date(formattedDate);
-    }
-    return new Date(0);
-  };
-
-  return extractDate(b.name) - extractDate(a.name);
-});
-
-console.log(images);
-
-//const sortedImages = [...images].sort((a,b)=>new Date(b.date)-new Date(a.date));
+import { staticUpdates } from "./staticUpdates";
 
 const Updates = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [allUpdates, setAllUpdates] = useState(() => {
+    const sorted = [...staticUpdates];
+    sorted.sort((a, b) => b.date - a.date);
+    return sorted;
+  });
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    const api_url = process.env.REACT_APP_API_URL || '';
+
+    const formatDate = (dateObj) => {
+      const d = dateObj.getDate();
+      const m = dateObj.getMonth() + 1;
+      const y = dateObj.getFullYear();
+      return `${d}.${m}.${y}`;
+    };
+
+    fetch(`${api_url}/kec/updates`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch updates");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data)) {
+          const dbFormatted = data.map(item => {
+            const dateObj = new Date(item.date);
+            const dateStr = formatDate(dateObj);
+            
+            // Format to match filename caption: append ' on D.M.YYYY' if not present
+            let displayName = item.description;
+            if (!displayName.toLowerCase().includes("on " + dateStr) && !displayName.toLowerCase().includes("on " + dateObj.toLocaleDateString())) {
+              displayName = `${displayName} on ${dateStr}`;
+            }
+
+            return {
+              src: item.image_path.startsWith('http') ? item.image_path : `${api_url}${item.image_path}`,
+              name: displayName,
+              date: dateObj
+            };
+          });
+
+          const combined = [...dbFormatted, ...staticUpdates];
+          combined.sort((a, b) => b.date - a.date);
+          setAllUpdates(combined);
+        }
+      })
+      .catch(err => {
+        console.warn("Failed to load updates from DB, displaying static only:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   const splitLines = (name) => {
+    if (!name) return { line1: "", line2: "" };
     const words = name.split(" ");
     const mid = Math.ceil(words.length / 2);
     return {
@@ -75,7 +85,7 @@ const Updates = () => {
       <div className="updates-container">
         <h2 className="updates-title">Recent Updates</h2>
         <div className="updates-grid">
-          {images.map((img, idx) => {
+          {allUpdates.map((img, idx) => {
             const { line1, line2 } = splitLines(img.name);
             return (
               <div
