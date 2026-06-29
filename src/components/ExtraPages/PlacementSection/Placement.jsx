@@ -140,9 +140,6 @@ const Placement = () => {
     training_programs: null,
   });
   const [placementStatData, setPlacementStatData] = useState(null);
-  const [overallStats, setOverallStats] = useState([]);
-  const [selectedOverallYear, setSelectedOverallYear] = useState("");
-  const [selectedOverallData, setSelectedOverallData] = useState(null);
 
   useEffect(() => {
     fetch(`${API_URL}/kec/tpc`)
@@ -167,26 +164,7 @@ const Placement = () => {
         }
       })
       .catch(() => {});
-
-    fetch(`${API_URL}/kec/placement-overall`)
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setOverallStats(data);
-          setSelectedOverallYear(data[0].year);
-        }
-      })
-      .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (selectedOverallYear && overallStats.length > 0) {
-      const match = overallStats.find(item => item.year === selectedOverallYear);
-      setSelectedOverallData(match || null);
-    } else {
-      setSelectedOverallData(null);
-    }
-  }, [selectedOverallYear, overallStats]);
 
   const getRecruitersByDept = (deptCategory) => {
     const catMap = {
@@ -365,60 +343,6 @@ const Placement = () => {
           </div>
         </div>
       </section>
-
-      {/* OVERALL PLACEMENT STATISTICS */}
-      {overallStats.length > 0 && (
-        <section className="overall-stats-section">
-          <div className="container">
-            <h2 className="section-title">Overall Placement Statistics</h2>
-            <p className="section-subtitle">
-              A comprehensive overview of KEC overall placement metrics
-            </p>
-            
-            <div className="overall-year-selector">
-              <label htmlFor="overall-year-select">Select Academic Year: </label>
-              <select 
-                id="overall-year-select"
-                value={selectedOverallYear}
-                onChange={(e) => setSelectedOverallYear(e.target.value)}
-              >
-                {overallStats.map(item => (
-                  <option key={item.year} value={item.year}>{item.year}</option>
-                ))}
-              </select>
-            </div>
-
-            {selectedOverallData && (
-              <div className="overall-stats-grid">
-                <div className="overall-stat-card">
-                  <h4>Offers Received</h4>
-                  <div className="overall-stat-value">{selectedOverallData.offers_received}</div>
-                </div>
-                <div className="overall-stat-card">
-                  <h4>Average Salary</h4>
-                  <div className="overall-stat-value">{selectedOverallData.average_salary.toFixed(2)} LPA</div>
-                </div>
-                <div className="overall-stat-card">
-                  <h4>Above 8 LPA</h4>
-                  <div className="overall-stat-value">{selectedOverallData.above_8lpa}</div>
-                </div>
-                <div className="overall-stat-card">
-                  <h4>Highest Salary</h4>
-                  <div className="overall-stat-value">{selectedOverallData.highest_salary.toFixed(2)} LPA</div>
-                </div>
-                <div className="overall-stat-card">
-                  <h4>Companies Visited</h4>
-                  <div className="overall-stat-value">{selectedOverallData.companies_visited}</div>
-                </div>
-                <div className="overall-stat-card">
-                  <h4>Placement Success</h4>
-                  <div className="overall-stat-value">{selectedOverallData.placement_percentage.toFixed(2)}%</div>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       <section className="recruiters-section">
         <div className="recruiters-container">
