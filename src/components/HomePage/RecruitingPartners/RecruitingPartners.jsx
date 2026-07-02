@@ -1,10 +1,47 @@
+import React, { useState, useEffect } from "react";
 import "./RecruitingPartners.css";
 import { companyImages } from "../../../utils/companyImages";
 
 export default function RecruitingPartners() {
-  const coreEngineering = companyImages["Core Engineering"];
-  const itSoftware = companyImages["IT & Software"];
-  const management = companyImages["Management"];
+  const [dynamicCore, setDynamicCore] = useState([]);
+  const [dynamicIT, setDynamicIT] = useState([]);
+  const [dynamicMgmt, setDynamicMgmt] = useState([]);
+
+  useEffect(() => {
+    const api_url = process.env.REACT_APP_API_URL || '';
+    fetch(`${api_url}/kec/companies`)
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          const uploaded = data.filter(c => c.logo && c.logo.startsWith('/uploads'));
+          const core = [];
+          const it = [];
+          const mgmt = [];
+
+          uploaded.forEach(c => {
+            const logoUrl = `${api_url}${c.logo}`;
+            const cat = c.category || '';
+            if (cat === 'CIVIL_CORE' || cat === 'MECH_AUTO' || cat === 'Core Companies' || cat === 'Mechanical / Mechatronics / Auto') {
+              core.push(logoUrl);
+            } else if (cat === 'CSE_IT' || cat === 'CS / IT / AI') {
+              it.push(logoUrl);
+            } else {
+              mgmt.push(logoUrl);
+            }
+          });
+
+          setDynamicCore(core);
+          setDynamicIT(it);
+          setDynamicMgmt(mgmt);
+        }
+      })
+      .catch(err => console.error("Error fetching recruiting partners:", err));
+  }, []);
+
+  const coreEngineering = [...dynamicCore, ...companyImages["Core Engineering"]];
+  const itSoftware = [...dynamicIT, ...companyImages["IT & Software"]];
+  const management = [...dynamicMgmt, ...companyImages["Management"]];
+
 
   return (
     <section className="partners">

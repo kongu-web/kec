@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -114,15 +114,28 @@ const staffMembers = [
     }
 ];
 
-const formationFiles = [
-    '2023.pdf',
-    '2022.pdf',
-    '2020.pdf',
-    '2017.pdf',
-    '2015.pdf'
-];
-
 const IqacComposition = () => {
+    const [formationFiles, setFormationFiles] = useState([]);
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
+        fetch(`${api_url}/kec/iqac`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch documents");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    // Filter by iqac_formation category
+                    const filtered = data.filter(doc => doc.category === 'iqac_formation');
+                    setFormationFiles(filtered);
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching IQAC formation documents", err);
+            });
+    }, []);
+
     const handleCardClick = (link) => {
         if (link) {
             window.open(link, '_blank');
@@ -202,21 +215,26 @@ const IqacComposition = () => {
                         <h2 className="iqac-card-title">Formation of IQAC</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {formationFiles.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={`/files/iqac/Formation of IQAC/${file}`}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{file}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
+                                {formationFiles.map((doc, idx) => {
+                                    const downloadUrl = doc.file_path.startsWith('http')
+                                        ? doc.file_path
+                                        : `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`;
+                                    return (
+                                        <a
+                                            key={idx}
+                                            href={downloadUrl}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{doc.title}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

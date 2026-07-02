@@ -301,8 +301,37 @@ const Testimonials = () => {
         }, 3000); // Resume auto-scroll after 3 seconds of inactivity
     };
 
+    const [testimonials, setTestimonials] = React.useState(testimonialsData);
+
+    // Fetch testimonials from database
+    React.useEffect(() => {
+        const fetchTestimonials = async () => {
+            const api_url = process.env.REACT_APP_API_URL || '';
+            try {
+                const res = await fetch(`${api_url}/kec/home-testimonials?limit=100`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.items && data.items.length > 0) {
+                        const formatted = data.items.map(t => ({
+                            id: t.id,
+                            name: t.name,
+                            role: `${t.designation}, ${t.company}, ${t.state}`,
+                            avatar: t.image.startsWith('http') ? t.image : `${api_url}${t.image}`,
+                            content: t.content
+                        }));
+                        setTestimonials([...formatted, ...testimonialsData]);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch dynamic testimonials, using local defaults:", err);
+            }
+        };
+
+        fetchTestimonials();
+    }, []);
+
     // Duplicate data for infinite loop effect (3 sets for smoother bidirectional scroll)
-    const extendedTestimonials = [...testimonialsData, ...testimonialsData, ...testimonialsData];
+    const extendedTestimonials = [...testimonials, ...testimonials, ...testimonials];
 
     const handleScroll = () => {
         if (scrollRef.current) {
