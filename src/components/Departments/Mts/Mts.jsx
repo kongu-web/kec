@@ -4,7 +4,7 @@ import Navbar from "../../HomePage/navbar/Navbar";
 // import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
-import autoData from "./mechatronics.json";
+import staticData from "./mechatronics.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/mts1.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/mts_home.webp";
@@ -22,6 +22,51 @@ const NAV_ITEMS = [
 ];
 
 const Mts = () => {
+  const [autoData, setAutoData] = useState(staticData);
+
+  useEffect(() => {
+    fetch("http://localhost:8000/kec/departments")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const matched = data.find((d) => {
+            const cleanDbName = d.name
+              .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
+              .trim()
+              .toLowerCase();
+            const cleanLocalName = "mechatronics engineering".toLowerCase();
+            return cleanDbName.includes(cleanLocalName) || cleanLocalName.includes(cleanDbName);
+          });
+          if (matched && matched.content) {
+            setAutoData((prev) => ({
+              ...prev,
+              ...matched.content,
+              po: [
+                ...(prev.po || []),
+                ...(matched.content.po || [])
+              ],
+              pso: [
+                ...(prev.pso || []),
+                ...(matched.content.pso || [])
+              ],
+              peo: [
+                ...(prev.peo || []),
+                ...(matched.content.peo || [])
+              ],
+              milestones: [
+                ...(prev.milestones || []),
+                ...(matched.content.milestones || [])
+              ],
+              labs: [
+                ...(prev.labs || []),
+                ...(matched.content.labs || [])
+              ]
+            }));
+          }
+        }
+      })
+      .catch((err) => console.error("Error fetching department details:", err));
+  }, []);
   const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
