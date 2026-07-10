@@ -1,14 +1,71 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacAudit.css';
 
+const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+const FileCard = ({ file }) => {
+    const getUrl = (fp) => {
+        if (!fp) return '#';
+        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
+        return fp;
+    };
+    return (
+        <a
+            href={getUrl(file.file_path || file.path)}
+            className="file-card"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <div className="file-icon-wrapper">
+                <i className="fa-regular fa-file-pdf"></i>
+            </div>
+            <span className="file-name">{file.title || file.name}</span>
+            <i className="fa-solid fa-download download-icon"></i>
+        </a>
+    );
+};
+
 const IqacAudit = () => {
+    const [uploaded, setUploaded] = useState({ audit_details: [], action_taken: [], audit_reports: [] });
+
+    useEffect(() => {
+        fetch(`${API}/kec/iqac/audit`)
+            .then(r => r.json())
+            .then(data => {
+                const grouped = { audit_details: [], action_taken: [], audit_reports: [] };
+                if (Array.isArray(data)) {
+                    data.forEach(doc => {
+                        if (doc.file_path && doc.file_path.startsWith('/uploads/') && grouped[doc.doc_type]) {
+                            grouped[doc.doc_type].push(doc);
+                        }
+                    });
+                }
+                setUploaded(grouped);
+            })
+            .catch(() => {});
+    }, []);
+
+    // Always show static files + newly uploaded files combined (uploaded first)
+    const auditDetails = [
+        ...uploaded.audit_details,
+        ...iqacData.audit.files.map(f => ({ title: f.name, file_path: f.path }))
+    ];
+
+    const actionTaken = [
+        ...uploaded.action_taken,
+        ...iqacData.audit.actionTaken.map(f => ({ title: f.name, file_path: f.path }))
+    ];
+
+    const auditReports = [
+        ...uploaded.audit_reports,
+        ...iqacData.audit.reports.map(f => ({ title: f.name, file_path: f.path }))
+    ];
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
@@ -32,20 +89,8 @@ const IqacAudit = () => {
                         <h2 className="iqac-card-title">Audit Details</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid mb-5">
-                                {iqacData.audit.files.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={file.path}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{file.name}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
+                                {auditDetails.map((file, idx) => (
+                                    <FileCard key={file.id || idx} file={file} />
                                 ))}
                             </div>
                         </div>
@@ -57,20 +102,8 @@ const IqacAudit = () => {
                                 <h2 className="iqac-card-title">Action Taken Reports</h2>
                                 <div className="iqac-card-body">
                                     <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
-                                        {iqacData.audit.actionTaken.map((file, idx) => (
-                                            <a
-                                                key={idx}
-                                                href={file.path}
-                                                className="file-card"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <div className="file-icon-wrapper">
-                                                    <i className="fa-regular fa-file-pdf"></i>
-                                                </div>
-                                                <span className="file-name">{file.name}</span>
-                                                <i className="fa-solid fa-download download-icon"></i>
-                                            </a>
+                                        {actionTaken.map((file, idx) => (
+                                            <FileCard key={file.id || idx} file={file} />
                                         ))}
                                     </div>
                                 </div>
@@ -81,31 +114,19 @@ const IqacAudit = () => {
                                 <h2 className="iqac-card-title">Audit Reports</h2>
                                 <div className="iqac-card-body">
                                     <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
-                                        {iqacData.audit.reports.map((file, idx) => (
-                                            <a
-                                                key={idx}
-                                                href={file.path}
-                                                className="file-card"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <div className="file-icon-wrapper">
-                                                    <i className="fa-regular fa-file-pdf"></i>
-                                                </div>
-                                                <span className="file-name">{file.name}</span>
-                                                <i className="fa-solid fa-download download-icon"></i>
-                                            </a>
+                                        {auditReports.map((file, idx) => (
+                                            <FileCard key={file.id || idx} file={file} />
                                         ))}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
             <Footer />
         </div>
     );
 };
+
 export default IqacAudit;

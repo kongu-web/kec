@@ -1,14 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacAnnualReport.css';
 
+const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
 const IqacAnnualReport = () => {
+    const [uploaded, setUploaded] = useState([]);
+
+    useEffect(() => {
+        fetch(`${API}/kec/iqac/annual-report`)
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const getUrl = (fp) => {
+        if (!fp) return '#';
+        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
+        return fp;
+    };
+
+    // Newly uploaded files first, static files always remain below
+    const allFiles = [
+        ...uploaded.map(d => ({ name: d.title, path: d.file_path })),
+        ...iqacData.annualReport
+    ];
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
@@ -20,7 +45,7 @@ const IqacAnnualReport = () => {
                         <h2 className="iqac-card-title">About Annual Reports</h2>
                         <div className="iqac-card-body">
                             <p className="alignment-justify iqac-text">
-                                Reports are essential documents that provide structured and detailed accounts of various aspects of an organization’s activities, performance, or research. They serve as a formal means of communication, enabling stakeholders to understand, assess, and act upon critical information. Reports typically summarize findings, analyze data, and present conclusions in a clear and organized manner, facilitating informed decision-making and strategic planning.
+                                Reports are essential documents that provide structured and detailed accounts of various aspects of an organization's activities, performance, or research. They serve as a formal means of communication, enabling stakeholders to understand, assess, and act upon critical information. Reports typically summarize findings, analyze data, and present conclusions in a clear and organized manner, facilitating informed decision-making and strategic planning.
                             </p>
                             <p className="alignment-justify iqac-text">
                                 In Kongu Engineering College an annual report is prepared by Planning Cell and presented by principal during the Annual day celebrations, The during consists of Enrollment and student data, academic highlights, curriculum and programs, Faculty and staff, research and innovation campus development, student life and activities, community engagement, accreditation and compliance, future plans and initiatives.
@@ -32,10 +57,10 @@ const IqacAnnualReport = () => {
                         <h2 className="iqac-card-title">Report Archives</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {iqacData.annualReport.map((file, idx) => (
+                                {allFiles.map((file, idx) => (
                                     <a
                                         key={idx}
-                                        href={file.path}
+                                        href={getUrl(file.path)}
                                         className="file-card"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -56,4 +81,5 @@ const IqacAnnualReport = () => {
         </div>
     );
 };
+
 export default IqacAnnualReport;

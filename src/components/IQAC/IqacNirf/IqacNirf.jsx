@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -37,6 +37,47 @@ const nirfImages = imageContext.keys().map((key) => imageContext(key));
 
 const IqacNirf = () => {
     const [lightboxImg, setLightboxImg] = useState(null);
+    const [dbData, setDbData] = useState([]);
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
+        fetch(`${api_url}/kec/nirf`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch NIRF documents");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setDbData(data);
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching NIRF documents", err);
+            });
+    }, []);
+
+    const certificates = React.useMemo(() => {
+        return dbData
+            .filter(doc => doc.category === 'certificates')
+            .map(doc => ({
+                displayName: doc.title,
+                file: doc.file_path.startsWith('/uploads/')
+                    ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+                    : doc.file_path
+            }));
+    }, [dbData]);
+
+    const reports = React.useMemo(() => {
+        const dynamicReports = dbData
+            .filter(doc => doc.category === 'reports')
+            .map(doc => ({
+                displayName: doc.title,
+                file: doc.file_path.startsWith('/uploads/')
+                    ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+                    : doc.file_path
+            }));
+        return [...dynamicReports, ...nirfFiles];
+    }, [dbData]);
 
     return (
         <div className="iqac-wrapper">
@@ -45,16 +86,6 @@ const IqacNirf = () => {
                 <IqacNavbar />
                 <div className="iqac-content">
                     <h1 className="iqac-section-title">National Institutional Ranking Framework (NIRF)</h1>
-
-                    {/* About NIRF */}
-                    {/* <div className="iqac-card">
-                        <h2 className="iqac-card-title">NIRF &amp; Other Rankings</h2>
-                        <div className="iqac-card-body">
-                            <p className="alignment-justify iqac-text">
-                                Rankings offer a critical overview of higher education institutions, providing a comparative analysis of their performance on various scales. Rankings are compiled by different organizations, each employing distinct methodologies to evaluate and rank institutions based on criteria such as academic reputation, research output, faculty quality, and student satisfaction.
-                            </p>
-                        </div>
-                    </div> */}
 
                     {/* Ranking @ KEC */}
                     <div className="iqac-card">
@@ -69,13 +100,40 @@ const IqacNirf = () => {
                         </div>
                     </div>
 
+                    {/* NIRF Certificates - PDF Downloads */}
+                    {certificates.length > 0 && (
+                        <div className="iqac-card">
+                            <h2 className="iqac-card-title">NIRF Certificates</h2>
+                            <div className="iqac-card-body">
+                                <div className="file-grid">
+                                    {certificates.map((pdf, index) => (
+                                        <a
+                                            key={index}
+                                            href={pdf.file}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            download
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{pdf.displayName}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* NIRF Reports - PDF Downloads */}
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NIRF Reports</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {nirfFiles.length > 0 ? (
-                                    nirfFiles.map((pdf, index) => (
+                                {reports.length > 0 ? (
+                                    reports.map((pdf, index) => (
                                         <a
                                             key={index}
                                             href={pdf.file}

@@ -593,17 +593,14 @@
 }
 
 .ncc-premium-theme .activity-summary-section {
-  background: #fdfdfd;
+  background: var(--primary-color);
   padding: 100px 0;
 }
 
 .ncc-premium-theme .club-stat-value {
   font-size: 5rem;
   font-weight: 800;
-  background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ffffff;
 }
 
 /* RE-ADDED MISSING NCC STYLES */

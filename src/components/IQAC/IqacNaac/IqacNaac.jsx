@@ -6,7 +6,7 @@ import '../IQAC.css';
 import './IqacNaac.css';
 
 const IqacNaac = () => {
-    const [naacFiles, setNaacFiles] = useState([]);
+    const [dbData, setDbData] = useState([]);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
@@ -17,7 +17,7 @@ const IqacNaac = () => {
             })
             .then(data => {
                 if (Array.isArray(data)) {
-                    setNaacFiles(data);
+                    setDbData(data);
                 }
             })
             .catch(err => {
@@ -25,14 +25,47 @@ const IqacNaac = () => {
             });
     }, []);
 
-    const certificates = naacFiles.filter(doc => doc.category === 'certificates');
-    const ssr = naacFiles.filter(doc => doc.category === 'ssr');
-    const aqar = naacFiles.filter(doc => doc.category === 'aqar');
+    const staticCertificates = [
+        { title: "Certificate-Cycle-2 2022", file_path: "/files/iqac/naac/NAAC Certificate/Certificate-Cycle-2 2022.pdf" },
+        { title: "Certificate Cycle-1 2016", file_path: "/files/iqac/naac/NAAC Certificate/Certificate Cycle-1 2016.pdf" }
+    ];
+
+    const staticSsr = [
+        { title: "Cycle 2", file_path: "/files/iqac/naac/NAAC SSR/Cycle 2.pdf" }
+    ];
+
+    const staticAqar = [
+        { title: "2023-2024", file_path: "/files/iqac/naac/AQAR/2023-2024.pdf" },
+        { title: "2022-2023", file_path: "/files/iqac/naac/AQAR/2022-2023.pdf" },
+        { title: "2021-2022", file_path: "/files/iqac/naac/AQAR/2021-2022.pdf" },
+        { title: "2020-2021", file_path: "/files/iqac/naac/AQAR/2020-2021.pdf" },
+        { title: "2019-2020", file_path: "/files/iqac/naac/AQAR/2019-2020.pdf" },
+        { title: "2018-2019", file_path: "/files/iqac/naac/AQAR/2018-2019.pdf" },
+        { title: "2017-2018", file_path: "/files/iqac/naac/AQAR/2017-2018.pdf" },
+        { title: "2016-2017", file_path: "/files/iqac/naac/AQAR/2016-2017.pdf" },
+        { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
+    ];
+
+    const certificates = [
+        ...staticCertificates,
+        ...dbData.filter(doc => doc.category === 'certificates')
+    ];
+
+    const ssr = [
+        ...staticSsr,
+        ...dbData.filter(doc => doc.category === 'ssr')
+    ];
+
+    const aqar = [
+        ...staticAqar,
+        ...dbData.filter(doc => doc.category === 'aqar')
+    ];
 
     const renderFileCard = (doc, index) => {
-        const downloadUrl = doc.file_path.startsWith('http')
-            ? doc.file_path
-            : `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`;
+        const isDynamic = doc.file_path.startsWith('/uploads/');
+        const downloadUrl = isDynamic
+            ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+            : doc.file_path;
         return (
             <a
                 key={index}

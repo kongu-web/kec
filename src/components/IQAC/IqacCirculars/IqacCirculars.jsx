@@ -1,19 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilePdf, faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
-import { recentCirculars, archivedCirculars } from '../circularsData';
+import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import { recentCirculars as staticRecent, archivedCirculars as staticArchived } from '../circularsData';
 import '../IQAC.css';
 import './IqacCirculars.css';
 
+const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
 const IqacCirculars = () => {
     const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+    const [uploaded, setUploaded] = useState([]);
+
+    useEffect(() => {
+        fetch(`${API}/kec/iqac/circulars`)
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
+                }
+            })
+            .catch(() => {});
+    }, []);
 
     const toggleArchive = () => {
         setIsArchiveOpen(!isArchiveOpen);
     };
+
+    const getUrl = (fp) => {
+        if (!fp) return '#';
+        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
+        return fp;
+    };
+
+    // Filter uploaded documents by category
+    const uploadedRecent = uploaded.filter(d => d.category === 'recent');
+    const uploadedArchived = uploaded.filter(d => d.category === 'archived');
+
+    // Merge: Newly uploaded files appear first, then static fallback files below
+    const mergedRecent = [
+        ...uploadedRecent.map(d => ({ name: d.title, path: d.file_path, date: d.date })),
+        ...staticRecent
+    ];
+
+    const mergedArchived = [
+        ...uploadedArchived.map(d => ({ name: d.title, path: d.file_path, date: d.date })),
+        ...staticArchived
+    ];
 
     return (
         <div className="iqac-wrapper">
@@ -28,10 +63,10 @@ const IqacCirculars = () => {
                         <h2 className="iqac-card-title">Recent Circulars</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {recentCirculars.map((file, idx) => (
+                                {mergedRecent.map((file, idx) => (
                                     <a
                                         key={idx}
-                                        href={file.path}
+                                        href={getUrl(file.path)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="file-card"
@@ -41,7 +76,7 @@ const IqacCirculars = () => {
                                         </div>
                                         <div className="file-info" style={{ flexGrow: 1, minWidth: 0 }}>
                                             <div className="file-name" style={{ marginBottom: '2px' }}>{file.name}</div>
-                                            <div className="text-muted small">{file.date}</div>
+                                            {file.date && <div className="text-muted small">{file.date}</div>}
                                         </div>
                                         <i className="fa-solid fa-download download-icon"></i>
                                     </a>
@@ -62,10 +97,10 @@ const IqacCirculars = () => {
                         {isArchiveOpen && (
                             <div className="iqac-card-body">
                                 <div className="file-grid">
-                                    {archivedCirculars.map((file, idx) => (
+                                    {mergedArchived.map((file, idx) => (
                                         <a
                                             key={idx}
-                                            href={file.path}
+                                            href={getUrl(file.path)}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="file-card"
@@ -75,7 +110,7 @@ const IqacCirculars = () => {
                                             </div>
                                             <div className="file-info" style={{ flexGrow: 1, minWidth: 0 }}>
                                                 <div className="file-name" style={{ marginBottom: '2px' }}>{file.name}</div>
-                                                <div className="text-muted small">{file.date}</div>
+                                                {file.date && <div className="text-muted small">{file.date}</div>}
                                             </div>
                                             <i className="fa-solid fa-download download-icon"></i>
                                         </a>

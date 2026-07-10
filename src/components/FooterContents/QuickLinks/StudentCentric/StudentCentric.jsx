@@ -11,15 +11,43 @@ import 'aos/dist/aos.css';
 const StudentCentric = () => {
     const [filter, setFilter] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    const [allClubs, setAllClubs] = useState(clubsData);
+    const [categories, setCategories] = useState(['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC']);
     const [filteredClubs, setFilteredClubs] = useState(clubsData);
+    const API = 'http://localhost:8000';
 
     useEffect(() => {
         AOS.init({ duration: 1000, once: true });
         window.scrollTo(0, 0);
+        
+        // Fetch dynamic clubs
+        const fetchClubs = async () => {
+            try {
+                const resp = await fetch(`${API}/kec/student-centric/clubs`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const existingIds = new Set(clubsData.map(c => c.id));
+                    const newClubs = data.filter(c => !existingIds.has(c.id)).map(c => ({
+                        ...c,
+                        about: `Activities and events for ${c.name}`
+                    }));
+                    
+                    const mergedClubs = [...clubsData, ...newClubs];
+                    setAllClubs(mergedClubs);
+                    
+                    const dynamicCats = new Set(['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC']);
+                    newClubs.forEach(c => dynamicCats.add(c.category));
+                    setCategories(Array.from(dynamicCats));
+                }
+            } catch (err) {
+                console.error("Failed to fetch dynamic clubs", err);
+            }
+        };
+        fetchClubs();
     }, []);
 
     useEffect(() => {
-        let result = clubsData;
+        let result = allClubs;
         
         if (filter !== 'All') {
             result = result.filter(club => club.category === filter);
@@ -32,9 +60,7 @@ const StudentCentric = () => {
         }
         
         setFilteredClubs(result);
-    }, [filter, searchQuery]);
-
-    const categories = ['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC'];
+    }, [filter, searchQuery, allClubs]);
 
     const getIcon = (id, category) => {
         switch (id) {

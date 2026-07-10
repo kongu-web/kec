@@ -43,23 +43,20 @@ const Mca = () => {
               ...prev,
               ...matched.content,
               po: [
-                ...(prev.po || []),
+                ...(staticData.po || []),
                 ...(matched.content.po || [])
               ],
               pso: [
-                ...(prev.pso || []),
+                ...(staticData.pso || []),
                 ...(matched.content.pso || [])
               ],
               peo: [
-                ...(prev.peo || []),
+                ...(staticData.peo || []),
                 ...(matched.content.peo || [])
               ],
-              milestones: [
-                ...(prev.milestones || []),
-                ...(matched.content.milestones || [])
-              ],
+              milestones: [ ...(staticData.milestones || []).map(m => ({ ...m, isStatic: true })), ...(matched.content.milestones || []).map(m => ({ ...m, isStatic: false })) ].sort((a, b) => { const yA = parseInt(a.year) || 0; const yB = parseInt(b.year) || 0; if (yA !== yB) return yA - yB; if (a.isStatic !== b.isStatic) return a.isStatic ? 1 : -1; return 0; }),
               labs: [
-                ...(prev.labs || []),
+                ...(staticData.labs || []),
                 ...(matched.content.labs || [])
               ]
             }));
@@ -127,7 +124,7 @@ const Mca = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={Deptimg} alt="Department Banner" className="auto-banner" />
+          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : `http://localhost:8000${autoData.image}`) : Deptimg} alt="Department Banner" className="auto-banner" />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>
@@ -152,7 +149,7 @@ const Mca = () => {
                   <h2 className="about-title">About the Department</h2>
                   <div className="about-underline"></div>
                   <p>
-                    {autoData.about || "Information not available."}
+                    {autoData.about || "N/A"}
                   </p>
                 </div>
                 <div className="about-image">
@@ -227,12 +224,12 @@ const Mca = () => {
                   </button>
                   <div className="dropdown-content">
                     <ul>
-                      {Array.isArray(autoData[key]) ? (
-                        autoData[key].map((point, index) => (
+                      {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
+                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
                           <li key={index}>{point}</li>
                         ))
                       ) : (
-                        <li>{autoData[key] || "N/A"}</li>
+                        <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
                       )}
                     </ul>
                   </div>

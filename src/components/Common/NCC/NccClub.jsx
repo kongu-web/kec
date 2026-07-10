@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import './NccClub.css';
+import '../CellClubTemplate/CellClubTemplate.css';
 import { Link } from 'react-router-dom';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
-import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaStar, FaAward, FaCampground, FaFlag, FaCamera, FaAddressCard, FaTimes, FaCheckCircle, FaYoutube, FaInstagram, FaPlay, FaChevronRight, FaBullseye, FaUserPlus, FaCalendarAlt, FaUserCheck, FaFileUpload, FaIdBadge, FaBook, FaListOl, FaFileAlt } from 'react-icons/fa';
+import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaStar, FaAward, FaCampground, FaFlag, FaCamera, FaAddressCard, FaTimes, FaCheckCircle, FaYoutube, FaInstagram, FaPlay, FaChevronRight, FaBullseye, FaUserPlus, FaCalendarAlt, FaUserCheck, FaFileUpload, FaIdBadge, FaBook, FaListOl, FaFileAlt, FaHistory } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
@@ -25,7 +26,86 @@ const NccClub = () => {
 
     const [showOrgModal, setShowOrgModal] = useState(false);
     const [selectedMedia, setSelectedMedia] = useState(null);
-    const [galleryFilter, setGalleryFilter] = useState('photos'); // Added filter state
+    const [galleryFilter, setGalleryFilter] = useState('photos');
+    const [dynamicEvents, setDynamicEvents] = useState([]);
+    const [activeYear, setActiveYear] = useState('');
+
+    useEffect(() => {
+        const fetchDynamicEvents = async () => {
+            try {
+                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const resp = await fetch(`${API}/kec/student-centric?club_id=ncc`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    setDynamicEvents(data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch dynamic events:", err);
+            }
+        };
+        fetchDynamicEvents();
+    }, []);
+
+    const getMergedEventDetails = () => {
+        const merged = JSON.parse(JSON.stringify(nccData.eventDetails || []));
+        
+        dynamicEvents.forEach(dev => {
+            const yearStr = dev.year;
+            let yearBucket = merged.find(y => y.year === yearStr);
+            if (!yearBucket) {
+                yearBucket = { year: yearStr, events: [] };
+                merged.push(yearBucket);
+            }
+            const isDuplicate = yearBucket.events.some(
+                e => e.name === dev.name && e.date === dev.date
+            );
+            if (!isDuplicate) {
+                yearBucket.events.push({
+                    name: dev.name,
+                    date: dev.date,
+                    details: dev.details,
+                    isDynamic: true
+                });
+            }
+        });
+
+        merged.forEach(yearBucket => {
+            const indexedEvents = yearBucket.events.map((e, idx) => ({ ...e, originalIndex: idx }));
+            indexedEvents.sort((a, b) => {
+                const aDyn = !!a.isDynamic;
+                const bDyn = !!b.isDynamic;
+                if (aDyn !== bDyn) {
+                    return aDyn ? 1 : -1;
+                }
+                return a.originalIndex - b.originalIndex;
+            });
+            yearBucket.events = indexedEvents.map(({ originalIndex, ...e }) => e);
+        });
+
+        merged.sort((a, b) => b.year.localeCompare(a.year));
+        return merged;
+    };
+
+    const mergedEventDetails = getMergedEventDetails();
+    const availableYears = mergedEventDetails.map(item => item.year);
+
+    useEffect(() => {
+        if (availableYears.length > 0 && !activeYear) {
+            setActiveYear(availableYears[0]);
+        }
+    }, [availableYears, activeYear]);
+
+    const getMergedSummary = () => {
+        const summary = {};
+        mergedEventDetails.forEach(y => {
+            if (y.events.length > 0) {
+                summary[y.year] = y.events.length;
+            }
+        });
+        return summary;
+    };
+    const mergedSummary = getMergedSummary();
+
 
     // YouTube Videos
     const clubVideos = [
@@ -300,6 +380,69 @@ const NccClub = () => {
                     </section>
                 )}
             </div>
+
+            {/* Activity Summary */}
+            {mergedEventDetails && mergedEventDetails.length > 0 && mergedSummary && Object.values(mergedSummary).some(count => count > 0) && (
+                <section className="activity-summary-section">
+                    <div className="cc-section-header" data-aos="fade-up" style={{ color: 'white', textAlign: 'center' }}>
+                        <h2 style={{ color: 'white' }}>Activity Summary</h2>
+                        <p style={{ color: 'rgba(255,255,255,0.7)', marginLeft: 'auto', marginRight: 'auto' }}>Programs conducted over the last three academic years</p>
+                    </div>
+                    <div className="summary-stat-grid">
+                        {Object.entries(mergedSummary).map(([year, count], index) => (
+                            <div className="stat-card" key={year} data-aos="fade-up" data-aos-delay={index * 100}>
+                                <div className="club-stat-value">{count}</div>
+                                <div className="stat-label">
+                                    <span className="year-label">{year}</span>
+                                    <span className="desc-label">Programs Conducted</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Event Details */}
+            {mergedEventDetails && mergedEventDetails.length > 0 && (
+                <section className="cc-section cc-events-section" id="events">
+                    <div className="cc-section-header" data-aos="fade-up">
+                        <h2>Event Details</h2>
+                        <p>Comprehensive list of activities and achievements</p>
+                    </div>
+
+                    <div className="year-tabs" data-aos="fade-up">
+                        {availableYears.map(year => (
+                            <button
+                                key={year}
+                                className={`year-tab ${activeYear === year ? 'active' : ''}`}
+                                onClick={() => setActiveYear(year)}
+                            >
+                                {year}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="event-list-container" data-aos="fade-up">
+                        {mergedEventDetails.find(ed => ed.year === activeYear)?.events.map((event, idx) => (
+                            <div className="event-item-card" key={idx}>
+                                <div className="event-sno">{idx + 1}</div>
+                                <div className="event-main-info">
+                                    <h4 className="event-title">{event.name}</h4>
+                                    <div className="event-meta">
+                                        <span className="event-date-tag"><FaCalendarAlt /> {event.date}</span>
+                                    </div>
+                                    {event.details && <p className="event-description">{event.details}</p>}
+                                </div>
+                            </div>
+                        )) || (
+                            <div className="no-events-placeholder">
+                                <FaHistory size={40} />
+                                <p>No events recorded for this academic year.</p>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            )}
 
             {/* Gallery Section */}
             {gallery && gallery.length > 0 && (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -24,9 +24,29 @@ const FileGrid = ({ files }) => (
 const IqacAffiliation = () => {
     const [activeMainTab, setActiveMainTab] = useState('autonomous');
     const [activeSubTab, setActiveSubTab] = useState('ENG');
+    const [dbData, setDbData] = useState([]);
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
+        fetch(`${api_url}/kec/affiliation-approvals`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch affiliation documents");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setDbData(data);
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching affiliation documents", err);
+            });
+    }, []);
+
 
     const renderContent = () => {
         if (activeMainTab === 'autonomous') {
+            const dbAutonomous = dbData.filter(doc => doc.category === 'autonomous');
             return (
                 <div className="tab-content outer-tab-content active fade-in">
                     <h4 className="heading">Autonomous</h4>
@@ -49,10 +69,27 @@ const IqacAffiliation = () => {
                                 Download
                             </a>
                         </div>
+                        {dbAutonomous.map((file, idx) => (
+                            <div key={`db-auto-${idx}`} className="clean-file-item">
+                                <span className="file-name-text">{file.title}</span>
+                                <a
+                                    href={file.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${file.file_path}` : file.file_path}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-download-link"
+                                >
+                                    Download
+                                </a>
+                            </div>
+                        ))}
                     </div>
                 </div>
             );
         } else if (activeMainTab === 'au') {
+            const dbAu = dbData.filter(doc => doc.category === 'au');
+            const dbAuPermanent = dbData.filter(doc => doc.category === 'au_permanent');
+            let auCounter = 0;
+            let auPermCounter = 0;
             return (
                 <div className="tab-content outer-tab-content active fade-in">
                     <h4 className="heading">Anna University Affiliation</h4>
@@ -66,64 +103,78 @@ const IqacAffiliation = () => {
                                 </tr>
                             </thead>
                             <tbody>
+                                {dbAu.map((file, idx) => (
+                                    <tr key={`db-au-${idx}`}>
+                                        <td className="text-center">{++auCounter}</td>
+                                        <td className="text-left">
+                                            <a
+                                                href={file.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${file.file_path}` : file.file_path}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                {file.title}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                ))}
                                 <tr>
-                                    <td className="text-center">1</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2025-2026.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2025-26</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">2</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2024-2025.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2024-25</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">3</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2023-2024.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2023-24</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">4</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2022-2023.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2022-23</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">5</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/19_KEC_AU_affiliation_28.07.2021.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2021-22</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">6</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/18_KEC_AU_affiliation_30.06.2020.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2020-21</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">7</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/17_KEC_AU_affiliation_ 03.01.2020.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2019-20</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">8</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/16_KEC_AU_affiliation_15.05.2019.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2018-19</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">9</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/15_KEC_AU_affiliation_15.05.2018.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2017-18</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">10</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/6. AU affiliation 2016-2017.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2016-17</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">11</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/5. AU Affiliation 2015-2016.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2015-16</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">12</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/4. AU Affiliation 2014-2015.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2014-15</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">13</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/3. AU Affiliation 2013-2014.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2013-14</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">14</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2. AU Affiliation 2012-2013.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2012-13</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">15</td>
+                                    <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/1. AUT affiliation 2011-2012.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2011-12</a></td>
                                 </tr>
                             </tbody>
@@ -140,40 +191,54 @@ const IqacAffiliation = () => {
                                 </tr>
                             </thead>
                             <tbody>
+                                {dbAuPermanent.map((file, idx) => (
+                                    <tr key={`db-au-perm-${idx}`}>
+                                        <td className="text-center">{++auPermCounter}</td>
+                                        <td className="text-left">
+                                            <a
+                                                href={file.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${file.file_path}` : file.file_path}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                {file.title}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                ))}
                                 <tr>
-                                    <td className="text-center">1</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P1. Permanent affiliation 2011-2012.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2011-2012</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">2</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P2. Permanent affiliation 2012-2013.pdf" target="_blank" rel="noreferrer">Permanent Affiliationorder 2012-2013</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">3</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P3. Permanent Affiliation 2013-2014.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order2013-2014</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">4</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P4. Permanent Affiliation 2013-14 - 10 Courses.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2013-2014 10 courses BE EIE MTS BTECH IT ME MTECH</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">5</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P5. Permanent Affiliation M.E. MTS - 2014-15.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2014-2015 ME MTS</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">6</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P6. Permanent affiliation for BTECH FT from 2016-2017.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2016-2017 BTECH FT</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">7</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/p7.Renaming_Mechatronics Engineering.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2018-2019 Renaming of MTS</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">8</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P7. Permanent Affiliation ME Structural and ME Embedded 2019-2020.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2019-2020 ME Structural and ME Embedded 2019-2020</a></td>
                                 </tr>
                                 <tr>
-                                    <td className="text-center">9</td>
+                                    <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P8. Permanent Affiliation M.Tech Food Tech  2020-2021.pdf" target="_blank" rel="noreferrer">Permanent Affiliation M.Tech Food Tech 2020-2021</a></td>
                                 </tr>
                             </tbody>
@@ -182,6 +247,9 @@ const IqacAffiliation = () => {
                 </div>
             );
         } else if (activeMainTab === 'aicte') {
+            let engCounter = 0;
+            let mbaCounter = 0;
+            let mcaCounter = 0;
             return (
                 <div className="tab-content outer-tab-content active fade-in">
                     <h3 className="iqac-tab-heading">AICTE Approvals</h3>
@@ -226,9 +294,50 @@ const IqacAffiliation = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            {dbData.filter(doc => doc.category === 'aicte_eng').map((row, idx) => {
+                                                const courses = (row.course_name || '').split('\n');
+                                                const intakes = (row.intake || '').split('\n');
+                                                const rowCount = Math.max(courses.length, intakes.length, 1);
+                                                return (
+                                                    <React.Fragment key={`db-eng-row-${idx}`}>
+                                                        {Array.from({ length: rowCount }).map((_, subIdx) => {
+                                                            const isFirst = subIdx === 0;
+                                                            return (
+                                                                <tr key={`db-eng-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                    {isFirst ? (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++engCounter).padStart(2, "0")}.</td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td rowSpan={rowCount}>
+                                                                                <a
+                                                                                    href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
+                                                                                    target="_blank"
+                                                                                    rel="noreferrer"
+                                                                                    className="font-bold text-[#009edb]"
+                                                                                >
+                                                                                    {row.approval_number}
+                                                                                </a>
+                                                                            </td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                        </>
+                                                                    )}
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </React.Fragment>
+                                                );
+                                            })}
                                             {/* 01 */}
                                             <tr>
-                                                <td className="text-center">01.</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E.Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/1.E&T-001-1993-94 FIRST APPROVAL OF THE COLLEGE (E&T) 19.04.1993 001.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/586</a></td>
@@ -262,7 +371,7 @@ const IqacAffiliation = () => {
 
                                             {/* 02 */}
                                             <tr>
-                                                <td className="text-center">02</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E.Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/2.E&T-002-1993-94 ext of APPROVAL 28.10.1993.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/9532</a></td>
@@ -296,7 +405,7 @@ const IqacAffiliation = () => {
 
                                             {/* 03 */}
                                             <tr>
-                                                <td className="text-center">03</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/3.E&T-003-1994-95-96 EXT OF APPROVAL 17.04.1994.pdf" target="_blank" rel="noreferrer">F.No. 2-15/BIII/RC(M)/93</a></td>
@@ -330,7 +439,7 @@ const IqacAffiliation = () => {
 
                                             {/* 04 */}
                                             <tr>
-                                                <td className="text-center">04</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.Tech. Chemical Engineering</td>
                                                 <td className="text-center">40<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/4.E&T-004-1994-95 APPROVAL of CHEM & EEE 12.08.1994.pdf" target="_blank" rel="noreferrer">F.No. 732-50-10/RC/94</a></td>
@@ -348,7 +457,7 @@ const IqacAffiliation = () => {
 
                                             {/* 05 */}
                                             <tr>
-                                                <td className="text-center">05</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/5.E&T-005-1995-97 ext OF APPROVAL 05.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
@@ -398,7 +507,7 @@ const IqacAffiliation = () => {
 
                                             {/* 06 */}
                                             <tr>
-                                                <td className="text-center">06</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Computer Science and Engineering</td>
                                                 <td className="text-center">30 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/6.E&T-006-1996-97 increase in intake OF CSE 30 to 60 07.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
@@ -408,7 +517,7 @@ const IqacAffiliation = () => {
 
                                             {/* 07 */}
                                             <tr>
-                                                <td className="text-center">07</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/7.E&T-007-1996-99 ext of approval 08.04.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
@@ -458,7 +567,7 @@ const IqacAffiliation = () => {
 
                                             {/* 08 */}
                                             <tr>
-                                                <td className="text-center">08</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Electrical and Electronics Engineering</td>
                                                 <td className="text-center">40 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/8.E&T-008-1996-99 increase in intake OF EEE 40 to 60 24.05.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
@@ -508,7 +617,7 @@ const IqacAffiliation = () => {
 
                                             {/* 09 */}
                                             <tr>
-                                                <td className="text-center">09</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Engineering Design</td>
                                                 <td className="text-center">18<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/9.E&T-009-1996-97 approval OF ME ED 14.11.1996.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/E&amp;T(PG)/92</a></td>
@@ -518,7 +627,7 @@ const IqacAffiliation = () => {
 
                                             {/* 10 */}
                                             <tr>
-                                                <td className="text-center">10</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E.Electronics and Instrumentation Engineering</td>
                                                 <td className="text-center">30<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/10.E&T-010-1997-99 approval of EIE 29.08.1997.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
@@ -528,7 +637,7 @@ const IqacAffiliation = () => {
 
                                             {/* 11 */}
                                             <tr>
-                                                <td className="text-center">11</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.Tech Information Technology</td>
                                                 <td className="text-center">30<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/11.E&T-011-1998-99 approval of IT 09.06.1998.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ ET/97</a></td>
@@ -538,7 +647,7 @@ const IqacAffiliation = () => {
 
                                             {/* 12 */}
                                             <tr>
-                                                <td className="text-center">12</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/12.E&T-012-1999-2002 EOA & INCREASE IN INTKAE OF EIE, IT AND NEW COURSE MTS 29.06.1999.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
@@ -612,7 +721,7 @@ const IqacAffiliation = () => {
 
                                             {/* 13 */}
                                             <tr>
-                                                <td className="text-center">13</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Computer Science and Engineering</td>
                                                 <td className="text-center">18</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/13.E&T-013-1999-2000 APPROVAL OF ME CSE 25.08.1999.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/BOS(PG)/92</a></td>
@@ -622,7 +731,7 @@ const IqacAffiliation = () => {
 
                                             {/* 14 */}
                                             <tr>
-                                                <td className="text-center">14</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/14.E&T-014-2000-2001 EOA & INCREASE IN INTAKE OF ECE CSE IT FROM 60 TO 90 14.11.2000.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
@@ -696,7 +805,7 @@ const IqacAffiliation = () => {
 
                                             {/* 15 */}
                                             <tr>
-                                                <td className="text-center">15</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/15.E&T-015-2001-2003 EOA AND INCREASE IN INTKAE OF CSE 90 TO 120 22.06.2001.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
@@ -770,7 +879,7 @@ const IqacAffiliation = () => {
 
                                             {/* 16 */}
                                             <tr>
-                                                <td className="text-center">16</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E.Applied Elcetronics</td>
                                                 <td className="text-center">25<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/16.E&T-016-2002-2003 APPROVAL OF ME AE 08.02.2002.pdf" target="_blank" rel="noreferrer">F.No. XVII-AIBPG/APP-1602/ET/2001</a></td>
@@ -780,7 +889,7 @@ const IqacAffiliation = () => {
 
                                             {/* 17 */}
                                             <tr>
-                                                <td className="text-center">17</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">30 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/17.E&T-017-2002-2005 EOA & INCREASE IN INTAKE OF ECE 90 TO 120, CIVIL 30 TO 60.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
@@ -854,7 +963,7 @@ const IqacAffiliation = () => {
 
                                             {/* 18 */}
                                             <tr>
-                                                <td className="text-center">18</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Computer Science and Engineering</td>
                                                 <td className="text-center">18 to 25</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/18.E&T-018-2002-2003 INCREASE IN INTAKE OF ME CSE & ED 18 TO 2529.08.2002.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
@@ -872,7 +981,7 @@ const IqacAffiliation = () => {
 
                                             {/* 19 */}
                                             <tr>
-                                                <td className="text-center">19</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Construction Engineering and Management</td>
                                                 <td className="text-center">18<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/19.E&T-019-2003-05 APPROVAL OF ME CONST ENGG AND MGMT 27.03.2003.pdf" target="_blank" rel="noreferrer">F.No. 07/05/TN/PG/2002/CIVIL-19</a></td>
@@ -882,7 +991,7 @@ const IqacAffiliation = () => {
 
                                             {/* 20 */}
                                             <tr>
-                                                <td className="text-center">20</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. CAD/CAM</td>
                                                 <td className="text-center">18<br />(New course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/20.E&T-020-2003-2005 APPROVAL OF ME CAD CAM 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/ME/MECH/2003/57</a></td>
@@ -892,7 +1001,7 @@ const IqacAffiliation = () => {
 
                                             {/* 21 */}
                                             <tr>
-                                                <td className="text-center">21</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Chemical Engineering</td>
                                                 <td className="text-center">18<br />(New course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/21.E&T-021-2003-2005 APPROVAL OF ME CHEMICAL Engg 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.TECH/CHEM/2003/75</a></td>
@@ -902,7 +1011,7 @@ const IqacAffiliation = () => {
 
                                             {/* 22 */}
                                             <tr>
-                                                <td className="text-center">22</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. VLSI Design</td>
                                                 <td className="text-center">18<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/22.E&T-022-2003-2005 APPROVAL OF ME VLSI 25.08.2003.pdf" target="_blank" rel="noreferrer">ECE F.No. Nil</a></td>
@@ -912,7 +1021,7 @@ const IqacAffiliation = () => {
 
                                             {/* 23 */}
                                             <tr>
-                                                <td className="text-center">23</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Computer Science and Engineering</td>
                                                 <td className="text-center">25</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/23.E&T-023-2003-2005 EXT OF APPROVAL ME ED CSE CEM 21.08.2003.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
@@ -938,7 +1047,7 @@ const IqacAffiliation = () => {
 
                                             {/* 24 */}
                                             <tr>
-                                                <td className="text-center">24</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Mechatronics Engineering</td>
                                                 <td className="text-center">18<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/24.E&T-024-2004-2006 APPROVAL OF ME ME MECHATRONICS 22.07.2004.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.E/2004/MECH-50/75</a></td>
@@ -948,7 +1057,7 @@ const IqacAffiliation = () => {
 
                                             {/* 25 */}
                                             <tr>
-                                                <td className="text-center">25</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.Tech Chemical Engineering<br />(Change of Nomenclature M.Tech. Chemical Engineering instead of M.E. Chemical Engineering)</td>
                                                 <td className="text-center">---</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/25.E&T-025-2003-2005 CHANGE OF NOMENCLATURE ME TO MTECH Chemical 21.12.2004.pdf" target="_blank" rel="noreferrer">F.No.255-50/PG/TN/2003/186</a></td>
@@ -958,7 +1067,7 @@ const IqacAffiliation = () => {
 
                                             {/* 26 */}
                                             <tr>
-                                                <td className="text-center">26</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.Tech. Chemical Engineering</td>
                                                 <td className="text-center">40</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/26.E&T-026-2005-2006 EXTENSION OF APPROVAL 24.06.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1112,7 +1221,7 @@ const IqacAffiliation = () => {
 
                                             {/* 27 */}
                                             <tr>
-                                                <td className="text-center">27</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.Tech. Chemical Engineering</td>
                                                 <td className="text-center">40 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/27.E&T-027-2005-2006 EOA & IN INTAKE OF CHEM 60, EEE 120 , MECH 120, EIE 60, MTS 60 & NEW COU FT 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1147,7 +1256,7 @@ const IqacAffiliation = () => {
                                         <tbody>
                                             {/* 28 */}
                                             <tr>
-                                                <td className="text-center">28</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval & Conditional Approval Removal</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/28.E&T-028-2006-2007 EXT OF APPROVAL & CONDITIONAL APPROVAL REMOVAL 24.05.2006.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1157,7 +1266,7 @@ const IqacAffiliation = () => {
 
                                             {/* 29 */}
                                             <tr>
-                                                <td className="text-center">29</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/29.E&T-029-2007-2008 EXT OF APPROVAL 22.05.2007.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1167,7 +1276,7 @@ const IqacAffiliation = () => {
 
                                             {/* 30 */}
                                             <tr>
-                                                <td className="text-center">30</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Electronics and Instrumentation Engineering</td>
                                                 <td className="text-center">60 to 120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/30.E&T-030-2007-2008 EOA AND INCREASE IN INTKAE 60 TO 120 02.07.2007.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1177,7 +1286,7 @@ const IqacAffiliation = () => {
 
                                             {/* 31 */}
                                             <tr>
-                                                <td className="text-center">31</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/31.E&T-031-2008-2011 EXTENSION OF APPROVAL 27.05.2008.Pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1187,7 +1296,7 @@ const IqacAffiliation = () => {
 
                                             {/* 32 */}
                                             <tr>
-                                                <td className="text-center">32</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Electronics and Instrumentation Engineering</td>
                                                 <td className="text-center">60 to 120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/32.E&T-032-2008-09-2010 INCREASE IN INTKAE OF EIE & MTS 60 TO 120, IT 90 TO 120 23.05.2008.PDF" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1213,7 +1322,7 @@ const IqacAffiliation = () => {
 
                                             {/* 33 */}
                                             <tr>
-                                                <td className="text-center">33</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>M.E. Control and Instumentation</td>
                                                 <td className="text-center">18</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/33.E&T-033-2010-2011 EOA AND APPROVAL OF ME C&I COMP& COMM ENGG 23.08.2010.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-6060451/2010/EOA</a></td>
@@ -1231,7 +1340,7 @@ const IqacAffiliation = () => {
 
                                             {/* 34 */}
                                             <tr>
-                                                <td className="text-center">34</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Mechanical Engineering</td>
                                                 <td className="text-center">120 to 180</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/34.E&T-034-2011-2012 EOA AND INCREASE IN INTAKE OF MECH,ECE,CSE 120 TO 180 NEW ME COMM SYS &PED 01.09.2011.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-396035542/2011/EOA</a></td>
@@ -1273,7 +1382,7 @@ const IqacAffiliation = () => {
 
                                             {/* 35 */}
                                             <tr>
-                                                <td className="text-center">35</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Mechanical Engineering</td>
                                                 <td className="text-center">180 to 240</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/35.E&T-035-2012-2013 EOA AND INC IN MECH ECE CSE 180 to 240 NEW ME EMB SYS & STR ENGG 10.05.2012.PDF" target="_blank" rel="noreferrer">F.No. Southern/1-689377671/2012/EOA</a></td>
@@ -1315,7 +1424,7 @@ const IqacAffiliation = () => {
 
                                             {/* 36 */}
                                             <tr>
-                                                <td className="text-center">36</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.E. Civil Engineering</td>
                                                 <td className="text-center">120 to 240</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/36.E&T-036-2013-2014 EOA AND INC. IN INTAKE CIVIL 120 to240 chem 60 to120 NEW MTECH FT & IT (CW) 19.03.2013.PDF" target="_blank" rel="noreferrer">F.No. Southern/1-1345155662/2013/EOA</a></td>
@@ -1349,7 +1458,7 @@ const IqacAffiliation = () => {
 
                                             {/* 37 */}
                                             <tr>
-                                                <td className="text-center">37</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/37.E&T-037-2014-2015 EOA 2014.PDF" target="_blank" rel="noreferrer">F.No. Southern/1-2016335132/2014/EOA</a></td>
@@ -1359,7 +1468,7 @@ const IqacAffiliation = () => {
 
                                             {/* 38 */}
                                             <tr>
-                                                <td className="text-center">38</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>B.Tech. Automobile Engineering</td>
                                                 <td className="text-center">60<br />(New Course)</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/38.E&T-38-2015-16 BTECH Autonomobile EOA 07.04.20152015.PDF" target="_blank" rel="noreferrer">F.No. Southern/1-2451457493/2015/EOA</a></td>
@@ -1369,7 +1478,7 @@ const IqacAffiliation = () => {
 
                                             {/* 39 */}
                                             <tr>
-                                                <td className="text-center">39</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/39.E&T-039- 2016-2017 EOA 25.4.2016.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-2811109033/2016/EOA</a></td>
@@ -1379,7 +1488,7 @@ const IqacAffiliation = () => {
 
                                             {/* 40 */}
                                             <tr>
-                                                <td className="text-center">40</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/40.E&T-040- 2017-2018 EOA 20.4.2017.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3324888365/2017/EOA</a></td>
@@ -1389,7 +1498,7 @@ const IqacAffiliation = () => {
 
                                             {/* 41 */}
                                             <tr>
-                                                <td className="text-center">41</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval (Corrigendum for Mechatronics Engineering)</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/41.E&T-041 -2018-2019 EOA Corrigendum 4.7.2018 for mechatronics engineering instead MECHATRONICS.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3511116281/2018/EOA/Corrigendum-1</a></td>
@@ -1399,7 +1508,7 @@ const IqacAffiliation = () => {
 
                                             {/* 42 */}
                                             <tr>
-                                                <td className="text-center">42</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/42.E&T-042 -2019-2020 EOA 04.05.2019.PDF" target="_blank" rel="noreferrer">F.No. Southern/1-4260216668/2019/EOA</a></td>
@@ -1409,7 +1518,7 @@ const IqacAffiliation = () => {
 
                                             {/* 43 */}
                                             <tr>
-                                                <td className="text-center">43</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/43.AICTE_Approval_2020-21.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-7009968414/2020/EOA</a></td>
@@ -1419,7 +1528,7 @@ const IqacAffiliation = () => {
 
                                             {/* 44 */}
                                             <tr>
-                                                <td className="text-center">44</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/44.AICTE_Approval_2021_22.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-9318118029/2021/EOA</a></td>
@@ -1429,7 +1538,7 @@ const IqacAffiliation = () => {
 
                                             {/* 45 */}
                                             <tr>
-                                                <td className="text-center">45</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/45.AICTE_Approval_2022_23.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-10969562411/2022/EOA</a></td>
@@ -1439,7 +1548,7 @@ const IqacAffiliation = () => {
 
                                             {/* 46 */}
                                             <tr>
-                                                <td className="text-center">46</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/46.AICTE_Approval_2023_24.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-36526189574/2023/EOA</a></td>
@@ -1449,7 +1558,7 @@ const IqacAffiliation = () => {
 
                                             {/* 47 */}
                                             <tr>
-                                                <td className="text-center">47</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/47.AICTE_Approval_2024_25.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-43663046033/2024/EOA</a></td>
@@ -1459,7 +1568,7 @@ const IqacAffiliation = () => {
 
                                              {/* 48 */}
                                             <tr>
-                                                <td className="text-center">48</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/48.AICTE_Approval_2025_26.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-44643325568/2025/EOA</a></td>
@@ -1469,7 +1578,7 @@ const IqacAffiliation = () => {
 
                                               {/* 49 */}
                                             <tr>
-                                                <td className="text-center">49</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/49.AICTE_Approval_2024_27.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-43663656124/2024/EOA</a></td>
@@ -1480,7 +1589,7 @@ const IqacAffiliation = () => {
                                             
                                              {/* 50 */}
                                             <tr>
-                                                <td className="text-center">50</td>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
                                                 <td>Extension of Approval</td>
                                                 <td className="text-center">-</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/50.AICTE_Approval_2025_26.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-46268108692/2026/EOA</a></td>
@@ -1508,9 +1617,50 @@ const IqacAffiliation = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            {dbData.filter(doc => doc.category === 'aicte_mba').map((row, idx) => {
+                                                const courses = (row.course_name || '').split('\n');
+                                                const intakes = (row.intake || '').split('\n');
+                                                const rowCount = Math.max(courses.length, intakes.length, 1);
+                                                return (
+                                                    <React.Fragment key={`db-mba-row-${idx}`}>
+                                                        {Array.from({ length: rowCount }).map((_, subIdx) => {
+                                                            const isFirst = subIdx === 0;
+                                                            return (
+                                                                <tr key={`db-mba-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                    {isFirst ? (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td rowSpan={rowCount}>
+                                                                                <a
+                                                                                    href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
+                                                                                    target="_blank"
+                                                                                    rel="noreferrer"
+                                                                                    className="font-bold text-[#009edb]"
+                                                                                >
+                                                                                    {row.approval_number}
+                                                                                </a>
+                                                                            </td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                        </>
+                                                                    )}
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </React.Fragment>
+                                                );
+                                            })}
                                             {/* 1 */}
                                             <tr>
-                                                <td className="text-center">1</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-001-1994-96 20firt 20approval 31.03.1994.pdf" target="_blank" rel="noreferrer">F.No: 453/BII/BOS( M)/94 23880</a></td>
@@ -1519,7 +1669,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 2 */}
                                             <tr>
-                                                <td className="text-center">2</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-002-1996-97-98 20ext of approval 07.06.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP(M)/94</a></td>
@@ -1528,7 +1678,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 3 */}
                                             <tr>
-                                                <td className="text-center">3</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-003-1996-97 20ext of approval increase in intkae 40 to 60 06.11.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-APR(M)/96</a></td>
@@ -1537,7 +1687,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 4 */}
                                             <tr>
-                                                <td className="text-center">4</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-004-1998-99  ext  of approval 20.07.1998.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
@@ -1546,7 +1696,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 5 */}
                                             <tr>
-                                                <td className="text-center">5</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-005-1999-2000 20ext of approval 18.08.1999 20005.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
@@ -1555,7 +1705,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 6 */}
                                             <tr>
-                                                <td className="text-center">6</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-006-2000-2003 EXT OF APPROVAL 16.07.2000.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
@@ -1564,7 +1714,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 7 */}
                                             <tr>
-                                                <td className="text-center">7</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-007-2001-2003 EXTENSION OF APPROVAL 19.06.2001.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
@@ -1573,7 +1723,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 8 */}
                                             <tr>
-                                                <td className="text-center">8</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-008-2003-2006 EXTENSION OF APPROVAL 07.05.2003.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
@@ -1582,7 +1732,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 9 */}
                                             <tr>
-                                                <td className="text-center">9</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-009-2005-2006 EOA APPROVAL ALONGWITH E&T APPROVAL 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No : 730-52-230 (E)/ET/97</a></td>
@@ -1591,7 +1741,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 10 */}
                                             <tr>
-                                                <td className="text-center">10</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-010-2006-2007 EOA & CONDITIONAL APPROVAL REMOVED STATUS25.05.2006.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
@@ -1600,7 +1750,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 11 */}
                                             <tr>
-                                                <td className="text-center">11</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-011-2007-2008 EXTENSION OF APPROVAL 10.05.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
@@ -1609,7 +1759,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 12 */}
                                             <tr>
-                                                <td className="text-center">12</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60 to 120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-012-2007-2008 INCREASE IN INTAKE  60 TO 120 24.08.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
@@ -1618,7 +1768,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 13 */}
                                             <tr>
-                                                <td className="text-center">13</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-013-2008-2009 extension of approval 17.06.2008.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
@@ -1627,7 +1777,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 14 */}
                                             <tr>
-                                                <td className="text-center">14</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-014-2009-2012 EXTENSION OF APPROVAL 02.06.2009.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
@@ -1636,7 +1786,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 15 */}
                                             <tr>
-                                                <td className="text-center">15</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-015-2010-2011 EXTENSION OF APPROVAL 23.08.2010.pdf" target="_blank" rel="noreferrer">Southern Region/1-10174461/2010/EOA</a></td>
@@ -1645,7 +1795,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 16 */}
                                             <tr>
-                                                <td className="text-center">16</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-016-2011-2012 EXTENSION OF APPROVAL 01.09.2011.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-428254321/2011/EOA</a></td>
@@ -1654,7 +1804,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 17 */}
                                             <tr>
-                                                <td className="text-center">17</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-017-2012-2013 Extension of approval 10.05.2012.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-709001562/2012/EOA</a></td>
@@ -1663,7 +1813,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 18 */}
                                             <tr>
-                                                <td className="text-center">18</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-018-2013-2014 Extension of approval 19.03.2013.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-1406862122/2013/EOA</a></td>
@@ -1672,7 +1822,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 19 */}
                                             <tr>
-                                                <td className="text-center">19</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2014-2015 Extension of approval 4.6.2014.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2017025665/2014/EOA</a></td>
@@ -1681,7 +1831,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 20 */}
                                             <tr>
-                                                <td className="text-center">20</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2015-2016 Extension of approval 07.06.2015.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2454242505/ 2015/EOA</a></td>
@@ -1690,7 +1840,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 21 */}
                                             <tr>
-                                                <td className="text-center">21</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-020-2016-2017 Extension of Approval 25.04.2016.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2810903855/2016/EOA</a></td>
@@ -1699,7 +1849,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 22 */}
                                             <tr>
-                                                <td className="text-center">22</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-021-2017-2018 Extension of Approval 20.04.2017.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-3324836349/2017/EOA</a></td>
@@ -1708,7 +1858,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 23 */}
                                             <tr>
-                                                <td className="text-center">23</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-022-2018-2019 Extension of Approval 21.04.2018.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3517173811/2018/EOA</a></td>
@@ -1717,7 +1867,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 24 */}
                                             <tr>
-                                                <td className="text-center">24</td>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-023-2019-2020 Extension of Approval 04.05.2019.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-4262183587/2019/EOA</a></td>
@@ -1745,9 +1895,50 @@ const IqacAffiliation = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            {dbData.filter(doc => doc.category === 'aicte_mca').map((row, idx) => {
+                                                const courses = (row.course_name || '').split('\n');
+                                                const intakes = (row.intake || '').split('\n');
+                                                const rowCount = Math.max(courses.length, intakes.length, 1);
+                                                return (
+                                                    <React.Fragment key={`db-mca-row-${idx}`}>
+                                                        {Array.from({ length: rowCount }).map((_, subIdx) => {
+                                                            const isFirst = subIdx === 0;
+                                                            return (
+                                                                <tr key={`db-mca-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                    {isFirst ? (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++mcaCounter).padStart(2, "0")}.</td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td rowSpan={rowCount}>
+                                                                                <a
+                                                                                    href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
+                                                                                    target="_blank"
+                                                                                    rel="noreferrer"
+                                                                                    className="font-bold text-[#009edb]"
+                                                                                >
+                                                                                    {row.approval_number}
+                                                                                </a>
+                                                                            </td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
+                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                        </>
+                                                                    )}
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </React.Fragment>
+                                                );
+                                            })}
                                             {/* 01 */}
                                             <tr>
-                                                <td className="text-center">01.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-001-1995-96 20first 20approval 16.08.1995.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
@@ -1756,7 +1947,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 02 */}
                                             <tr>
-                                                <td className="text-center">02.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-002-1996-97 20ext of approval 01.07.1996.pdf" target="_blank" rel="noreferrer">F.No. TN-27/MCP/APR(CS)/95</a></td>
@@ -1765,7 +1956,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 03 */}
                                             <tr>
-                                                <td className="text-center">03.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-003-1997-98 20ext of approval 1997-98 18.06.1997.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
@@ -1774,7 +1965,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 04 */}
                                             <tr>
-                                                <td className="text-center">04.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-004-1998-99 20ext of approval 21.07.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
@@ -1783,7 +1974,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 05 */}
                                             <tr>
-                                                <td className="text-center">05.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30 to 60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-005-1998-99 20ext of approval   & increase in intake 30 to 60 09.09.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
@@ -1792,7 +1983,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 06 */}
                                             <tr>
-                                                <td className="text-center">06.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-006-1999-2001 EXT OF APPROVAL 16.07.1999.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
@@ -1801,7 +1992,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 07 */}
                                             <tr>
-                                                <td className="text-center">07.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-007-2001-2002 EXT OF APPROVAL 21.06.2001.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
@@ -1810,7 +2001,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 08 */}
                                             <tr>
-                                                <td className="text-center">08.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-008-2002-2005 EXT OF APPROVAL 19.06.2002.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
@@ -1819,7 +2010,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 09 */}
                                             <tr>
-                                                <td className="text-center">09.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-009-2005-2006 EOA APPROVAL ALONGWITH E&T APPROVAL 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
@@ -1828,7 +2019,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 10 */}
                                             <tr>
-                                                <td className="text-center">10.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-010-2006-2007 EXT OF APPROVAL 25.05.2006.pdf" target="_blank" rel="noreferrer">F.No.411/TN-27/BOS(CS)/95</a></td>
@@ -1837,7 +2028,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 11 */}
                                             <tr>
-                                                <td className="text-center">11.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-011-2007-2008 EXT OF APPROVAL 10.05.2007.pdf" target="_blank" rel="noreferrer">F.No.411/TN-27/BOS(CS)/95</a></td>
@@ -1846,7 +2037,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 12 */}
                                             <tr>
-                                                <td className="text-center">12.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">60 to 120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-012-2007-2008 INCREASE IN INTAKE 60 TO 120 24.08.2007.pdf" target="_blank" rel="noreferrer">F.No.411/TN-27/BOS(CS)/95</a></td>
@@ -1855,7 +2046,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 13 */}
                                             <tr>
-                                                <td className="text-center">13.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-013-2008-2011 EXT OF APPROVAL 08.05.2008.pdf" target="_blank" rel="noreferrer">F.No.411/TN-27/BOS(CS)/95</a></td>
@@ -1864,7 +2055,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 14 */}
                                             <tr>
-                                                <td className="text-center">14.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-014-2010-2011EXTENSION OF APPROVAL 23.08.2010.pdf" target="_blank" rel="noreferrer">No.Southern Region/1-7351981/2010/EOA</a></td>
@@ -1873,7 +2064,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 15 */}
                                             <tr>
-                                                <td className="text-center">15.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-015-2011-2012 EXTENSION OF APPROVAL 01.09.2011.pdf" target="_blank" rel="noreferrer">F.No.Southern/1-404525611/ 2011/EOA</a></td>
@@ -1882,7 +2073,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 16 */}
                                             <tr>
-                                                <td className="text-center">16.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-016-2012-2013 Extension of approval 10.05.2012.pdf" target="_blank" rel="noreferrer">F.No.Southern/ 1-708969902/ 2012/EOA</a></td>
@@ -1891,7 +2082,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 17 */}
                                             <tr>
-                                                <td className="text-center">17.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-017-2013-2014 Extension of approval 19.03.2013.pdf" target="_blank" rel="noreferrer">F.No.Southern/1-1364281481/ 2013/EOA</a></td>
@@ -1900,7 +2091,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 18 */}
                                             <tr>
-                                                <td className="text-center">18.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-018-2014-2015 Extension of approval 04.06.2014.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-2017309969/2014/EOA</a></td>
@@ -1909,7 +2100,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 19 */}
                                             <tr>
-                                                <td className="text-center">19.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-019-2015-2016 Extension of approval 07.06.2015.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-2454396050/ 2015/EOA</a></td>
@@ -1918,7 +2109,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 20 */}
                                             <tr>
-                                                <td className="text-center">20.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-020-2016-2017 Extension of Approval 25.04.2016.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-2811121697/2016/EOA</a></td>
@@ -1927,7 +2118,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 21 */}
                                             <tr>
-                                                <td className="text-center">21.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-021-2017-2018 Extension of Approval 20.04.2017.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3324892934/2017/EOA</a></td>
@@ -1936,7 +2127,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 22 */}
                                             <tr>
-                                                <td className="text-center">22.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-022-2018-2019 Extension of Approval 21.04.2018.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3517174181/2018/EOA</a></td>
@@ -1945,7 +2136,7 @@ const IqacAffiliation = () => {
                                             </tr>
                                             {/* 23 */}
                                             <tr>
-                                                <td className="text-center">23.</td>
+                                                <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">120</td>
                                                 <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-023-2019-2020 Extension of Approval 04.05.2019.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-4262184852/2019/EOA</a></td>

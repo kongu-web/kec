@@ -11,9 +11,32 @@ const ClubDetail = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const foundClub = clubsData.find(c => c.id === id);
-        setClub(foundClub);
-        setLoading(false);
+        const fetchClub = async () => {
+            const foundClub = clubsData.find(c => c.id === id);
+            if (foundClub) {
+                setClub(foundClub);
+                setLoading(false);
+            } else {
+                try {
+                    const resp = await fetch('http://localhost:8000/kec/student-centric/clubs');
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const dynamicClub = data.find(c => c.id === id);
+                        if (dynamicClub) {
+                            setClub({
+                                ...dynamicClub,
+                                about: `Activities and events for ${dynamicClub.name}`
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error("Failed to fetch dynamic club", err);
+                } finally {
+                    setLoading(false);
+                }
+            }
+        };
+        fetchClub();
         window.scrollTo(0, 0);
     }, [id]);
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -9,6 +9,35 @@ import '../IQAC.css';
 import './IqacISO.css';
 
 const IqacISO = () => {
+    const [dbData, setDbData] = useState([]);
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || '';
+        fetch(`${api_url}/kec/iso`)
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch ISO documents");
+                return res.json();
+            })
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setDbData(data);
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching ISO documents", err);
+            });
+    }, []);
+
+    const files = React.useMemo(() => {
+        const dynamicFiles = dbData.map(doc => ({
+            name: doc.title,
+            path: doc.file_path.startsWith('/uploads/')
+                ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+                : doc.file_path
+        }));
+        return [...dynamicFiles, ...iqacData.iso];
+    }, [dbData]);
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
@@ -16,15 +45,6 @@ const IqacISO = () => {
                 <IqacNavbar />
                 <div className="iqac-content fade-in-up">
                     <h1 className="iqac-section-title">International Organization for Standardization (ISO)</h1>
-
-                    {/* <div className="iqac-card">
-                        <h2 className="iqac-card-title">About ISO</h2>
-                        <div className="iqac-card-body">
-                            <p className="alignment-justify iqac-text">
-                                ISO certifications represent a commitment to excellence and adherence to internationally recognized standards of quality, safety, and efficiency. The International Organization for Standardization (ISO) is an independent, non-governmental international organization that develops and publishes a wide range of standards across various industries and sectors. ISO certifications are valuable for organizations seeking to enhance their operational efficiency, improve customer satisfaction, and gain a competitive edge in the Nation and beyond.
-                            </p>
-                        </div>
-                    </div> */}
 
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">ISO @ KEC</h2>
@@ -39,7 +59,7 @@ const IqacISO = () => {
                         <h2 className="iqac-card-title">Certificates & Downloads</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {iqacData.iso.map((file, index) => (
+                                {files.map((file, index) => (
                                     <a
                                         key={index}
                                         href={file.path}

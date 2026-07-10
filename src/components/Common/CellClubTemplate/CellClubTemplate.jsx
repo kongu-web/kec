@@ -13,6 +13,7 @@ import 'aos/dist/aos.css';
  * A generic template for clubs and cells that don't need a specialized layout.
  */
 const CellClubTemplate = ({
+    id,
     name = "Cell / Club Name",
     coordinators = [],
     about = "Aim and objectives will be described here.",
@@ -24,14 +25,90 @@ const CellClubTemplate = ({
     otherDetails = "",
     heroImage = null
 }) => {
-    const [activeYear, setActiveYear] = useState(eventDetails[0]?.year || "2025-26");
+    const [dynamicEvents, setDynamicEvents] = useState([]);
+    const [activeYear, setActiveYear] = useState('');
+
+    useEffect(() => {
+        if (!id) return;
+        const fetchDynamicEvents = async () => {
+            try {
+                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const resp = await fetch(`${API}/kec/student-centric?club_id=${id}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    setDynamicEvents(data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch dynamic events:", err);
+            }
+        };
+        fetchDynamicEvents();
+    }, [id]);
 
     useEffect(() => {
         AOS.init({ duration: 1000, once: true });
         window.scrollTo(0, 0);
     }, []);
 
-    const availableYears = eventDetails.map(item => item.year);
+    const getMergedEventDetails = () => {
+        const merged = JSON.parse(JSON.stringify(eventDetails || []));
+        
+        dynamicEvents.forEach(dev => {
+            const yearStr = dev.year;
+            let yearBucket = merged.find(y => y.year === yearStr);
+            if (!yearBucket) {
+                yearBucket = { year: yearStr, events: [] };
+                merged.push(yearBucket);
+            }
+            // Check if this event is already present statically to avoid duplicates
+            const isDuplicate = yearBucket.events.some(
+                e => e.name === dev.name && e.date === dev.date
+            );
+            if (!isDuplicate) {
+                yearBucket.events.push({
+                    name: dev.name,
+                    date: dev.date,
+                    details: dev.details,
+                    isDynamic: true
+                });
+            }
+        });
+
+        merged.forEach(yearBucket => {
+            const indexedEvents = yearBucket.events.map((e, idx) => ({ ...e, originalIndex: idx }));
+            indexedEvents.sort((a, b) => {
+                const aDyn = !!a.isDynamic;
+                const bDyn = !!b.isDynamic;
+                if (aDyn !== bDyn) {
+                    return aDyn ? 1 : -1; // Static first, dynamic last
+                }
+                return a.originalIndex - b.originalIndex; // Maintain order
+            });
+            yearBucket.events = indexedEvents.map(({ originalIndex, ...e }) => e);
+        });
+
+        merged.sort((a, b) => b.year.localeCompare(a.year));
+        return merged;
+    };
+
+
+    const mergedEventDetails = getMergedEventDetails();
+    const availableYears = mergedEventDetails.map(item => item.year);
+
+    useEffect(() => {
+        if (availableYears.length > 0 && !activeYear) {
+            setActiveYear(availableYears[0]);
+        }
+    }, [availableYears, activeYear]);
+
+    const getMergedSummary = () => {
+        const summary = { ...activitiesSummary };
+        mergedEventDetails.forEach(y => {
+            summary[y.year] = y.events.length;
+        });
+        return summary;
+    };
+    const mergedSummary = getMergedSummary();
 
     return (
         <div className="cell-club-container">
@@ -61,7 +138,7 @@ const CellClubTemplate = ({
             {/* Aim & Objectives */}
             {((about && about !== "Aim and objectives will be described here.") || (objectives && objectives.length > 0)) && (
                 <section className="cc-section" id="about">
-                    <div className="cc-about-card" data-aos="fade-up">
+                     <div className="cc-about-card" data-aos="fade-up">
                         <div className="cc-about-content">
                             <h2><FaBullseye /> Aim & Objectives</h2>
                             <p className="cc-intro-text">{about}</p>
@@ -118,14 +195,14 @@ const CellClubTemplate = ({
             )}
 
             {/* Activity Summary */}
-            {activitiesSummary && Object.values(activitiesSummary).some(count => count > 0) && (
+            {mergedSummary && Object.values(mergedSummary).some(count => count > 0) && (
                 <section className="activity-summary-section">
                     <div className="cc-section-header" data-aos="fade-up" style={{ color: 'white', textAlign: 'center' }}>
                         <h2 style={{ color: 'white' }}>Activity Summary</h2>
                         <p style={{ color: 'rgba(255,255,255,0.7)', marginLeft: 'auto', marginRight: 'auto' }}>Programs conducted over the last three academic years</p>
                     </div>
                     <div className="summary-stat-grid">
-                        {Object.entries(activitiesSummary).map(([year, count], index) => (
+                        {Object.entries(mergedSummary).map(([year, count], index) => (
                             <div className="stat-card" key={year} data-aos="fade-up" data-aos-delay={index * 100}>
                                 <div className="club-stat-value">{count}</div>
                                 <div className="stat-label">
@@ -139,7 +216,7 @@ const CellClubTemplate = ({
             )}
 
             {/* Event Details */}
-            {eventDetails && eventDetails.length > 0 && (
+            {mergedEventDetails && mergedEventDetails.length > 0 && (
                 <section className="cc-section cc-events-section" id="events">
                     <div className="cc-section-header" data-aos="fade-up">
                         <h2>Event Details</h2>
@@ -159,7 +236,7 @@ const CellClubTemplate = ({
                     </div>
 
                     <div className="event-list-container" data-aos="fade-up">
-                        {eventDetails.find(ed => ed.year === activeYear)?.events.map((event, idx) => (
+                        {mergedEventDetails.find(ed => ed.year === activeYear)?.events.map((event, idx) => (
                             <div className="event-item-card" key={idx}>
                                 <div className="event-sno">{event.sno || idx + 1}</div>
                                 <div className="event-main-info">

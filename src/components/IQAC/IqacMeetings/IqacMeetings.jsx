@@ -1,21 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacMeetings.css';
 
+const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
 const IqacMeetings = () => {
+    const [meetings, setMeetings] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetch(`${API}/kec/iqac/mom`)
+            .then(r => r.json())
+            .then(data => {
+                setMeetings(Array.isArray(data) ? data : []);
+            })
+            .catch(() => setMeetings([]))
+            .finally(() => setLoading(false));
+    }, []);
+
+    const getFileUrl = (filePath) => {
+        if (!filePath) return '#';
+        if (filePath.startsWith('/uploads/')) return `${API}${filePath}`;
+        return filePath;
+    };
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
             <div className="iqac-container container-fluid p-0">
                 <IqacNavbar />
                 <div className="iqac-content">
-                    <h1 className="iqac-section-title">Meetings & Minutes</h1>
+                    <h1 className="iqac-section-title">Meetings &amp; Minutes</h1>
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">About Meetings</h2>
                         <div className="iqac-card-body">
@@ -31,23 +49,29 @@ const IqacMeetings = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Minutes of Meetings</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {iqacData.meetings.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={file.path}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{file.name}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
-                            </div>
+                            {loading ? (
+                                <div style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>Loading...</div>
+                            ) : meetings.length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>No documents available.</div>
+                            ) : (
+                                <div className="file-grid">
+                                    {meetings.map((file) => (
+                                        <a
+                                            key={file.id}
+                                            href={getFileUrl(file.file_path)}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{file.title}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -56,4 +80,5 @@ const IqacMeetings = () => {
         </div>
     );
 };
+
 export default IqacMeetings;

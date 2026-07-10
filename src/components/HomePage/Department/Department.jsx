@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Department.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -54,25 +54,58 @@ const shCourses = [
 
 const Department = () => {
   const [selectedCategory, setSelectedCategory] = useState('UG');
+  const [dbDepartments, setDbDepartments] = useState([]);
   const containerRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch('http://localhost:8000/kec/departments')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          setDbDepartments(data);
+        }
+      })
+      .catch(err => console.error("Error fetching departments:", err));
+  }, []);
+
+  const getCategory = (name) => {
+    if (!name) return 'CT';
+    const lowerName = name.toLowerCase();
+    if (lowerName.includes('m.e') || lowerName.startsWith('me') || lowerName.includes('mtech') || lowerName.includes('m.tech') || lowerName.includes('mba') || lowerName.includes('mca') || lowerName.includes('master')) return 'PG';
+    if (lowerName.includes('science and humanities')) return 'S&H';
+    if (lowerName.includes('b.e') || lowerName.startsWith('be') || lowerName.includes('btech') || lowerName.includes('b.tech') || lowerName.includes('b.arch') || lowerName.includes('maths') || lowerName.includes('mathematics') || lowerName.includes('english') || lowerName.includes('physics') || lowerName.includes('chemistry')) return 'UG';
+    return 'CT';
+  };
+
+  const mapDbToCard = (dept) => {
+    const allHardcoded = [...ugCourses, ...pgCourses, ...ctCourses, ...shCourses];
+    const cleanName = dept.name.replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, '').trim();
+    const matched = allHardcoded.find(c => c.name.toLowerCase().includes(cleanName.toLowerCase()) || cleanName.toLowerCase().includes(c.name.toLowerCase()));
+    
+    if (matched) {
+      return { name: dept.name, abbrev: matched.abbrev, icon: matched.icon };
+    }
+    return { name: dept.name, abbrev: dept.name.toLowerCase().replace(/[^a-z0-9]/g, ''), icon: <FontAwesomeIcon icon={faBookOpen} /> };
+  };
 
   const handleCourseClick = (abbrev) => {
     navigate(`/${abbrev.toLowerCase()}`);
   };
 
   const getCourses = () => {
+    if (dbDepartments.length > 0) {
+       return dbDepartments
+         .filter(d => getCategory(d.name) === selectedCategory)
+         .map(mapDbToCard);
+    }
+    
     switch (selectedCategory) {
-      case 'UG':
-        return ugCourses;
-      case 'PG':
-        return pgCourses;
-      case 'CT':
-        return ctCourses;
-      case 'S&H':
-        return shCourses;
-      default:
-        return [];
+      case 'UG': return ugCourses;
+      case 'PG': return pgCourses;
+      case 'CT': return ctCourses;
+      case 'S&H': return shCourses;
+      default: return [];
     }
   };
 
@@ -88,7 +121,7 @@ const Department = () => {
 
       <div className="dep-courses-container">
         <div className="dep-courses-row">
-          {getCourses().slice(0, 15).map((course, index) => (
+          {getCourses().map((course, index) => (
             <div
               key={index}
               className="dep-course-box"
