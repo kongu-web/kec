@@ -320,7 +320,7 @@ const Mca = () => {
                       src={autoData.labs[selectedLab].image}
                       alt={autoData.labs[selectedLab].topic}
                     />
-                    <p>{autoData.labs[selectedLab].detail}</p>
+                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                   </div>
                 )}
               </div>

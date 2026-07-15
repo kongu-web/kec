@@ -301,7 +301,7 @@ const Chemistry = () => {
                         }
                       })
                     ) : (
-                      <p>{autoData.labs[selectedLab].detail}</p>
+                      <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                     )}
                   </div>
                 )}

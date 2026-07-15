@@ -414,7 +414,7 @@ const Ctug = () => {
                         return <p key={index}>{item}</p>;
                       })
                     ) : (
-                      <p>{autoData.labs[selectedLab].detail}</p>
+                      <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                     )}
                   </div>
                 )}

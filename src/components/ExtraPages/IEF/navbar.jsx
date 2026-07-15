@@ -1,10 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './IEF.css'; // Import the CSS file
 
 const Navbar = () => {
   const [activeDropdowns, setActiveDropdowns] = useState({});
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
+  const [dbPolicies, setDbPolicies] = useState([]);
+  const [dbMembers, setDbMembers] = useState([]);
+  const [dbYearPlans, setDbYearPlans] = useState([]);
+  const [dbIicActivities, setDbIicActivities] = useState([]);
+  const [dbEmdcActivities, setDbEmdcActivities] = useState([]);
+  const [dbRatings, setDbRatings] = useState([]);
+  const [dbSparkFunds, setDbSparkFunds] = useState([]);
+  const [dbAnnualReports, setDbAnnualReports] = useState([]);
+  const [dbKapilaIprs, setDbKapilaIprs] = useState([]);
+  const [dbInventionDisclosures, setDbInventionDisclosures] = useState([]);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/kec/ief/policies')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbPolicies(data))
+      .catch(err => console.error("Error loading IEF policies:", err));
+
+    fetch('http://localhost:8000/kec/ief/members')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbMembers(data))
+      .catch(err => console.error("Error loading IEF members:", err));
+
+    fetch('http://localhost:8000/kec/ief/year_plans')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbYearPlans(data))
+      .catch(err => console.error("Error loading IEF year plans:", err));
+
+    fetch('http://localhost:8000/kec/ief/iic_activities')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbIicActivities(data))
+      .catch(err => console.error("Error loading IIC activities:", err));
+
+    fetch('http://localhost:8000/kec/ief/emdc_activities')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbEmdcActivities(data))
+      .catch(err => console.error("Error loading EMDC activities:", err));
+
+    fetch('http://localhost:8000/kec/ief/ratings')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbRatings(data))
+      .catch(err => console.error("Error loading IEF ratings:", err));
+
+    fetch('http://localhost:8000/kec/ief/spark_funds')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbSparkFunds(data))
+      .catch(err => console.error("Error loading Spark Fund documents:", err));
+
+    fetch('http://localhost:8000/kec/ief/annual_reports')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbAnnualReports(data))
+      .catch(err => console.error("Error loading Annual Reports:", err));
+
+    fetch('http://localhost:8000/kec/ief/kapila_iprs')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbKapilaIprs(data))
+      .catch(err => console.error("Error loading KAPILA/IPR documents:", err));
+
+    fetch('http://localhost:8000/kec/ief/invention_disclosures')
+      .then(res => {
+        if (!res.ok) throw new Error("Fetch failed");
+        return res.json();
+      })
+      .then(data => setDbInventionDisclosures(data))
+      .catch(err => console.error("Error loading Invention Disclosure documents:", err));
+  }, []);
 
   const isMobile = () => window.innerWidth <= 768;
 
@@ -51,21 +143,51 @@ const Navbar = () => {
 
         <ul className={`navItems${isMobileOpen ? ' mobile-open' : ''}`}>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('policies')}
-            onMouseLeave={() => handleMouseLeave('policies')}
-            onClick={() => handleDropdownClick('policies')}>
-            Policies ▾
-            {activeDropdowns.policies && (
+          <li className={dbPolicies.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbPolicies.length > 0 && handleMouseEnter('policies')}
+            onMouseLeave={() => dbPolicies.length > 0 && handleMouseLeave('policies')}
+            onClick={() => dbPolicies.length > 0 && handleDropdownClick('policies')}>
+            Policies {dbPolicies.length > 0 && "▾"}
+            {dbPolicies.length > 0 && activeDropdowns.policies && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/KISP.pdf" className="link">KEC Innovation and Startup Policy - KISP 2020</a></li>
-                <li><a href="/ief/docs/STARTUP-TN-Policy.pdf" className="link">Tamil Nadu Startup & Innovation Policy 2023</a></li>
-                <li><a href="/ief/docs/nisp2020.pdf" className="link">National Innovation and Startup Policy - NISP 2019</a></li>
+                {dbPolicies.map(policy => (
+                  <li key={policy.id}>
+                    <a 
+                      href={`http://localhost:8000${policy.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {policy.policy_name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </li>
 
-          <li><a href="/ief/docs/memberslist2024-2025.pdf" className="link">Members</a></li>
+          <li className={dbMembers.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbMembers.length > 0 && handleMouseEnter('members')}
+            onMouseLeave={() => dbMembers.length > 0 && handleMouseLeave('members')}
+            onClick={() => dbMembers.length > 0 && handleDropdownClick('members')}>
+            Members {dbMembers.length > 0 && "▾"}
+            {dbMembers.length > 0 && activeDropdowns.members && (
+              <ul className="dropdownMenu">
+                {dbMembers.map(member => (
+                  <li key={member.id}>
+                    <a 
+                      href={`http://localhost:8000${member.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {member.member_list_name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
 
           <li className="dropdown"
             onMouseEnter={() => handleMouseEnter('yearPlan')}
@@ -74,158 +196,272 @@ const Navbar = () => {
             Year Plan ▾
             {activeDropdowns.yearPlan && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/calendar_activities2024-2025.pdf" className="link">Calendar Activities</a></li>
-                <li><a href="/ief/docs/celebration_activities.pdf" className="link">Celebration Activities</a></li>
-                <li><a href="/ief/docs/year_plan2024-2025.pdf" className="link">KEC Year Plan 2024-2025</a></li>
-                <li className="nestedDropdown"
-                  onMouseEnter={() => handleMouseEnter('previousYearPlan')}
-                  onMouseLeave={() => handleMouseLeave('previousYearPlan')}>
-                  Previous Year Plan
-                  {activeDropdowns.previousYearPlan && (
-                    <ul className="nestedDropdownMenu">
-                      <li><a href="/ief/docs/PreviousYear/Action PLan_2023-24.pdf" className="link">2023-2024</a></li>
-                      <li><a href="/ief/docs/PreviousYear/Action PLan_2022-23.pdf" className="link">2022-2023</a></li>
-                      <li><a href="/ief/docs/PreviousYear/Action PLan_2021-22.pdf" className="link">2021-2022</a></li>
-                      <li><a href="/ief/docs/PreviousYear/Action PLan_2020-21.pdf" className="link">2020-2021</a></li>
-                    </ul>
-                  )}
-                </li>
+                {dbYearPlans.filter(p => p.plan_type === 'current').map(plan => (
+                  <li key={plan.id}>
+                    <a 
+                      href={`http://localhost:8000${plan.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {plan.year_plan_name}
+                    </a>
+                  </li>
+                ))}
+                
+                {dbYearPlans.filter(p => p.plan_type === 'previous').length > 0 && (
+                  <li className="nestedDropdown link"
+                    onMouseEnter={() => handleMouseEnter('previousYearPlan')}
+                    onMouseLeave={() => handleMouseLeave('previousYearPlan')}
+                    style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+                  >
+                    Previous Year Plan ▸
+                    {activeDropdowns.previousYearPlan && (
+                      <ul className="nestedDropdownMenu">
+                        {dbYearPlans.filter(p => p.plan_type === 'previous').map(plan => (
+                          <li key={plan.id}>
+                            <a 
+                              href={`http://localhost:8000${plan.pdf_path}`} 
+                              className="link" 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                            >
+                              {plan.year_plan_name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('iicActivities')}
-            onMouseLeave={() => handleMouseLeave('iicActivities')}
-            onClick={() => handleDropdownClick('iicActivities')}>
-            IIC - Activities ▾
-            {activeDropdowns.iicActivities && (
+          <li className={dbIicActivities.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbIicActivities.length > 0 && handleMouseEnter('iicActivities')}
+            onMouseLeave={() => dbIicActivities.length > 0 && handleMouseLeave('iicActivities')}
+            onClick={() => dbIicActivities.length > 0 && handleDropdownClick('iicActivities')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            IIC - Activities {dbIicActivities.length > 0 && '▾'}
+            {dbIicActivities.length > 0 && activeDropdowns.iicActivities && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/iicactivities_2023_24.pdf" className="link">2023-2024</a></li>
-                <li><a href="/ief/docs/iic_2022_23.pdf" className="link">2022-2023</a></li>
-                <li><a href="/ief/docs/iic_2021_22.pdf" className="link">2021-2022</a></li>
-                <li><a href="/ief/docs/iic_2020_21.pdf" className="link">2020-2021</a></li>
-                <li><a href="/ief/docs/iic_2019_20.pdf" className="link">2019-2020</a></li>
-                <li><a href="/ief/docs/iic_2018_19.pdf" className="link">2018-2019</a></li>
-                <li className="nestedDropdown"
-                  onMouseEnter={() => handleMouseEnter('overallReport')}
-                  onMouseLeave={() => handleMouseLeave('overallReport')}>
-                  Overall Report Year
-                  {activeDropdowns.overallReport && (
-                    <ul className="nestedDropdownMenu">
-                      <li><a href="/ief/docs/OverallReprt_Sep2023-Aug2024.pdf" className="link">2023-2024</a></li>
-                      <li><a href="/ief/docs/OverallReprt_Sep2022-Aug2023.pdf" className="link">2022-2023</a></li>
-                      <li><a href="/ief/docs/OverallReprt_Sep2021-Aug2022.pdf" className="link">2021-2022</a></li>
-                    </ul>
-                  )}
-                </li>
+                {dbIicActivities.filter(p => p.activity_type === 'activity').map(act => (
+                  <li key={act.id}>
+                    <a 
+                      href={`http://localhost:8000${act.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {act.activity_name}
+                    </a>
+                  </li>
+                ))}
+                
+                {dbIicActivities.filter(p => p.activity_type === 'overall').length > 0 && (
+                  <li className="nestedDropdown link"
+                    onMouseEnter={() => handleMouseEnter('overallReport')}
+                    onMouseLeave={() => handleMouseLeave('overallReport')}
+                    style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+                  >
+                    Overall Report Year ▸
+                    {activeDropdowns.overallReport && (
+                      <ul className="nestedDropdownMenu">
+                        {dbIicActivities.filter(p => p.activity_type === 'overall').map(act => (
+                          <li key={act.id}>
+                            <a 
+                              href={`http://localhost:8000${act.pdf_path}`} 
+                              className="link" 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                            >
+                              {act.activity_name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('emdcActivities')}
-            onMouseLeave={() => handleMouseLeave('emdcActivities')}
-            onClick={() => handleDropdownClick('emdcActivities')}>
-            EMDC Activities ▾
-            {activeDropdowns.emdcActivities && (
+          <li className={dbEmdcActivities.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbEmdcActivities.length > 0 && handleMouseEnter('emdcActivities')}
+            onMouseLeave={() => dbEmdcActivities.length > 0 && handleMouseLeave('emdcActivities')}
+            onClick={() => dbEmdcActivities.length > 0 && handleDropdownClick('emdcActivities')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            EMDC Activities {dbEmdcActivities.length > 0 && '▾'}
+            {dbEmdcActivities.length > 0 && activeDropdowns.emdcActivities && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/EMDC_2023_24.pdf" className="link">2023-2024</a></li>
-                <li><a href="/ief/docs/EMDC_2022_23.pdf" className="link">2022-2023</a></li>
-                <li><a href="/ief/docs/EMDC_2021_22.pdf" className="link">2021-2022</a></li>
-                <li><a href="/ief/docs/EMDC_2020_21.pdf" className="link">2020-2021</a></li>
-                <li><a href="/ief/docs/EMDC_2019_20.pdf" className="link">2019-2020</a></li>
+                {dbEmdcActivities.map(act => (
+                  <li key={act.id}>
+                    <a 
+                      href={`http://localhost:8000${act.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {act.activity_name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('ratings')}
-            onMouseLeave={() => handleMouseLeave('ratings')}
-            onClick={() => handleDropdownClick('ratings')}>
-            Ratings ▾
-            {activeDropdowns.ratings && (
+          <li className={dbRatings.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbRatings.length > 0 && handleMouseEnter('ratings')}
+            onMouseLeave={() => dbRatings.length > 0 && handleMouseLeave('ratings')}
+            onClick={() => dbRatings.length > 0 && handleDropdownClick('ratings')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            Ratings {dbRatings.length > 0 && '▾'}
+            {dbRatings.length > 0 && activeDropdowns.ratings && (
               <ul className="dropdownMenu">
-                <li className="nestedDropdown"
-                  onMouseEnter={() => handleMouseEnter('nirfAriia')}
-                  onMouseLeave={() => handleMouseLeave('nirfAriia')}>
-                  NIRF/ARIIA
-                  {activeDropdowns.nirfAriia && (
-                    <ul className="nestedDropdownMenu">
-                      <li><a href="/ief/docs/ARIIA_2023.pdf" className="link">NIRF 2023</a></li>
-                      <li><a href="/ief/docs/ARIIA_2021.pdf" className="link">ARIIA 2021</a></li>
-                      <li><a href="/ief/docs/ARIIA_2020.pdf" className="link">ARIIA 2020</a></li>
-                      <li><a href="/ief/docs/ARIIA_2019.pdf" className="link">ARIIA 2019</a></li>
-                    </ul>
-                  )}
-                </li>
-                <li className="nestedDropdown"
-                  onMouseEnter={() => handleMouseEnter('iicRatings')}
-                  onMouseLeave={() => handleMouseLeave('iicRatings')}>
-                  IIC Ratings
-                  {activeDropdowns.iicRatings && (
-                    <ul className="nestedDropdownMenu">
-                      <li><a href="/ief/docs/IICRating2023-2024.pdf" className="link">2023-2024</a></li>
-                      <li><a href="/ief/docs/IIC_ 2022-23.pdf" className="link">2022-2023</a></li>
-                      <li><a href="/ief/docs/IIC_2021-22.pdf" className="link">2021-2022</a></li>
-                      <li><a href="/ief/docs/RatingCertificate_2020-21.pdf" className="link">2020-2021</a></li>
-                      <li><a href="/ief/docs/RatingCertificate_2019-20.pdf" className="link">2019-2020</a></li>
-                      <li><a href="/ief/docs/RatingCertificate_2018-19.pdf" className="link">2018-2019</a></li>
-                      <li><a href="/ief/docs/EstablismentCertificate.pdf" className="link">Establishment Certificate</a></li>
-                    </ul>
-                  )}
-                </li>
+                {dbRatings.some(r => r.rating_type === 'nirf_ariia') && (
+                  <li className="nestedDropdown"
+                    onMouseEnter={() => handleMouseEnter('nirfAriia')}
+                    onMouseLeave={() => handleMouseLeave('nirfAriia')}>
+                    NIRF/ARIIA
+                    {activeDropdowns.nirfAriia && (
+                      <ul className="nestedDropdownMenu">
+                        {dbRatings.filter(r => r.rating_type === 'nirf_ariia').map(r => (
+                          <li key={r.id}>
+                            <a href={`http://localhost:8000${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                              {r.rating_name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )}
+                {dbRatings.some(r => r.rating_type === 'iic_rating') && (
+                  <li className="nestedDropdown"
+                    onMouseEnter={() => handleMouseEnter('iicRatings')}
+                    onMouseLeave={() => handleMouseLeave('iicRatings')}>
+                    IIC Ratings
+                    {activeDropdowns.iicRatings && (
+                      <ul className="nestedDropdownMenu">
+                        {dbRatings.filter(r => r.rating_type === 'iic_rating').map(r => (
+                          <li key={r.id}>
+                            <a href={`http://localhost:8000${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                              {r.rating_name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('sparkFund')}
-            onMouseLeave={() => handleMouseLeave('sparkFund')}
-            onClick={() => handleDropdownClick('sparkFund')}>
-            Spark Fund ▾
-            {activeDropdowns.sparkFund && (
+          <li className={dbSparkFunds.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbSparkFunds.length > 0 && handleMouseEnter('sparkFund')}
+            onMouseLeave={() => dbSparkFunds.length > 0 && handleMouseLeave('sparkFund')}
+            onClick={() => dbSparkFunds.length > 0 && handleDropdownClick('sparkFund')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            Spark Fund {dbSparkFunds.length > 0 && '▾'}
+            {dbSparkFunds.length > 0 && activeDropdowns.sparkFund && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/Sparkfund_Application.pdf" className="link">Application Form</a></li>
-                <li><a href="/ief/docs/Spark Fund_Guidelines.pdf" className="link">Guidelines</a></li>
-                <li><a href="/ief/docs/Spark Fund_Project consolidated 261023.pdf" className="link">Sanctioned Projects</a></li>
+                {dbSparkFunds.map(fund => (
+                  <li key={fund.id}>
+                    <a 
+                      href={`http://localhost:8000${fund.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {fund.document_name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('annualReport')}
-            onMouseLeave={() => handleMouseLeave('annualReport')}
-            onClick={() => handleDropdownClick('annualReport')}>
-            Annual Report ▾
-            {activeDropdowns.annualReport && (
+          <li className={dbAnnualReports.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbAnnualReports.length > 0 && handleMouseEnter('annualReport')}
+            onMouseLeave={() => dbAnnualReports.length > 0 && handleMouseLeave('annualReport')}
+            onClick={() => dbAnnualReports.length > 0 && handleDropdownClick('annualReport')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            Annual Report {dbAnnualReports.length > 0 && '▾'}
+            {dbAnnualReports.length > 0 && activeDropdowns.annualReport && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/AnnualReport_2023-24.pdf" className="link">2023-2024</a></li>
-                <li><a href="/ief/docs/AnnualReport_2022-23.pdf" className="link">2022-2023</a></li>
-                <li><a href="/ief/docs/AnnualReport_2021-2022.pdf" className="link">2021-2022</a></li>
-                <li><a href="/ief/docs/AnnualReport_2020-21.pdf" className="link">2020-2021</a></li>
+                {dbAnnualReports.map(report => (
+                  <li key={report.id}>
+                    <a 
+                      href={`http://localhost:8000${report.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {report.report_name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </li>
 
-          <li className="dropdown"
-            onMouseEnter={() => handleMouseEnter('kapilaIpr')}
-            onMouseLeave={() => handleMouseLeave('kapilaIpr')}
-            onClick={() => handleDropdownClick('kapilaIpr')}>
-            KAPILA / IPR ▾
-            {activeDropdowns.kapilaIpr && (
+          <li className={dbKapilaIprs.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbKapilaIprs.length > 0 && handleMouseEnter('kapilaIpr')}
+            onMouseLeave={() => dbKapilaIprs.length > 0 && handleMouseLeave('kapilaIpr')}
+            onClick={() => dbKapilaIprs.length > 0 && handleDropdownClick('kapilaIpr')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            KAPILA / IPR {dbKapilaIprs.length > 0 && '▾'}
+            {dbKapilaIprs.length > 0 && activeDropdowns.kapilaIpr && (
               <ul className="dropdownMenu">
-                <li><a href="/ief/docs/KAPILA1.pdf" className="link">Activity - 1</a></li>
-                <li><a href="/ief/docs/KAPILA2.pdf" className="link">Activity - 2</a></li>
-                <li><a href="/ief/docs/KAPILA3.pdf" className="link">Activity - 3</a></li>
-                <li><a href="/ief/docs/KAPILA4.pdf" className="link">Activity - 4</a></li>
-                <li><a href="/ief/docs/KAPILA5.pdf" className="link">Activity - 5</a></li>
-                <li><a href="/ief/docs/KAPILA6.pdf" className="link">Activity - 6</a></li>
+                {dbKapilaIprs.map(item => (
+                  <li key={item.id}>
+                    <a 
+                      href={`http://localhost:8000${item.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {item.activity_name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
           </li>
 
-          <li><a href="/ief/docs/ipr_idf.pdf" className="link">Invention Disclosure</a></li>
+          <li className={dbInventionDisclosures.length > 0 ? "dropdown" : "link"}
+            onMouseEnter={() => dbInventionDisclosures.length > 0 && handleMouseEnter('inventionDisclosure')}
+            onMouseLeave={() => dbInventionDisclosures.length > 0 && handleMouseLeave('inventionDisclosure')}
+            onClick={() => dbInventionDisclosures.length > 0 && handleDropdownClick('inventionDisclosure')}
+            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+          >
+            Invention Disclosure {dbInventionDisclosures.length > 0 && '▾'}
+            {dbInventionDisclosures.length > 0 && activeDropdowns.inventionDisclosure && (
+              <ul className="dropdownMenu">
+                {dbInventionDisclosures.map(item => (
+                  <li key={item.id}>
+                    <a 
+                      href={`http://localhost:8000${item.pdf_path}`} 
+                      className="link" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
           <li><a href=" https://rnd.kongu.edu/patents.php" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
           <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li> {/* Apply className */}
 

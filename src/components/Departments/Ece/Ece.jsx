@@ -337,7 +337,7 @@ const Ece = () => {
                         }
                       })
                     ) : (
-                      <p>{autoData.labs[selectedLab].detail}</p>
+                      <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                     )}
 
                     {/* Render Software Table Only If Software Exists */}
