@@ -202,7 +202,9 @@ const CellClubTemplate = ({
                         <p style={{ color: 'rgba(255,255,255,0.7)', marginLeft: 'auto', marginRight: 'auto' }}>Programs conducted over the last three academic years</p>
                     </div>
                     <div className="summary-stat-grid">
-                        {Object.entries(mergedSummary).map(([year, count], index) => (
+                        {Object.entries(mergedSummary)
+                            .filter(([_, count]) => count > 0)
+                            .map(([year, count], index) => (
                             <div className="stat-card" key={year} data-aos="fade-up" data-aos-delay={index * 100}>
                                 <div className="club-stat-value">{count}</div>
                                 <div className="stat-label">

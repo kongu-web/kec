@@ -117,17 +117,12 @@
 
 .footer-col ul li {
   font-size: 14px;
-  line-height: 1.8;
-  margin-bottom: 6px;
+  line-height: 1.4;
+  margin-bottom: 12px;
   color: #ffffffcc;
   font-weight: 300;
-
-  /* Ensure single line with ellipsis */
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: block;
+  white-space: normal;
   transition: all 0.2s ease;
 }
 

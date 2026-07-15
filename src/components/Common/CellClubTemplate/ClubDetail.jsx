@@ -18,14 +18,17 @@ const ClubDetail = () => {
                 setLoading(false);
             } else {
                 try {
-                    const resp = await fetch('http://localhost:8000/kec/student-centric/clubs');
+                    const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                    const resp = await fetch(`${API}/kec/student-centric/clubs`);
                     if (resp.ok) {
                         const data = await resp.json();
                         const dynamicClub = data.find(c => c.id === id);
                         if (dynamicClub) {
                             setClub({
                                 ...dynamicClub,
-                                about: `Activities and events for ${dynamicClub.name}`
+                                about: dynamicClub.about || `Activities and events for ${dynamicClub.name}`,
+                                objectives: dynamicClub.objectives ? dynamicClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) : [],
+                                coordinators: dynamicClub.coordinators ? JSON.parse(dynamicClub.coordinators) : []
                             });
                         }
                     }
