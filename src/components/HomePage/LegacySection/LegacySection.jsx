@@ -4,8 +4,14 @@ import "./LegacySection.css";
 import {
   FaGraduationCap,
   FaTrophy,
-  FaChartLine,
   FaNewspaper,
+  FaBuilding,
+  FaStar,
+  FaAward,
+  FaBroadcastTower,
+  FaBriefcase,
+  FaLink,
+  FaFileAlt
 } from "react-icons/fa";
 
 import award from "../../../assets/images/HomePage/award.webp";
@@ -13,6 +19,29 @@ import GraduationCap from "../../../assets/images/HomePage/GraduationCap.webp";
 import Group from "../../../assets/images/HomePage/Group.webp";
 import careergrowth from "../../../assets/images/HomePage/career-growth.webp";
 import nirf from "../../../assets/images/HomePage/nirf.webp";
+
+const ICON_MAP = {
+  faBuilding: FaBuilding,
+  faRankingStar: FaTrophy,
+  faStar: FaStar,
+  faAward: FaAward,
+  faTowerCell: FaBroadcastTower,
+  faNewspaper: FaNewspaper,
+  faGraduationCap: FaGraduationCap,
+  faTrophy: FaTrophy,
+  faBriefcase: FaBriefcase,
+  faLink: FaLink,
+  faFileText: FaFileAlt
+};
+
+const StaticSectionCards = [
+  { title: "Placements", path: "/placement", icon_name: "faGraduationCap" },
+  { title: "Rankings", path: "/rankings", icon_name: "faTrophy" },
+  { title: "Achievements", path: "/achievements", icon_name: "faChartLine" },
+  { title: "Awards", path: "/awards", icon_name: "faTrophy" },
+  { title: "Updates", path: "/updates", icon_name: "faChartLine" },
+  { title: "News Clippings", path: "https://kongu.ac.in/kongu.ac.in/newspaper.php", icon_name: "faNewspaper" }
+];
 
 const API_URL = process.env.REACT_APP_API_URL || '';
 
@@ -26,6 +55,7 @@ const localAssets = {
 
 export default function LegacySection() {
   const [cards, setCards] = useState([]);
+  const [sectionCards, setSectionCards] = useState([]);
 
   useEffect(() => {
     fetch(`${API_URL}/kec/legacy-cards`)
@@ -40,6 +70,25 @@ export default function LegacySection() {
       })
       .catch(err => {
         console.error("Failed to fetch legacy cards:", err);
+      });
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/section-card`)
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch section cards");
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setSectionCards(data);
+        } else {
+          setSectionCards(StaticSectionCards);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to load section cards:", err);
+        setSectionCards(StaticSectionCards);
       });
   }, []);
 
@@ -172,34 +221,14 @@ export default function LegacySection() {
       </div>
 
       <div className="legacy-buttons">
-        <Link to="/placement" className="legacy-btn">
-          <FaGraduationCap /> Placements
-        </Link>
-
-        <Link to="/rankings" className="legacy-btn">
-          <FaTrophy /> Rankings
-        </Link>
-
-        <Link to="/achievements" className="legacy-btn">
-          <FaChartLine /> Achievements
-        </Link>
-
-        <Link to="/awards" className="legacy-btn">
-          <FaTrophy /> Awards
-        </Link>
-
-        <Link to="/updates" className="legacy-btn">
-          <FaChartLine /> Updates
-        </Link>
-
-        <Link
-          to="https://kongu.ac.in/kongu.ac.in/newspaper.php"
-          className="legacy-btn"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <FaNewspaper /> News Clippings
-        </Link>
+        {sectionCards.map((btn, idx) => {
+          const IconComponent = ICON_MAP[btn.icon_name] || FaLink;
+          return (
+            <Link key={idx} to={btn.path} className="legacy-btn">
+              <IconComponent /> {btn.title}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

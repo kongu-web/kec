@@ -1,43 +1,39 @@
-/* Overlay background */
+/* Center Popup Modal - Overlay background */
 .popup-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
-  /* Dark semi-transparent background */
+  background-color: rgba(0, 0, 0, 0.6);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 10000;
-  backdrop-filter: blur(5px);
-  /* Optional: Adds a blur effect to the background */
   animation: fadeIn 0.3s ease-in-out;
 }
 
 /* Modal container */
 .event-popup-container {
   background-color: transparent;
-  /* Transparent to let the image shine */
   padding: 0;
   border-radius: 10px;
   position: relative;
-  width: 600px;
-  /* larger default width */
+  width: 550px; /* Standardized fixed width */
   max-width: 90%;
-  max-height: 90vh;
+  max-height: 95vh;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   animation: zoomIn 0.3s ease-out;
 }
 
-/* Close button - similar to the screenshot (top right of the image/modal) */
+/* Close button */
 .popup-close-btn {
   position: absolute;
   top: -15px;
-  right: -1px;
+  right: -15px;
   background-color: #fff;
   color: #333;
   border: 2px solid #fff;
@@ -52,7 +48,7 @@
   justify-content: center;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   z-index: 10001;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: transform 0.2s ease, background-color 0.2s, opacity 0.2s;
 }
 
@@ -65,46 +61,163 @@
 /* Content wrapper */
 .popup-content {
   width: 100%;
-  /* Fill container */
-  height: auto;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
   position: relative;
-  /* Make sure button positions relative to this */
 }
 
-/* The Popup Image */
+/* The Popup Image (Standardized dimensions for ALL uploads) */
 .event-popup-img {
   width: 100%;
-  height: auto;
+  height: 380px; /* Fixed height for consistency */
   display: block;
-  border-radius: 8px;
-  /* Rounded corners for the image */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  object-fit: cover;
-  /* Changed to cover for better fill if needed */
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  object-fit: cover; /* Crops image cleanly to prevent squishing */
+}
+
+/* PDF Call-To-Action Button styling (Centered bottom button) */
+.popup-pdf-cta-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  z-index: 10002;
+}
+
+.popup-pdf-cta-btn {
+  background-color: #91c04a; /* KEC Green accent */
+  color: #ffffff;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(145, 192, 74, 0.4);
+  transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.popup-pdf-cta-btn:hover {
+  background-color: #80ab3e;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(145, 192, 74, 0.5);
+}
+
+.popup-pdf-cta-btn:active {
+  transform: translateY(0);
+}
+
+/* BOTTOM ANNOUNCEMENT TICKER / BANNER (When image is NOT provided) */
+.bottom-announcement-banner {
+  position: fixed;
+  bottom: 24px; /* Float above the bottom (no touch) */
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: 90%;
+  background-color: #003d5b;
+  border-top: 3px solid #91c04a;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  padding: 12px 40px 12px 24px; /* Extra padding on right for absolute close button */
+  z-index: 10000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border-radius: 9999px; /* Curves (capsule/pill shape) */
+  animation: slideUpFloat 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bottom-announcement-container {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Center word/content */
+  position: relative;
+  width: 100%;
+}
+
+.bottom-announcement-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f8fafc;
+  text-align: center;
+}
+
+.bottom-announcement-link {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease, text-decoration 0.2s;
+}
+
+.bottom-announcement-link:hover {
+  text-decoration: underline;
+  color: #91c04a;
+}
+
+.bottom-announcement-close {
+  position: absolute;
+  right: -24px; /* Positioned on the right edge of capsule */
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bottom-announcement-close:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 /* Animations */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes zoomIn {
   from {
-    transform: scale(0.9);
+    transform: scale(0.95);
     opacity: 0;
   }
-
   to {
     transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUpFloat {
+  from {
+    transform: translate(-50%, 60px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
     opacity: 1;
   }
 }
@@ -115,11 +228,30 @@
     max-width: 95%;
   }
 
+  .event-popup-img {
+    height: 280px; /* Responsive height for mobile screen consistency */
+  }
+
   .popup-close-btn {
     top: 5px;
     right: 5px;
     width: 28px;
     height: 28px;
     font-size: 18px;
+  }
+
+  .bottom-announcement-banner {
+    bottom: 16px;
+    padding: 10px 32px 10px 16px;
+    border-radius: 20px;
+    width: 95%;
+  }
+
+  .bottom-announcement-content {
+    font-size: 12px;
+  }
+  
+  .bottom-announcement-close {
+    right: -16px;
   }
 }
