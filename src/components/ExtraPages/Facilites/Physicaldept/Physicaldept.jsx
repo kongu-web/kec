@@ -53,20 +53,31 @@ const achievements = [
   { year: "2024-25", file: achi2024 },
 ];
 
-// Dynamically import all images from the folder
-const scrollerImages = require
-  .context(
-    "../../../../assets/images/PhysicalDept/Scroller",
-    false,
-    /\.(png|jpe?g|webp|svg)$/
-  )
-  .keys()
-  .map((image) =>
-    require(`../../../../assets/images/PhysicalDept/Scroller/${image.replace(
-      "./",
-      ""
-    )}`)
-  );
+import scroller1 from "../../../../assets/images/PhysicalDept/Scroller/basketball.webp";
+import scroller2 from "../../../../assets/images/PhysicalDept/Scroller/dpe.webp";
+import scroller3 from "../../../../assets/images/PhysicalDept/Scroller/gym.webp";
+import scroller4 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium.webp";
+import scroller5 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium_inside.webp";
+import scroller6 from "../../../../assets/images/PhysicalDept/Scroller/kabadi.webp";
+import scroller7 from "../../../../assets/images/PhysicalDept/Scroller/playground.webp";
+import scroller8 from "../../../../assets/images/PhysicalDept/Scroller/tabletennis.webp";
+import scroller9 from "../../../../assets/images/PhysicalDept/Scroller/track.webp";
+import scroller10 from "../../../../assets/images/PhysicalDept/Scroller/volleyball.webp";
+import scroller11 from "../../../../assets/images/PhysicalDept/Scroller/volleyball2.webp";
+
+const scrollerImages = [
+  scroller1,
+  scroller2,
+  scroller3,
+  scroller4,
+  scroller5,
+  scroller6,
+  scroller7,
+  scroller8,
+  scroller9,
+  scroller10,
+  scroller11
+];
 
 const Physicaldept = () => {
   const [activeSection, setActiveSection] = useState("Home");
