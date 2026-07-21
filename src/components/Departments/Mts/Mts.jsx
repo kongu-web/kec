@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
-// import Footer from "../../HomePage/Footer/Footer";
+import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
 import staticData from "./mechatronics.json";
 import Slider from "./Slider";
