@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Papa from "papaparse";
 import Navbar from "../../HomePage/navbar/Navbar";
-import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
 import staticData from "./it.json";
@@ -42,23 +40,13 @@ const It = () => {
             setAutoData((prev) => ({
               ...prev,
               ...matched.content,
-              po: [
-                ...(staticData.po || []),
-                ...(matched.content.po || [])
-              ],
-              pso: [
-                ...(staticData.pso || []),
-                ...(matched.content.pso || [])
-              ],
-              peo: [
-                ...(staticData.peo || []),
-                ...(matched.content.peo || [])
-              ],
-              milestones: [ ...(staticData.milestones || []).map(m => ({ ...m, isStatic: true })), ...(matched.content.milestones || []).map(m => ({ ...m, isStatic: false })) ].sort((a, b) => { const yA = parseInt(a.year) || 0; const yB = parseInt(b.year) || 0; if (yA !== yB) return yA - yB; if (a.isStatic !== b.isStatic) return a.isStatic ? 1 : -1; return 0; }),
-              labs: [
-                ...(staticData.labs || []),
-                ...(matched.content.labs || [])
-              ]
+              po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
+              pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
+              peo: matched.content.peo && matched.content.peo.length > 0 ? matched.content.peo : (staticData.peo || []),
+              milestones: matched.content.milestones && matched.content.milestones.length > 0 
+                ? matched.content.milestones 
+                : (staticData.milestones || []),
+              labs: matched.content.labs && matched.content.labs.length > 0 ? matched.content.labs : (staticData.labs || [])
             }));
           }
         }
@@ -85,24 +73,18 @@ const It = () => {
   };
 
   useEffect(() => {
-    fetch("/Faculty/it.csv")
-      .then((response) => response.text())
-      .then((csvData) => {
-        Papa.parse(csvData, {
-          delimiter: ",",
-          skipEmptyLines: true,
-          complete: (result) => {
-            const formattedData = result.data.map((row) => ({
-              image: row[0],
-              name: row[1],
-              designation: row[2],
-              profileLink: row[3],
-            }));
-            setFacultyData(formattedData);
-          },
-        });
+    fetch("http://localhost:8000/kec/departments/faculty/BTech - Information Technology")
+      .then((response) => response.json())
+      .then((data) => {
+        const formattedData = data.map((row) => ({
+          image: row.image_url ? `http://localhost:8000${row.image_url}` : "",
+          name: row.name,
+          designation: row.designation,
+          profileLink: row.profile_link || "",
+        }));
+        setFacultyData(formattedData);
       })
-      .catch((error) => console.error("Error fetching CSV:", error));
+      .catch((error) => console.error("Error fetching faculty:", error));
   }, []);
 
   // Redirect to R&D sections
@@ -124,7 +106,7 @@ const It = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : `http://localhost:8000${autoData.image}`) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `http://localhost:8000${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>
@@ -345,7 +327,7 @@ const It = () => {
                   >
                     <div className="faculty-photo">
                       <img
-                        src={require(`../../../assets/images/faculty_images/it/${faculty.image}`)}
+                        src={faculty.image}
                         alt={faculty.name} loading="lazy"
                       />
                     </div>
@@ -394,21 +376,32 @@ const It = () => {
                   <tr>
                     <th>S.No</th>
                     <th>Title</th>
-                    <th>Students Involved</th>
-                    <th>Faculty</th>
-                    <th>Status</th>
+                    <th>Students / Inventors</th>
+                    <th>Faculty / Guide</th>
+                    <th>Status / Patent No</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {autoData.patents.details.map((patent, index) => (
-                    <tr key={index}>
-                      <td>{index + 1}</td>
-                      <td>{patent.Title}</td>
-                      <td>{patent.Name}</td>
-                      <td>{patent["Patent No"]}</td>
-                      <td>{patent.Status}</td>
-                    </tr>
-                  ))}
+                  {(autoData.patents.details || []).map((patent, index) => {
+                    const title = patent.title || patent.Title || "";
+                    const students = Array.isArray(patent.students_involved)
+                      ? patent.students_involved.join(", ")
+                      : (patent.students_involved || patent.Students || patent.Name || "");
+                    const faculty = Array.isArray(patent.faculty)
+                      ? patent.faculty.join(", ")
+                      : (patent.faculty || patent.Guide || "");
+                    const status = patent.status || patent.Status || patent["Patent No"] || patent.Year || "";
+
+                    return (
+                      <tr key={index}>
+                        <td>{index + 1}</td>
+                        <td>{title}</td>
+                        <td>{students}</td>
+                        <td>{faculty}</td>
+                        <td>{status}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

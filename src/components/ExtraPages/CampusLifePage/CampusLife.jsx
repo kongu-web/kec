@@ -35,9 +35,40 @@ import enthusia from '../../../assets/images/WebAlbum/images/swaram2026.webp';
 const CampusLife = () => {
     const [loading, setLoading] = useState(true);
     const [showVideo, setShowVideo] = useState(false);
+    const [dbFacilities, setDbFacilities] = useState([]);
+    const [dbGallery, setDbGallery] = useState([]);
 
     useEffect(() => {
         AOS.init({ duration: 1000, once: true });
+        
+        const fetchFacilities = async () => {
+            try {
+                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const resp = await fetch(`${API}/kec/facilities`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    setDbFacilities(data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch facilities", err);
+            }
+        };
+        fetchFacilities();
+
+        const fetchGallery = async () => {
+            try {
+                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const resp = await fetch(`${API}/kec/facilities/gallery`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    setDbGallery(data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch gallery images", err);
+            }
+        };
+        fetchGallery();
+
         const timer = setTimeout(() => setLoading(false), 1800);
         return () => clearTimeout(timer);
     }, []);
@@ -58,11 +89,98 @@ const CampusLife = () => {
         { icon: <FaBolt />, name: "24 x 7 Power Supply", desc: "Uninterrupted power backup", color: "#ff9f43" },
     ];
 
+    const getDbFacilityDetails = (heading) => {
+        const text = (heading || '').toLowerCase();
+        let icon = <FaUniversity />;
+        let color = "#303877";
+
+        if (text.includes('sport') || text.includes('physical') || text.includes('athletic') || text.includes('gym')) {
+            icon = <FaBasketballBall />;
+            color = "#f9d423";
+        } else if (text.includes('library') || text.includes('book') || text.includes('read')) {
+            icon = <FaBook />;
+            color = "#4facfe";
+        } else if (text.includes('hostel') || text.includes('accomodation') || text.includes('bed') || text.includes('room')) {
+            icon = <FaBed />;
+            color = "#43e97b";
+        } else if (text.includes('transport') || text.includes('bus') || text.includes('cab') || text.includes('vehicle')) {
+            icon = <FaBus />;
+            color = "#e14fad";
+        } else if (text.includes('medical') || text.includes('dispensary') || text.includes('health') || text.includes('ambulance') || text.includes('pharmacy') || text.includes('doctor')) {
+            icon = <FaHeartbeat />;
+            color = "#ff6b6b";
+        } else if (text.includes('wifi') || text.includes('internet') || text.includes('net')) {
+            icon = <FaWifi />;
+            color = "#667eea";
+        } else if (text.includes('ambulance') || text.includes('emergency')) {
+            icon = <FaAmbulance />;
+            color = "#ff4757";
+        } else if (text.includes('food') || text.includes('canteen') || text.includes('mess') || text.includes('court') || text.includes('eat') || text.includes('cafe')) {
+            icon = <FaUtensils />;
+            color = "#f093fb";
+        } else if (text.includes('water') || text.includes('ro ') || text.includes('purifier') || text.includes('drink')) {
+            icon = <FaTint />;
+            color = "#2ed573";
+        } else if (text.includes('store') || text.includes('amenity') || text.includes('shop') || text.includes('stationery')) {
+            icon = <FaStore />;
+            color = "#ffa502";
+        } else if (text.includes('bank') || text.includes('atm') || text.includes('money') || text.includes('finance') || text.includes('kvb')) {
+            icon = <FaLandmark />;
+            color = "#1e90ff";
+        } else if (text.includes('post') || text.includes('mail') || text.includes('letter') || text.includes('office')) {
+            icon = <FaEnvelope />;
+            color = "#ff6348";
+        } else if (text.includes('power') || text.includes('electricity') || text.includes('backup') || text.includes('generator') || text.includes('volt') || text.includes('bolt') || text.includes('uninterrupted')) {
+            icon = <FaBolt />;
+            color = "#ff9f43";
+        }
+        return { icon, color };
+    };
+
+    const getMergedFacilities = () => {
+        // Map the static facilities, but override details if present in dbFacilities
+        const updatedStatic = facilities.map(sf => {
+            const dbMatch = dbFacilities.find(dbF => dbF.heading.toLowerCase() === sf.name.toLowerCase());
+            if (dbMatch) {
+                return {
+                    ...sf,
+                    desc: dbMatch.subheading,
+                    link: dbMatch.page_link
+                };
+            }
+            return sf;
+        });
+
+        const mainStatic = updatedStatic.slice(0, 5);
+        const remainingStatic = updatedStatic.slice(5);
+
+        // Find facilities in db that are NOT in the static list
+        const additionalDb = dbFacilities.filter(dbF => 
+            !facilities.some(sf => sf.name.toLowerCase() === dbF.heading.toLowerCase())
+        );
+
+        const dbMapped = additionalDb.map(dbF => {
+            const details = getDbFacilityDetails(dbF.heading);
+            return {
+                name: dbF.heading,
+                desc: dbF.subheading,
+                icon: details.icon,
+                color: details.color,
+                link: dbF.page_link
+            };
+        });
+
+        return [...mainStatic, ...dbMapped, ...remainingStatic];
+    };
+
+    const mergedFacilities = getMergedFacilities();
+
+
     const activities = [
-        { title: "Cultural Events", desc: "Annual festivals, competitions, and celebrations showcasing diverse talents", img: enthusia, color: "#ff0080" },
-        { title: "Technical Clubs", desc: "Robotics, coding, innovation labs and hackathons for tech enthusiasts", img: techImg, color: "#00b09b" },
-        { title: "Sports Tournaments", desc: "Inter-college competitions, athletics, and team sports throughout the year", img: sportsImg, color: "#fc4a1a" },
-        { title: "Social Service", desc: "Community outreach programs and initiatives for social impact", img: socialImg, color: "#f7b733" },
+        { title: "Cultural Events", desc: "Annual festivals, competitions, and celebrations showcasing diverse talents", img: enthusia, color: "#ff0080", link: "/student-centric-activities?category=Cultural" },
+        { title: "Technical Clubs", desc: "Robotics, coding, innovation labs and hackathons for tech enthusiasts", img: techImg, color: "#00b09b", link: "/student-centric-activities?category=Technical" },
+        { title: "Sports Tournaments", desc: "Inter-college competitions, athletics, and team sports throughout the year", img: sportsImg, color: "#fc4a1a", link: "/student-centric-activities" },
+        { title: "Social Service", desc: "Community outreach programs and initiatives for social impact", img: socialImg, color: "#f7b733", link: "/student-centric-activities?category=Social" },
     ];
 
     const clubs = [
@@ -100,6 +218,14 @@ const CampusLife = () => {
     ];
 
     const gallery = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery6, gallery7, gallery8];
+    const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+    const mergedGallery = [
+        ...gallery.map(img => ({ url: img, caption: "Campus Image" })),
+        ...dbGallery.map(img => ({
+            url: img.image_url.startsWith('http') ? img.image_url : `${API_URL}${img.image_url}`,
+            caption: img.caption || "Campus Life"
+        }))
+    ];
 
     return loading ? (
         <Spinner />
@@ -183,7 +309,7 @@ const CampusLife = () => {
                     <p>Everything you need for a complete college experience</p>
                 </div>
                 <div className="facilities-grid">
-                    {facilities.map((item, index) => {
+                    {mergedFacilities.map((item, index) => {
                         const content = (
                             <>
                                 <div className="icon-box" style={{ color: item.color, background: `${item.color}20` }}>
@@ -213,9 +339,9 @@ const CampusLife = () => {
                     <p>A glimpse into our vibrant campus life</p>
                 </div>
                 <div className="gallery-grid">
-                    {gallery.map((img, index) => (
+                    {mergedGallery.map((img, index) => (
                         <div className="gallery-item" key={index} data-aos="fade-up" data-aos-delay={index * 50}>
-                            <img src={img} alt={`Gallery ${index}`} />
+                            <img src={img.url} alt={img.caption || `Gallery ${index}`} />
                         </div>
                     ))}
                 </div>
@@ -230,14 +356,21 @@ const CampusLife = () => {
                 </div>
                 <div className="activities-grid">
                     {activities.map((act, index) => (
-                        <div className="activity-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
+                        <Link 
+                            to={act.link} 
+                            className="activity-card" 
+                            key={index} 
+                            data-aos="fade-up" 
+                            data-aos-delay={index * 100}
+                            style={{ textDecoration: 'none', color: 'inherit' }}
+                        >
                             <div className="activity-img" style={{ backgroundImage: `url(${act.img})` }}>
                                 <div className="activity-overlay">
                                     <h3>{act.title}</h3>
                                     <p>{act.desc}</p>
                                 </div>
                             </div>
-                        </div>
+                        </Link>
                     ))}
                 </div>
             </section>

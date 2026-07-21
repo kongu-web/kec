@@ -9,12 +9,19 @@ import AOS from 'aos';
 import 'aos/dist/aos.css';
 
 const StudentCentric = () => {
-    const [filter, setFilter] = useState('All');
+    const queryParams = new URLSearchParams(window.location.search);
+    const categoryParam = queryParams.get('category') || 'All';
+
+    const [filter, setFilter] = useState(categoryParam);
     const [searchQuery, setSearchQuery] = useState('');
     const [allClubs, setAllClubs] = useState(clubsData);
     const [categories, setCategories] = useState(['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC']);
     const [filteredClubs, setFilteredClubs] = useState(clubsData);
     const API = 'http://localhost:8000';
+
+    useEffect(() => {
+        setFilter(categoryParam);
+    }, [categoryParam]);
 
     useEffect(() => {
         AOS.init({ duration: 1000, once: true });
