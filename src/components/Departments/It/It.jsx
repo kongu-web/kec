@@ -6,7 +6,6 @@ import staticData from "./it.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/it.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/it_home.webp";
-import VrTour from "./VrTour/VrTour";
 
 const NAV_ITEMS = [
   "Home",
@@ -53,6 +52,7 @@ const It = () => {
       })
       .catch((err) => console.error("Error fetching department details:", err));
   }, []);
+
   const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
@@ -95,20 +95,19 @@ const It = () => {
     if (activeSection === "R&D (Activities)" && autoData.rnd?.activities) {
       window.location.href = autoData.rnd.activities;
     }
-  }, [activeSection]);
+  }, [activeSection, autoData.rnd]);
 
   return (
     <div>
       <div className="navbar-section-wrapper">
         <Navbar />
-        {/* <Section/> */}
       </div>
 
       <div className="auto-container">
         <div className="auto-banner-container">
           <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `http://localhost:8000${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
           <div className="overlay"></div>
-          <h1 className="auto-header">{autoData["dept-name"]}</h1>
+          <h1 className="auto-header">{autoData["dept-name"] || autoData.dept_name || autoData.name || "BTech - Information Technology"}</h1>
         </div>
 
         <nav className="auto-navbar">
@@ -136,8 +135,8 @@ const It = () => {
                 </div>
                 <div className="about-image">
                   <img
-                  src={Depthomeimg}
-                  alt="Department"
+                    src={Depthomeimg}
+                    alt="Department"
                   />
                 </div>
               </div>
@@ -198,8 +197,7 @@ const It = () => {
               {["peo", "po", "pso"].map((key) => (
                 <div
                   key={key}
-                  className={`dropdown-section ${dropdowns[key] ? "active" : ""
-                    }`}
+                  className={`dropdown-section ${dropdowns[key] ? "active" : ""}`}
                 >
                   <button onClick={() => toggleDropdown(key)}>
                     {key.toUpperCase()}
@@ -258,7 +256,7 @@ const It = () => {
 
               <h2>Milestones</h2>
               <div className="milestone-container">
-                {autoData.milestones.map((milestone, index) => (
+                {(autoData.milestones || []).map((milestone, index) => (
                   <div key={index} className="milestone">
                     <div className="milestone-year">{milestone.year}</div>
                     <div className="milestone-events">
@@ -283,11 +281,10 @@ const It = () => {
               <h2>Laboratories</h2>
               <div className="lab-wrapper">
                 <div className="lab-list">
-                  {autoData.labs.map((lab, index) => (
+                  {(autoData.labs || []).map((lab, index) => (
                     <div
                       key={index}
-                      className={`lab-card ${selectedLab === index ? "active" : ""
-                        }`}
+                      className={`lab-card ${selectedLab === index ? "active" : ""}`}
                       onClick={() => setSelectedLab(index)}
                     >
                       {lab.topic}
@@ -295,7 +292,7 @@ const It = () => {
                   ))}
                 </div>
 
-                {selectedLab !== null && (
+                {autoData.labs && autoData.labs.length > selectedLab && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
                     <img
@@ -411,10 +408,8 @@ const It = () => {
 
       <Slider />
       <Footer />
-      {/* <VrTour /> */}
     </div>
   );
 };
 
 export default It;
-
