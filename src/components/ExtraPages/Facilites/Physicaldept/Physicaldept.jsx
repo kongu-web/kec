@@ -17,6 +17,17 @@ import staff1 from "../../../../assets/images/PhysicalDept/Staff/kkannan.webp";
 import staff2 from "../../../../assets/images/PhysicalDept/Staff/Jeyaraman.webp";
 import staff3 from "../../../../assets/images/PhysicalDept/Staff/vkannan.webp";
 import staff4 from "../../../../assets/images/PhysicalDept/Staff/pavithra.webp";
+import scroller1 from "../../../../assets/images/PhysicalDept/Scroller/basketball.webp";
+import scroller2 from "../../../../assets/images/PhysicalDept/Scroller/dpe.webp";
+import scroller3 from "../../../../assets/images/PhysicalDept/Scroller/gym.webp";
+import scroller4 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium.webp";
+import scroller5 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium_inside.webp";
+import scroller6 from "../../../../assets/images/PhysicalDept/Scroller/kabadi.webp";
+import scroller7 from "../../../../assets/images/PhysicalDept/Scroller/playground.webp";
+import scroller8 from "../../../../assets/images/PhysicalDept/Scroller/tabletennis.webp";
+import scroller9 from "../../../../assets/images/PhysicalDept/Scroller/track.webp";
+import scroller10 from "../../../../assets/images/PhysicalDept/Scroller/volleyball.webp";
+import scroller11 from "../../../../assets/images/PhysicalDept/Scroller/volleyball2.webp";
 
 const staffMembers = [
   // {
@@ -52,19 +63,6 @@ const achievements = [
   { year: "2023-24", file: achi2023 },
   { year: "2024-25", file: achi2024 },
 ];
-
-import scroller1 from "../../../../assets/images/PhysicalDept/Scroller/basketball.webp";
-import scroller2 from "../../../../assets/images/PhysicalDept/Scroller/dpe.webp";
-import scroller3 from "../../../../assets/images/PhysicalDept/Scroller/gym.webp";
-import scroller4 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium.webp";
-import scroller5 from "../../../../assets/images/PhysicalDept/Scroller/indoorstadium_inside.webp";
-import scroller6 from "../../../../assets/images/PhysicalDept/Scroller/kabadi.webp";
-import scroller7 from "../../../../assets/images/PhysicalDept/Scroller/playground.webp";
-import scroller8 from "../../../../assets/images/PhysicalDept/Scroller/tabletennis.webp";
-import scroller9 from "../../../../assets/images/PhysicalDept/Scroller/track.webp";
-import scroller10 from "../../../../assets/images/PhysicalDept/Scroller/volleyball.webp";
-import scroller11 from "../../../../assets/images/PhysicalDept/Scroller/volleyball2.webp";
-
 const scrollerImages = [
   scroller1,
   scroller2,
