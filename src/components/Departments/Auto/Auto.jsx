@@ -24,6 +24,7 @@ const Auto = () => {
   const [autoData, setAutoData] = useState(staticData);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
+  const [facultyData, setFacultyData] = useState([]);
 
   const [dropdowns, setDropdowns] = useState({
     vision: false,
@@ -32,6 +33,21 @@ const Auto = () => {
     pso: false,
     peo: false
   });
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/departments/faculty/BE - Automobile Engineering`)
+      .then((response) => response.json())
+      .then((data) => {
+        const formattedData = data.map((row) => ({
+          image: row.image_url ? `${API_URL}${row.image_url}` : "",
+          name: row.name,
+          designation: row.designation,
+          profileLink: row.profile_link || "",
+        }));
+        setFacultyData(formattedData);
+      })
+      .catch((error) => console.error("Error fetching faculty:", error));
+  }, []);
 
   useEffect(() => {
     fetch(`${API_URL}/kec/departments`)
@@ -205,8 +221,50 @@ const Auto = () => {
                 </div>
               ))}
 
+            </div>
+          )}
+
+          {activeSection === "Highlights" && (
+            <div className="highlights-content">
+              <h2>Department Highlights</h2>
+              <Slider />
+
+              {/* Highlights List & Table */}
+              <ul className="highlights-list" style={{ marginTop: "2rem" }}>
+                {Object.entries(autoData.highlights || {}).map(
+                  ([category, details], index) =>
+                    details === true || details === "" ? (
+                      <li key={index}>{category.replace(/_/g, " ")}</li>
+                    ) : null
+                )}
+              </ul>
+
+              <table className="highlights-table" style={{ marginTop: "1.5rem", width: "100%" }}>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(autoData.highlights || {}).map(
+                    ([category, details], index) =>
+                      details !== true && details !== "" ? (
+                        <tr key={index}>
+                          <td>{category.replace(/_/g, " ")}</td>
+                          <td>
+                            {Array.isArray(details)
+                              ? details.join(", ")
+                              : details}
+                          </td>
+                        </tr>
+                      ) : null
+                  )}
+                </tbody>
+              </table>
+
               {/* Department Milestones Section */}
-              <div className="milestones-section">
+              <div className="milestones-section" style={{ marginTop: "3rem" }}>
                 <h3 className="milestones-title">Department Milestones</h3>
                 <div className="milestones-grid">
                   {(autoData.milestones || []).map((m, index) => (
@@ -223,13 +281,6 @@ const Auto = () => {
                   ))}
                 </div>
               </div>
-            </div>
-          )}
-
-          {activeSection === "Highlights" && (
-            <div className="highlights-content">
-              <h2>Department Highlights</h2>
-              <Slider />
             </div>
           )}
 
@@ -270,13 +321,65 @@ const Auto = () => {
           )}
 
           {activeSection === "Faculty" && (
-            <DbFacultySection departmentName="BE - Automobile Engineering" />
+            <div>
+              <h2>Faculty Members</h2>
+              {facultyData.length > 0 && (
+                <h3>
+                  <strong>Total Faculty Members: {facultyData.length}</strong>
+                </h3>
+              )}
+
+              <div className="auto-faculty-container">
+                {facultyData.map((faculty, index) => {
+                  const imageUrl = faculty.image
+                    ? faculty.image.startsWith("http")
+                      ? faculty.image
+                      : `${API_URL}${faculty.image.startsWith('/') ? '' : '/'}${faculty.image}`
+                    : null;
+
+                  return (
+                    <div
+                      key={index}
+                      className="civil-faculty-card"
+                      onClick={() => faculty.profileLink && window.open(faculty.profileLink, "_blank")}
+                      style={{ cursor: faculty.profileLink ? "pointer" : "default" }}
+                    >
+                      <div className="faculty-photo">
+                        {imageUrl ? (
+                          <img src={imageUrl} alt={faculty.name} loading="lazy" />
+                        ) : (
+                          <div
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              background: "#e0e7ff",
+                              color: "#4f46e5",
+                              fontSize: "2rem",
+                              fontWeight: "bold",
+                            }}
+                          >
+                            {faculty.name ? faculty.name.charAt(0).toUpperCase() : "F"}
+                          </div>
+                        )}
+                      </div>
+                      <div className="faculty-info">
+                        <h4>{faculty.name}</h4>
+                        <p>{faculty.designation}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
-          {activeSection === "Library" && autoData.library && (
+          {activeSection === "Library" && (
             <div className="library-container">
               <h2>
-                {autoData.library.name && autoData.library.name.includes("(") ? (
+                {autoData.library?.name && autoData.library.name.includes("(") ? (
                   <>
                     {autoData.library.name.split("(")[0]}
                     <span className="title-bracket">
@@ -284,27 +387,29 @@ const Auto = () => {
                     </span>
                   </>
                 ) : (
-                  autoData.library.name || "Department Library"
+                  autoData.library?.name || "Department Library"
                 )}
               </h2>
               <p className="library-description">
-                {autoData.library.description || "Comprehensive collection of books, journals, and digital learning resources."}
+                {autoData.library?.description || "Comprehensive collection of books, journals, and digital learning resources."}
               </p>
 
-              <table className="library-table">
-                <tbody>
-                  {Object.entries(autoData.library.details || {}).map(
-                    ([key, value], index) => (
-                      <tr key={index}>
-                        <td className="library-key">
-                          {key.replace(/_/g, " ")}
-                        </td>
-                        <td className="library-value">{value}</td>
-                      </tr>
-                    )
-                  )}
-                </tbody>
-              </table>
+              {autoData.library?.details && Object.keys(autoData.library.details).length > 0 && (
+                <table className="library-table">
+                  <tbody>
+                    {Object.entries(autoData.library.details).map(
+                      ([key, value], index) => (
+                        <tr key={index}>
+                          <td className="library-key">
+                            {key.replace(/_/g, " ")}
+                          </td>
+                          <td className="library-value">{value}</td>
+                        </tr>
+                      )
+                    )}
+                  </tbody>
+                </table>
+              )}
             </div>
           )}
         </div>
