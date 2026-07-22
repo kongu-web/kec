@@ -29,13 +29,16 @@ const Mba = () => {
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
+          const normalizeStr = (str) => (str || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
           const matched = data.find((d) => {
             const cleanDbName = d.name
               .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
               .trim()
               .toLowerCase();
             const cleanLocalName = "master of business administration".toLowerCase();
-            return cleanDbName.includes(cleanLocalName) || cleanLocalName.includes(cleanDbName);
+            const normDb = normalizeStr(cleanDbName);
+            const normLocal = normalizeStr(cleanLocalName);
+            return normDb.includes(normLocal) || normLocal.includes(normDb);
           });
           if (matched && matched.content) {
             setAutoData((prev) => ({
