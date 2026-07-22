@@ -8,7 +8,7 @@ import { recentCirculars as staticRecent, archivedCirculars as staticArchived } 
 import '../IQAC.css';
 import './IqacCirculars.css';
 
-const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API = process.env.REACT_APP_API_URL || API_URL;
 
 const IqacCirculars = () => {
     const [isArchiveOpen, setIsArchiveOpen] = useState(false);

@@ -43,7 +43,7 @@ const CampusLife = () => {
         
         const fetchFacilities = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const API = process.env.REACT_APP_API_URL || API_URL;
                 const resp = await fetch(`${API}/kec/facilities`);
                 if (resp.ok) {
                     const data = await resp.json();
@@ -57,7 +57,7 @@ const CampusLife = () => {
 
         const fetchGallery = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const API = process.env.REACT_APP_API_URL || API_URL;
                 const resp = await fetch(`${API}/kec/facilities/gallery`);
                 if (resp.ok) {
                     const data = await resp.json();
@@ -218,7 +218,7 @@ const CampusLife = () => {
     ];
 
     const gallery = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery6, gallery7, gallery8];
-    const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+    const API_URL = process.env.REACT_APP_API_URL || API_URL;
     const mergedGallery = [
         ...gallery.map(img => ({ url: img, caption: "Campus Image" })),
         ...dbGallery.map(img => ({

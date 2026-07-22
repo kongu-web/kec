@@ -7,6 +7,8 @@ import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/chem.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/chemical_home.webp";
 
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+
 const NAV_ITEMS = [
   "Home",
   "Highlights",
@@ -23,7 +25,7 @@ const Chem = () => {
   const [autoData, setAutoData] = useState(staticData);
 
   useEffect(() => {
-    fetch("http://localhost:8000/kec/departments")
+    fetch(`${API_URL}/kec/departments`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
@@ -72,11 +74,11 @@ const Chem = () => {
   };
 
   useEffect(() => {
-    fetch("http://localhost:8000/kec/departments/faculty/BTech - Chemical Engineering")
+    fetch(`${API_URL}/kec/departments/faculty/BTech - Chemical Engineering`)
       .then((response) => response.json())
       .then((data) => {
         const formattedData = data.map((row) => ({
-          image: row.image_url ? `http://localhost:8000${row.image_url}` : "",
+          image: row.image_url ? `${API_URL}${row.image_url}` : "",
           name: row.name,
           designation: row.designation,
           profileLink: row.profile_link || "",
@@ -105,7 +107,7 @@ const Chem = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `http://localhost:8000${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>

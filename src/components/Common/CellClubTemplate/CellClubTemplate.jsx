@@ -32,7 +32,7 @@ const CellClubTemplate = ({
         if (!id) return;
         const fetchDynamicEvents = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+                const API = process.env.REACT_APP_API_URL || API_URL;
                 const resp = await fetch(`${API}/kec/student-centric?club_id=${id}`);
                 if (resp.ok) {
                     const data = await resp.json();

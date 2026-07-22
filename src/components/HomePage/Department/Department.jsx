@@ -12,6 +12,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+
 const ugCourses = [
   { name: "Automobile Engineering", abbrev: "AUTO", icon: <FontAwesomeIcon icon={faCar} /> },
   { name: "Civil Engineering", abbrev: "CIVIL", icon: <FontAwesomeIcon icon={faCity} /> },
@@ -59,7 +61,7 @@ const Department = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('http://localhost:8000/kec/departments')
+    fetch(`${API_URL}/kec/departments`)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) {

@@ -5,7 +5,7 @@ import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacMeetings.css';
 
-const API = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API = process.env.REACT_APP_API_URL || API_URL;
 
 const IqacMeetings = () => {
     const [meetings, setMeetings] = useState([]);

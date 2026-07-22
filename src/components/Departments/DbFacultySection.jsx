@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE = "http://localhost:8000";
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+
+const API_BASE = API_URL;
 
 /**
  * DbFacultySection

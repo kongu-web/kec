@@ -8,6 +8,8 @@ import { FaCode, FaPalette, FaMusic, FaUsers, FaLaptopCode, FaBook, FaGlobe, FaC
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+
 const StudentCentric = () => {
     const queryParams = new URLSearchParams(window.location.search);
     const categoryParam = queryParams.get('category') || 'All';
@@ -17,7 +19,7 @@ const StudentCentric = () => {
     const [allClubs, setAllClubs] = useState(clubsData);
     const [categories, setCategories] = useState(['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC']);
     const [filteredClubs, setFilteredClubs] = useState(clubsData);
-    const API = 'http://localhost:8000';
+    const API = API_URL;
 
     useEffect(() => {
         setFilter(categoryParam);

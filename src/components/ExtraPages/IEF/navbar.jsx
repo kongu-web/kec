@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './IEF.css'; // Import the CSS file
 
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+
 const Navbar = () => {
   const [activeDropdowns, setActiveDropdowns] = useState({});
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -17,7 +19,7 @@ const Navbar = () => {
   const [dbInventionDisclosures, setDbInventionDisclosures] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:8000/kec/ief/policies')
+    fetch(`${API_URL}/kec/ief/policies`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -25,7 +27,7 @@ const Navbar = () => {
       .then(data => setDbPolicies(data))
       .catch(err => console.error("Error loading IEF policies:", err));
 
-    fetch('http://localhost:8000/kec/ief/members')
+    fetch(`${API_URL}/kec/ief/members`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -33,7 +35,7 @@ const Navbar = () => {
       .then(data => setDbMembers(data))
       .catch(err => console.error("Error loading IEF members:", err));
 
-    fetch('http://localhost:8000/kec/ief/year_plans')
+    fetch(`${API_URL}/kec/ief/year_plans`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -41,7 +43,7 @@ const Navbar = () => {
       .then(data => setDbYearPlans(data))
       .catch(err => console.error("Error loading IEF year plans:", err));
 
-    fetch('http://localhost:8000/kec/ief/iic_activities')
+    fetch(`${API_URL}/kec/ief/iic_activities`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -49,7 +51,7 @@ const Navbar = () => {
       .then(data => setDbIicActivities(data))
       .catch(err => console.error("Error loading IIC activities:", err));
 
-    fetch('http://localhost:8000/kec/ief/emdc_activities')
+    fetch(`${API_URL}/kec/ief/emdc_activities`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -57,7 +59,7 @@ const Navbar = () => {
       .then(data => setDbEmdcActivities(data))
       .catch(err => console.error("Error loading EMDC activities:", err));
 
-    fetch('http://localhost:8000/kec/ief/ratings')
+    fetch(`${API_URL}/kec/ief/ratings`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -65,7 +67,7 @@ const Navbar = () => {
       .then(data => setDbRatings(data))
       .catch(err => console.error("Error loading IEF ratings:", err));
 
-    fetch('http://localhost:8000/kec/ief/spark_funds')
+    fetch(`${API_URL}/kec/ief/spark_funds`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -73,7 +75,7 @@ const Navbar = () => {
       .then(data => setDbSparkFunds(data))
       .catch(err => console.error("Error loading Spark Fund documents:", err));
 
-    fetch('http://localhost:8000/kec/ief/annual_reports')
+    fetch(`${API_URL}/kec/ief/annual_reports`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -81,7 +83,7 @@ const Navbar = () => {
       .then(data => setDbAnnualReports(data))
       .catch(err => console.error("Error loading Annual Reports:", err));
 
-    fetch('http://localhost:8000/kec/ief/kapila_iprs')
+    fetch(`${API_URL}/kec/ief/kapila_iprs`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -89,7 +91,7 @@ const Navbar = () => {
       .then(data => setDbKapilaIprs(data))
       .catch(err => console.error("Error loading KAPILA/IPR documents:", err));
 
-    fetch('http://localhost:8000/kec/ief/invention_disclosures')
+    fetch(`${API_URL}/kec/ief/invention_disclosures`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
         return res.json();
@@ -153,7 +155,7 @@ const Navbar = () => {
                 {dbPolicies.map(policy => (
                   <li key={policy.id}>
                     <a 
-                      href={`http://localhost:8000${policy.pdf_path}`} 
+                      href={`${API_URL}${policy.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -176,7 +178,7 @@ const Navbar = () => {
                 {dbMembers.map(member => (
                   <li key={member.id}>
                     <a 
-                      href={`http://localhost:8000${member.pdf_path}`} 
+                      href={`${API_URL}${member.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -199,7 +201,7 @@ const Navbar = () => {
                 {dbYearPlans.filter(p => p.plan_type === 'current').map(plan => (
                   <li key={plan.id}>
                     <a 
-                      href={`http://localhost:8000${plan.pdf_path}`} 
+                      href={`${API_URL}${plan.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -221,7 +223,7 @@ const Navbar = () => {
                         {dbYearPlans.filter(p => p.plan_type === 'previous').map(plan => (
                           <li key={plan.id}>
                             <a 
-                              href={`http://localhost:8000${plan.pdf_path}`} 
+                              href={`${API_URL}${plan.pdf_path}`} 
                               className="link" 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -250,7 +252,7 @@ const Navbar = () => {
                 {dbIicActivities.filter(p => p.activity_type === 'activity').map(act => (
                   <li key={act.id}>
                     <a 
-                      href={`http://localhost:8000${act.pdf_path}`} 
+                      href={`${API_URL}${act.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -272,7 +274,7 @@ const Navbar = () => {
                         {dbIicActivities.filter(p => p.activity_type === 'overall').map(act => (
                           <li key={act.id}>
                             <a 
-                              href={`http://localhost:8000${act.pdf_path}`} 
+                              href={`${API_URL}${act.pdf_path}`} 
                               className="link" 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -301,7 +303,7 @@ const Navbar = () => {
                 {dbEmdcActivities.map(act => (
                   <li key={act.id}>
                     <a 
-                      href={`http://localhost:8000${act.pdf_path}`} 
+                      href={`${API_URL}${act.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -332,7 +334,7 @@ const Navbar = () => {
                       <ul className="nestedDropdownMenu">
                         {dbRatings.filter(r => r.rating_type === 'nirf_ariia').map(r => (
                           <li key={r.id}>
-                            <a href={`http://localhost:8000${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                            <a href={`${API_URL}${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
                               {r.rating_name}
                             </a>
                           </li>
@@ -350,7 +352,7 @@ const Navbar = () => {
                       <ul className="nestedDropdownMenu">
                         {dbRatings.filter(r => r.rating_type === 'iic_rating').map(r => (
                           <li key={r.id}>
-                            <a href={`http://localhost:8000${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                            <a href={`${API_URL}${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
                               {r.rating_name}
                             </a>
                           </li>
@@ -375,7 +377,7 @@ const Navbar = () => {
                 {dbSparkFunds.map(fund => (
                   <li key={fund.id}>
                     <a 
-                      href={`http://localhost:8000${fund.pdf_path}`} 
+                      href={`${API_URL}${fund.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -400,7 +402,7 @@ const Navbar = () => {
                 {dbAnnualReports.map(report => (
                   <li key={report.id}>
                     <a 
-                      href={`http://localhost:8000${report.pdf_path}`} 
+                      href={`${API_URL}${report.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -425,7 +427,7 @@ const Navbar = () => {
                 {dbKapilaIprs.map(item => (
                   <li key={item.id}>
                     <a 
-                      href={`http://localhost:8000${item.pdf_path}`} 
+                      href={`${API_URL}${item.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -450,7 +452,7 @@ const Navbar = () => {
                 {dbInventionDisclosures.map(item => (
                   <li key={item.id}>
                     <a 
-                      href={`http://localhost:8000${item.pdf_path}`} 
+                      href={`${API_URL}${item.pdf_path}`} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"

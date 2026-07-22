@@ -16,7 +16,7 @@ import {
   faFileText
 } from '@fortawesome/free-solid-svg-icons';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL || API_URL;
 
 // Mapping string representation of icons to FontAwesome icons
 const ICON_MAP = {
