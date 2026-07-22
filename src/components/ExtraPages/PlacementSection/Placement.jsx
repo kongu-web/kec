@@ -62,7 +62,7 @@ const logoKeys = companyLogos.keys();
 const getLogo = (jsonPath) => {
   if (!jsonPath) return null;
   if (jsonPath.startsWith("http://") || jsonPath.startsWith("https://")) return jsonPath;
-  if (jsonPath.startsWith("/uploads")) {
+  if (jsonPath.startsWith("/uploads") || jsonPath.startsWith("/companies-assets")) {
     const backendHost = API_URL || 'http://localhost:8000';
     return `${backendHost}${jsonPath}`;
   }
@@ -382,9 +382,17 @@ const Placement = () => {
                       const fallback = `${backendHost}/companies-assets/${clean}`;
                       if (e.target.src !== fallback) {
                         e.target.src = fallback;
+                      } else {
+                        e.target.style.display = 'none';
+                        if (e.target.nextSibling) {
+                          e.target.nextSibling.style.display = 'flex';
+                        }
                       }
                     }}
                   />
+                  <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '1.1rem', textAlign: 'center', padding: '10px' }}>
+                    {company.name}
+                  </div>
                   <div className="company-overlay">
                     <h3>{company.name}</h3>
                     {company.placed ? <p><strong>Placed:</strong> {company.placed}</p> : null}

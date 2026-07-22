@@ -1,5 +1,5 @@
 [
-   {
+  {
     "name": "Rubrix",
     "logo": "./CSE_IT/rubrix.webp",
     "placed": "2 students",
@@ -19,7 +19,7 @@
     "placed": "3 students",
     "departments": "CSE, CSD, EIE",
     "category": "CSE_IT"
-  }, 
+  },
   {
     "name": "Zoho",
     "logo": "./CSE_IT/zoho.webp",
@@ -41,21 +41,21 @@
     "departments": "CSE,AIDS",
     "category": "CSE_IT"
   },
-   {
+  {
     "name": "Codingmart",
     "logo": "./CSE_IT/codingmart.webp",
     "placed": "1 students",
     "departments": "CSD",
     "category": "CSE_IT"
   },
-   {
+  {
     "name": "ERP Roots",
     "logo": "./CSE_IT/erp_roots.webp",
     "placed": "2 students",
     "departments": "AIDS,EEE",
     "category": "CSE_IT"
   },
-   {
+  {
     "name": "Rently",
     "logo": "./CSE_IT/rently.webp",
     "placed": "1 students",
@@ -124,7 +124,7 @@
     "placed": "7 students",
     "departments": "CSE, AIDS,AIML",
     "category": "CSE_IT"
-  }, 
+  },
   {
     "name": "JMAN Group",
     "logo": "./CSE_IT/jman_group.webp",
@@ -265,7 +265,6 @@
     "departments": "CSE,IT,AIML",
     "category": "CSE_IT"
   },
- 
   {
     "name": "Survay Sparrow",
     "logo": "./CSE_IT/survay_sparrow.webp",
@@ -546,15 +545,14 @@
     "departments": "EEE",
     "category": "CSE_IT"
   },
-
-    {
+  {
     "name": "Applied Materials",
     "logo": "./EEE_ECE/applied_materials.webp",
     "placed": "7 students",
     "departments": "CSE,IT,AIML,CSD,EEE,EIE",
     "category": "EEE_ECE"
   },
-   {
+  {
     "name": "Tessolve Semiconductors",
     "logo": "./EEE_ECE/tessolve_semiconductors.webp",
     "placed": "2 students",
@@ -575,7 +573,7 @@
     "departments": "MECH,AUTO",
     "category": "EEE_ECE"
   },
-    {
+  {
     "name": "Yokogawa",
     "logo": "./EEE_ECE/yokogawa.webp",
     "placed": "9 students",
@@ -596,7 +594,7 @@
     "departments": "MECH",
     "category": "EEE_ECE"
   },
-   {
+  {
     "name": "Schneider",
     "logo": "./EEE_ECE/schneider.webp",
     "placed": "7 students",
@@ -638,7 +636,6 @@
     "departments": "MTRS",
     "category": "EEE_ECE"
   },
-  
   {
     "name": "Logicgo infotech",
     "logo": "./EEE_ECE/logicgo_infotech.webp",
@@ -758,16 +755,14 @@
     "departments": "EEE",
     "category": "EEE_ECE"
   },
-
-
- {
+  {
     "name": "JGC",
     "logo": "./MECH_AUTO/jgc.webp",
     "placed": "8 students",
     "departments": "EIE,MTRS,CHEM",
     "category": "MECH_AUTO"
   },
-    {
+  {
     "name": "SLB",
     "logo": "./MECH_AUTO/slb.webp",
     "placed": "8 students",
@@ -776,12 +771,12 @@
   },
   {
     "name": "TAC Tuticorin",
-    "logo": "./MECH_AUTO/tac_tuticorin.webp",
+    "logo": "./MECH_AUTO/tac_tuticorin.jpg",
     "placed": "6 students",
     "departments": "EIE,MECH,CHEM",
     "category": "MECH_AUTO"
   },
-{
+  {
     "name": "TVS Sri Chakra",
     "logo": "./MECH_AUTO/tvs_sri_chakra.webp",
     "placed": "1 students",
@@ -795,35 +790,35 @@
     "departments": "EEE,MECH,MTRS",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "Janatics",
     "logo": "./MECH_AUTO/janatics.webp",
     "placed": "1 students",
     "departments": "MECH",
     "category": "MECH_AUTO"
   },
-    {
+  {
     "name": "Propel Industries",
     "logo": "./MECH_AUTO/propel_industries.webp",
     "placed": "5 students",
     "departments": "ECE,EEE,MECH,AUTO",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "Titan Engineering and Automation Limited",
     "logo": "./MECH_AUTO/titan_engineering_and_automation_limited.webp",
     "placed": "4 students",
     "departments": "EIE,EEE",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "HiTech Calibration",
     "logo": "./MECH_AUTO/hitech_calibration.webp",
     "placed": "4 students",
     "departments": "EIE",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "McWane",
     "logo": "./MECH_AUTO/mcwane.webp",
     "placed": "1 students",
@@ -837,28 +832,28 @@
     "departments": "EIE",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "Motherson-SMRC",
     "logo": "./MECH_AUTO/motherson_smrc.webp",
     "placed": "8 students",
     "departments": "MTRS",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "H&MV Engineering",
     "logo": "./MECH_AUTO/h_mv_engineering.webp",
     "placed": "8 students",
     "departments": "EEE",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "Emerson",
     "logo": "./MECH_AUTO/emerson.webp",
     "placed": "1 students",
     "departments": "MTRS",
     "category": "MECH_AUTO"
   },
-   {
+  {
     "name": "CRP robots",
     "logo": "./EEE_ECE/crp_robots.webp",
     "placed": "8 students",
@@ -1026,8 +1021,7 @@
     "departments": "IT,AIML,CSD",
     "category": "MECH_AUTO"
   },
-
-    {
+  {
     "name": "Reliance Industries",
     "logo": "./CIVIL_CORE/reliance_industries.webp",
     "placed": "8 students",
@@ -1041,7 +1035,7 @@
     "departments": "EIE",
     "category": "CIVIL_CORE"
   },
-   {
+  {
     "name": "ITC Food Division",
     "logo": "./BIO_FOOD_CHEM/itc_food_division.webp",
     "placed": "5 students",
@@ -1097,7 +1091,7 @@
     "departments": "CIV",
     "category": "CIVIL_CORE"
   },
-    {
+  {
     "name": "GEA BGR & Group",
     "logo": "./CIVIL_CORE/gea_bgr___group.webp",
     "placed": "12 students",
@@ -1111,7 +1105,7 @@
     "departments": "ECE,AUTO",
     "category": "CIVIL_CORE"
   },
-   {
+  {
     "name": "Jain Resource Recycling",
     "logo": "./CIVIL_CORE/jain_resource_recycling.webp",
     "placed": "7 students",
@@ -1265,5 +1259,4 @@
     "departments": "FT",
     "category": "CIVIL_CORE"
   }
-  
 ]
