@@ -61,32 +61,37 @@ const companyLogos = require.context(
 const logoKeys = companyLogos.keys();
 const getLogo = (jsonPath) => {
   if (!jsonPath) return null;
-  if (jsonPath.startsWith("http")) return jsonPath;
+  if (jsonPath.startsWith("http://") || jsonPath.startsWith("https://")) return jsonPath;
   if (jsonPath.startsWith("/uploads")) {
-    return `${API_URL}${jsonPath}`;
+    const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+    return `${backendHost}${jsonPath}`;
   }
+
+  let clean = jsonPath;
+  if (clean.startsWith("./")) clean = clean.replace("./", "");
+  if (clean.startsWith("/")) clean = clean.replace("/", "");
 
   // 1. Try exact match first
   try {
-    const cleanPath = jsonPath.replace("images/", "./");
-    return companyLogos(cleanPath);
+    const webpackPath = `./${clean}`;
+    const asset = companyLogos(webpackPath);
+    if (asset) return asset;
   } catch (err) {}
 
-  // 2. Try fuzzy match by filename (extension-agnostic search)
-  const filename = jsonPath.split("/").pop().split(".")[0].toLowerCase();
-  const foundKey = logoKeys.find((key) => {
-    const keyLower = key.toLowerCase();
-    // Check if filename is contained in the path (handles prefixes like '1-' or suffix differences)
-    return keyLower.includes(filename);
-  });
+  // 2. Try fuzzy match by filename
+  const filename = clean.split("/").pop().split(".")[0].toLowerCase();
+  const foundKey = logoKeys.find((key) => key.toLowerCase().includes(filename));
 
   if (foundKey) {
     try {
-      return companyLogos(foundKey);
+      const asset = companyLogos(foundKey);
+      if (asset) return asset;
     } catch (err) {}
   }
 
-  return null;
+  // 3. Fallback to live backend static route
+  const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+  return `${backendHost}/companies-assets/${clean}`;
 };
 
 
@@ -362,19 +367,32 @@ const Placement = () => {
 
           <h2 className="category-heading">{activeCategory} Companies</h2>
           <div className="company-grid-container">
-            {getRecruitersByDept(activeCategory).map((company, index) => (
-              <div className="company-info-box" key={index}>
-                <img
-                  src={getLogo(company.logo)}
-                  alt={`Logo of ${company.name}`}
-                />
-                <div className="company-overlay">
-                  <h3>{company.name}</h3>
-                  <p>Placed: {company.placed}</p>
-                  <p>Departments: {company.departments}</p>
+            {getRecruitersByDept(activeCategory).map((company, index) => {
+              const logoSrc = getLogo(company.logo);
+              return (
+                <div className="company-info-box" key={company.id || index}>
+                  <img
+                    src={logoSrc}
+                    alt={`Logo of ${company.name}`}
+                    onError={(e) => {
+                      let clean = company.logo || '';
+                      if (clean.startsWith("./")) clean = clean.replace("./", "");
+                      if (clean.startsWith("/")) clean = clean.replace("/", "");
+                      const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+                      const fallback = `${backendHost}/companies-assets/${clean}`;
+                      if (e.target.src !== fallback) {
+                        e.target.src = fallback;
+                      }
+                    }}
+                  />
+                  <div className="company-overlay">
+                    <h3>{company.name}</h3>
+                    {company.placed ? <p><strong>Placed:</strong> {company.placed}</p> : null}
+                    {company.departments ? <p><strong>Depts:</strong> {company.departments}</p> : null}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
