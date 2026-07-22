@@ -119,7 +119,7 @@ const Auto = () => {
         </div>
 
         <nav className="auto-navbar">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter(item => !(autoData.disabled_tabs || []).includes(item)).map((item) => (
             <button
               key={item}
               className={activeSection === item ? "active" : ""}
