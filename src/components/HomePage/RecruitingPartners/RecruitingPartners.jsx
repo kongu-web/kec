@@ -1,3 +1,4 @@
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from "react";
 import "./RecruitingPartners.css";
 import { companyImages } from "../../../utils/companyImages";

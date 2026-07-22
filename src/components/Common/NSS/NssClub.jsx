@@ -1,3 +1,4 @@
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './NssClub.css';
