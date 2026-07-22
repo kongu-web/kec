@@ -4,6 +4,7 @@ import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
 import staticData from "./Auto.json";
 import Slider from "./Slider";
+import DbFacultySection from "../DbFacultySection";
 import Deptimg from "../../../assets/images/Department Banner/auto.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/auto_home.webp";
 
@@ -21,7 +22,6 @@ const NAV_ITEMS = [
 
 const Auto = () => {
   const [autoData, setAutoData] = useState(staticData);
-  const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
 
@@ -30,6 +30,7 @@ const Auto = () => {
     mission: false,
     po: false,
     pso: false,
+    peo: false
   });
 
   useEffect(() => {
@@ -74,21 +75,6 @@ const Auto = () => {
     }));
   };
 
-  useEffect(() => {
-    fetch(`${API_URL}/kec/departments/faculty/BE - Automobile Engineering`)
-      .then((response) => response.json())
-      .then((data) => {
-        const formattedData = data.map((row) => ({
-          image: row.image_url ? `${API_URL}${row.image_url}` : "",
-          name: row.name,
-          designation: row.designation,
-          profileLink: row.profile_link || "",
-        }));
-        setFacultyData(formattedData);
-      })
-      .catch((error) => console.error("Error fetching faculty:", error));
-  }, []);
-
   // Redirect to R&D sections
   useEffect(() => {
     if (activeSection === "R&D (Academic)" && autoData.rnd?.academic) {
@@ -107,7 +93,11 @@ const Auto = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <img 
+            src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} 
+            alt="Department Banner" 
+            className="auto-banner" 
+          />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"] || "BE - Automobile Engineering"}</h1>
         </div>
@@ -125,16 +115,22 @@ const Auto = () => {
         </nav>
 
         <div className="auto-content">
-          {activeSection === "Home" && (
-            <div>
-              <div className="auto-dept-overview">
-                <p className="auto-text">{autoData.about || "Automobile Engineering is a branch of engineering that focuses on the design, development, manufacturing, and maintenance of automobiles."}</p>
-                <div className="dept-home-image-container">
-                  <img src={Depthomeimg} alt="Automobile Engineering Lab" className="dept-home-image" />
+          {activeSection === "Home" && autoData && (
+            <div className="auto-content">
+              <div className="about-section">
+                <div className="about-text">
+                  <h2 className="about-title">About the Department</h2>
+                  <div className="about-underline"></div>
+                  <p>
+                    {autoData.about || "Automobile Engineering is a branch of engineering that focuses on the design, development, manufacturing, and maintenance of automobiles. It integrates elements of mechanical, electrical, electronic, software, and safety engineering to create efficient and high-performance vehicles."}
+                  </p>
+                </div>
+                <div className="about-image">
+                  <img src={Depthomeimg} alt="Automobile Engineering" />
                 </div>
               </div>
 
-              <h2 className="section-title">Department Details</h2>
+              <h2>Department Details</h2>
               <div className="dept-stats-grid">
                 <div className="dept-stat-card">
                   <div className="stat-label">Head of Department</div>
@@ -232,64 +228,88 @@ const Auto = () => {
 
           {activeSection === "Highlights" && (
             <div className="highlights-content">
-              <h2 className="section-title">Department Highlights</h2>
+              <h2>Department Highlights</h2>
               <Slider />
             </div>
           )}
 
           {activeSection === "Laboratories" && (
-            <div className="labs-container">
-              <h2 className="section-title">Laboratories</h2>
-              <div className="labs-grid">
-                <div className="labs-sidebar">
+            <div>
+              <h2>Laboratories</h2>
+              <div className="lab-wrapper">
+                <div className="lab-list">
                   {(autoData.labs || []).map((lab, index) => (
-                    <button
+                    <div
                       key={index}
-                      className={`lab-tab ${selectedLab === index ? "active" : ""}`}
+                      className={`lab-card ${selectedLab === index ? "active" : ""}`}
                       onClick={() => setSelectedLab(index)}
                     >
                       {lab.topic}
-                    </button>
+                    </div>
                   ))}
                 </div>
-                <div className="lab-details">
-                  {autoData.labs && autoData.labs[selectedLab] && (
-                    <div>
-                      <h3>{autoData.labs[selectedLab].topic}</h3>
-                      <div dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }} />
-                    </div>
-                  )}
-                </div>
+
+                {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
+                  <div className="lab-detail">
+                    <h3>{autoData.labs[selectedLab].topic}</h3>
+                    {autoData.labs[selectedLab].image && (
+                      <img
+                        src={
+                          autoData.labs[selectedLab].image.startsWith("http") || autoData.labs[selectedLab].image.startsWith("/assets")
+                            ? autoData.labs[selectedLab].image
+                            : `${API_URL}${autoData.labs[selectedLab].image.startsWith('/') ? '' : '/'}${autoData.labs[selectedLab].image}`
+                        }
+                        alt={autoData.labs[selectedLab].topic}
+                      />
+                    )}
+                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
           {activeSection === "Faculty" && (
-            <div className="faculty-content">
-              <h2 className="section-title">Faculty Details</h2>
-              <div className="faculty-grid">
-                {facultyData.map((faculty, index) => (
-                  <div key={index} className="faculty-card">
-                    {faculty.image && <img src={faculty.image} alt={faculty.name} className="faculty-img" />}
-                    <h3>{faculty.name}</h3>
-                    <p>{faculty.designation}</p>
-                    {faculty.profileLink && (
-                      <a href={faculty.profileLink} target="_blank" rel="noopener noreferrer">View Profile</a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <DbFacultySection departmentName="BE - Automobile Engineering" />
           )}
 
-          {activeSection === "Library" && (
-            <div className="library-content">
-              <h2 className="section-title">Department Library</h2>
-              <p>{autoData.library?.description || "Comprehensive collection of books, journals, and digital learning resources."}</p>
+          {activeSection === "Library" && autoData.library && (
+            <div className="library-container">
+              <h2>
+                {autoData.library.name && autoData.library.name.includes("(") ? (
+                  <>
+                    {autoData.library.name.split("(")[0]}
+                    <span className="title-bracket">
+                      ({autoData.library.name.split("(")[1]}
+                    </span>
+                  </>
+                ) : (
+                  autoData.library.name || "Department Library"
+                )}
+              </h2>
+              <p className="library-description">
+                {autoData.library.description || "Comprehensive collection of books, journals, and digital learning resources."}
+              </p>
+
+              <table className="library-table">
+                <tbody>
+                  {Object.entries(autoData.library.details || {}).map(
+                    ([key, value], index) => (
+                      <tr key={index}>
+                        <td className="library-key">
+                          {key.replace(/_/g, " ")}
+                        </td>
+                        <td className="library-value">{value}</td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
       </div>
+
       <Footer />
     </div>
   );
