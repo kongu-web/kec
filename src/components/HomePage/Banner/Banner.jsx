@@ -32,7 +32,7 @@ import img22 from "../../../assets/images/22.webp";
 import img23 from "../../../assets/images/23.webp";
 import img24 from "../../../assets/images/24.webp";
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
 
 const defaultImages = [img1];
 

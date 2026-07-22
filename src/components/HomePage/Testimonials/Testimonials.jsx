@@ -20,7 +20,7 @@ import nagarajan from "../../../assets/images/Testimonials/nagarajan.webp";
 import kalaiyarasi from "../../../assets/images/Testimonials/kalaiyarasi.webp";
 import aarthi from "../../../assets/images/Testimonials/aarthi.webp";
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
 
 const testimonialsData = [
     {

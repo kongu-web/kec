@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./RecruitingPartners.css";
 import { companyImages } from "../../../utils/companyImages";
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
 
 export default function RecruitingPartners() {
   const [dynamicCore, setDynamicCore] = useState([]);
