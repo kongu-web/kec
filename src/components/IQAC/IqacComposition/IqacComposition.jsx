@@ -7,7 +7,7 @@ import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import '../IQAC.css';
 import './IqacComposition.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const teamMembers = [
     {

@@ -6,7 +6,7 @@ import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacAudit.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const API = process.env.REACT_APP_API_URL || API_URL;
 

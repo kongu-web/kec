@@ -114,6 +114,18 @@ const ugProgrammes = [
   },
 ];
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+const getSlug = (name) => {
+  if (!name) return "";
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+};
+
 const Ug = () => {
   const navigate = useNavigate();
 
@@ -121,11 +133,81 @@ const Ug = () => {
     navigate(`/${route}`);
   };
 
+  const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    fetch(`${API_URL}/kec/departments`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const isUgDepartment = (d) => {
+            const name = (d.name || "").toLowerCase();
+            if (
+              name.includes("mba") ||
+              name.includes("mca") ||
+              name.includes("msc") ||
+              name.includes("m.sc") ||
+              name.includes("m.e") ||
+              name.includes("mtech") ||
+              name.includes("physics") ||
+              name.includes("chemistry") ||
+              name.includes("mathematics") ||
+              name.includes("english") ||
+              name.includes("bsc")
+            ) {
+              return false;
+            }
+            const cat = (d.category || "").trim().toLowerCase();
+            if (cat === "ug programmes") return true;
+            if (!d.category) {
+              return name.includes("b.e") || name.includes("b.tech") || name.includes("be ") || name.includes("btech");
+            }
+            return false;
+          };
+
+          const ugDepts = data.filter(isUgDepartment);
+          
+          const combined = [...ugProgrammes];
+          const isRepresented = (dbName) => {
+            if (!dbName) return true;
+            const norm = dbName.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const existingKeywords = [
+              "civil", "mechanical", "electronicsandcommunication", "computerscienceandengineering",
+              "chemical", "electricalandelectronics", "electronicsandinstrumentation", "informationtechnology",
+              "mechatronics", "foodtechnology", "automobile", "computerscienceanddesign",
+              "artificialintelligenceandmachinelearning", "artificialintelligenceanddatascience",
+              "architecture", "csdiss", "computersystems", "informationsystems", "softwaresystems",
+              "businessadministration", "computerapplications", "scienceandhumanities",
+              "mathematics", "physics", "chemistry", "english"
+            ];
+            return existingKeywords.some((kw) => norm.includes(kw));
+          };
+
+          let nextSno = combined.length + 1;
+          ugDepts.forEach((d) => {
+            if (!isRepresented(d.name)) {
+              combined.push({
+                sno: nextSno++,
+                name: d.name,
+                duration: "4 Years",
+                year: d.created_at ? new Date(d.created_at).getFullYear() : 2026,
+                route: `dept/${getSlug(d.name)}`
+              });
+            }
+          });
+
+          setDepartments(combined);
+        } else {
+          setDepartments(ugProgrammes);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error loading UG programmes:", err);
+        setDepartments(ugProgrammes);
+        setLoading(false);
+      });
   }, []);
 
   return loading ? (
@@ -147,7 +229,7 @@ const Ug = () => {
               </tr>
             </thead>
             <tbody>
-              {ugProgrammes.map((prog) => (
+              {departments.map((prog) => (
                 <tr key={prog.sno}>
                   <td>{prog.sno}</td>
                   <td>

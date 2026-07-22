@@ -18,7 +18,7 @@ import { nssData } from './nssData';
 
 import nssLogoImg from '../../../assets/images/Clubs/nss/nss logo.webp';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const NssClub = () => {
     const {

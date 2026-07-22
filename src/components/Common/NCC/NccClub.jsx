@@ -15,7 +15,7 @@ import orgChartImg from '../../../assets/images/Clubs/ncc/organisationla chart.w
 import nccLogoImg from '../../../assets/images/Clubs/ncc/Ncc logo.webp';
 import nccImg2 from '../../../assets/images/Clubs/ncc/ncc-2.webp';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const NccClub = () => {
     const {

@@ -7,7 +7,7 @@ import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, Fa
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 /**
  * CellClubTemplate Component

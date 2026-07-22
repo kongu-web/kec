@@ -68,6 +68,7 @@ import Transport from './components/ExtraPages/Facilites/Transport/Transport.jsx
 import Dispensary from './components/ExtraPages/Facilites/Dispensary/Dispensary.jsx';
 import AppliedScience from './components/Departments/AppliedScience.jsx';
 import Snh from './components/Departments/Snh.jsx';
+import DynamicDepartmentPage from './components/Departments/DynamicDepartmentPage.jsx';
 import PlacementSection from './components/ExtraPages/PlacementSection/PlacementSection.jsx';
 import Placement from "./components/ExtraPages/PlacementSection/Placement.jsx";
 
@@ -202,6 +203,7 @@ const App = () => {
           <Route path="/english" element={<English />} />
           <Route path="/physics" element={<Physics />} />
           <Route path="/chemistry" element={<Chemistry />} />
+          <Route path="/dept/:slug" element={<DynamicDepartmentPage />} />
 
           {/* AboutKec */}
           <Route path="/aboutkec" element={<AboutKec />} />

@@ -7,7 +7,7 @@ import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/maths.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/Depthomeimg.webp";
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const NAV_ITEMS = [
   "Home",

@@ -8,7 +8,7 @@ import { recentCirculars as staticRecent, archivedCirculars as staticArchived } 
 import '../IQAC.css';
 import './IqacCirculars.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const API = process.env.REACT_APP_API_URL || API_URL;
 

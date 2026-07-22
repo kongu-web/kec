@@ -6,7 +6,7 @@ import './EventDetails.css';
 import Navbar from '../navbar/Navbar';
 import Footer from '../Footer/Footer';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 const formatTimeAMPM = (timeStr) => {
     if (!timeStr) return '';

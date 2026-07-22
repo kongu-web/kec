@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AppliedScience.css";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
+import Spinner from "../Spinner";
 import "../../App.css";
 
 const ugPrograms = [
@@ -39,6 +40,18 @@ const pgPrograms = [
   },
 ];
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+const getSlug = (name) => {
+  if (!name) return "";
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+};
+
 const AppliedScience = () => {
   const navigate = useNavigate();
 
@@ -46,7 +59,87 @@ const AppliedScience = () => {
     navigate(`/${route}`);
   };
 
-  return (
+  const [ugDepts, setUgDepts] = useState([]);
+  const [pgDepts, setPgDepts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/departments`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const appliedDepts = data.filter((d) => {
+            const cat = (d.category || "").trim().toLowerCase();
+            if (cat === "applied science") return true;
+            const name = (d.name || "").toLowerCase();
+            return name.includes("bsc") || name.includes("b.sc") || name.includes("msc") || name.includes("m.sc");
+          });
+          
+          const combinedUg = [...ugPrograms];
+          const combinedPg = [...pgPrograms];
+          
+          const isRepresented = (dbName) => {
+            if (!dbName) return true;
+            const norm = dbName.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const existingKeywords = [
+              "civil", "mechanical", "electronicsandcommunication", "computerscienceandengineering",
+              "chemical", "electricalandelectronics", "electronicsandinstrumentation", "informationtechnology",
+              "mechatronics", "foodtechnology", "automobile", "computerscienceanddesign",
+              "artificialintelligenceandmachinelearning", "artificialintelligenceanddatascience",
+              "architecture", "csdiss", "computersystems", "informationsystems", "softwaresystems",
+              "businessadministration", "computerapplications", "scienceandhumanities",
+              "mathematics", "physics", "chemistry", "english"
+            ];
+            return existingKeywords.some((kw) => norm.includes(kw));
+          };
+
+          let nextUgSno = combinedUg.length + 1;
+          let nextPgSno = combinedPg.length + 1;
+
+          appliedDepts.forEach((d) => {
+            const lowerName = d.name.toLowerCase();
+            if (lowerName.includes("msc") || lowerName.includes("m.sc") || lowerName.includes("me ") || lowerName.includes("m.e") || lowerName.includes("pg")) {
+              if (!isRepresented(d.name, combinedPg)) {
+                combinedPg.push({
+                  sno: nextPgSno++,
+                  name: d.name,
+                  duration: "2 Years",
+                  year: d.created_at ? new Date(d.created_at).getFullYear() : 2026,
+                  route: `dept/${getSlug(d.name)}`
+                });
+              }
+            } else {
+              if (!isRepresented(d.name, combinedUg)) {
+                combinedUg.push({
+                  sno: nextUgSno++,
+                  name: d.name,
+                  duration: "3 Years",
+                  year: d.created_at ? new Date(d.created_at).getFullYear() : 2026,
+                  route: `dept/${getSlug(d.name)}`
+                });
+              }
+            }
+          });
+
+          setUgDepts(combinedUg);
+          setPgDepts(combinedPg);
+        } else {
+          setUgDepts(ugPrograms);
+          setPgDepts(pgPrograms);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error loading Applied Science programmes:", err);
+        setUgDepts(ugPrograms);
+        setPgDepts(pgPrograms);
+        setLoading(false);
+      });
+  }, []);
+
+  return loading ? (
+    <Spinner />
+  ) : (
     <>
       {/* <Section/> */}
       <Navbar />
@@ -63,7 +156,7 @@ const AppliedScience = () => {
               </tr>
             </thead>
             <tbody>
-              {ugPrograms.map((prog) => (
+              {ugDepts.map((prog) => (
                 <tr key={prog.sno}>
                   <td>{prog.sno}</td>
                   <td>
@@ -93,7 +186,7 @@ const AppliedScience = () => {
               </tr>
             </thead>
             <tbody>
-              {pgPrograms.map((prog) => (
+              {pgDepts.map((prog) => (
                 <tr key={prog.sno}>
                   <td>{prog.sno}</td>
                   <td>

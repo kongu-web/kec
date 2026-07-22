@@ -63,7 +63,7 @@ const getLogo = (jsonPath) => {
   if (!jsonPath) return null;
   if (jsonPath.startsWith("http://") || jsonPath.startsWith("https://")) return jsonPath;
   if (jsonPath.startsWith("/uploads")) {
-    const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+    const backendHost = API_URL || 'http://localhost:8000';
     return `${backendHost}${jsonPath}`;
   }
 
@@ -90,7 +90,7 @@ const getLogo = (jsonPath) => {
   }
 
   // 3. Fallback to live backend static route
-  const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+  const backendHost = API_URL || 'http://localhost:8000';
   return `${backendHost}/companies-assets/${clean}`;
 };
 
@@ -378,7 +378,7 @@ const Placement = () => {
                       let clean = company.logo || '';
                       if (clean.startsWith("./")) clean = clean.replace("./", "");
                       if (clean.startsWith("/")) clean = clean.replace("/", "");
-                      const backendHost = API_URL || 'https://admin-backend-5wj7.onrender.com';
+                      const backendHost = API_URL || 'http://localhost:8000';
                       const fallback = `${backendHost}/companies-assets/${clean}`;
                       if (e.target.src !== fallback) {
                         e.target.src = fallback;
