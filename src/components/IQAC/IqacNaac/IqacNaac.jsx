@@ -1,10 +1,11 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacNaac.css';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const IqacNaac = () => {
     const [dbData, setDbData] = useState([]);

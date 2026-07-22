@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './NssClub.css';
@@ -18,6 +17,8 @@ import 'aos/dist/aos.css';
 import { nssData } from './nssData';
 
 import nssLogoImg from '../../../assets/images/Clubs/nss/nss logo.webp';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const NssClub = () => {
     const {

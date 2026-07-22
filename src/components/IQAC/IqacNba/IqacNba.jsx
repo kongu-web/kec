@@ -1,10 +1,11 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacNba.css';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 // Define base path for documents (per-programme subfolders)
 const docPath = "/assets/docs/Nba/";

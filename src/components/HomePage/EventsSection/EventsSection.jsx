@@ -1,8 +1,9 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useRef } from "react";
 import { useNavigate } from 'react-router-dom';
 import "./EventsSection.css";
 import eventsData from "./eventsData";
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const EventsSection = () => {
     const navigate = useNavigate();

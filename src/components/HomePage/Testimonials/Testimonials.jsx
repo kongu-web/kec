@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React from "react";
 import "./Testimonials.css";
 import RajkumarR from "../../../assets/images/Testimonials/RajkumarR.webp";
@@ -20,6 +19,8 @@ import menaka from "../../../assets/images/Testimonials/menaka.webp";
 import nagarajan from "../../../assets/images/Testimonials/nagarajan.webp";
 import kalaiyarasi from "../../../assets/images/Testimonials/kalaiyarasi.webp";
 import aarthi from "../../../assets/images/Testimonials/aarthi.webp";
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const testimonialsData = [
     {

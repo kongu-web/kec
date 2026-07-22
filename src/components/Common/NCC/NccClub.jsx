@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import './NccClub.css';
@@ -15,6 +14,8 @@ import { nccData } from './nccData';
 import orgChartImg from '../../../assets/images/Clubs/ncc/organisationla chart.webp';
 import nccLogoImg from '../../../assets/images/Clubs/ncc/Ncc logo.webp';
 import nccImg2 from '../../../assets/images/Clubs/ncc/ncc-2.webp';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const NccClub = () => {
     const {

@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from 'react';
 import './CellClubTemplate.css';
 import { Link } from 'react-router-dom';
@@ -7,6 +6,8 @@ import Footer from '../../HomePage/Footer/Footer';
 import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, FaUsers, FaChevronRight, FaBullseye, FaCheckCircle } from 'react-icons/fa';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 /**
  * CellClubTemplate Component

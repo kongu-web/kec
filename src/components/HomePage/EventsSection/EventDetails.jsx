@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import eventsData from './eventsData';
@@ -6,6 +5,8 @@ import './EventDetails.css';
 
 import Navbar from '../navbar/Navbar';
 import Footer from '../Footer/Footer';
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const formatTimeAMPM = (timeStr) => {
     if (!timeStr) return '';

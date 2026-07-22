@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from "react";
 import "./Updates.css";
 import Footer from "../../HomePage/Footer/Footer";
@@ -7,6 +6,8 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Spinner from "../../Spinner";
 
 import { staticUpdates } from "./staticUpdates";
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const Updates = () => {
   const [selectedImage, setSelectedImage] = useState(null);

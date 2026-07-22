@@ -1,4 +1,3 @@
-const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
@@ -32,6 +31,8 @@ import img21 from "../../../assets/images/21.webp";
 import img22 from "../../../assets/images/22.webp";
 import img23 from "../../../assets/images/23.webp";
 import img24 from "../../../assets/images/24.webp";
+
+const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';
 
 const defaultImages = [img1];
 
