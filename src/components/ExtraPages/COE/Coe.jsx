@@ -303,7 +303,7 @@ const Coe = () => {
   useEffect(() => {
     const fetchDynamicCoes = async () => {
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
+        const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
         const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
         if (res.ok) {
           const data = await res.json();
@@ -475,7 +475,14 @@ const Coe = () => {
             {filteredCoes.map((coe, index) => (
               <div className="coe-card" key={coe.id} onClick={() => navigate(`/coe/${coe.id}`)}>
                 <div className="coe-card-image-wrap">
-                  <img src={coe.image} alt={coe.title} className="coe-card-img" />
+                  <img 
+                    src={coe.image || "/assets/images/Laboratories/It/ssw_lab.webp"} 
+                    alt={coe.title} 
+                    className="coe-card-img" 
+                    onError={(e) => {
+                      e.currentTarget.src = "/assets/images/Laboratories/It/ssw_lab.webp";
+                    }}
+                  />
                 </div>
                 <div className="coe-card-info">
                   <h3>{coe.title.split(" - ")[1] || coe.title}</h3>
