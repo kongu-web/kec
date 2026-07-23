@@ -81,7 +81,21 @@ const Physics = () => {
       .then((response) => response.json())
       .then((data) => {
         const formattedData = data.map((row) => ({
-          image: row.image_url ? `${API_URL}${row.image_url}` : "",
+          image: (() => {
+          let img = row.image_url || "";
+          if (img) {
+            if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
+              return `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+            } else if (img.startsWith("http")) {
+              return img;
+            } else if (img.startsWith("/assets/")) {
+              return img;
+            } else {
+              return `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+            }
+          }
+          return "";
+        })(),
           name: row.name,
           designation: row.designation,
           profileLink: row.profile_link || "",
