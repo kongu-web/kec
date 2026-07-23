@@ -9,14 +9,55 @@ import "./CoeDetail.css";
 const CoeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [coe, setCoe] = React.useState(() => coeData.find((item) => item.id === id));
+  const [loading, setLoading] = React.useState(!coe);
 
-  // Find the matching COE item
-  const coe = coeData.find((item) => item.id === id);
-
-  // Scroll to top on page load
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    if (!coe) {
+      const fetchDynamicItem = async () => {
+        try {
+          const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
+          const realId = id.replace('dynamic-', '');
+          const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
+          if (res.ok) {
+            const data = await res.json();
+            const found = data.find(item => String(item.id) === String(realId) || `dynamic-${item.id}` === id);
+            if (found) {
+              setCoe({
+                id: `dynamic-${found.id}`,
+                title: found.title,
+                category: found.category,
+                image: found.image_url ? (found.image_url.startsWith('http') ? found.image_url : `${apiUrl}${found.image_url}`) : null,
+                content: found.content ? [found.content] : null,
+                features: found.features ? found.features.split('\n').filter(Boolean) : null,
+                objectives: found.objectives ? found.objectives.split('\n').filter(Boolean) : null,
+                outcomes: found.outcomes ? found.outcomes.split('\n').filter(Boolean) : null,
+                link_url: found.link_url
+              });
+            }
+          }
+        } catch (err) {
+          console.error("Failed to fetch dynamic CoE detail:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchDynamicItem();
+    }
+  }, [id, coe]);
+
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <div className="coe-detail-not-found">
+          <h2>Loading Centre of Excellence Details...</h2>
+        </div>
+        <Footer />
+      </>
+    );
+  }
 
   if (!coe) {
     return (
@@ -54,7 +95,14 @@ const CoeDetail = () => {
             {/* Left Column: Image and quick info */}
             <div className="coed-sidebar">
               <div className="coed-image-card">
-                <img src={coe.image} alt={coe.title} className="coed-img" />
+                <img 
+                  src={coe.image || "/assets/images/Laboratories/It/ssw_lab.webp"} 
+                  alt={coe.title} 
+                  className="coed-img" 
+                  onError={(e) => {
+                    e.currentTarget.src = "/assets/images/Laboratories/It/ssw_lab.webp";
+                  }}
+                />
               </div>
               <div className="coed-meta-card">
                 <h4>Department</h4>
