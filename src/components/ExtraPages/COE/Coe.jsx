@@ -330,7 +330,7 @@ const Coe = () => {
     fetchDynamicCoes();
   }, []);
 
-  const categories = [
+  const baseCategories = [
     "All",
     "Mechanical",
     "Mechatronics",
@@ -344,6 +344,10 @@ const Coe = () => {
     "Automobile",
     "AI & DS / AI & ML",
   ];
+  const customCategories = Array.from(
+    new Set(allCoes.map((coe) => coe.category).filter((cat) => cat && !baseCategories.includes(cat)))
+  );
+  const categories = [...baseCategories, ...customCategories];
 
   const filteredCoes = allCoes.filter((coe) => {
     const matchesCategory = filter === "All" || coe.category === filter;
