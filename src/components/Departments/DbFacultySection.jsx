@@ -41,11 +41,16 @@ const DbFacultySection = ({ deptName }) => {
   return (
     <div className="auto-faculty-container" style={{ marginTop: "0" }}>
       {dbFaculty.map((fac) => {
-        const imageUrl = fac.image_url
-          ? fac.image_url.startsWith("http")
-            ? fac.image_url
-            : `${API_BASE}${fac.image_url}`
-          : null;
+        let imageUrl = null;
+        if (fac.image_url) {
+          if (fac.image_url.startsWith("http://localhost:8000") || fac.image_url.startsWith("http://127.0.0.1:8000")) {
+            imageUrl = `${API_BASE}${fac.image_url.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+          } else if (fac.image_url.startsWith("http")) {
+            imageUrl = fac.image_url;
+          } else {
+            imageUrl = `${API_BASE}${fac.image_url.startsWith("/") ? "" : "/"}${fac.image_url}`;
+          }
+        }
 
         return (
           <div

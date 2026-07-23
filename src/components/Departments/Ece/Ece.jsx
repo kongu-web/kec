@@ -80,12 +80,22 @@ const Ece = () => {
     fetch(`${API_URL}/kec/departments/faculty/BE - Electronics and Communication Engineering`)
       .then((response) => response.json())
       .then((data) => {
-        const formattedData = data.map((row) => ({
-          image: row.image_url ? `${API_URL}${row.image_url}` : "",
-          name: row.name,
-          designation: row.designation,
-          profileLink: row.profile_link || "",
-        }));
+        const formattedData = data.map((row) => {
+          let img = row.image_url || "";
+          if (img) {
+            if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
+              img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+            } else if (!img.startsWith("http")) {
+              img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+            }
+          }
+          return {
+            image: img,
+            name: row.name,
+            designation: row.designation,
+            profileLink: row.profile_link || "",
+          };
+        });
         setFacultyData(formattedData);
       })
       .catch((error) => console.error("Error fetching faculty:", error));

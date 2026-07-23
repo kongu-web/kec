@@ -67,12 +67,22 @@ const DynamicDepartmentPage = () => {
             fetch(`${API_URL}/kec/departments/faculty/${matched.name}`)
               .then((response) => response.json())
               .then((facRes) => {
-                const formatted = facRes.map((row) => ({
-                  image: row.image_url ? `${API_URL}${row.image_url}` : "",
-                  name: row.name,
-                  designation: row.designation,
-                  profileLink: row.profile_link || "",
-                }));
+                const formatted = facRes.map((row) => {
+                  let img = row.image_url || "";
+                  if (img) {
+                    if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
+                      img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+                    } else if (!img.startsWith("http")) {
+                      img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
+                    }
+                  }
+                  return {
+                    image: img,
+                    name: row.name,
+                    designation: row.designation,
+                    profileLink: row.profile_link || "",
+                  };
+                });
                 setFacultyData(formatted);
               })
               .catch((err) => console.error("Error fetching faculty:", err));
