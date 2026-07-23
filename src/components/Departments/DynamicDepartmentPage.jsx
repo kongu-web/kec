@@ -72,6 +72,8 @@ const DynamicDepartmentPage = () => {
                   if (img) {
                     if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
                       img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+                    } else if (img.startsWith("/assets/")) {
+                      img = img;
                     } else if (!img.startsWith("http")) {
                       img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
                     }

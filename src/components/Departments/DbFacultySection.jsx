@@ -47,6 +47,8 @@ const DbFacultySection = ({ deptName }) => {
             imageUrl = `${API_BASE}${fac.image_url.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
           } else if (fac.image_url.startsWith("http")) {
             imageUrl = fac.image_url;
+          } else if (fac.image_url.startsWith("/assets/")) {
+            imageUrl = fac.image_url;
           } else {
             imageUrl = `${API_BASE}${fac.image_url.startsWith("/") ? "" : "/"}${fac.image_url}`;
           }
