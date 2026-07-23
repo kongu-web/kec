@@ -297,7 +297,38 @@ export const coeData = [
 const Coe = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [allCoes, setAllCoes] = useState(coeData);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchDynamicCoes = async () => {
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
+        const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            const formatted = data.map(item => ({
+              id: `dynamic-${item.id}`,
+              title: item.title,
+              category: item.category,
+              image: item.image_url ? (item.image_url.startsWith('http') ? item.image_url : `${apiUrl}${item.image_url}`) : null,
+              content: item.content ? [item.content] : null,
+              features: item.features ? item.features.split('\n').filter(Boolean) : null,
+              objectives: item.objectives ? item.objectives.split('\n').filter(Boolean) : null,
+              outcomes: item.outcomes ? item.outcomes.split('\n').filter(Boolean) : null,
+              link_url: item.link_url
+            }));
+            setAllCoes([...coeData, ...formatted]);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load dynamic Centres of Excellence:", err);
+      }
+    };
+
+    fetchDynamicCoes();
+  }, []);
 
   const categories = [
     "All",
@@ -314,7 +345,7 @@ const Coe = () => {
     "AI & DS / AI & ML",
   ];
 
-  const filteredCoes = coeData.filter((coe) => {
+  const filteredCoes = allCoes.filter((coe) => {
     const matchesCategory = filter === "All" || coe.category === filter;
     const query = searchQuery.toLowerCase().trim();
     if (!query) return matchesCategory;
