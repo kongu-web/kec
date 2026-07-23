@@ -17,7 +17,7 @@ function getFiles(dir, fileList = []) {
 }
 
 const allFiles = getFiles(srcDir);
-const smartFallback = "process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com')";
+const smartFallback = "process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu')";
 
 allFiles.forEach((filePath) => {
   let content = fs.readFileSync(filePath, 'utf-8');

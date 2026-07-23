@@ -26,7 +26,7 @@ allFiles.forEach((filePath) => {
 
     // Ensure API_URL declaration exists
     if (!content.includes('API_URL')) {
-      const apiDecl = "\nconst API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';\n";
+      const apiDecl = "\nconst API_URL = process.env.REACT_APP_API_URL || 'https://api.kongu.edu';\n";
       // Insert after imports
       const lastImportIndex = content.lastIndexOf('import ');
       if (lastImportIndex !== -1) {

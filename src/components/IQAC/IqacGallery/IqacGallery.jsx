@@ -7,7 +7,7 @@ import '../IQAC.css';
 import './IqacGallery.css';
 import { Modal } from 'react-bootstrap';
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
 const API = process.env.REACT_APP_API_URL || API_URL;
 

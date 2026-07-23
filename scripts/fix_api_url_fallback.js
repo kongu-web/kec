@@ -20,7 +20,7 @@ const allFiles = getFiles(srcDir);
 
 allFiles.forEach((filePath) => {
   let content = fs.readFileSync(filePath, 'utf-8');
-  if (content.includes('https://admin-backend-5wj7.onrender.com')) {
+  if (content.includes('https://api.kongu.edu')) {
     console.log(`Replacing fallback API URL in ${path.relative(srcDir, filePath)}...`);
     content = content.replace(/https:\/\/admin-backend-5wj7\.onrender\.com/g, 'http://localhost:8000');
     fs.writeFileSync(filePath, content, 'utf-8');

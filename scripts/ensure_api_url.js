@@ -22,7 +22,7 @@ allFiles.forEach((filePath) => {
   let content = fs.readFileSync(filePath, 'utf-8');
   if (content.includes('API_URL') && !content.includes('const API_URL') && !content.includes('let API_URL') && !content.includes('var API_URL')) {
     console.log(`Fixing API_URL declaration in ${path.relative(srcDir, filePath)}...`);
-    const apiDecl = "const API_URL = process.env.REACT_APP_API_URL || 'https://admin-backend-5wj7.onrender.com';\n";
+    const apiDecl = "const API_URL = process.env.REACT_APP_API_URL || 'https://api.kongu.edu';\n";
     content = apiDecl + content;
     fs.writeFileSync(filePath, content, 'utf-8');
   }
