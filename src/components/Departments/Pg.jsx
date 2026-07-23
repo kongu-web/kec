@@ -105,7 +105,7 @@ const Pg = () => {
           const combined = [...pgPrograms];
           const isRepresented = (dbName) => {
             if (!dbName) return true;
-            const norm = dbName.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const norm = dbName.toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
             const existingKeywords = [
               "civil", "mechanical", "electronicsandcommunication", "computerscienceandengineering",
               "chemical", "electricalandelectronics", "electronicsandinstrumentation", "informationtechnology",

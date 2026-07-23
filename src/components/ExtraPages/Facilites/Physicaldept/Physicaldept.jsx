@@ -63,6 +63,32 @@ const achievements = [
   { year: "2023-24", file: achi2023 },
   { year: "2024-25", file: achi2024 },
 ];
+
+const staticOutdoorFacilities = [
+  { name: "Acupressure Walk Way", nos: "01" },
+  { name: "Athletic Track - 400 MTS", nos: "01" },
+  { name: "Ball Badminton with Flood Light", nos: "01" },
+  { name: "Basketball Court with Flood Light", nos: "03" },
+  { name: "Cricket Field", nos: "01" },
+  { name: "Cricket Nets (Concrete)", nos: "02" },
+  { name: "Football Field", nos: "01" },
+  { name: "Hockey Field", nos: "01" },
+  { name: "Handball Court", nos: "01" },
+  { name: "Kabaddi Court with Flood Light", nos: "01" },
+  { name: "Kho Kho Court", nos: "01" },
+  { name: "Obstacle Race", nos: "01" },
+  { name: "Roman Ring", nos: "01" },
+  { name: "Tennikoit Court", nos: "03" },
+  { name: "Tennis Clay Court with Flood Light", nos: "02" },
+  { name: "Tennis Wall Practice", nos: "01" },
+  { name: "Volleyball Court with Flood Light", nos: "03" }
+];
+
+const staticIndoorFacilities = [
+  { name: "Badminton Court", nos: "03" },
+  { name: "Table Tennis", nos: "06" }
+];
+
 const scrollerImages = [
   scroller1,
   scroller2,
@@ -77,8 +103,13 @@ const scrollerImages = [
   scroller11
 ];
 
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://admin-backend-5wj7.onrender.com');
+
 const Physicaldept = () => {
   const [activeSection, setActiveSection] = useState("Home");
+  const [dynamicFacilities, setDynamicFacilities] = useState([]);
+  const [dynamicGallery, setDynamicGallery] = useState([]);
+  const [dynamicAchievements, setDynamicAchievements] = useState([]);
 
   const handleNavClick = (section) => {
     setActiveSection(section);
@@ -90,6 +121,48 @@ const Physicaldept = () => {
     const timer = setTimeout(() => setLoading(false), 1800);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/physical/facilities`)
+      .then(res => res.json())
+      .then(data => Array.isArray(data) && setDynamicFacilities(data))
+      .catch(err => console.error("Error loading physical facilities:", err));
+
+    fetch(`${API_URL}/kec/physical/gallery`)
+      .then(res => res.json())
+      .then(data => Array.isArray(data) && setDynamicGallery(data))
+      .catch(err => console.error("Error loading physical gallery:", err));
+
+    fetch(`${API_URL}/kec/physical/achievements`)
+      .then(res => res.json())
+      .then(data => Array.isArray(data) && setDynamicAchievements(data))
+      .catch(err => console.error("Error loading physical achievements:", err));
+  }, []);
+
+  // Compute aligned outdoor and indoor facility lists
+  const combinedOutdoor = [
+    ...staticOutdoorFacilities,
+    ...dynamicFacilities.filter(f => f.facility_type === 'outdoor').map(f => ({ name: f.facility_name, nos: f.nos }))
+  ];
+
+  const combinedIndoor = [
+    ...staticIndoorFacilities,
+    ...dynamicFacilities.filter(f => f.facility_type === 'indoor').map(f => ({ name: f.facility_name, nos: f.nos }))
+  ];
+
+  const facilityRowCount = Math.max(combinedOutdoor.length, combinedIndoor.length);
+
+  // Compute achievements sorted with latest year FIRST (descending)
+  const allAchievementsSorted = [
+    ...dynamicAchievements.map(item => ({
+      year: item.academic_year,
+      file: item.pdf_url.startsWith('http') ? item.pdf_url : `${API_URL}${item.pdf_url}`
+    })),
+    ...achievements.map(item => ({
+      year: item.year,
+      file: item.file
+    }))
+  ].sort((a, b) => b.year.localeCompare(a.year, undefined, { numeric: true, sensitivity: 'base' }));
 
   return loading ? (
     <Spinner />
@@ -222,125 +295,19 @@ const Physicaldept = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>1</td>
-                    <td>Acupressure Walk Way</td>
-                    <td>01</td>
-                    <td>Badminton Court</td>
-                    <td>03</td>
-                  </tr>
-                  <tr>
-                    <td>2</td>
-                    <td>Athletic Track - 400 MTS</td>
-                    <td>01</td>
-                    <td>Table Tennis</td>
-                    <td>06</td>
-                  </tr>
-                  <tr>
-                    <td>3</td>
-                    <td>Ball Badminton with Flood Light</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>4</td>
-                    <td>Basketball Court with Flood Light</td>
-                    <td>03</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>5</td>
-                    <td>Cricket Field</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>6</td>
-                    <td>Cricket Nets (Concrete)</td>
-                    <td>02</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>7</td>
-                    <td>Football Field</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>8</td>
-                    <td>Hockey Field</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>9</td>
-                    <td>Handball Court</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>10</td>
-                    <td>Kabaddi Court with Flood Light</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>11</td>
-                    <td>Kho Kho Court</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>12</td>
-                    <td>Obstacle Race</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>13</td>
-                    <td>Roman Ring</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>14</td>
-                    <td>Tennikoit Court</td>
-                    <td>03</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>15</td>
-                    <td>Tennis Clay Court with Flood Light</td>
-                    <td>02</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>16</td>
-                    <td>Tennis Wall Practice</td>
-                    <td>01</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td>17</td>
-                    <td>Volleyball Court with Flood Light</td>
-                    <td>03</td>
-                    <td></td>
-                    <td></td>
-                  </tr>
+                  {Array.from({ length: facilityRowCount }).map((_, i) => {
+                    const outdoor = combinedOutdoor[i];
+                    const indoor = combinedIndoor[i];
+                    return (
+                      <tr key={`fac-row-${i}`}>
+                        <td>{i + 1}</td>
+                        <td>{outdoor ? outdoor.name : ""}</td>
+                        <td>{outdoor ? outdoor.nos : ""}</td>
+                        <td>{indoor ? indoor.name : ""}</td>
+                        <td>{indoor ? indoor.nos : ""}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -353,12 +320,11 @@ const Physicaldept = () => {
                 <strong>Total area of indoor stadium:</strong> 1002 sq. m
               </p>
               <p>
-                The college provides a well-equipped fitness centre for both men
-                and women exclusively.
+                <strong>
+                  Flood Light Facilities (Volleyball, Basketball, Tennis,
+                  Kabaddi & Ball Badminton)
+                </strong>
               </p>
-            </div>
-
-            <div className="sports-list">
               <h3>Sports Facilities</h3>
               <ul>
                 <li>Acupressure Walk</li>
@@ -582,6 +548,17 @@ const Physicaldept = () => {
           <section className="physical-gallery" id="gallery">
             <h2>Gallery</h2>
             <div className="gallery-grid">
+              {/* Dynamic (Latest) Photos First */}
+              {dynamicGallery.slice().reverse().map((item) => {
+                const imgSrc = item.image_url.startsWith('http') ? item.image_url : `${API_URL}${item.image_url}`;
+                return (
+                  <div className="gallery-item" key={`dyn-gal-${item.id}`}>
+                    <img src={imgSrc} alt={item.title || 'Physical Gallery'} />
+                    <p>{item.title || 'Sports Achievement'}</p>
+                  </div>
+                );
+              })}
+              {/* Static Photos */}
               {[
                 "All India Winner - Tennis",
                 "Anna University OverAll Winner",
@@ -648,11 +625,11 @@ const Physicaldept = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {achievements.map((item, index) => (
-                    <tr key={index}>
+                  {allAchievementsSorted.map((item, index) => (
+                    <tr key={`ach-sorted-${index}`}>
                       <td>{item.year}</td>
                       <td>
-                        <a href={item.file} download className="download-btn">
+                        <a href={item.file} target="_blank" rel="noopener noreferrer" className="download-btn">
                           Click Here
                         </a>
                       </td>
