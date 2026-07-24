@@ -53,7 +53,7 @@ const eventsData = [
         category: "College Function",
         department: "College Level",
     },
-    {
+    /* {
         id: 5,
         image:  ITConference,
         date: "December 3-4, 2026",
@@ -63,9 +63,7 @@ const eventsData = [
         time: "10:00 AM - 4:00 PM",
         category: "Conference",
         department: "IT",
-        //  popupImage: popupImage,
-        // Add your popup image source here if available
-    },
+    }, */
     {
         id: 6,
         image:  graduationday,
