@@ -30,6 +30,8 @@ const getSlug = (name) => {
     .replace(/-+/g, "-");
 };
 
+import { getFacultyByDepartment } from "../../utils/facultyHelper";
+
 const DynamicDepartmentPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -56,6 +58,10 @@ const DynamicDepartmentPage = () => {
 
   useEffect(() => {
     setLoading(true);
+    // Load static faculty data directly
+    const staticFac = getFacultyByDepartment(slug);
+    setFacultyData(staticFac);
+
     fetch(`${API_URL}/kec/departments`)
       .then((res) => res.json())
       .then((data) => {
@@ -63,31 +69,10 @@ const DynamicDepartmentPage = () => {
           const matched = data.find((d) => getSlug(d.name) === slug);
           if (matched) {
             setDeptData(matched);
-            // Fetch faculty using matched database department name
-            fetch(`${API_URL}/kec/departments/faculty/${matched.name}`)
-              .then((response) => response.json())
-              .then((facRes) => {
-                const formatted = facRes.map((row) => {
-                  let img = row.image_url || "";
-                  if (img) {
-                    if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
-                      img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
-                    } else if (img.startsWith("/assets/")) {
-                      img = img;
-                    } else if (!img.startsWith("http")) {
-                      img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
-                    }
-                  }
-                  return {
-                    image: img,
-                    name: row.name,
-                    designation: row.designation,
-                    profileLink: row.profile_link || "",
-                  };
-                });
-                setFacultyData(formatted);
-              })
-              .catch((err) => console.error("Error fetching faculty:", err));
+            const fac = getFacultyByDepartment(matched.name);
+            if (fac.length > 0) {
+              setFacultyData(fac);
+            }
           }
         }
         setLoading(false);

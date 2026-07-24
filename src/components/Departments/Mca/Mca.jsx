@@ -1,3 +1,4 @@
+import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -78,32 +79,8 @@ const Mca = () => {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/departments/faculty/MCA - Master of Computer Applications`)
-      .then((response) => response.json())
-      .then((data) => {
-        const formattedData = data.map((row) => ({
-          image: (() => {
-          let img = row.image_url || "";
-          if (img) {
-            if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
-              return `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
-            } else if (img.startsWith("http")) {
-              return img;
-            } else if (img.startsWith("/assets/")) {
-              return img;
-            } else {
-              return `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
-            }
-          }
-          return "";
-        })(),
-          name: row.name,
-          designation: row.designation,
-          profileLink: row.profile_link || "",
-        }));
-        setFacultyData(formattedData);
-      })
-      .catch((error) => console.error("Error fetching faculty:", error));
+    const data = getFacultyByDepartment("MCA - Master of Computer Applications");
+    setFacultyData(data);
   }, []);
 
   // Redirect to R&D sections

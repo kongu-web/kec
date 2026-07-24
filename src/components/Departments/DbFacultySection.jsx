@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getFacultyByDepartment } from "../../utils/facultyHelper";
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
@@ -6,11 +7,10 @@ const API_BASE = API_URL;
 
 /**
  * DbFacultySection
- * Fetches faculty members added via the Admin Portal from the `departments_faculty`
- * table and renders them at the bottom of a department's faculty list.
+ * Renders static faculty members for a given department.
  *
  * Props:
- *   deptName (string) – exact name stored in the DB (e.g. "Chemistry")
+ *   deptName (string) – department name (e.g. "Chemistry")
  */
 const DbFacultySection = ({ deptName }) => {
   const [dbFaculty, setDbFaculty] = useState([]);
@@ -18,48 +18,26 @@ const DbFacultySection = ({ deptName }) => {
 
   useEffect(() => {
     if (!deptName) return;
-    const fetchDbFaculty = async () => {
-      setLoading(true);
-      try {
-        const encoded = encodeURIComponent(deptName);
-        const res = await fetch(`${API_BASE}/kec/departments/faculty/${encoded}`);
-        if (res.ok) {
-          const data = await res.json();
-          setDbFaculty(data);
-        }
-      } catch (err) {
-        console.error("Error fetching DB faculty:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDbFaculty();
+    const staticFac = getFacultyByDepartment(deptName);
+    setDbFaculty(staticFac);
+    setLoading(false);
   }, [deptName]);
+
 
   if (loading || dbFaculty.length === 0) return null;
 
   return (
     <div className="auto-faculty-container" style={{ marginTop: "0" }}>
       {dbFaculty.map((fac) => {
-        let imageUrl = null;
-        if (fac.image_url) {
-          if (fac.image_url.startsWith("http://localhost:8000") || fac.image_url.startsWith("http://127.0.0.1:8000")) {
-            imageUrl = `${API_BASE}${fac.image_url.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
-          } else if (fac.image_url.startsWith("http")) {
-            imageUrl = fac.image_url;
-          } else if (fac.image_url.startsWith("/assets/")) {
-            imageUrl = fac.image_url;
-          } else {
-            imageUrl = `${API_BASE}${fac.image_url.startsWith("/") ? "" : "/"}${fac.image_url}`;
-          }
-        }
+        let imageUrl = fac.image || fac.image_url || null;
+        const link = fac.profileLink || fac.profile_link || "";
 
         return (
           <div
             key={fac.id}
             className="civil-faculty-card"
-            onClick={() => fac.profile_link && window.open(fac.profile_link, "_blank")}
-            style={{ cursor: fac.profile_link ? "pointer" : "default" }}
+            onClick={() => link && window.open(link, "_blank")}
+            style={{ cursor: link ? "pointer" : "default" }}
           >
             <div className="faculty-photo">
               {imageUrl ? (

@@ -1,3 +1,4 @@
+import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -77,30 +78,8 @@ const Civil = () => {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/departments/faculty/BE - Civil Engineering`)
-      .then((response) => response.json())
-      .then((data) => {
-        const formattedData = data.map((row) => {
-          let img = row.image_url || "";
-          if (img) {
-            if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
-              img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
-            } else if (img.startsWith("/assets/")) {
-              img = img;
-            } else if (!img.startsWith("http")) {
-              img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
-            }
-          }
-          return {
-            image: img,
-            name: row.name,
-            designation: row.designation,
-            profileLink: row.profile_link || "",
-          };
-        });
-        setFacultyData(formattedData);
-      })
-      .catch((error) => console.error("Error fetching faculty:", error));
+    const data = getFacultyByDepartment("BE - Civil Engineering");
+    setFacultyData(data);
   }, []);
 
   // Redirect to R&D sections
