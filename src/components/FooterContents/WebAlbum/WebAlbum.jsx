@@ -6,6 +6,8 @@ import "../../../App.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
 const WebAlbum = () => {
   const [activeTab, setActiveTab] = useState("photos");
   const [images, setImages] = useState([]);
@@ -16,31 +18,76 @@ const WebAlbum = () => {
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
 
-    // Import Images
+    // Import Static Images
     const importImages = require.context(
       "../../../assets/images/WebAlbum/images",
       false,
       /\.(jpg|jpeg|png|gif|webp)$/
     );
-    const imageList = importImages.keys().map((key) => ({
+    const staticImageList = importImages.keys().map((key) => ({
       src: importImages(key),
       name: key.replace("./", "").split(".")[0].replace(/_/g, " ").toUpperCase(),
       type: "image"
     }));
-    setImages(imageList);
 
-    // Import Videos
+    // Import Static Videos
     const importVideos = require.context(
       "../../../assets/images/WebAlbum/videos",
       false,
       /\.(mp4|webm|ogg)$/
     );
-    const videoList = importVideos.keys().map((key) => ({
+    const staticVideoList = importVideos.keys().map((key) => ({
       src: importVideos(key),
       name: key.replace("./", "").split(".")[0].replace(/_/g, " ").toUpperCase(),
       type: "video"
     }));
-    setVideos(videoList);
+
+    // Fetch Dynamic Media from Admin API
+    fetch(`${API_URL}/kec/webalbum`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          setImages(staticImageList);
+          setVideos(staticVideoList);
+          return;
+        }
+
+        const dynamicImages = data
+          .filter((item) => item.media_type === "image")
+          .map((item) => {
+            const url = item.file_url.startsWith("http")
+              ? item.file_url
+              : `${API_URL}${item.file_url.startsWith("/") ? "" : "/"}${item.file_url}`;
+            return {
+              src: url,
+              name: item.title || "GALLERY CAPTURE",
+              type: "image",
+              isDynamic: true
+            };
+          });
+
+        const dynamicVideos = data
+          .filter((item) => item.media_type === "video")
+          .map((item) => {
+            const url = item.file_url.startsWith("http")
+              ? item.file_url
+              : `${API_URL}${item.file_url.startsWith("/") ? "" : "/"}${item.file_url}`;
+            return {
+              src: url,
+              name: item.title || "GALLERY VIDEO",
+              type: "video",
+              isDynamic: true
+            };
+          });
+
+        setImages([...dynamicImages, ...staticImageList]);
+        setVideos([...dynamicVideos, ...staticVideoList]);
+      })
+      .catch((err) => {
+        console.error("Error loading dynamic web album media:", err);
+        setImages(staticImageList);
+        setVideos(staticVideoList);
+      });
   }, []);
 
   const openFullscreen = (index, type) => {
