@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
+import { getFacultyByDepartment } from "../../utils/facultyHelper";
 import "./Deptstyle.css";
 import Deptimg from "../../assets/images/Department Banner/auto.webp";
 import Depthomeimg from "../../assets/images/Department Banner/auto_home.webp";
@@ -29,8 +30,6 @@ const getSlug = (name) => {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 };
-
-import { getFacultyByDepartment } from "../../utils/facultyHelper";
 
 const DynamicDepartmentPage = () => {
   const { slug } = useParams();
