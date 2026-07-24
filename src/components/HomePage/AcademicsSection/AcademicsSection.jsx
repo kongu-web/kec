@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./AcademicsSection.css";
 import card1 from "../../../assets/images/HomePage/ACADEMICS_card1.webp";
@@ -259,11 +259,40 @@ const ApsPgPrograms = [
 ];
 
 
-const programMap = {
-  ug: ugProgrammes,
-  pg: pgPrograms,
-  as: ApsPrograms,
-  sh: phDProgrammes,
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
+const getSlug = (name) => {
+  if (!name) return "";
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+};
+
+const getRelevantIcon = (name = "") => {
+  const lower = name.toLowerCase();
+  if (lower.includes("civil") || lower.includes("building") || lower.includes("structure")) return <FaBuilding />;
+  if (lower.includes("mech") || lower.includes("cogs")) return <FaCogs />;
+  if (lower.includes("ece") || lower.includes("communication") || lower.includes("telecom") || lower.includes("broadcast")) return <FaBroadcastTower />;
+  if (lower.includes("cse") || lower.includes("computer science") || lower.includes("software") || lower.includes("programming") || lower.includes("code")) return <FaLaptopCode />;
+  if (lower.includes("chem") && !lower.includes("scheme")) return <FaFlask />;
+  if (lower.includes("eee") || lower.includes("electrical") || lower.includes("power") || lower.includes("bolt")) return <FaBolt />;
+  if (lower.includes("eie") || lower.includes("instrument") || lower.includes("vlsi") || lower.includes("micro")) return <FaMicrochip />;
+  if (lower.includes("it") || lower.includes("information") || lower.includes("globe") || lower.includes("web")) return <FaGlobe />;
+  if (lower.includes("robot") || lower.includes("mts") || lower.includes("mechatronics")) return <FaRobot />;
+  if (lower.includes("food") || lower.includes("apple")) return <FaAppleAlt />;
+  if (lower.includes("auto") || lower.includes("car") || lower.includes("vehicle")) return <FaCar />;
+  if (lower.includes("csd") || lower.includes("design") || lower.includes("palette")) return <FaPalette />;
+  if (lower.includes("ai") || lower.includes("aiml") || lower.includes("intelligence") || lower.includes("brain") || lower.includes("machine learning")) return <FaBrain />;
+  if (lower.includes("aids") || lower.includes("data") || lower.includes("chart") || lower.includes("analytics")) return <FaChartBar />;
+  if (lower.includes("arch") || lower.includes("university")) return <FaUniversity />;
+  if (lower.includes("math") || lower.includes("calc")) return <FaCalculator />;
+  if (lower.includes("physics") || lower.includes("atom")) return <FaAtom />;
+  if (lower.includes("vial") || lower.includes("chemistry")) return <FaVial />;
+  if (lower.includes("english") || lower.includes("book")) return <FaBookOpen />;
+  return <FaGraduationCap />;
 };
 
 const programTitles = {
@@ -275,6 +304,117 @@ const programTitles = {
 
 function AcademicsSection() {
   const [active, setActive] = useState("ug");
+
+  const [allUg, setAllUg] = useState(ugProgrammes);
+  const [allPg, setAllPg] = useState(pgPrograms);
+  const [allAsUg, setAllAsUg] = useState(ApsPrograms);
+  const [allAsPg, setAllAsPg] = useState(ApsPgPrograms);
+  const [allSh, setAllSh] = useState(phDProgrammes);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/departments`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data)) return;
+
+        const existsIn = (list, deptName) => {
+          const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const target = norm(deptName);
+          return list.some((item) => {
+            const n = norm(item.name);
+            return n === target || n.includes(target) || target.includes(n);
+          });
+        };
+
+        const newUg = [...ugProgrammes];
+        const newPg = [...pgPrograms];
+        const newAsUg = [...ApsPrograms];
+        const newAsPg = [...ApsPgPrograms];
+        const newSh = [...phDProgrammes];
+
+        data.forEach((dept) => {
+          const dName = dept.name || "";
+          if (!dName) return;
+          const lowerName = dName.toLowerCase();
+          const slug = getSlug(dName);
+          const route = `dept/${slug}`;
+
+          // Check Computer Technology (B.Sc / M.Sc / CT)
+          if (lowerName.includes("bsc") || lowerName.includes("b.sc") || lowerName.includes("computer technology") || lowerName.includes("software systems")) {
+            if (lowerName.includes("msc") || lowerName.includes("m.sc") || lowerName.includes("5 years")) {
+              if (!existsIn(newAsPg, dName)) {
+                newAsPg.push({
+                  sno: `dyn-aspg-${dept.id || dName}`,
+                  name: dName,
+                  icon: getRelevantIcon(dName),
+                  duration: "5 Years",
+                  route: route,
+                });
+              }
+            } else {
+              if (!existsIn(newAsUg, dName)) {
+                newAsUg.push({
+                  sno: `dyn-asug-${dept.id || dName}`,
+                  name: dName,
+                  icon: getRelevantIcon(dName),
+                  duration: "3 Years",
+                  route: route,
+                });
+              }
+            }
+          }
+          // Check PG
+          else if (lowerName.startsWith("m.e") || lowerName.startsWith("m.tech") || lowerName.startsWith("me") || lowerName.startsWith("mtech") || lowerName.includes("master of") || dept.category === "PG") {
+            if (!existsIn(newPg, dName)) {
+              newPg.push({
+                sno: `dyn-pg-${dept.id || dName}`,
+                name: dName,
+                icon: getRelevantIcon(dName),
+                duration: "2 Years",
+                route: route,
+              });
+            }
+          }
+          // Check Doctorate / PhD
+          else if (lowerName.includes("ph.d") || lowerName.includes("phd") || lowerName.includes("doctor")) {
+            if (!existsIn(newSh, dName)) {
+              newSh.push({
+                sno: `dyn-sh-${dept.id || dName}`,
+                name: dName,
+                icon: getRelevantIcon(dName),
+                route: route,
+              });
+            }
+          }
+          // Otherwise UG
+          else {
+            if (!existsIn(newUg, dName)) {
+              newUg.push({
+                sno: `dyn-ug-${dept.id || dName}`,
+                name: dName,
+                icon: getRelevantIcon(dName),
+                duration: "4 Years",
+                route: route,
+              });
+            }
+          }
+        });
+
+        setAllUg(newUg);
+        setAllPg(newPg);
+        setAllAsUg(newAsUg);
+        setAllAsPg(newAsPg);
+        setAllSh(newSh);
+      })
+      .catch((err) => console.error("Error loading dynamic departments for Home Page:", err));
+  }, []);
+
+  const programMap = {
+    ug: allUg,
+    pg: allPg,
+    as: allAsUg,
+    sh: allSh,
+  };
 
   return (
     <section className="academics-section">
@@ -292,7 +432,7 @@ function AcademicsSection() {
             onClick={() => setActive("ug")}
           >
             <div className="card-icon">
-              <img src={card1} />
+              <img src={card1} alt="Undergraduate" />
             </div>
             <div>
               <h4>Undergraduate</h4>
@@ -305,7 +445,7 @@ function AcademicsSection() {
             onClick={() => setActive("pg")}
           >
             <div className="card-icon">
-              <img src={card2} />
+              <img src={card2} alt="Postgraduate" />
             </div>
             <div>
               <h4>Postgraduate</h4>
@@ -318,7 +458,7 @@ function AcademicsSection() {
             onClick={() => setActive("as")}
           >
             <div className="card-icon">
-              <img src={card3} />
+              <img src={card3} alt="Computer Technology" />
             </div>
             <div>
               <h4>Computer Technology</h4>
@@ -331,7 +471,7 @@ function AcademicsSection() {
             onClick={() => setActive("sh")}
           >
             <div className="card-icon">
-              <img src={card4} />
+              <img src={card4} alt="Doctorate Programmes" />
             </div>
             <div>
               <h4>Doctorate Programmes</h4>
@@ -360,7 +500,7 @@ function AcademicsSection() {
             <>
               <h3 style={{ marginTop: "30px" }}>Computer Technology (PG)</h3>
               <div className="program-grid">
-                {ApsPgPrograms.map((item) => (
+                {allAsPg.map((item) => (
                   <Link
                     key={item.sno}
                     to={`/${item.route}`}
