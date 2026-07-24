@@ -42,13 +42,33 @@ const WebAlbum = () => {
       type: "video"
     }));
 
+    const setDeduplicatedMedia = (dynImgs = [], dynVids = []) => {
+      const imgMap = new Map();
+      [...dynImgs, ...staticImageList].forEach((item) => {
+        if (item.src && !imgMap.has(item.src)) {
+          imgMap.set(item.src, item);
+        }
+      });
+      setImages(Array.from(imgMap.values()));
+
+      const vidMap = new Map();
+      [...dynVids, ...staticVideoList].forEach((item) => {
+        if (item.src && !vidMap.has(item.src)) {
+          vidMap.set(item.src, item);
+        }
+      });
+      setVideos(Array.from(vidMap.values()));
+    };
+
+    // Initialize with static lists first
+    setDeduplicatedMedia();
+
     // Fetch Dynamic Media from Admin API
     fetch(`${API_URL}/kec/webalbum`)
       .then((res) => res.json())
       .then((data) => {
         if (!Array.isArray(data)) {
-          setImages(staticImageList);
-          setVideos(staticVideoList);
+          setDeduplicatedMedia();
           return;
         }
 
@@ -80,13 +100,11 @@ const WebAlbum = () => {
             };
           });
 
-        setImages([...dynamicImages, ...staticImageList]);
-        setVideos([...dynamicVideos, ...staticVideoList]);
+        setDeduplicatedMedia(dynamicImages, dynamicVideos);
       })
       .catch((err) => {
         console.error("Error loading dynamic web album media:", err);
-        setImages(staticImageList);
-        setVideos(staticVideoList);
+        setDeduplicatedMedia();
       });
   }, []);
 
