@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
 import { getFacultyByDepartment } from "../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../utils/imageHelper";
 import "./Deptstyle.css";
 import Deptimg from "../../assets/images/Department Banner/auto.webp";
 import Depthomeimg from "../../assets/images/Department Banner/auto_home.webp";
@@ -57,7 +58,6 @@ const DynamicDepartmentPage = () => {
 
   useEffect(() => {
     setLoading(true);
-    // Load static faculty data directly
     const staticFac = getFacultyByDepartment(slug);
     setFacultyData(staticFac);
 
@@ -82,7 +82,6 @@ const DynamicDepartmentPage = () => {
       });
   }, [slug]);
 
-  // Redirect to R&D sections if active
   useEffect(() => {
     const content = deptData?.content;
     if (content?.rnd) {
@@ -129,18 +128,17 @@ const DynamicDepartmentPage = () => {
       </div>
 
       <div className="auto-container">
-        {/* Banner Section */}
         <div className="auto-banner-container">
           <img 
-            src={content.image && content.image.trim() !== "" && content.image.toLowerCase() !== "n/a" ? (content.image.startsWith('http') ? content.image : (content.image.startsWith('/uploads') || content.image.startsWith('uploads') ? `${API_URL}${content.image.startsWith('/') ? '' : '/'}${content.image}` : (content.image.startsWith('/assets') || content.image.startsWith('assets') ? content.image : Deptimg))) : Deptimg} 
+            src={getFormattedImageUrl(content.image, Deptimg)} 
             alt="Department Banner" 
-            className="auto-banner" 
+            className="auto-banner"
+            onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
           />
           <div className="overlay"></div>
           <h1 className="auto-header">{deptData.name}</h1>
         </div>
 
-        {/* Tab Menu Navigation */}
         <nav className="auto-navbar">
           {NAV_ITEMS.filter(item => !(content.disabled_tabs || []).includes(item)).map((item) => (
             <button
@@ -153,7 +151,6 @@ const DynamicDepartmentPage = () => {
           ))}
         </nav>
 
-        {/* Section Contents */}
         <div className="auto-content">
           {activeSection === "Home" && (
             <div className="auto-content animate-fade-in">
@@ -166,7 +163,7 @@ const DynamicDepartmentPage = () => {
                   </p>
                 </div>
                 <div className="about-image">
-                  <img src={Depthomeimg} alt="About the Department" />
+                  <img src={getFormattedImageUrl(content.home_image || content.about_image, Depthomeimg)} alt="About the Department" onError={(e) => { e.target.onerror = null; e.target.src = Depthomeimg; }} />
                 </div>
               </div>
 
@@ -182,7 +179,6 @@ const DynamicDepartmentPage = () => {
                 </div>
               </div>
 
-              {/* Vision & Mission Sections */}
               <div className="vision-mission-grid">
                 <div className="vm-card">
                   <h3 className="vm-title">Vision</h3>
@@ -214,7 +210,6 @@ const DynamicDepartmentPage = () => {
                 </div>
               </div>
 
-              {/* Outcomes Accordions */}
               {["peo", "po", "pso"].map((key) => (
                 <div
                   key={key}
@@ -240,41 +235,25 @@ const DynamicDepartmentPage = () => {
           )}
 
           {activeSection === "Highlights" && (
-            <div className="highlights-content animate-fade-in">
+            <div className="animate-fade-in">
               <h2>Department Highlights</h2>
-              {content.highlights && content.highlights.length > 0 ? (
-                <ul className="highlights-list" style={{ marginTop: "2rem" }}>
-                  {content.highlights.map((hl, index) => (
-                    <li key={index}>{hl}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="no-data-msg">No highlights available currently.</p>
-              )}
-
-              {/* Department Milestones */}
-              <div className="milestones-section" style={{ marginTop: "3rem" }}>
-                <h3 className="milestones-title">Department Milestones</h3>
-                <div className="milestones-grid">
-                  {(content.milestones || []).map((m, index) => (
-                    <div key={index} className="milestone-card">
-                      <div className="milestone-year">{m.year}</div>
-                      {Array.isArray(m.events) ? (
-                        m.events.map((e, i) => (
-                          <p key={i} className="milestone-event">{e}</p>
-                        ))
-                      ) : (
-                        <p className="milestone-event">{m.event || m.events}</p>
-                      )}
+              {content.highlights && Object.keys(content.highlights).length > 0 ? (
+                <div className="dept-stats-grid">
+                  {Object.entries(content.highlights).map(([key, val], idx) => (
+                    <div key={idx} className="dept-stat-card">
+                      <div className="stat-label">{key}</div>
+                      <div className="stat-value">{Array.isArray(val) ? val.join(", ") : String(val)}</div>
                     </div>
                   ))}
                 </div>
-              </div>
+              ) : (
+                <p className="no-data-msg">No highlights available.</p>
+              )}
             </div>
           )}
 
           {activeSection === "Laboratories" && (
-            <div>
+            <div className="animate-fade-in">
               <h2>Laboratories</h2>
               {content.labs && content.labs.length > 0 ? (
                 <div className="lab-wrapper">
@@ -295,12 +274,9 @@ const DynamicDepartmentPage = () => {
                       <h3>{content.labs[selectedLab].topic || content.labs[selectedLab].name}</h3>
                       {content.labs[selectedLab].image && (
                         <img
-                          src={
-                            content.labs[selectedLab].image.startsWith("http") || content.labs[selectedLab].image.startsWith("/assets")
-                              ? content.labs[selectedLab].image
-                              : `${API_URL}${content.labs[selectedLab].image.startsWith('/') ? '' : '/'}${content.labs[selectedLab].image}`
-                          }
+                          src={getFormattedImageUrl(content.labs[selectedLab].image, Deptimg)}
                           alt={content.labs[selectedLab].topic || content.labs[selectedLab].name}
+                          onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
                         />
                       )}
                       <p dangerouslySetInnerHTML={{ __html: content.labs[selectedLab].detail || content.labs[selectedLab].description }}></p>
@@ -314,7 +290,7 @@ const DynamicDepartmentPage = () => {
           )}
 
           {activeSection === "Faculty" && (
-            <div>
+            <div className="animate-fade-in">
               <h2>Faculty Members</h2>
               {facultyData.length > 0 && (
                 <h3>
@@ -324,11 +300,7 @@ const DynamicDepartmentPage = () => {
 
               <div className="auto-faculty-container">
                 {facultyData.map((faculty, index) => {
-                  const imageUrl = faculty.image
-                    ? faculty.image.startsWith("http")
-                      ? faculty.image
-                      : `${API_URL}${faculty.image.startsWith('/') ? '' : '/'}${faculty.image}`
-                    : null;
+                  const imageUrl = getFormattedImageUrl(faculty.image);
 
                   return (
                     <div
@@ -339,7 +311,12 @@ const DynamicDepartmentPage = () => {
                     >
                       <div className="faculty-photo">
                         {imageUrl ? (
-                          <img src={imageUrl} alt={faculty.name} loading="lazy" />
+                          <img 
+                            src={imageUrl} 
+                            alt={faculty.name} 
+                            loading="lazy" 
+                            onError={(e) => { e.target.style.display = 'none'; }}
+                          />
                         ) : (
                           <div
                             style={{

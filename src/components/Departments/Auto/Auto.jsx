@@ -1,4 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -299,12 +300,9 @@ const Auto = () => {
                     <h3>{autoData.labs[selectedLab].topic}</h3>
                     {autoData.labs[selectedLab].image && (
                       <img
-                        src={
-                          autoData.labs[selectedLab].image.startsWith("http") || autoData.labs[selectedLab].image.startsWith("/assets")
-                            ? autoData.labs[selectedLab].image
-                            : `${API_URL}${autoData.labs[selectedLab].image.startsWith('/') ? '' : '/'}${autoData.labs[selectedLab].image}`
-                        }
+                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
                         alt={autoData.labs[selectedLab].topic}
+                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
                       />
                     )}
                     <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>

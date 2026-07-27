@@ -1,4 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -294,13 +295,16 @@ const English = () => {
                   ))}
                 </div>
 
-                {selectedLab !== null && (
+                {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    <img
-                      src={autoData.labs[selectedLab].image}
-                      alt={autoData.labs[selectedLab].topic}
-                    />
+                    {autoData.labs[selectedLab].image && (
+                      <img
+                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
+                        alt={autoData.labs[selectedLab].topic}
+                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
+                      />
+                    )}
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (
                       autoData.labs[selectedLab].detail.map((item, index) => {
                         if (item.startsWith("* ")) {

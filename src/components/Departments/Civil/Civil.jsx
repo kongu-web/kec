@@ -1,4 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -101,7 +102,12 @@ const Civil = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <img 
+            src={getFormattedImageUrl(autoData.image, Deptimg)} 
+            alt="Department Banner" 
+            className="auto-banner" 
+            onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
+          />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>
@@ -131,8 +137,9 @@ const Civil = () => {
                 </div>
                 <div className="about-image">
                   <img
-                    src={Depthomeimg}
+                    src={getFormattedImageUrl(autoData.home_image || autoData.about_image, Depthomeimg)}
                     alt="Department"
+                    onError={(e) => { e.target.onerror = null; e.target.src = Depthomeimg; }}
                   />
                 </div>
               </div>
@@ -193,83 +200,56 @@ const Civil = () => {
                 </div>
               </div>
 
-              {/* Remaining Dropdowns */}
+              {/* Accordions */}
               {["peo", "po", "pso"].map((key) => (
                 <div
                   key={key}
-                  className={`dropdown-section ${dropdowns[key] ? "active" : ""
-                    }`}
+                  className={`accordion-container ${dropdowns[key] ? "active" : ""}`}
                 >
-                  <button onClick={() => toggleDropdown(key)}>
-                    {key.toUpperCase()}
-                  </button>
-                  <div className="dropdown-content">
-                    <ul>
-                      {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
-                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
-                      ) : (
-                        <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
-                      )}
-                    </ul>
+                  <div
+                    className="accordion-header"
+                    onClick={() => toggleDropdown(key)}
+                  >
+                    <span>{key.toUpperCase()}</span>
+                    <span className="arrow">{dropdowns[key] ? "▲" : "▼"}</span>
                   </div>
+                  {dropdowns[key] && (
+                    <div className="accordion-content">
+                      <ul>
+                        {Array.isArray(autoData[key]) ? (
+                          autoData[key].map((item, index) => (
+                            <li key={index}>{item}</li>
+                          ))
+                        ) : (
+                          <li>{autoData[key] || "N/A"}</li>
+                        )}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           )}
 
-          {activeSection === "Highlights" && (
+          {activeSection === "Highlights" && autoData.highlights && (
             <div>
-              <h2>Highlights</h2>
-              <ul className="highlights-list">
-                {Object.entries(autoData.highlights || {}).map(
-                  ([category, details], index) =>
-                    details === true || details === "" ? (
-                      <li key={index}>{category.replace(/_/g, " ")}</li>
-                    ) : null
-                )}
-              </ul>
+              <h2>Department Highlights</h2>
+              <div className="dept-stats-grid">
+                {Object.entries(autoData.highlights).map(([key, val], idx) => (
+                  <div key={idx} className="dept-stat-card">
+                    <div className="stat-label">{key}</div>
+                    <div className="stat-value">{Array.isArray(val) ? val.join(", ") : String(val)}</div>
+                  </div>
+                ))}
+              </div>
 
-              <table className="highlights-table">
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(autoData.highlights || {}).map(
-                    ([category, details], index) =>
-                      details !== true && details !== "" ? (
-                        <tr key={index}>
-                          <td>{category.replace(/_/g, " ")}</td>
-                          <td>
-                            {Array.isArray(details)
-                              ? details.join(", ")
-                              : details}
-                          </td>
-                        </tr>
-                      ) : null
-                  )}
-                </tbody>
-              </table>
-
-              <h2>Milestones</h2>
-              <div className="milestone-container">
-                {autoData.milestones.map((milestone, index) => (
-                  <div key={index} className="milestone">
-                    <div className="milestone-year">{milestone.year}</div>
-                    <div className="milestone-events">
-                      {Array.isArray(milestone.events) ? (
-                        <ul>
-                          {milestone.events.map((event, idx) => (
-                            <li key={idx}>{event}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>{milestone.event}</p>
-                      )}
+              <h2 style={{ marginTop: "2rem" }}>Department Milestones</h2>
+              <div className="dept-stats-grid">
+                {(autoData.milestones || []).map((m, idx) => (
+                  <div key={idx} className="dept-stat-card">
+                    <div className="stat-label">{m.year}</div>
+                    <div className="stat-value">
+                      {Array.isArray(m.events) ? m.events.join(", ") : m.event}
                     </div>
                   </div>
                 ))}
@@ -285,8 +265,7 @@ const Civil = () => {
                   {autoData.labs.map((lab, index) => (
                     <div
                       key={index}
-                      className={`lab-card ${selectedLab === index ? "active" : ""
-                        }`}
+                      className={`lab-card ${selectedLab === index ? "active" : ""}`}
                       onClick={() => setSelectedLab(index)}
                     >
                       {lab.topic}
@@ -294,13 +273,16 @@ const Civil = () => {
                   ))}
                 </div>
 
-                {selectedLab !== null && (
+                {selectedLab !== null && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    <img
-                      src={autoData.labs[selectedLab].image}
-                      alt={autoData.labs[selectedLab].topic}
-                    />
+                    {autoData.labs[selectedLab].image && (
+                      <img
+                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
+                        alt={autoData.labs[selectedLab].topic}
+                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
+                      />
+                    )}
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (
                       autoData.labs[selectedLab].detail.map((item, index) => {
                         if (item.startsWith("* ")) {
@@ -330,27 +312,32 @@ const Civil = () => {
               )}
 
               <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => (
-                  <div
-                    key={index}
-                    className="civil-faculty-card"
-                    onClick={() => window.open(faculty.profileLink, "_blank")}
-                  >
-                    <div className="faculty-photo">
-                      {faculty.image && (
-                        <img
-                          src={faculty.image}
-                          alt={faculty.name} loading="lazy"
-                        />
-                      )}
-                    </div>
+                {facultyData.map((faculty, index) => {
+                  const imageUrl = getFormattedImageUrl(faculty.image);
+                  return (
+                    <div
+                      key={index}
+                      className="civil-faculty-card"
+                      onClick={() => faculty.profileLink && window.open(faculty.profileLink, "_blank")}
+                    >
+                      <div className="faculty-photo">
+                        {imageUrl && (
+                          <img
+                            src={imageUrl}
+                            alt={faculty.name}
+                            loading="lazy"
+                            onError={(e) => { e.target.style.display = 'none'; }}
+                          />
+                        )}
+                      </div>
 
-                    <div className="faculty-info">
-                      <h4>{faculty.name}</h4>
-                      <p>{faculty.designation}</p>
+                      <div className="faculty-info">
+                        <h4>{faculty.name}</h4>
+                        <p>{faculty.designation}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
