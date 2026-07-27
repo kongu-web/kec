@@ -1,6 +1,7 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
+import DbFacultySection from "../DbFacultySection";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
@@ -317,27 +318,7 @@ const Aiml = () => {
                 </h3>
               )}
 
-              <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => (
-                  <div
-                    key={index}
-                    className="civil-faculty-card"
-                    onClick={() => window.open(faculty.profileLink, "_blank")}
-                  >
-                    <div className="faculty-photo">
-                      <img
-                        src={faculty.image}
-                        alt={faculty.name} loading="lazy"
-                      />
-                    </div>
-
-                    <div className="faculty-info">
-                      <h4>{faculty.name}</h4>
-                      <p>{faculty.designation}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <DbFacultySection deptName="AIML" />
             </div>
           )}
 

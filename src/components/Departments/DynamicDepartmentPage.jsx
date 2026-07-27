@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
+import DbFacultySection from "./DbFacultySection";
 import { getFacultyByDepartment } from "../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../utils/imageHelper";
 import "./Deptstyle.css";
@@ -298,51 +299,7 @@ const DynamicDepartmentPage = () => {
                 </h3>
               )}
 
-              <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => {
-                  const imageUrl = getFormattedImageUrl(faculty.image);
-
-                  return (
-                    <div
-                      key={index}
-                      className="civil-faculty-card"
-                      onClick={() => faculty.profileLink && window.open(faculty.profileLink, "_blank")}
-                      style={{ cursor: faculty.profileLink ? "pointer" : "default" }}
-                    >
-                      <div className="faculty-photo">
-                        {imageUrl ? (
-                          <img 
-                            src={imageUrl} 
-                            alt={faculty.name} 
-                            loading="lazy" 
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              background: "#e0e7ff",
-                              color: "#4f46e5",
-                              fontSize: "2rem",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            {faculty.name ? faculty.name.charAt(0).toUpperCase() : "F"}
-                          </div>
-                        )}
-                      </div>
-                      <div className="faculty-info">
-                        <h4>{faculty.name}</h4>
-                        <p>{faculty.designation}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <DbFacultySection deptName={slug || deptData?.name || "Department"} />
             </div>
           )}
 

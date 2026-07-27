@@ -3,6 +3,7 @@ import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
+import DbFacultySection from "../DbFacultySection";
 import "../Deptstyle.css";
 import staticData from "./mca.json";
 import Slider from "./Slider";
@@ -312,33 +313,7 @@ const Mca = () => {
           {activeSection === "Faculty" && (
             <div>
               <h2>Faculty Members</h2>
-              {facultyData.length > 0 && (
-                <h3>
-                  <strong>Total Faculty Members: {facultyData.length}</strong>
-                </h3>
-              )}
-
-              <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => (
-                  <div
-                    key={index}
-                    className="civil-faculty-card"
-                    onClick={() => window.open(faculty.profileLink, "_blank")}
-                  >
-                    <div className="faculty-photo">
-                      <img
-                        src={faculty.image}
-                        alt={faculty.name} loading="lazy"
-                      />
-                    </div>
-
-                    <div className="faculty-info">
-                      <h4>{faculty.name}</h4>
-                      <p>{faculty.designation}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <DbFacultySection deptName="MCA" />
             </div>
           )}
 

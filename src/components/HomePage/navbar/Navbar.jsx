@@ -23,6 +23,7 @@ import { ReactComponent as BusIcon } from "../../../assets/images/Icon/menu/bus.
 import { ReactComponent as ClubIcon } from "../../../assets/images/Icon/menu/club.svg";
 import { ReactComponent as DanceIcon } from "../../../assets/images/Icon/menu/dance.svg";
 import { ReactComponent as GeneralIcon } from "../../../assets/images/Icon/menu/general.svg";
+
 import { ReactComponent as HealthIcon } from "../../../assets/images/Icon/menu/health.svg";
 import { ReactComponent as HostelIcon } from "../../../assets/images/Icon/menu/hostel.svg";
 import { ReactComponent as LibraryIcon } from "../../../assets/images/Icon/menu/library.svg";
@@ -50,6 +51,8 @@ import { useLocation } from "react-router-dom";
 import AdmissionForm from "../../AdmissionForm/AdmissionForm"; // Add this import
 import collegeData from "../../kongu.json";
 
+const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
 const coursePathMap = {
   cse: "/cse",
   it: "/it",
@@ -70,12 +73,20 @@ const coursePathMap = {
   bsc_csd: "/ctug",
   bsc_is: "/ctug",
   bsc_ss: "/ctug",
-  msc_ss: "/ctpg",
-  phd: "/doctoral",
-  me: "/pg"
 };
 
 const searchPages = [
+  { name: "NAAC - National Assessment and Accreditation Council", path: "/iqac", tags: ["naac", "accreditation", "naac a++", "naac report", "iqac", "naac grade"] },
+  { name: "NIRF - National Institutional Ranking Framework", path: "/aboutkec", tags: ["nirf", "ranking", "nirf rank", "national ranking"] },
+  { name: "NBA - National Board of Accreditation", path: "/iqac", tags: ["nba", "accreditation", "nba accredited"] },
+  { name: "ExAT - Live Performance Assessment Tracker", path: "/iqac", tags: ["exat", "linways exat", "performance tracker", "faculty portfolio"] },
+  { name: "Autonomous Status & Regulations", path: "/academiccouncil", tags: ["autonomous", "regulations", "curriculum", "syllabus"] },
+  { name: "Scholarships & Financial Aid", path: "/admission", tags: ["scholarships", "fee waiver", "financial assistance", "tnea scholarship"] },
+  { name: "Hostels & Dining Facilities", path: "/facilities", tags: ["hostel", "mess", "dining", "accommodation"] },
+  { name: "Library & Digital E-Resources", path: "/facilities", tags: ["library", "books", "ieee", "e-journals", "digital library"] },
+  { name: "Sports, Gymnasium & Fitness", path: "/facilities", tags: ["sports", "grounds", "gym", "fitness", "games"] },
+  { name: "Transport & Bus Routes", path: "/facilities", tags: ["bus", "transport", "routes", "college bus"] },
+  { name: "Value Added Courses & Skill Training", path: "/appliedscience", tags: ["value added courses", "skill development", "certifications"] },
   { name: "About KEC", path: "/aboutkec" },
   { name: "Vision & Mission", path: "/vision" },
   { name: "Management / Trust", path: "/officebearers" },
@@ -453,41 +464,73 @@ const Navbar = () => {
 
     const fetchFaculty = async () => {
       const allFaculty = [];
-      await Promise.all(
-        depts.map(async (d) => {
-          try {
-            const res = await fetch(`/Faculty/${d.csv}`);
-            if (!res.ok) return;
-            const text = await res.text();
-            const lines = text.split("\n");
-            lines.forEach((line) => {
-              const trimmed = line.trim();
-              if (!trimmed) return;
-              const cleanPart = (str) =>
-                str ? str.replace(/^["']|["']$/g, "").trim() : "";
-              const parts = trimmed.split(",").map(cleanPart);
-              if (parts.length >= 2) {
-                const name = parts[1];
-                const designation = parts[2] || "";
-                const profileLink = parts[3] || "";
-                if (name) {
-                  allFaculty.push({
-                    name: name,
-                    designation: designation,
-                    deptName: d.dept,
-                    path: d.path,
-                    profileLink: profileLink || d.path,
-                    type: "Faculty",
-                    category: "Faculty & Staff"
-                  });
-                }
-              }
+      
+      // 1. Fetch Live Linways Staffs (614+ staff members across all departments)
+      try {
+        const linwaysRes = await fetch(`${API_BASE}/kec/linways/staffs`);
+        if (linwaysRes.ok) {
+          const linwaysJson = await linwaysRes.json();
+          const staffs = linwaysJson.data || [];
+          
+          const deptSlugMap = {
+            'CSR': 'cse', 'MER': 'mech', 'CER': 'civil', 'ECR': 'ece',
+            'EER': 'eee', 'EIR': 'eie', 'ITR': 'it', 'AI': 'aids',
+            'CDR': 'csd', 'CHR': 'chem', 'FTR': 'foodtech', 'MTR': 'mts',
+            'AUR': 'auto', 'MBR': 'mba', 'MCA': 'mca', 'BARCH': 'architecture',
+            'EGR': 'english', 'MAR': 'maths', 'PHR': 'physics', 'CYR': 'chemistry',
+            'CTUG': 'ctug', 'CTPG': 'ctpg'
+          };
+
+          const FULL_DEPT_NAMES = {
+            'CER': 'Civil Engineering',
+            'CSR': 'Computer Science & Engineering',
+            'MER': 'Mechanical Engineering',
+            'ECR': 'Electronics & Communication Engineering',
+            'EER': 'Electrical & Electronics Engineering',
+            'EIR': 'Electronics & Instrumentation Engineering',
+            'ITR': 'Information Technology',
+            'AI': 'AI & Data Science',
+            'CDR': 'Computer Science & Design',
+            'CHR': 'Chemical Engineering',
+            'FTR': 'Food Technology',
+            'MTR': 'Mechatronics Engineering',
+            'AUR': 'Automobile Engineering',
+            'MBR': 'Management Studies (MBA)',
+            'MCA': 'Computer Applications (MCA)',
+            'BARCH': 'Architecture',
+            'EGR': 'English',
+            'MAR': 'Mathematics',
+            'PHR': 'Physics',
+            'CYR': 'Chemistry',
+            'CTUG': 'Computer Technology (UG)',
+            'CTPG': 'Computer Technology (PG)'
+          };
+
+          staffs.forEach(st => {
+            if (!st.name) return;
+            const deptCode = (st.departmentName || "").trim().toUpperCase();
+            const slug = deptSlugMap[deptCode] || deptCode.toLowerCase();
+            const fullDeptTitle = FULL_DEPT_NAMES[deptCode] || deptCode;
+            const slugifiedName = st.name
+              .toLowerCase()
+              .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-+|-+$/g, "");
+
+            allFaculty.push({
+              name: st.name,
+              designation: "Faculty Member",
+              deptName: `Department of ${fullDeptTitle}`,
+              path: `/faculty/${slug}/${slugifiedName}?id=${st.id}`,
+              type: "Faculty",
+              category: "Faculty & Staff"
             });
-          } catch (err) {
-            console.error(`Error loading faculty CSV: ${d.csv}`, err);
-          }
-        })
-      );
+          });
+        }
+      } catch (e) {
+        console.log("Linways search index fetch error:", e);
+      }
+
       setSearchIndex((prev) => [...prev, ...allFaculty]);
     };
 
@@ -509,8 +552,6 @@ const Navbar = () => {
   const handleItemClick = (item) => {
     if (item.type === "Subdomain") {
       window.open(item.path, "_blank");
-    } else if (item.type === "Faculty" && item.profileLink) {
-      window.open(item.profileLink, "_blank");
     } else {
       navigate(item.path);
     }
@@ -702,27 +743,11 @@ const Navbar = () => {
                   href="https://kongu.ac.in/admission"
                   target="_blank"
                   rel="noopener noreferrer"
+                  style={{ color: '#ffffff', textDecoration: 'none', fontWeight: 600 }}
                 >
                   📣 Admission Enquiry 2026
                 </a>
-
-                {/* <a
-                  href="https://ngcast2026.kongu.edu/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ⚡ International conference - NG-CAST 2026
-                </a> */}
-
-                 {/* <a
-                  href="https://grad2026.kongu.edu/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ⚡ 38th Graduation Day Registration Link
-                </a> */}
               </div>
-
             </div>
           </div>
 
@@ -1124,7 +1149,7 @@ const Navbar = () => {
             <li
               className={`${location.pathname === "/admission" ? "active" : ""} admission-blink`}
               onMouseEnter={() => handleMouseEnter(null)}
-              onClick={() => navigate("/admission")}
+              onClick={() => window.open("https://kongu.ac.in/admission", "_blank")}
             >
               Admission
             </li>
@@ -1257,7 +1282,7 @@ const Navbar = () => {
 
           <div className="nav-actions">
             <a
-              href="/admission"
+              href="https://kongu.ac.in/admission"
               className="enquiry-btn"
               target="_blank"
               rel="noopener noreferrer"
@@ -1265,11 +1290,19 @@ const Navbar = () => {
               Enquire Now
             </a>
 
-            <img
-              src={tneaBadge}
-              alt="TNEA Code 2711"
-              className="tnea-badge-img"
-            />
+            <a
+              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="TNEA Code 2711 - TNEA Counselling Admission Guidelines"
+            >
+              <img
+                src={tneaBadge}
+                alt="TNEA Code 2711"
+                className="tnea-badge-img"
+                style={{ cursor: "pointer" }}
+              />
+            </a>
           </div>
 
           {/* MOBILE ICON */}
@@ -1284,8 +1317,40 @@ const Navbar = () => {
             className={`mobile-overlay ${mobileMenu ? "show" : ""}`}
             onClick={() => setMobileMenu(false)}
           />
+        </nav>
 
-          {/* MOBILE MENU */}
+        {/* ================= SUB-HEADER ADMISSION TICKER BAR ================= */}
+        <div className="sub-header-ticker-bar">
+          <div className="ticker-left-badge">
+            « <span className="grad-icon-lg">🎓</span>
+          </div>
+          <div className="ticker-center-text">
+            <a
+              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#ffffff", textDecoration: "none", cursor: "pointer" }}
+              title="Open TNEA Category Index Page"
+            >
+              BE/BTech Admission 2026-27
+            </a>
+            <a
+              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tnea-category-badge"
+              title="Open TNEA Category Index Page"
+            >
+              TNEA Category
+            </a>
+          </div>
+          <div className="ticker-right-arrows">
+            »»»
+          </div>
+        </div>
+      </div>
+
+      {/* MOBILE MENU */}
           {/* {mobileMenu && ( */}
           <div className={`mobile-drawer ${mobileMenu ? "open" : ""}`}>
             <div className="mobile-drawer-header">
@@ -1451,7 +1516,7 @@ const Navbar = () => {
                 )} */}
 
                 <li onClick={() => navigate("/placement")}>Placement</li>
-                <li onClick={() => navigate("/admission")}>Admission</li>
+                <li onClick={() => window.open("https://kongu.ac.in/admission", "_blank")}>Admission</li>
 
                 {/* PLACEMENT */}
                 {/* <li
@@ -1657,8 +1722,6 @@ const Navbar = () => {
             </div>
           </div>
           {/* )} */}
-        </nav>
-      </div>
 
       {/* SEARCH DRAWER */}
       <div 

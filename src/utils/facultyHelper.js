@@ -2,6 +2,40 @@ import facultyData from '../data/facultyData.json';
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
+const DEPT_KEY_MAP = {
+  "it": "BTech - Information Technology",
+  "information technology": "BTech - Information Technology",
+  "dept of information technology": "BTech - Information Technology",
+  "cse": "BE - Computer Science and Engineering",
+  "computer science and engineering": "BE - Computer Science and Engineering",
+  "civil": "BE - Civil Engineering",
+  "civil engineering": "BE - Civil Engineering",
+  "mech": "BE - Mechanical Engineering",
+  "mechanical engineering": "BE - Mechanical Engineering",
+  "ece": "BE - Electronics and Communication Engineering",
+  "electronics and communication engineering": "BE - Electronics and Communication Engineering",
+  "eee": "BE - Electrical and Electronics Engineering",
+  "electrical and electronics engineering": "BE - Electrical and Electronics Engineering",
+  "eie": "BE - Electronics and Instrumentation Engineering",
+  "electronics and instrumentation engineering": "BE - Electronics and Instrumentation Engineering",
+  "aids": "BTech - Artificial Intelligence and Data Science",
+  "aiml": "BTech - Artificial Intelligence and Machine Learning",
+  "csd": "BE - Computer Science and Design",
+  "auto": "BE - Automobile Engineering",
+  "chem": "BTech - Chemical Engineering",
+  "chemical": "BTech - Chemical Engineering",
+  "foodtech": "BTech - Food Technology",
+  "mts": "BE - Mechatronics Engineering",
+  "mba": "MBA - Master of Business Administration",
+  "mca": "MCA - Master of Computer Applications",
+  "physics": "Physics",
+  "chemistry": "Chemistry",
+  "english": "English",
+  "maths": "Mathematics",
+  "mathematics": "Mathematics",
+  "architecture": "Architecture"
+};
+
 const normalizeStr = (str) =>
   (str || "")
     .toLowerCase()
@@ -18,16 +52,24 @@ const normalizeStr = (str) =>
 export const getFacultyByDepartment = (deptName) => {
   if (!deptName) return [];
   
-  // Exact match
+  const cleanInput = (deptName || "").toLowerCase().trim();
+
+  // 1. Direct DEPT_KEY_MAP lookup
+  const mappedKey = DEPT_KEY_MAP[cleanInput];
+  if (mappedKey && facultyData[mappedKey]) {
+    return formatFacultyList(facultyData[mappedKey]);
+  }
+
+  // 2. Exact match
   if (facultyData[deptName]) {
     return formatFacultyList(facultyData[deptName]);
   }
 
-  // Normalized match
+  // 3. Normalized match
   const target = normalizeStr(deptName);
   for (const [key, list] of Object.entries(facultyData)) {
     const normKey = normalizeStr(key);
-    if (normKey === target || normKey.includes(target) || target.includes(normKey)) {
+    if (normKey === target) {
       return formatFacultyList(list);
     }
   }

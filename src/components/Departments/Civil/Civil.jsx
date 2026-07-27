@@ -1,6 +1,7 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
+import DbFacultySection from "../DbFacultySection";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
@@ -232,28 +233,40 @@ const Civil = () => {
           )}
 
           {activeSection === "Highlights" && autoData.highlights && (
-            <div>
+            <div className="animate-fade-in">
               <h2>Department Highlights</h2>
-              <div className="dept-stats-grid">
-                {Object.entries(autoData.highlights).map(([key, val], idx) => (
-                  <div key={idx} className="dept-stat-card">
-                    <div className="stat-label">{key}</div>
-                    <div className="stat-value">{Array.isArray(val) ? val.join(", ") : String(val)}</div>
-                  </div>
-                ))}
+              <div className="highlights-list-container">
+                {Object.entries(autoData.highlights).map(([key, val], idx) => {
+                  const displayVal = Array.isArray(val) ? val.join(", ") : String(val);
+                  return (
+                    <div key={idx} className="highlight-item-card">
+                      <div className="highlight-bullet">✦</div>
+                      <div className="highlight-info">
+                        <span className="highlight-title">{key}</span>
+                        {displayVal && displayVal !== "true" && (
+                          <div className="highlight-detail-text">{displayVal}</div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
-              <h2 style={{ marginTop: "2rem" }}>Department Milestones</h2>
-              <div className="dept-stats-grid">
-                {(autoData.milestones || []).map((m, idx) => (
-                  <div key={idx} className="dept-stat-card">
-                    <div className="stat-label">{m.year}</div>
-                    <div className="stat-value">
-                      {Array.isArray(m.events) ? m.events.join(", ") : m.event}
-                    </div>
+              {autoData.milestones && autoData.milestones.length > 0 && (
+                <div style={{ marginTop: "3rem" }}>
+                  <h2>Department Milestones</h2>
+                  <div className="milestones-timeline-list">
+                    {autoData.milestones.map((m, idx) => (
+                      <div key={idx} className="milestone-timeline-item">
+                        <div className="milestone-year-badge">{m.year}</div>
+                        <div className="milestone-text-content">
+                          {Array.isArray(m.events) ? m.events.join(" · ") : (m.events || m.event)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -311,34 +324,7 @@ const Civil = () => {
                 </h3>
               )}
 
-              <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => {
-                  const imageUrl = getFormattedImageUrl(faculty.image);
-                  return (
-                    <div
-                      key={index}
-                      className="civil-faculty-card"
-                      onClick={() => faculty.profileLink && window.open(faculty.profileLink, "_blank")}
-                    >
-                      <div className="faculty-photo">
-                        {imageUrl && (
-                          <img
-                            src={imageUrl}
-                            alt={faculty.name}
-                            loading="lazy"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                      </div>
-
-                      <div className="faculty-info">
-                        <h4>{faculty.name}</h4>
-                        <p>{faculty.designation}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <DbFacultySection deptName="Civil" />
             </div>
           )}
 

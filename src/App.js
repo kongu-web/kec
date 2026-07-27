@@ -30,6 +30,7 @@ import Mca from './components/Departments/Mca/Mca.jsx';
 import Mech from './components/Departments/Mech/Mech.jsx';
 import Mts from './components/Departments/Mts/Mts.jsx';
 import Physics from './components/Departments/Physics/Physics.jsx';
+import FacultyPortfolioPage from './components/Departments/FacultyPortfolioPage.jsx';
 
 // AboutUs
 import AboutKec from './components/AboutUs/AboutKec/AboutKec.jsx';
@@ -152,7 +153,8 @@ import Nominie from './components/Common/NCC/Nominie.jsx';
 // import Admission from  './components/ExtraPages/Admission/Admission.jsx';
 
 const App = () => {
-  const [loading, setLoading] = useState(true);
+  const isFacultyPage = typeof window !== 'undefined' && window.location.pathname.includes('/faculty/');
+  const [loading, setLoading] = useState(!isFacultyPage);
 
   return loading ? (
     <Preloader onComplete={() => setLoading(false)} />
@@ -204,6 +206,8 @@ const App = () => {
           <Route path="/physics" element={<Physics />} />
           <Route path="/chemistry" element={<Chemistry />} />
           <Route path="/dept/:slug" element={<DynamicDepartmentPage />} />
+          <Route path="/faculty/:staffId" element={<FacultyPortfolioPage />} />
+          <Route path="/faculty/:deptSlug/:facultyName" element={<FacultyPortfolioPage />} />
 
           {/* AboutKec */}
           <Route path="/aboutkec" element={<AboutKec />} />

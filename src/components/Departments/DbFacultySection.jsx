@@ -1,64 +1,156 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { getFacultyByDepartment } from "../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../utils/imageHelper";
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
-const API_BASE = API_URL;
+const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
+
+const findMatchingStaticFaculty = (linwaysName, staticList) => {
+  if (!linwaysName || !staticList.length) return null;
+  const normL = cleanName(linwaysName);
+  if (!normL) return null;
+
+  // 1. Exact clean match
+  let match = staticList.find(s => cleanName(s.name) === normL);
+  if (match) return match;
+
+  // 2. Word token match (Requires matching significant name tokens like "vanitha", "abirami")
+  const partsL = normL.split(/[^a-z0-9]/).filter(p => p.length >= 4);
+  if (partsL.length > 0) {
+    match = staticList.find(s => {
+      const normS = cleanName(s.name);
+      const partsS = normS.split(/[^a-z0-9]/).filter(p => p.length >= 4);
+      // Require at least 1 exact 4+ letter token match
+      return partsL.some(pL => partsS.includes(pL));
+    });
+    if (match) return match;
+  }
+
+  return null;
+};
 
 /**
  * DbFacultySection
- * Renders static faculty members for a given department.
- *
- * Props:
- *   deptName (string) – department name (e.g. "Chemistry")
+ * Option 1 Auto-Merge Strategy:
+ * 1. Fetches Linways staff members + Database static faculty (with photos and links).
+ * 2. Merges them so NO IMAGES ARE MISSING.
+ * 3. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`)!
  */
 const DbFacultySection = ({ deptName }) => {
-  const [dbFaculty, setDbFaculty] = useState([]);
+  const navigate = useNavigate();
+  const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!deptName) return;
-    const staticFac = getFacultyByDepartment(deptName);
-    setDbFaculty(staticFac);
-    setLoading(false);
+
+    const fetchAndMergeFaculty = async () => {
+      setLoading(true);
+      const staticFac = getFacultyByDepartment(deptName);
+      const cleanSlug = deptName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      try {
+        const res = await fetch(`${API_BASE}/kec/linways/departments/${cleanSlug}`);
+        if (res.ok) {
+          const result = await res.json();
+          if (result.data && result.data.length > 0) {
+
+            // Merge Linways with static data to ensure images & links are present
+            const merged = result.data.map(item => {
+              const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
+
+              const rawImg = item.image_url || (matchedStatic ? matchedStatic.image : null);
+              const formattedImg = getFormattedImageUrl(rawImg);
+              const staffId = item.linways_staff_id || item.id;
+              const slugifiedName = item.name
+                ? item.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+                : staffId;
+              const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+
+              return {
+                ...item,
+                image: formattedImg,
+                profileLink: link,
+                staticProfileLink: matchedStatic?.profileLink || item.profile_link || null
+              };
+            });
+
+            setFacultyList(merged);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch (err) {
+        console.log("Linways fetch error, using static fallback:", err);
+      }
+
+      // Fallback to static data
+      const formattedStatic = staticFac.map(f => ({
+        ...f,
+        image: getFormattedImageUrl(f.image),
+        profileLink: `/faculty/${f.id}`
+      }));
+      setFacultyList(formattedStatic);
+      setLoading(false);
+    };
+
+    fetchAndMergeFaculty();
   }, [deptName]);
 
-
-  if (loading || dbFaculty.length === 0) return null;
+  if (loading || facultyList.length === 0) return null;
 
   return (
     <div className="auto-faculty-container" style={{ marginTop: "0" }}>
-      {dbFaculty.map((fac) => {
-        let imageUrl = fac.image || fac.image_url || null;
-        const link = fac.profileLink || fac.profile_link || "";
+      {facultyList.map((fac, index) => {
+        const imageUrl = fac.image;
+        const link = fac.profileLink;
 
         return (
           <div
-            key={fac.id}
+            key={fac.id || index}
             className="civil-faculty-card"
-            onClick={() => link && window.open(link, "_blank")}
-            style={{ cursor: link ? "pointer" : "default" }}
+            onClick={() => link && navigate(link)}
+            style={{ cursor: "pointer" }}
+            title={`Click to view ${fac.name}'s portfolio`}
           >
             <div className="faculty-photo">
               {imageUrl ? (
-                <img src={imageUrl} alt={fac.name} loading="lazy" />
-              ) : (
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: "#e0e7ff",
-                    color: "#4f46e5",
-                    fontSize: "2rem",
-                    fontWeight: "bold",
+                <img
+                  src={imageUrl}
+                  alt={fac.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.style.display = 'none';
+                    if (e.target.nextElementSibling) {
+                      e.target.nextElementSibling.style.display = 'flex';
+                    }
                   }}
-                >
-                  {fac.name ? fac.name.charAt(0).toUpperCase() : "F"}
-                </div>
-              )}
+                />
+              ) : null}
+              <div
+                className="faculty-avatar-fallback"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  display: imageUrl ? "none" : "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)",
+                  color: "#3730a3",
+                  fontSize: "2.2rem",
+                  fontWeight: "700",
+                }}
+              >
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4338ca" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '4px', opacity: 0.85 }}>
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span style={{ fontSize: '0.9rem', color: '#4338ca', letterSpacing: '0.5px' }}>{fac.name ? fac.name.replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").trim() : "Faculty"}</span>
+              </div>
             </div>
             <div className="faculty-info">
               <h4>{fac.name}</h4>
