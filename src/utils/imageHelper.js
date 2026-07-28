@@ -18,18 +18,14 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
     return cleanPath;
   }
 
-  // 2. Relative paths from static JSON (e.g. "../../../assets/images/...") -> convert to "/assets/images/..."
-  if (cleanPath.includes('/assets/')) {
-    const assetsIndex = cleanPath.indexOf('/assets/');
-    return cleanPath.substring(assetsIndex);
+  // 2. Static asset paths containing 'assets' (e.g. "../../../assets/...", "assets/...")
+  if (cleanPath.includes('assets')) {
+    const assetsIndex = cleanPath.indexOf('assets');
+    const relativeAssetPath = '/' + cleanPath.substring(assetsIndex);
+    return relativeAssetPath;
   }
 
-  // 3. Root asset paths (/assets/...)
-  if (cleanPath.startsWith('/assets') || cleanPath.startsWith('assets')) {
-    return cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
-  }
-
-  // 4. Backend upload paths (/uploads/...) -> prefix with API_URL
+  // 3. Backend upload paths (/uploads/...) -> prefix with API_URL
   const normalizedUploadPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
   return `${API_URL}${normalizedUploadPath}`;
 };
