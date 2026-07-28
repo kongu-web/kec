@@ -229,10 +229,11 @@ const FacultyPortfolioPage = () => {
   const phdRows = getSectionData("PHD");
   const outsideRows = getSectionData("OUTSIDE WORLD INTERACTION");
 
-  const rawImage = matchedFaculty?.image || reportData?.staff_info?.image_url || null;
+  const rawImage = reportData?.staff_info?.image_url || matchedFaculty?.image || null;
   const image = getFormattedImageUrl(rawImage);
 
   const hasSpecificNetworkLinks = matchedFaculty && (matchedFaculty.googleScholar || matchedFaculty.orcid || matchedFaculty.scopus || matchedFaculty.researchGate);
+  const finalProfileLink = reportData?.staff_info?.profile_link || matchedFaculty?.profileLink || null;
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -884,7 +885,7 @@ const FacultyPortfolioPage = () => {
                 )}
 
                 {/* Right Column: Academic Presence -> Faculty Network (Only if specific links or profileLink exist) */}
-                {(hasSpecificNetworkLinks || matchedFaculty?.profileLink) && (
+                {(hasSpecificNetworkLinks || finalProfileLink) && (
                   <div>
                     <span style={{ display: 'block', color: '#0284c7', fontSize: '11px', letterSpacing: '1.2px', fontWeight: 600, marginBottom: '4px' }}>
                       ACADEMIC PRESENCE
@@ -894,8 +895,8 @@ const FacultyPortfolioPage = () => {
                     </h3>
 
                     <div className="network-cards-grid">
-                      {matchedFaculty?.profileLink && (
-                        <a href={matchedFaculty.profileLink} target="_blank" rel="noreferrer" className="network-card-ditto">
+                      {finalProfileLink && (
+                        <a href={finalProfileLink} target="_blank" rel="noreferrer" className="network-card-ditto">
                           <div className="net-icon" style={{ background: '#3b82f6', color: '#fff', fontWeight: 'bold' }}>DOC</div>
                           <div>
                             <div className="net-title">External Profile / Document ↗</div>

@@ -90,7 +90,8 @@ const DbFacultySection = ({ deptName }) => {
       const formattedStatic = staticFac.map(f => ({
         ...f,
         image: getFormattedImageUrl(f.image),
-        profileLink: `/faculty/${f.id}`
+        profileLink: `/faculty/${f.id}`,
+        staticProfileLink: f.profileLink || f.profile_link || null
       }));
       setFacultyList(formattedStatic);
       setLoading(false);
