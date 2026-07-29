@@ -339,8 +339,13 @@ function AcademicsSection() {
           const slug = getSlug(dName);
           const route = `dept/${slug}`;
 
+          const isUmbrellaCtug = (name) => {
+            const norm = (name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            return norm.includes("csdiss") || norm === "ctug" || norm === "computertechnologyug" || norm === "computertechnology";
+          };
+
           // Check Computer Technology (B.Sc / M.Sc / CT)
-          if (lowerName.includes("bsc") || lowerName.includes("b.sc") || lowerName.includes("computer technology") || lowerName.includes("software systems")) {
+          if (!isUmbrellaCtug(dName) && (lowerName.includes("bsc") || lowerName.includes("b.sc") || lowerName.includes("computer technology") || lowerName.includes("software systems"))) {
             if (lowerName.includes("msc") || lowerName.includes("m.sc") || lowerName.includes("5 years")) {
               if (!existsIn(newAsPg, dName)) {
                 newAsPg.push({
