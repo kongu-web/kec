@@ -127,15 +127,21 @@ const DbFacultySection = ({ deptName }) => {
 
                 if (liveMatch) {
                   const finalImg = liveMatch.image_url || liveMatch.image || staticItem.image;
-                  const finalDesig = liveMatch.designation || staticItem.designation;
-                  const finalName = liveMatch.name || staticItem.name;
+                  
+                  // Prioritize specific static designation over generic designation from Linways
+                  let finalDesig = staticItem.designation;
+                  if (!finalDesig || finalDesig === "Faculty Member" || finalDesig === "Academics") {
+                    finalDesig = liveMatch.designation || "Assistant Professor";
+                  }
+                  
+                  const finalName = staticItem.name || liveMatch.name;
 
                   return {
                     ...liveMatch,
                     name: finalName,
                     designation: finalDesig,
                     image: getFormattedImageUrl(finalImg),
-                    sort_order: liveMatch.sort_order ?? staticItem.sort_order ?? 999
+                    sort_order: staticItem.sort_order ?? liveMatch.sort_order ?? 999
                   };
                 }
 

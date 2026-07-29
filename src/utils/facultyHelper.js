@@ -44,6 +44,18 @@ const DEPT_KEY_MAP = {
   "mechatronics engineering": "BE - Mechatronics Engineering",
   "mba": "MBA - Master of Business Administration",
   "mca": "MCA - Master of Computer Applications",
+  "ctug": "BSc - CSD, IS, SS",
+  "ct-ug": "BSc - CSD, IS, SS",
+  "ct ug": "BSc - CSD, IS, SS",
+  "computer technology ug": "BSc - CSD, IS, SS",
+  "computer technology (ug)": "BSc - CSD, IS, SS",
+  "bsc - csd, is, ss": "BSc - CSD, IS, SS",
+  "bsc csd is ss": "BSc - CSD, IS, SS",
+  "ctpg": "MSc - Software Systems",
+  "ct-pg": "MSc - Software Systems",
+  "ct pg": "MSc - Software Systems",
+  "computer technology pg": "MSc - Software Systems",
+  "msc - software systems": "MSc - Software Systems",
   "physics": "Physics",
   "chemistry": "Chemistry",
   "english": "English",
@@ -111,7 +123,7 @@ const formatFacultyList = (list) => {
       designation: fac.designation,
       image: img,
       profileLink: fac.profileLink || fac.profile_link || "",
-      sort_order: fac.sort_order || 0
+      sort_order: fac.sort_order ?? 999
     };
   });
 };
