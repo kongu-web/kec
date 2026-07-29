@@ -114,37 +114,41 @@ const DbFacultySection = ({ deptName }) => {
               };
             });
 
-            // Deduplicate merged entries by normalized name
-            const seenKeys = new Set();
-            const uniqueMerged = [];
-            for (const f of merged) {
-              const normKey = f.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-              if (normKey && !seenKeys.has(normKey)) {
-                seenKeys.add(normKey);
-                uniqueMerged.push(f);
-              }
+            // If static department list is defined, map live data strictly to the official static faculty list
+            let finalFacultyList = [];
+            if (staticFac && staticFac.length > 0) {
+              finalFacultyList = staticFac.map(staticItem => {
+                const liveMatch = merged.find(m => {
+                  const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+                  const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+                  return normM === normS || (normM.length >= 4 && normS.length >= 4 && (normM.includes(normS) || normS.includes(normM)));
+                });
+
+                if (liveMatch) {
+                  return {
+                    ...liveMatch,
+                    name: staticItem.name,
+                    designation: staticItem.designation || liveMatch.designation,
+                    image: getFormattedImageUrl(staticItem.image || liveMatch.image),
+                    sort_order: staticItem.sort_order ?? 999
+                  };
+                }
+
+                return {
+                  ...staticItem,
+                  image: getFormattedImageUrl(staticItem.image),
+                  profileLink: `/faculty/${cleanSlug}/${staticItem.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+                  staticProfileLink: staticItem.profileLink || null,
+                  sort_order: staticItem.sort_order ?? 999
+                };
+              });
+            } else {
+              finalFacultyList = uniqueMerged;
             }
 
-            // Helper to rank designations if sort_order is tied
-            const getDesignationRank = (desig) => {
-              const d = (desig || '').toLowerCase();
-              if (d.includes('head') || d.includes('hod')) return 1;
-              if (d.includes('dean')) return 2;
-              if (d.includes('senior professor')) return 3;
-              if (d.includes('professor') && !d.includes('associate') && !d.includes('assistant')) return 4;
-              if (d.includes('associate professor')) return 5;
-              if (d.includes('assistant professor')) return 6;
-              return 7;
-            };
+            finalFacultyList.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
-            uniqueMerged.sort((a, b) => {
-              const orderA = a.sort_order ?? 999;
-              const orderB = b.sort_order ?? 999;
-              if (orderA !== orderB) return orderA - orderB;
-              return getDesignationRank(a.designation) - getDesignationRank(b.designation);
-            });
-
-            setFacultyList(uniqueMerged);
+            setFacultyList(finalFacultyList);
             setLoading(false);
             return;
           }
