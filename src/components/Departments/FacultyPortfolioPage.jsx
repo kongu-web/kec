@@ -201,7 +201,11 @@ const FacultyPortfolioPage = () => {
   const personal = personalRows[0] || {};
 
   const name = personal["Name"] || reportData?.staff_info?.name || matchedFaculty?.name || "Faculty Member";
-  const designation = personal["Designation"] || matchedFaculty?.designation || "Faculty Member";
+  let rawDesig = personal["Designation"] || reportData?.staff_info?.designation || matchedFaculty?.designation;
+  if (!rawDesig || rawDesig === "Faculty Member" || rawDesig === "Academics") {
+    rawDesig = matchedFaculty?.designation || "Faculty Member";
+  }
+  const designation = rawDesig;
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
   const department = getFullDepartmentName(rawDepartment);
   const email = personal["E-mail"] || personal["Email"] || reportData?.staff_info?.email || "";

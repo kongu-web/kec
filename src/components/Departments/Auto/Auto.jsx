@@ -315,56 +315,7 @@ const Auto = () => {
           {activeSection === "Faculty" && (
             <div>
               <h2>Faculty Members</h2>
-              {facultyData.length > 0 && (
-                <h3>
-                  <strong>Total Faculty Members: {facultyData.length}</strong>
-                </h3>
-              )}
-
-              <div className="auto-faculty-container">
-                {facultyData.map((faculty, index) => {
-                  const imageUrl = faculty.image
-                    ? faculty.image.startsWith("http")
-                      ? faculty.image
-                      : `${API_URL}${faculty.image.startsWith('/') ? '' : '/'}${faculty.image}`
-                    : null;
-
-                  return (
-                    <div
-                      key={index}
-                      className="civil-faculty-card"
-                      onClick={() => faculty.profileLink && window.open(faculty.profileLink, "_blank")}
-                      style={{ cursor: faculty.profileLink ? "pointer" : "default" }}
-                    >
-                      <div className="faculty-photo">
-                        {imageUrl ? (
-                          <img src={imageUrl} alt={faculty.name} loading="lazy" />
-                        ) : (
-                          <div
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              background: "#e0e7ff",
-                              color: "#4f46e5",
-                              fontSize: "2rem",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            {faculty.name ? faculty.name.charAt(0).toUpperCase() : "F"}
-                          </div>
-                        )}
-                      </div>
-                      <div className="faculty-info">
-                        <h4>{faculty.name}</h4>
-                        <p>{faculty.designation}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <DbFacultySection deptName="AUTO" />
             </div>
           )}
 

@@ -8,7 +8,7 @@ const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined'
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
 const findMatchingStaticFaculty = (linwaysName, staticList) => {
-  if (!linwaysName || !staticList.length) return null;
+  if (!linwaysName || !staticList || !staticList.length) return null;
   const normL = cleanName(linwaysName);
   if (!normL) return null;
 
@@ -16,13 +16,19 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
   let match = staticList.find(s => cleanName(s.name) === normL);
   if (match) return match;
 
-  // 2. Word token match (Requires matching significant name tokens like "vanitha", "abirami")
-  const partsL = normL.split(/[^a-z0-9]/).filter(p => p.length >= 4);
+  // 2. Substring match
+  match = staticList.find(s => {
+    const normS = cleanName(s.name);
+    return normS && normL && (normS.includes(normL) || normL.includes(normS));
+  });
+  if (match) return match;
+
+  // 3. Word token match (Requires matching significant name tokens like "vijayalakshmi", "senthilkumar")
+  const partsL = normL.split(/[^a-z0-9]/).filter(p => p.length >= 3);
   if (partsL.length > 0) {
     match = staticList.find(s => {
       const normS = cleanName(s.name);
-      const partsS = normS.split(/[^a-z0-9]/).filter(p => p.length >= 4);
-      // Require at least 1 exact 4+ letter token match
+      const partsS = normS.split(/[^a-z0-9]/).filter(p => p.length >= 3);
       return partsL.some(pL => partsS.includes(pL));
     });
     if (match) return match;
@@ -34,8 +40,8 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
 /**
  * DbFacultySection
  * Option 1 Auto-Merge Strategy:
- * 1. Fetches Linways staff members + Database static faculty (with photos and links).
- * 2. Merges them so NO IMAGES ARE MISSING.
+ * 1. Fetches Linways staff members + Database static faculty (with photos, designations, and links).
+ * 2. Merges them so NO IMAGES OR DESIGNATIONS ARE MISSING.
  * 3. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`)!
  */
 const DbFacultySection = ({ deptName }) => {
@@ -57,7 +63,7 @@ const DbFacultySection = ({ deptName }) => {
           const result = await res.json();
           if (result.data && result.data.length > 0) {
 
-            // Merge Linways with static data to ensure images & links are present
+            // Merge Linways with static data to ensure images, designations & links are present
             const merged = result.data.map(item => {
               const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
 
@@ -69,8 +75,21 @@ const DbFacultySection = ({ deptName }) => {
                 : staffId;
               const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
+              // Determine best designation: prioritize static data / position over generic fallback "Faculty Member"
+              let finalDesignation = item.designation;
+              if (!finalDesignation || finalDesignation === "Faculty Member" || finalDesignation === "Academics") {
+                if (matchedStatic && matchedStatic.designation && matchedStatic.designation !== "Faculty Member") {
+                  finalDesignation = matchedStatic.designation;
+                } else if (item.position || item.designation_name || item.role) {
+                  finalDesignation = item.position || item.designation_name || item.role;
+                } else {
+                  finalDesignation = finalDesignation || "Faculty Member";
+                }
+              }
+
               return {
                 ...item,
+                designation: finalDesignation,
                 image: formattedImg,
                 profileLink: link,
                 staticProfileLink: matchedStatic?.profileLink || item.profile_link || null
