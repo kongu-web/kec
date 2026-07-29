@@ -143,7 +143,7 @@ const DbFacultySection = ({ deptName }) => {
                 };
               });
             } else {
-              finalFacultyList = uniqueMerged;
+              finalFacultyList = merged;
             }
 
             finalFacultyList.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
