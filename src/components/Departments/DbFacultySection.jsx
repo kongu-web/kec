@@ -44,10 +44,12 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
  * 2. Merges them so NO IMAGES OR DESIGNATIONS ARE MISSING.
  * 3. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`)!
  */
-const DbFacultySection = ({ deptName }) => {
-  const navigate = useNavigate();
+export default function DbFacultySection({ deptName }) {
   const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  const cleanSlug = (deptName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
   useEffect(() => {
     if (!deptName) return;
@@ -55,7 +57,6 @@ const DbFacultySection = ({ deptName }) => {
     const fetchAndMergeFaculty = async () => {
       setLoading(true);
       const staticFac = getFacultyByDepartment(deptName);
-      const cleanSlug = deptName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
       try {
         const res = await fetch(`${API_BASE}/kec/linways/departments/${cleanSlug}`);
@@ -114,10 +115,10 @@ const DbFacultySection = ({ deptName }) => {
               };
             });
 
-            // If static department list is defined, map live data strictly to the official static faculty list
+            // If static department list is defined, map live data strictly to official list PLUS any newly added DB/Admin faculty
             let finalFacultyList = [];
             if (staticFac && staticFac.length > 0) {
-              finalFacultyList = staticFac.map(staticItem => {
+              const matchedStaticList = staticFac.map(staticItem => {
                 const liveMatch = merged.find(m => {
                   const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
                   const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
@@ -129,7 +130,7 @@ const DbFacultySection = ({ deptName }) => {
                     ...liveMatch,
                     name: staticItem.name,
                     designation: staticItem.designation || liveMatch.designation,
-                    image: getFormattedImageUrl(staticItem.image || liveMatch.image),
+                    image: getFormattedImageUrl(liveMatch.image || staticItem.image),
                     sort_order: staticItem.sort_order ?? 999
                   };
                 }
@@ -142,6 +143,18 @@ const DbFacultySection = ({ deptName }) => {
                   sort_order: staticItem.sort_order ?? 999
                 };
               });
+
+              // Include any faculty added manually via Admin Panel / DB that are not in staticFac
+              const extraDbFaculty = merged.filter(m => {
+                const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+                const inStatic = staticFac.some(s => {
+                  const normS = (s.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+                  return normM === normS || (normM.length >= 4 && normS.length >= 4 && (normM.includes(normS) || normS.includes(normM)));
+                });
+                return !inStatic;
+              });
+
+              finalFacultyList = [...matchedStaticList, ...extraDbFaculty];
             } else {
               finalFacultyList = merged;
             }
@@ -171,7 +184,7 @@ const DbFacultySection = ({ deptName }) => {
     };
 
     fetchAndMergeFaculty();
-  }, [deptName]);
+  }, [deptName, cleanSlug]);
 
   if (loading || facultyList.length === 0) return null;
 
