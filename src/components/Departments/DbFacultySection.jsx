@@ -118,14 +118,32 @@ const DbFacultySection = ({ deptName }) => {
             // Map live data to official static list, prioritizing Admin Panel DB edits and appending new DB faculty additions
             let finalFacultyList = [];
             if (staticFac && staticFac.length > 0) {
+              const usedLiveIds = new Set();
               const matchedStaticList = staticFac.map(staticItem => {
-                const liveMatch = merged.find(m => {
+                const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+
+                // 1. First attempt exact normalized name match
+                let liveMatch = merged.find(m => {
+                  const mId = m.id || m.linways_staff_id || m.name;
+                  if (usedLiveIds.has(mId)) return false;
                   const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                  const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                  return normM === normS || (normM.length >= 4 && normS.length >= 4 && (normM.includes(normS) || normS.includes(normM)));
+                  return normM === normS;
                 });
 
+                // 2. Second attempt partial match if exact match not found
+                if (!liveMatch) {
+                  liveMatch = merged.find(m => {
+                    const mId = m.id || m.linways_staff_id || m.name;
+                    if (usedLiveIds.has(mId)) return false;
+                    const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+                    return normM.length >= 6 && normS.length >= 6 && (normM.includes(normS) || normS.includes(normM));
+                  });
+                }
+
                 if (liveMatch) {
+                  const mId = liveMatch.id || liveMatch.linways_staff_id || liveMatch.name;
+                  usedLiveIds.add(mId);
+
                   const finalImg = liveMatch.image_url || liveMatch.image || staticItem.image;
                   
                   // Prioritize specific static designation over generic designation from Linways
@@ -155,7 +173,7 @@ const DbFacultySection = ({ deptName }) => {
               });
 
               // Include any newly added faculty created via Admin Panel in DB
-              const newAdminFaculty = merged.filter(m => m.source === 'database');
+              const newAdminFaculty = merged.filter(m => m.source === 'database' && !usedLiveIds.has(m.id || m.name));
               finalFacultyList = [...matchedStaticList, ...newAdminFaculty];
             } else {
               finalFacultyList = merged;
