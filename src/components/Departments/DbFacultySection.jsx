@@ -92,8 +92,28 @@ const DbFacultySection = ({ deptName }) => {
                 designation: finalDesignation,
                 image: formattedImg,
                 profileLink: link,
-                staticProfileLink: matchedStatic?.profileLink || item.profile_link || null
+                staticProfileLink: matchedStatic?.profileLink || item.profile_link || null,
+                sort_order: matchedStatic?.sort_order ?? item.sort_order ?? 999
               };
+            });
+
+            // Helper to rank designations if sort_order is tied
+            const getDesignationRank = (desig) => {
+              const d = (desig || '').toLowerCase();
+              if (d.includes('head') || d.includes('hod')) return 1;
+              if (d.includes('dean')) return 2;
+              if (d.includes('senior professor')) return 3;
+              if (d.includes('professor') && !d.includes('associate') && !d.includes('assistant')) return 4;
+              if (d.includes('associate professor')) return 5;
+              if (d.includes('assistant professor')) return 6;
+              return 7;
+            };
+
+            merged.sort((a, b) => {
+              const orderA = a.sort_order ?? 999;
+              const orderB = b.sort_order ?? 999;
+              if (orderA !== orderB) return orderA - orderB;
+              return getDesignationRank(a.designation) - getDesignationRank(b.designation);
             });
 
             setFacultyList(merged);
@@ -110,8 +130,10 @@ const DbFacultySection = ({ deptName }) => {
         ...f,
         image: getFormattedImageUrl(f.image),
         profileLink: `/faculty/${f.id}`,
-        staticProfileLink: f.profileLink || f.profile_link || null
+        staticProfileLink: f.profileLink || f.profile_link || null,
+        sort_order: f.sort_order ?? 999
       }));
+      formattedStatic.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
       setFacultyList(formattedStatic);
       setLoading(false);
     };
