@@ -164,11 +164,21 @@ const FacultyPortfolioPage = () => {
   }, [exactStaffId, targetIdentifier, deptSlug]);
 
   useEffect(() => {
-    const targetName = reportData?.staff_info?.name || reportData?.staff_name || staffId;
+    let targetName = null;
+    if (reportData?.staff_info?.name && reportData.staff_info.name !== "Faculty Member") {
+      targetName = reportData.staff_info.name;
+    } else if (reportData?.staff_name && reportData.staff_name !== "Faculty Member") {
+      targetName = reportData.staff_name;
+    } else {
+      targetName = facultyName || staffId;
+    }
+
     if (!targetName) return;
 
     const normT = cleanName(targetName);
-    const rawDept = reportData?.staff_info?.department || deptSlug || "";
+    const rawDept = (reportData?.staff_info?.department && reportData.staff_info.department !== "Academics") 
+      ? reportData.staff_info.department 
+      : deptSlug || "";
 
     // 1. Try matching within current department first
     let candidateList = [];
@@ -179,7 +189,10 @@ const FacultyPortfolioPage = () => {
       candidateList = getFacultyByDepartment(deptSlug);
     }
 
-    let found = candidateList.find(f => cleanName(f.name) === normT);
+    let found = candidateList.find(f => {
+      const normF = cleanName(f.name);
+      return normF === normT || (normF.length >= 4 && normT.length >= 4 && (normF.includes(normT) || normT.includes(normF)));
+    });
 
     // 2. If not found in current dept, search across all depts prioritizing URL deptSlug
     if (!found) {
@@ -189,13 +202,16 @@ const FacultyPortfolioPage = () => {
 
       for (const d of sortedDepts) {
         const list = getFacultyByDepartment(d);
-        found = list.find(f => cleanName(f.name) === normT);
+        found = list.find(f => {
+          const normF = cleanName(f.name);
+          return normF === normT || (normF.length >= 4 && normT.length >= 4 && (normF.includes(normT) || normT.includes(normF)));
+        });
         if (found) break;
       }
     }
 
     setMatchedFaculty(found || null);
-  }, [staffId, reportData, deptSlug]);
+  }, [staffId, facultyName, reportData, deptSlug]);
 
   // Helper to extract rows from Linways API sections
   const reportSections = reportData?.data || [];
@@ -218,10 +234,27 @@ const FacultyPortfolioPage = () => {
   const personalRows = getSectionData("PERSONAL DETAILS");
   const personal = personalRows[0] || {};
 
-  const name = personal["Name"] || reportData?.staff_info?.name || matchedFaculty?.name || "Faculty Member";
-  let rawDesig = personal["Designation"] || reportData?.staff_info?.designation || matchedFaculty?.designation;
+  let rawName = personal["Name"];
+  if (!rawName || rawName === "Faculty Member") {
+    rawName = (reportData?.staff_info?.name && reportData.staff_info.name !== "Faculty Member") ? reportData.staff_info.name : null;
+  }
+  if (!rawName || rawName === "Faculty Member") {
+    rawName = matchedFaculty?.name;
+  }
+  if (!rawName || rawName === "Faculty Member") {
+    const fallbackSource = facultyName || staffId;
+    if (fallbackSource && fallbackSource !== "Faculty Member") {
+      rawName = fallbackSource.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+  }
+  const name = rawName || "Faculty Member";
+
+  let rawDesig = personal["Designation"];
   if (!rawDesig || rawDesig === "Faculty Member" || rawDesig === "Academics") {
-    rawDesig = matchedFaculty?.designation || "Faculty Member";
+    rawDesig = (reportData?.staff_info?.designation && reportData.staff_info.designation !== "Faculty Member") ? reportData.staff_info.designation : null;
+  }
+  if (!rawDesig || rawDesig === "Faculty Member" || rawDesig === "Academics") {
+    rawDesig = matchedFaculty?.designation || "Assistant Professor";
   }
   const designation = rawDesig;
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
