@@ -44,7 +44,7 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
  * 2. Merges them so NO IMAGES OR DESIGNATIONS ARE MISSING.
  * 3. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`)!
  */
-export default function DbFacultySection({ deptName }) {
+const DbFacultySection = ({ deptName }) => {
   const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
