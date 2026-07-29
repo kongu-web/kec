@@ -130,7 +130,19 @@ const FacultyPortfolioPage = () => {
           const listData = await listRes.json();
           const allStaffs = listData.data || [];
           const normT = cleanName(targetIdentifier);
-          const found = allStaffs.find(s => {
+          const normDept = (deptSlug || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+          // Filter candidate staff by department first to prevent matching same-name faculty in other departments
+          let candidateStaffs = allStaffs;
+          if (normDept) {
+            candidateStaffs = allStaffs.filter(s => {
+              const sDept = (s.departmentName || s.department || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+              return sDept === normDept || sDept.includes(normDept) || normDept.includes(sDept);
+            });
+            if (candidateStaffs.length === 0) candidateStaffs = allStaffs;
+          }
+
+          const found = candidateStaffs.find(s => {
             const normS = cleanName(s.name);
             return normS === normT || normS.includes(normT) || normT.includes(normS);
           });
@@ -149,27 +161,33 @@ const FacultyPortfolioPage = () => {
     };
 
     fetchDetails();
-  }, [exactStaffId, targetIdentifier]);
+  }, [exactStaffId, targetIdentifier, deptSlug]);
 
   useEffect(() => {
     const targetName = reportData?.staff_info?.name || reportData?.staff_name || staffId;
     if (!targetName) return;
 
     const normT = cleanName(targetName);
-    const targetDeptCode = reportData?.staff_info?.department || deptSlug || "";
+    const rawDept = reportData?.staff_info?.department || deptSlug || "";
 
     // 1. Try matching within current department first
     let candidateList = [];
-    if (targetDeptCode) {
-      candidateList = getFacultyByDepartment(targetDeptCode);
+    if (rawDept) {
+      candidateList = getFacultyByDepartment(rawDept);
+    }
+    if (candidateList.length === 0 && deptSlug) {
+      candidateList = getFacultyByDepartment(deptSlug);
     }
 
     let found = candidateList.find(f => cleanName(f.name) === normT);
 
-    // 2. If not found in current dept, search across all depts strictly by exact name
+    // 2. If not found in current dept, search across all depts prioritizing URL deptSlug
     if (!found) {
+      const preferredDept = (deptSlug || "").toUpperCase();
       const allDepts = ["IT", "CSE", "CIVIL", "MECH", "ECE", "EEE", "EIE", "AIDS", "AIML", "AUTO", "CHEMICAL", "CHEMISTRY", "CSD", "CTPG", "CTUG", "ENGLISH", "FOODTECH", "MATHS", "MBA", "MCA", "MTS", "PHYSICS"];
-      for (const d of allDepts) {
+      const sortedDepts = preferredDept ? [preferredDept, ...allDepts.filter(d => d !== preferredDept)] : allDepts;
+
+      for (const d of sortedDepts) {
         const list = getFacultyByDepartment(d);
         found = list.find(f => cleanName(f.name) === normT);
         if (found) break;

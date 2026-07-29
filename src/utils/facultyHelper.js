@@ -6,26 +6,42 @@ const DEPT_KEY_MAP = {
   "it": "BTech - Information Technology",
   "information technology": "BTech - Information Technology",
   "dept of information technology": "BTech - Information Technology",
+  "department of information technology": "BTech - Information Technology",
   "cse": "BE - Computer Science and Engineering",
   "computer science and engineering": "BE - Computer Science and Engineering",
+  "dept of computer science and engineering": "BE - Computer Science and Engineering",
+  "department of computer science and engineering": "BE - Computer Science and Engineering",
   "civil": "BE - Civil Engineering",
   "civil engineering": "BE - Civil Engineering",
+  "dept of civil engineering": "BE - Civil Engineering",
+  "department of civil engineering": "BE - Civil Engineering",
   "mech": "BE - Mechanical Engineering",
   "mechanical engineering": "BE - Mechanical Engineering",
+  "dept of mechanical engineering": "BE - Mechanical Engineering",
+  "department of mechanical engineering": "BE - Mechanical Engineering",
   "ece": "BE - Electronics and Communication Engineering",
   "electronics and communication engineering": "BE - Electronics and Communication Engineering",
+  "dept of electronics and communication engineering": "BE - Electronics and Communication Engineering",
+  "department of electronics and communication engineering": "BE - Electronics and Communication Engineering",
   "eee": "BE - Electrical and Electronics Engineering",
   "electrical and electronics engineering": "BE - Electrical and Electronics Engineering",
+  "dept of electrical and electronics engineering": "BE - Electrical and Electronics Engineering",
+  "department of electrical and electronics engineering": "BE - Electrical and Electronics Engineering",
   "eie": "BE - Electronics and Instrumentation Engineering",
   "electronics and instrumentation engineering": "BE - Electronics and Instrumentation Engineering",
+  "dept of electronics and instrumentation engineering": "BE - Electronics and Instrumentation Engineering",
+  "department of electronics and instrumentation engineering": "BE - Electronics and Instrumentation Engineering",
   "aids": "BTech - Artificial Intelligence and Data Science",
   "aiml": "BTech - Artificial Intelligence and Machine Learning",
   "csd": "BE - Computer Science and Design",
   "auto": "BE - Automobile Engineering",
   "chem": "BTech - Chemical Engineering",
   "chemical": "BTech - Chemical Engineering",
+  "chemical engineering": "BTech - Chemical Engineering",
   "foodtech": "BTech - Food Technology",
+  "food technology": "BTech - Food Technology",
   "mts": "BE - Mechatronics Engineering",
+  "mechatronics engineering": "BE - Mechatronics Engineering",
   "mba": "MBA - Master of Business Administration",
   "mca": "MCA - Master of Computer Applications",
   "physics": "Physics",
@@ -39,7 +55,7 @@ const DEPT_KEY_MAP = {
 const normalizeStr = (str) =>
   (str || "")
     .toLowerCase()
-    .replace(/^(b\.e|b\.tech|m\.e|m\.tech|be|me|bsc|msc|master of business administration|master of computer applications)\s*-?\s*/i, "")
+    .replace(/^(department of|dept of|department|dept|b\.e|b\.tech|m\.e|m\.tech|be|me|bsc|msc|master of business administration|master of computer applications)\s*-?\s*/i, "")
     .replace(/&/g, "and")
     .replace(/\+/g, "and")
     .replace(/[^a-z0-9]/g, "")
@@ -84,7 +100,7 @@ const formatFacultyList = (list) => {
       if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
         img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
       } else if (img.startsWith("http") || img.startsWith("/assets/")) {
-        img = img;
+        // keep img as is
       } else {
         img = `${API_URL}${img.startsWith("/") ? "" : "/"}${img}`;
       }
