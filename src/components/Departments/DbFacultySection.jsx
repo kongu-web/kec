@@ -115,10 +115,10 @@ const DbFacultySection = ({ deptName }) => {
               };
             });
 
-            // If static department list is defined, map live data strictly to the official faculty list provided by user
+            // Map live data to official static list, prioritizing Admin Panel DB edits and appending new DB faculty additions
             let finalFacultyList = [];
             if (staticFac && staticFac.length > 0) {
-              finalFacultyList = staticFac.map(staticItem => {
+              const matchedStaticList = staticFac.map(staticItem => {
                 const liveMatch = merged.find(m => {
                   const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
                   const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
@@ -126,12 +126,16 @@ const DbFacultySection = ({ deptName }) => {
                 });
 
                 if (liveMatch) {
+                  const finalImg = liveMatch.image_url || liveMatch.image || staticItem.image;
+                  const finalDesig = liveMatch.designation || staticItem.designation;
+                  const finalName = liveMatch.name || staticItem.name;
+
                   return {
                     ...liveMatch,
-                    name: staticItem.name,
-                    designation: staticItem.designation || liveMatch.designation,
-                    image: getFormattedImageUrl(liveMatch.image || staticItem.image),
-                    sort_order: staticItem.sort_order ?? 999
+                    name: finalName,
+                    designation: finalDesig,
+                    image: getFormattedImageUrl(finalImg),
+                    sort_order: liveMatch.sort_order ?? staticItem.sort_order ?? 999
                   };
                 }
 
@@ -143,6 +147,10 @@ const DbFacultySection = ({ deptName }) => {
                   sort_order: staticItem.sort_order ?? 999
                 };
               });
+
+              // Include any newly added faculty created via Admin Panel in DB
+              const newAdminFaculty = merged.filter(m => m.source === 'database');
+              finalFacultyList = [...matchedStaticList, ...newAdminFaculty];
             } else {
               finalFacultyList = merged;
             }
