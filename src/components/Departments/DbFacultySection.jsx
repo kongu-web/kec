@@ -70,8 +70,17 @@ const DbFacultySection = ({ deptName }) => {
               const rawImg = item.image_url || (matchedStatic ? matchedStatic.image : null);
               const formattedImg = getFormattedImageUrl(rawImg);
               const staffId = item.linways_staff_id || item.id;
-              const slugifiedName = item.name
-                ? item.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+
+              // Clean name: Prefer matchedStatic name or strip employee numbers (e.g. Kec1841)
+              let cleanDisplayName = matchedStatic?.name || item.name;
+              if (cleanDisplayName) {
+                cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
+              } else {
+                cleanDisplayName = "Faculty Member";
+              }
+
+              const slugifiedName = cleanDisplayName
+                ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
                 : staffId;
               const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
@@ -83,12 +92,20 @@ const DbFacultySection = ({ deptName }) => {
                 } else if (item.position || item.designation_name || item.role) {
                   finalDesignation = item.position || item.designation_name || item.role;
                 } else {
-                  finalDesignation = finalDesignation || "Faculty Member";
+                  finalDesignation = finalDesignation || "Assistant Professor";
                 }
               }
 
+              // Format designation string cleanly (e.g. (SLG) -> (Sl.G), (SRG) -> (Sr.G))
+              finalDesignation = (finalDesignation || "Assistant Professor")
+                .replace(/\(SLG\)/gi, "(Sl.G)")
+                .replace(/\(SRG\)/gi, "(Sr.G)")
+                .replace(/\(SL\.G\)/gi, "(Sl.G)")
+                .replace(/\(SR\.G\)/gi, "(Sr.G)");
+
               return {
                 ...item,
+                name: cleanDisplayName,
                 designation: finalDesignation,
                 image: formattedImg,
                 profileLink: link,
@@ -96,6 +113,17 @@ const DbFacultySection = ({ deptName }) => {
                 sort_order: matchedStatic?.sort_order ?? item.sort_order ?? 999
               };
             });
+
+            // Deduplicate merged entries by normalized name
+            const seenKeys = new Set();
+            const uniqueMerged = [];
+            for (const f of merged) {
+              const normKey = f.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+              if (normKey && !seenKeys.has(normKey)) {
+                seenKeys.add(normKey);
+                uniqueMerged.push(f);
+              }
+            }
 
             // Helper to rank designations if sort_order is tied
             const getDesignationRank = (desig) => {
@@ -109,14 +137,14 @@ const DbFacultySection = ({ deptName }) => {
               return 7;
             };
 
-            merged.sort((a, b) => {
+            uniqueMerged.sort((a, b) => {
               const orderA = a.sort_order ?? 999;
               const orderB = b.sort_order ?? 999;
               if (orderA !== orderB) return orderA - orderB;
               return getDesignationRank(a.designation) - getDesignationRank(b.designation);
             });
 
-            setFacultyList(merged);
+            setFacultyList(uniqueMerged);
             setLoading(false);
             return;
           }
