@@ -115,10 +115,10 @@ const DbFacultySection = ({ deptName }) => {
               };
             });
 
-            // If static department list is defined, map live data strictly to official list PLUS any newly added DB/Admin faculty
+            // If static department list is defined, map live data strictly to the official faculty list provided by user
             let finalFacultyList = [];
             if (staticFac && staticFac.length > 0) {
-              const matchedStaticList = staticFac.map(staticItem => {
+              finalFacultyList = staticFac.map(staticItem => {
                 const liveMatch = merged.find(m => {
                   const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
                   const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
@@ -143,18 +143,6 @@ const DbFacultySection = ({ deptName }) => {
                   sort_order: staticItem.sort_order ?? 999
                 };
               });
-
-              // Include any faculty added manually via Admin Panel / DB that are not in staticFac
-              const extraDbFaculty = merged.filter(m => {
-                const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                const inStatic = staticFac.some(s => {
-                  const normS = (s.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                  return normM === normS || (normM.length >= 4 && normS.length >= 4 && (normM.includes(normS) || normS.includes(normM)));
-                });
-                return !inStatic;
-              });
-
-              finalFacultyList = [...matchedStaticList, ...extraDbFaculty];
             } else {
               finalFacultyList = merged;
             }
