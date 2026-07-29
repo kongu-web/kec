@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./Rankings.css";
 
 import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
+
+const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
 const rankings = [
   {
@@ -560,27 +562,78 @@ const rankings = [
   },
 ];
 
+const getPdfUrl = (pdf) => {
+  if (!pdf) return '';
+  if (pdf.startsWith('http://') || pdf.startsWith('https://')) return pdf;
+  if (pdf.startsWith('/uploads/')) return `${API_BASE}${pdf}`;
+  try {
+    return require(`../../../assets/docs/Rankings/${pdf}`);
+  } catch (e) {
+    return `${API_BASE}/uploads/${pdf}`;
+  }
+};
+
 const Rankings = () => {
+  const [dynamicRankings, setDynamicRankings] = useState([]);
+
+  useEffect(() => {
+    const fetchRankings = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/kec/rankings`);
+        if (res.ok) {
+          const data = await res.json();
+          setDynamicRankings(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch dynamic rankings:", err);
+      }
+    };
+    fetchRankings();
+  }, []);
+
+  const formattedDynamic = dynamicRankings.map((item) => {
+    let pointsList = [];
+    if (Array.isArray(item.points)) {
+      pointsList = item.points;
+    } else if (item.content) {
+      pointsList = item.content
+        .split(/\r?\n/)
+        .map((p) => p.replace(/^[•\-\*]\s*/, '').trim())
+        .filter(Boolean);
+    }
+    return {
+      id: `dynamic-${item.id}`,
+      head: item.title || item.head || 'Institution Ranking',
+      points: pointsList,
+      pdf: item.pdf_path || item.pdf || null,
+      isDynamic: true
+    };
+  });
+
+  // Newly added rankings from Admin appear FIRST at top of page
+  const allRankings = [...formattedDynamic, ...rankings];
+
   return (
     <>
-      {/* <Section/> */}
       <Navbar />
       <div className="rankings-container">
         <h2 className="rankings-title">Rankings</h2>
         <div className="rankings-list">
-          {rankings.map((item, index) => (
-            <div key={index} className="ranking-card">
+          {allRankings.map((item, index) => (
+            <div key={item.id || index} className="ranking-card">
               <div className="ranking-header">
                 <h3>{item.head}</h3>
               </div>
-              <ul className="ranking-points">
-                {item.points.map((point, i) => (
-                  <li key={i}>{point}</li>
-                ))}
-              </ul>
+              {item.points && item.points.length > 0 && (
+                <ul className="ranking-points">
+                  {item.points.map((point, i) => (
+                    <li key={i}>{point}</li>
+                  ))}
+                </ul>
+              )}
               {item.pdf && (
                 <a
-                  href={require(`../../../assets/docs/Rankings/${item.pdf}`)}
+                  href={getPdfUrl(item.pdf)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ranking-pdf-button"
