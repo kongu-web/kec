@@ -179,13 +179,18 @@ const DbFacultySection = ({ deptName }) => {
     <div className="auto-faculty-container" style={{ marginTop: "0" }}>
       {facultyList.map((fac, index) => {
         const imageUrl = fac.image;
-        const link = fac.profileLink;
+        const staffId = fac.linways_staff_id || fac.id;
+        const slugifiedName = fac.name
+          ? fac.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+          : staffId;
+
+        const internalLink = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
         return (
           <div
             key={fac.id || index}
             className="civil-faculty-card"
-            onClick={() => link && navigate(link)}
+            onClick={() => navigate(internalLink)}
             style={{ cursor: "pointer" }}
             title={`Click to view ${fac.name}'s portfolio`}
           >
