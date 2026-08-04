@@ -47,7 +47,7 @@ const IefGallery = () => {
         <div className="tech-glow glow-2"></div>
 
         {/* Gallery Hero Section */}
-        <div className="container py-3" style={{ marginTop: '0px', paddingTop: '25px' }}>
+        <div className="container ief-gallery-container py-3" style={{ marginTop: '0px', paddingTop: '25px' }}>
           <div className="text-center mb-4">
             <div className="hero-tag d-inline-block px-3.5 py-1 mb-2" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.12)', color: '#009edb', fontWeight: '700', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
               VISUAL SHOWCASE
