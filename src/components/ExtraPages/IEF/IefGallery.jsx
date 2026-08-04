@@ -47,18 +47,18 @@ const IefGallery = () => {
         <div className="tech-glow glow-2"></div>
 
         {/* Gallery Hero Section */}
-        <div className="container py-4" style={{ marginTop: '70px', paddingTop: '20px' }}>
-          <div className="text-center mb-5">
-            <div className="hero-tag d-inline-block px-3.5 py-1.5 mb-3" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.12)', color: '#009edb', fontWeight: '700', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
+        <div className="container py-3" style={{ marginTop: '0px', paddingTop: '25px' }}>
+          <div className="text-center mb-4">
+            <div className="hero-tag d-inline-block px-3.5 py-1 mb-2" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.12)', color: '#009edb', fontWeight: '700', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
               VISUAL SHOWCASE
             </div>
-            <h1 className="hero-title" style={{ fontSize: '2.5rem', fontWeight: '800', color: '#303877', marginTop: '10px' }}>
+            <h1 className="hero-title" style={{ fontSize: '2.3rem', fontWeight: '800', color: '#303877', marginTop: '5px', marginBottom: '8px' }}>
               IEF <span style={{ color: '#009edb' }}>EVENT &amp; ACTIVITY GALLERY</span>
             </h1>
-            <p className="hero-subtitle mx-auto" style={{ maxWidth: '750px', color: '#555', fontSize: '1.05rem', lineHeight: '1.6', marginTop: '15px' }}>
+            <p className="hero-subtitle mx-auto" style={{ maxWidth: '750px', color: '#555', fontSize: '0.98rem', lineHeight: '1.5', marginTop: '5px', marginBottom: '15px' }}>
               Glimpses of innovation hackathons, entrepreneurship development programs, prototype expos, and startup incubation milestones at Kongu Engineering College.
             </p>
-            <div style={{ height: '4px', width: '90px', backgroundColor: '#009edb', margin: '25px auto 0 auto', borderRadius: '2px' }}></div>
+            <div style={{ height: '3px', width: '80px', backgroundColor: '#009edb', margin: '15px auto 0 auto', borderRadius: '2px' }}></div>
           </div>
 
           {/* Gallery Content */}
