@@ -47,18 +47,18 @@ const IefGallery = () => {
         <div className="tech-glow glow-2"></div>
 
         {/* Gallery Hero Section */}
-        <div className="container py-5" style={{ marginTop: '20px' }}>
+        <div className="container py-4" style={{ marginTop: '70px', paddingTop: '20px' }}>
           <div className="text-center mb-5">
-            <div className="hero-tag d-inline-block px-3 py-1 mb-2" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.1)', color: '#009edb', fontWeight: '600', fontSize: '0.85rem' }}>
-              Visual Showcase
+            <div className="hero-tag d-inline-block px-3.5 py-1.5 mb-3" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.12)', color: '#009edb', fontWeight: '700', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
+              VISUAL SHOWCASE
             </div>
-            <h1 className="hero-title" style={{ fontSize: '2.5rem', fontWeight: '700', color: '#303877' }}>
-              IEF <span style={{ color: '#009edb' }}>Event &amp; Activity Gallery</span>
+            <h1 className="hero-title" style={{ fontSize: '2.5rem', fontWeight: '800', color: '#303877', marginTop: '10px' }}>
+              IEF <span style={{ color: '#009edb' }}>EVENT &amp; ACTIVITY GALLERY</span>
             </h1>
-            <p className="hero-subtitle mx-auto" style={{ maxWidth: '700px', color: '#555', fontSize: '1rem', lineHeight: '1.6' }}>
+            <p className="hero-subtitle mx-auto" style={{ maxWidth: '750px', color: '#555', fontSize: '1.05rem', lineHeight: '1.6', marginTop: '15px' }}>
               Glimpses of innovation hackathons, entrepreneurship development programs, prototype expos, and startup incubation milestones at Kongu Engineering College.
             </p>
-            <div style={{ height: '3px', width: '80px', backgroundColor: '#009edb', margin: '20px auto 0 auto', borderRadius: '2px' }}></div>
+            <div style={{ height: '4px', width: '90px', backgroundColor: '#009edb', margin: '25px auto 0 auto', borderRadius: '2px' }}></div>
           </div>
 
           {/* Gallery Content */}
@@ -70,7 +70,7 @@ const IefGallery = () => {
               <p className="mt-3 text-muted">Loading IEF gallery images...</p>
             </div>
           ) : galleryImages.length === 0 ? (
-            <div className="text-center py-5 my-5 border rounded-3 bg-light" style={{ maxWidth: '600px', margin: '0 auto' }}>
+            <div className="text-center py-5 my-5 border rounded-4 bg-light shadow-sm" style={{ maxWidth: '600px', margin: '0 auto' }}>
               <i className="fas fa-images fa-3x text-secondary mb-3"></i>
               <h4 className="fw-bold text-dark">No Gallery Images Available</h4>
               <p className="text-muted mb-0">Gallery photos will appear here once uploaded by the administration.</p>
@@ -101,7 +101,6 @@ const IefGallery = () => {
                       <img 
                         src={`${API}${item.image_path}`} 
                         alt={item.title || "IEF Gallery Photo"} 
-                        className="w-full h-full"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                       <div 
@@ -143,54 +142,79 @@ const IefGallery = () => {
             left: 0,
             width: '100vw',
             height: '100vh',
-            backgroundColor: 'rgba(0,0,0,0.85)',
-            zIndex: 9999,
+            backgroundColor: 'rgba(0,0,0,0.88)',
+            zIndex: 99999,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '20px'
           }}
         >
+          {/* Prominent Circular Close Button */}
+          <button 
+            type="button" 
+            onClick={closeModal}
+            aria-label="Close Modal"
+            style={{
+              position: 'fixed',
+              top: '25px',
+              right: '25px',
+              backgroundColor: 'rgba(255, 255, 255, 0.25)',
+              color: '#ffffff',
+              border: '2px solid rgba(255, 255, 255, 0.6)',
+              borderRadius: '50%',
+              width: '46px',
+              height: '46px',
+              fontSize: '22px',
+              fontWeight: 'bold',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 100000,
+              boxShadow: '0 4px 15px rgba(0,0,0,0.4)',
+              backdropFilter: 'blur(6px)',
+              transition: 'all 0.2s ease-in-out'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#ffffff';
+              e.currentTarget.style.color = '#000000';
+              e.currentTarget.style.transform = 'scale(1.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.25)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'scale(1)';
+            }}
+          >
+            ✕
+          </button>
+
           <div 
             className="modal-content text-center position-relative" 
             onClick={(e) => e.stopPropagation()}
             style={{
-              maxWidth: '900px',
+              maxWidth: '920px',
               width: '100%',
               backgroundColor: 'transparent',
               border: 'none',
-              boxShadow: 'none'
+              boxShadow: 'none',
+              position: 'relative'
             }}
           >
-            <button 
-              type="button" 
-              onClick={closeModal}
-              style={{
-                position: 'absolute',
-                top: '-40px',
-                right: '0',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: '#fff',
-                fontSize: '2rem',
-                cursor: 'pointer'
-              }}
-            >
-              &times;
-            </button>
             <img 
               src={`${API}${selectedImage.image_path}`} 
               alt={selectedImage.title || "Gallery View"} 
               style={{ 
                 maxWidth: '100%', 
-                maxHeight: '75vh', 
-                borderRadius: '8px', 
-                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                maxHeight: '78vh', 
+                borderRadius: '12px', 
+                boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
                 objectFit: 'contain'
               }} 
             />
             {selectedImage.title && (
-              <p className="mt-3 text-white fw-medium" style={{ fontSize: '1.1rem' }}>
+              <p className="mt-3 text-white fw-bold" style={{ fontSize: '1.1rem', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
                 {selectedImage.title}
               </p>
             )}
