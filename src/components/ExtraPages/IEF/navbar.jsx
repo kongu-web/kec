@@ -300,7 +300,7 @@ const Navbar = () => {
             EMDC Activities {dbEmdcActivities.length > 0 && '▾'}
             {dbEmdcActivities.length > 0 && activeDropdowns.emdcActivities && (
               <ul className="dropdownMenu">
-                {dbEmdcActivities.map(act => (
+                {dbEmdcActivities.filter(p => p.activity_type === 'current' || !p.activity_type).map(act => (
                   <li key={act.id}>
                     <a 
                       href={`${API_URL}${act.pdf_path}`} 
@@ -312,6 +312,32 @@ const Navbar = () => {
                     </a>
                   </li>
                 ))}
+
+                {dbEmdcActivities.filter(p => p.activity_type === 'previous').length > 0 && (
+                  <li className="nestedDropdown link"
+                    onMouseEnter={() => handleMouseEnter('previousEmdcActivity')}
+                    onMouseLeave={() => handleMouseLeave('previousEmdcActivity')}
+                    style={{ color: 'rgba(255, 255, 255, 0.95)' }}
+                  >
+                    Previous Year Activities ▸
+                    {activeDropdowns.previousEmdcActivity && (
+                      <ul className="nestedDropdownMenu">
+                        {dbEmdcActivities.filter(p => p.activity_type === 'previous').map(act => (
+                          <li key={act.id}>
+                            <a 
+                              href={`${API_URL}${act.pdf_path}`} 
+                              className="link" 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                            >
+                              {act.activity_name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )}
               </ul>
             )}
           </li>
