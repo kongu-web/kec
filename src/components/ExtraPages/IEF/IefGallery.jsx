@@ -76,9 +76,17 @@ const IefGallery = () => {
               <p className="text-muted mb-0">Gallery photos will appear here once uploaded by the administration.</p>
             </div>
           ) : (
-            <div className="row g-4">
-              {galleryImages.map((item) => (
-                <div key={item.id} className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div 
+              style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: '1.25rem' 
+              }}
+            >
+              {[...galleryImages]
+                .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0) || (b.id - a.id))
+                .map((item) => (
+                <div key={item.id}>
                   <div 
                     className="card h-100 border-0 shadow-sm overflow-hidden" 
                     style={{ 
@@ -97,7 +105,7 @@ const IefGallery = () => {
                       e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
                     }}
                   >
-                    <div className="position-relative overflow-hidden" style={{ height: '200px', backgroundColor: '#f5f5f5' }}>
+                    <div className="position-relative overflow-hidden" style={{ height: '180px', backgroundColor: '#f5f5f5' }}>
                       <img 
                         src={`${API}${item.image_path}`} 
                         alt={item.title || "IEF Gallery Photo"} 
@@ -117,8 +125,8 @@ const IefGallery = () => {
                       </div>
                     </div>
                     {item.title && (
-                      <div className="card-body p-3">
-                        <h6 className="card-title mb-0 fw-semibold text-truncate" title={item.title} style={{ color: '#303877', fontSize: '0.9rem' }}>
+                      <div className="card-body p-2.5 text-center">
+                        <h6 className="card-title mb-0 fw-semibold text-truncate" title={item.title} style={{ color: '#303877', fontSize: '0.85rem' }}>
                           {item.title}
                         </h6>
                       </div>
