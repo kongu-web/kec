@@ -1257,15 +1257,17 @@ body {
 @media (max-width: 768px) {
   /* ---- Hamburger Navbar ---- */
   .nav {
-    top: 87px; /* Correct offset for mobile: utility(25px) + main nav(~62px) */
-    width: 100%;
-    left: 0;
-    transform: none;
-    padding: 0 16px;
-    height: auto;
-    min-height: 45px;
-    border-radius: 0;
-    justify-content: space-between;
+    position: relative !important;
+    top: 0 !important;
+    width: 100% !important;
+    left: 0 !important;
+    transform: none !important;
+    padding: 0 16px !important;
+    height: auto !important;
+    min-height: 45px !important;
+    border-radius: 0 !important;
+    justify-content: space-between !important;
+    z-index: 99 !important;
   }
 
   .nav-brand {
