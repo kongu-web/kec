@@ -52,10 +52,10 @@ const IefGallery = () => {
             <div className="hero-tag d-inline-block px-3.5 py-1 mb-2" style={{ borderRadius: '20px', backgroundColor: 'rgba(0, 158, 219, 0.12)', color: '#009edb', fontWeight: '700', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
               VISUAL SHOWCASE
             </div>
-            <h1 className="hero-title" style={{ fontSize: '2.3rem', fontWeight: '800', color: '#303877', marginTop: '5px', marginBottom: '8px' }}>
+            <h1 className="hero-title ief-gallery-hero-title">
               IEF <span style={{ color: '#009edb' }}>EVENT &amp; ACTIVITY GALLERY</span>
             </h1>
-            <p className="hero-subtitle mx-auto" style={{ maxWidth: '750px', color: '#555', fontSize: '0.98rem', lineHeight: '1.5', marginTop: '5px', marginBottom: '15px' }}>
+            <p className="hero-subtitle ief-gallery-hero-subtitle">
               Glimpses of innovation hackathons, entrepreneurship development programs, prototype expos, and startup incubation milestones at Kongu Engineering College.
             </p>
             <div style={{ height: '3px', width: '80px', backgroundColor: '#009edb', margin: '15px auto 0 auto', borderRadius: '2px' }}></div>
@@ -76,13 +76,7 @@ const IefGallery = () => {
               <p className="text-muted mb-0">Gallery photos will appear here once uploaded by the administration.</p>
             </div>
           ) : (
-            <div 
-              style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
-                gap: '1.25rem' 
-              }}
-            >
+            <div className="ief-gallery-grid-container">
               {[...galleryImages]
                 .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0) || (b.id - a.id))
                 .map((item) => (
@@ -105,7 +99,7 @@ const IefGallery = () => {
                       e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
                     }}
                   >
-                    <div className="position-relative overflow-hidden" style={{ height: '180px', backgroundColor: '#f5f5f5' }}>
+                    <div className="position-relative overflow-hidden ief-gallery-image-wrapper">
                       <img 
                         src={`${API}${item.image_path}`} 
                         alt={item.title || "IEF Gallery Photo"} 
@@ -125,8 +119,8 @@ const IefGallery = () => {
                       </div>
                     </div>
                     {item.title && (
-                      <div className="card-body p-2.5 text-center">
-                        <h6 className="card-title mb-0 fw-semibold text-truncate" title={item.title} style={{ color: '#303877', fontSize: '0.85rem' }}>
+                      <div className="card-body p-2 text-center">
+                        <h6 className="card-title mb-0 fw-semibold text-truncate" title={item.title} style={{ color: '#303877', fontSize: '0.8rem' }}>
                           {item.title}
                         </h6>
                       </div>
