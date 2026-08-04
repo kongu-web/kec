@@ -960,3 +960,64 @@
   font-weight: 800;
   letter-spacing: 1px;
 }
+
+/* Single line display for mobile view */
+@media (max-width: 768px) {
+  .sub-header-ticker-bar {
+    padding: 0 8px;
+    height: 36px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .ticker-left-badge {
+    left: 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .grad-icon-lg {
+    font-size: 15px;
+  }
+
+  .ticker-center-text {
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .ticker-center-text a {
+    font-size: 11.5px !important;
+    white-space: nowrap;
+  }
+
+  .tnea-category-badge {
+    padding: 2px 7px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .ticker-right-arrows {
+    right: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ticker-left-badge,
+  .ticker-right-arrows {
+    display: none;
+  }
+
+  .sub-header-ticker-bar {
+    justify-content: center;
+  }
+
+  .ticker-center-text a {
+    font-size: 11px !important;
+  }
+
+  .tnea-category-badge {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+}
