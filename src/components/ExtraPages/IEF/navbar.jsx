@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './IEF.css'; // Import the CSS file
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
@@ -490,7 +491,7 @@ const Navbar = () => {
               </ul>
             )}
           </li>
-          <li><a href="/ief/gallery" className="link">Gallery</a></li>
+          <li><Link to="/ief/gallery" className="link">Gallery</Link></li>
           <li><a href=" https://rnd.kongu.edu/patents.php" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
           <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li> {/* Apply className */}
 
