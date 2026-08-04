@@ -40,6 +40,49 @@ import footerlogo from "../../../assets/images/Icon/footer_icon/footer-logo.webp
 
 const Footer = () => {
   const [openIndex, setOpenIndex] = useState(null);
+  const [profPdfUrl, setProfPdfUrl] = useState(null);
+  const [phdPdfUrl, setPhdPdfUrl] = useState(null);
+  const [pmsssPdfUrl, setPmsssPdfUrl] = useState(null);
+
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+  React.useEffect(() => {
+    fetch(`${API_URL}/kec/professional-societies`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.pdf && data.pdf.pdf_path) {
+          const fullUrl = data.pdf.pdf_path.startsWith('http')
+            ? data.pdf.pdf_path
+            : `${API_URL}${data.pdf.pdf_path}`;
+          setProfPdfUrl(fullUrl);
+        }
+      })
+      .catch(err => console.error("Error fetching Professional Societies PDF:", err));
+
+    fetch(`${API_URL}/kec/fulltime-phd`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.pdf && data.pdf.pdf_path) {
+          const fullUrl = data.pdf.pdf_path.startsWith('http')
+            ? data.pdf.pdf_path
+            : `${API_URL}${data.pdf.pdf_path}`;
+          setPhdPdfUrl(fullUrl);
+        }
+      })
+      .catch(err => console.error("Error fetching Full Time PhD PDF:", err));
+
+    fetch(`${API_URL}/kec/pm-usp-scholarship`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.pdf && data.pdf.pdf_path) {
+          const fullUrl = data.pdf.pdf_path.startsWith('http')
+            ? data.pdf.pdf_path
+            : `${API_URL}${data.pdf.pdf_path}`;
+          setPmsssPdfUrl(fullUrl);
+        }
+      })
+      .catch(err => console.error("Error fetching PM-USP Scholarship PDF:", err));
+  }, [API_URL]);
 
   const toggleFooter = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -126,7 +169,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href={professional_socieites_2025}
+                  href={profPdfUrl || professional_socieites_2025}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -146,7 +189,7 @@ const Footer = () => {
                 <a href="/industry-cell">Institute Industry Cell</a>
               </li>
               <li>
-                <a href={fulltimephd} target="_blank" rel="noopener noreferrer">
+                <a href={phdPdfUrl || fulltimephd} target="_blank" rel="noopener noreferrer">
                   Full Time PhD
                 </a>
               </li>
@@ -193,7 +236,7 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href={pmsss} target="_blank" rel="noopener noreferrer">
+                <a href={pmsssPdfUrl || pmsss} target="_blank" rel="noopener noreferrer">
                   PM-USP Scholarship
                 </a>
               </li>
@@ -248,13 +291,16 @@ const Footer = () => {
                 <a href="/iqac-audit">
                   IQAC Accrediation and Academic Audit
                 </a>
+              </li> */}
+              <li>
+                <a href="/research-ipr">Research &amp; IPR Committee</a>
+              </li>
+              <li>
+                <a href="/iic" title="Institution Innovation Council">Institution Innovation Council</a>
               </li>
               <li>
                 <a href="/industry-cell">Institute Industry Cell</a>
               </li>
-              <li>
-                <a href="/research-ipr">Research & IPR Committee</a>
-              </li> */}
               <li>
                 <a href="/green-energy-audit" title="Institution Policy Document & Green, Energy and Environment Audit Committee">
                   Institution Policy Document & Green, Energy and Environment

@@ -1,17 +1,24 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './MediaCell.css';
 import Section from '../../../HomePage/Section/Section';
 import Navbar from '../../../HomePage/navbar/Navbar';
 import Footer from '../../../HomePage/Footer/Footer';
 
-const mediaMembers = [
-  { name: 'Dr. P. Natesan', category: 'Chief Coordinator' },
-  { name: 'Dr.P. C. Murugan', category: 'Member' },
-  { name: 'Dr. T. Abirami', category: 'Member' },
-  { name: 'Ms. V. Priyanka', category: 'Member' }
-];
-
 const MediaCell = () => {
+  const [mediaMembers, setMediaMembers] = useState([]);
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/media-cell`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && Array.isArray(data.members)) {
+          setMediaMembers(data.members);
+        }
+      })
+      .catch((err) => console.error('Error fetching media cell members:', err));
+  }, [API_URL]);
+
   return (
     <>
       <Navbar />
@@ -28,9 +35,9 @@ const MediaCell = () => {
             </thead>
             <tbody>
               {mediaMembers.map((member, index) => (
-                <tr key={index}>
+                <tr key={member.id || index}>
                   <td>{member.name}</td>
-                  <td>{member.category}</td>
+                  <td>{member.role || member.category}</td>
                 </tr>
               ))}
             </tbody>

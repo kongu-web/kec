@@ -1,120 +1,36 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./InternalCommiteeSexualPrevention.css";
-import Section from "../../../HomePage/Section/Section";
 import Navbar from "../../../HomePage/navbar/Navbar";
 import Footer from "../../../HomePage/Footer/Footer";
-import pdf from "../../../../assets/docs/Footer/InternalCompliantandAntiSexual/act_InternalComplaintsCommittee.pdf";
+import defaultPdf from "../../../../assets/docs/Footer/InternalCompliantandAntiSexual/act_InternalComplaintsCommittee.pdf";
 import "../../../../App.css";
 
-const members = [
-  {
-    name: "Thiru.E.R.K.KRISHNAN",
-    category: "Correspondent",
-    mobile: "042924226510",
-    email: "principal@kongu.edu",
-  },
-  {
-    name: "Dr.R.Parameshwaran",
-    category: "Principal",
-    mobile: "9942820583",
-    email: "principal@kongu.ac.in",
-  },
-  {
-    name: "Dr.R.R.Rajalaxmi (AI)",
-    category: "Presiding Officier",
-    mobile: "9486561199",
-    email: "rrr@kongu.ac.in",
-  },
-  {
-    name: "Dr.M.Dhavamani (Mathematics)",
-    category: "Member",
-    mobile: "9842740601",
-    email: "md@kongu.ac.in",
-  },
-  {
-    name: "Dr.K.Sangeetha (CSE)",
-    category: "Member",
-    mobile: "9943070702",
-    email: "Sangeetha_k@kongu.ac.in",
-  },
-  {
-    name: "Dr.P.Vidhya Priya (MBA)",
-    category: "Member",
-    mobile: "9787742193",
-    email: "vidyapriya@kongu.ac.in",
-  },
-  {
-    name: "Dr.K.Gomathi (MTS)",
-    category: "Member",
-    mobile: "9965010639",
-    email: "gomathik@kongu.ac.in",
-  },
-  {
-    name: "Dr.T.Logeswaran (EEE)",
-    category: "Member",
-    mobile: "9787733910",
-    email: "logeswaran@kongu.ac.in",
-  },
-  {
-    name: "Dr.P.Balasubramanie (Registrar)",
-    category: "Member",
-    mobile: "9965277765",
-    email: "registrar@kongu.ac.in",
-  },
-  {
-    name: "Mr.M.Murali (AR)",
-    category: "Member",
-    mobile: "9842352452",
-    email: "mmurali@kongu.ac.in",
-  },
-  {
-    name: "Dr.J.Sudha (PA to Principal)",
-    category: "Member",
-    mobile: "9444192238",
-    email: "sudha@kongu.ac.in",
-  },
-  {
-    name: "Ms.C.Barbara Lydia,Advocate,Erode",
-    category: "Member",
-    mobile: "9842704828",
-    email: "lawyercbl@gmail.com",
-  },
-  {
-    name: "Ms.M.Subitsa (Psychology,KASC)",
-    category: "Member",
-    mobile: "8870775045",
-    email: "subitsakumar@gmail.com",
-  },
-  {
-    name: "Ms.B.Swetha (Psychology,KASC)",
-    category: "Member",
-    mobile: "9344516755",
-    email: "swetha23257@gmail.com",
-  },
-  {
-    name: "Ms.A.P.Sahana (22ECR159)",
-    category: "Student Representative",
-    mobile: "9514243183",
-    email: "sahanaap.22ece@kongu.edu",
-  },
-  {
-    name: "Mr.Sibi R (24ALR057)",
-    category: "Student Representative",
-    mobile: "6374054121",
-    email: "sibir.24aim@kongu.edu",
-  },
-  {
-    name: "Ms.Harshithaa SV (23CER016)",
-    category: "Student Representative",
-    mobile: "9444854747",
-    email: "harshithaa.23civil@kongu.edu",
-  },
-];
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 const InternalCommiteeSexualPrevention = () => {
+  const [members, setMembers] = useState([]);
+  const [pdfUrl, setPdfUrl] = useState(defaultPdf);
+  const [pdfTitle, setPdfTitle] = useState("THE SEXUAL HARASSMENT OF WOMEN AT WORKPLACE (PREVENTION, PROHIBITION AND REDRESSAL) ACT, 2013");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/internal-complaint`)
+      .then(res => res.json())
+      .then(data => {
+        if (data) {
+          if (data.members) setMembers(data.members.filter(m => m.is_active));
+          if (data.pdf && data.pdf.pdf_url) {
+            setPdfUrl(`${API_URL}${data.pdf.pdf_url}`);
+            if (data.pdf.title) setPdfTitle(data.pdf.title);
+          }
+        }
+      })
+      .catch(err => console.error("Error fetching Internal Complaint data:", err))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <>
-      {/* <Section/> */}
       <Navbar />
       <div className="icc-container">
         <h1 className="page-title">
@@ -130,33 +46,40 @@ const InternalCommiteeSexualPrevention = () => {
           are as follows:
         </p>
 
-        <div className="icc-table-wrapper">
-          <table className="icc-table">
-            <thead>
-              <tr>
-                <th>Name of the Committee Members</th>
-                <th>Category</th>
-                <th>Mobile No</th>
-                <th>Email ID</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member, index) => (
-                <tr key={index}>
-                  <td>{member.name}</td>
-                  <td>{member.category}</td>
-                  <td>{member.mobile}</td>
-                  <td>{member.email}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="table-wrapper">
+          {loading ? (
+            <div style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Loading...</div>
+          ) : members.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>No members available.</div>
+          ) : (
+            <div className="icc-table-wrapper">
+              <table className="icc-table">
+                <thead>
+                  <tr>
+                    <th>Name of the Committee Members</th>
+                    <th>Category</th>
+                    <th>Mobile No</th>
+                    <th>Email ID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((member, index) => (
+                    <tr key={member.id || index}>
+                      <td>{member.name}</td>
+                      <td>{member.category}</td>
+                      <td>{member.mobile || "—"}</td>
+                      <td>{member.email || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         <h3>
-          <a href={pdf} className="icc-act">
-            THE SEXUAL HARASSMENT OF WOMEN AT WORKPLACE (PREVENTION, PROHIBITION
-            AND REDRESSAL) ACT, 2013
+          <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="icc-act">
+            {pdfTitle}
           </a>
         </h3>
       </div>
