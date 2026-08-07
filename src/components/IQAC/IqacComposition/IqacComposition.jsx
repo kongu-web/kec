@@ -4,6 +4,7 @@ import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
+import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacComposition.css';
 
