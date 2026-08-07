@@ -48,22 +48,33 @@ const IqacNaac = () => {
         { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
     ];
 
+    const getFileName = (path) => path ? path.split('/').pop().toLowerCase().trim() : '';
+
     const dbCertificates = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'certificates');
     const rawCertificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
     const certificates = rawCertificates.filter((doc, index, self) =>
-        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+        index === self.findIndex(t => 
+            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
+            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
+        )
     );
 
     const dbSsr = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'ssr');
     const rawSsr = dbSsr.length > 0 ? dbSsr : staticSsr;
     const ssr = rawSsr.filter((doc, index, self) =>
-        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+        index === self.findIndex(t => 
+            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
+            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
+        )
     );
 
     const dbAqar = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar');
     const rawAqar = dbAqar.length > 0 ? dbAqar : staticAqar;
     const aqar = rawAqar.filter((doc, index, self) =>
-        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+        index === self.findIndex(t => 
+            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
+            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
+        )
     );
 
     const renderFileCard = (doc, index) => {
