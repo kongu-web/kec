@@ -48,34 +48,39 @@ const IqacNaac = () => {
         { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
     ];
 
-    const getFileName = (path) => path ? path.split('/').pop().toLowerCase().trim() : '';
+    const getDocSignature = (doc) => {
+        if (!doc) return '';
+        const title = (doc.title || '').toLowerCase().replace(/[\s\-_]/g, '');
+        const filename = (doc.file_path || '').split('/').pop().toLowerCase().replace(/[\s\-_]/g, '');
+        const combined = title + filename;
+
+        const yearMatch = combined.match(/20\d{2}20\d{2}/);
+        if (yearMatch) return yearMatch[0];
+
+        const cycleMatch = combined.match(/cycle\d+/);
+        if (cycleMatch) return cycleMatch[0];
+
+        return title || filename.replace(/\.[^/.]+$/, '');
+    };
+
+    const deduplicateDocs = (list) => {
+        return list.filter((doc, index, self) => {
+            const sig = getDocSignature(doc);
+            return index === self.findIndex(t => getDocSignature(t) === sig);
+        });
+    };
 
     const dbCertificates = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'certificates');
     const rawCertificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
-    const certificates = rawCertificates.filter((doc, index, self) =>
-        index === self.findIndex(t => 
-            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
-            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
-        )
-    );
+    const certificates = deduplicateDocs(rawCertificates);
 
     const dbSsr = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'ssr');
     const rawSsr = dbSsr.length > 0 ? dbSsr : staticSsr;
-    const ssr = rawSsr.filter((doc, index, self) =>
-        index === self.findIndex(t => 
-            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
-            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
-        )
-    );
+    const ssr = deduplicateDocs(rawSsr);
 
     const dbAqar = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar');
     const rawAqar = dbAqar.length > 0 ? dbAqar : staticAqar;
-    const aqar = rawAqar.filter((doc, index, self) =>
-        index === self.findIndex(t => 
-            t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || 
-            (getFileName(t.file_path) && getFileName(t.file_path) === getFileName(doc.file_path))
-        )
-    );
+    const aqar = deduplicateDocs(rawAqar);
 
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path.startsWith('/uploads/');
