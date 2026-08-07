@@ -145,6 +145,7 @@ const fallbackAccreditationData = [
 
 const IqacNba = () => {
     const [dbData, setDbData] = useState([]);
+    const [dcsData, setDcsData] = useState([]);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
@@ -160,6 +161,17 @@ const IqacNba = () => {
             })
             .catch(err => {
                 console.error("Error fetching NBA records", err);
+            });
+
+        fetch(`${api_url}/kec/nba/dcs`)
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setDcsData(data);
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching NBA DCS documents", err);
             });
     }, []);
 
@@ -237,11 +249,36 @@ const IqacNba = () => {
                     <h1 className="iqac-section-title">The National Board of Accreditation (NBA)</h1>
 
                     <div className="iqac-card">
-                        <h2 className="iqac-card-title">NBA @ KEC</h2>
+                        <h2 className="iqac-card-title">NBA - DCS</h2>
                         <div className="iqac-card-body">
-                            <p className="alignment-justify iqac-text">
-                                KEC association with NBA dated back to 2001. Since 2001 all eligible programs have been accredited time to time. When NBA came under Washington accord, Kongu Engineering College was one among the few intuitions accredited by the new framework. Presently Kongu Engineering College offers 14 undergraduate (UG) programs and 8 postgraduate (PG) programs in Engineering and Technology. Out of these, 11 UG programs and MBA program were accredited under Tier I.
-                            </p>
+                            {dcsData.length === 0 ? (
+                                <p className="text-muted mb-0">No DCS documents available.</p>
+                            ) : (
+                                <div className="row">
+                                    {dcsData.map((doc, idx) => {
+                                        const isDynamic = doc.file_path && doc.file_path.startsWith('/uploads/');
+                                        const downloadUrl = isDynamic
+                                            ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+                                            : doc.file_path;
+                                        return (
+                                            <div key={idx} className="col-md-4 col-sm-6 mb-3">
+                                                <a
+                                                    href={downloadUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="file-card h-100"
+                                                >
+                                                    <div className="file-icon-wrapper">
+                                                        <i className="fa-regular fa-file-pdf"></i>
+                                                    </div>
+                                                    <span className="file-name">{doc.title}</span>
+                                                    <i className="fa-solid fa-download download-icon"></i>
+                                                </a>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </div>
 
