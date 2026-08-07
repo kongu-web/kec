@@ -239,7 +239,14 @@ const IqacComposition = () => {
                         <h2 className="iqac-card-title">Formation of IQAC</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {formationFiles.map((doc, idx) => {
+                                {[...formationFiles]
+                                    .sort((a, b) => {
+                                        const yearA = parseInt(a.title) || 0;
+                                        const yearB = parseInt(b.title) || 0;
+                                        if (yearA && yearB) return yearB - yearA;
+                                        return (b.title || '').localeCompare(a.title || '');
+                                    })
+                                    .map((doc, idx) => {
                                     const downloadUrl = doc.file_path.startsWith('http')
                                         ? doc.file_path
                                         : `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`;
