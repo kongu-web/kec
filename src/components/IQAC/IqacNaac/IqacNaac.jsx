@@ -48,20 +48,14 @@ const IqacNaac = () => {
         { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
     ];
 
-    const certificates = [
-        ...staticCertificates,
-        ...dbData.filter(doc => doc.category === 'certificates')
-    ];
+    const dbCertificates = dbData.filter(doc => doc.category === 'certificates');
+    const certificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
 
-    const ssr = [
-        ...staticSsr,
-        ...dbData.filter(doc => doc.category === 'ssr')
-    ];
+    const dbSsr = dbData.filter(doc => doc.category === 'ssr');
+    const ssr = dbSsr.length > 0 ? dbSsr : staticSsr;
 
-    const aqar = [
-        ...staticAqar,
-        ...dbData.filter(doc => doc.category === 'aqar')
-    ];
+    const dbAqar = dbData.filter(doc => doc.category === 'aqar');
+    const aqar = dbAqar.length > 0 ? dbAqar : staticAqar;
 
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path.startsWith('/uploads/');

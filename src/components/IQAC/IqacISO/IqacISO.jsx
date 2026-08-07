@@ -37,7 +37,7 @@ const IqacISO = () => {
                 ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
                 : doc.file_path
         }));
-        return [...dynamicFiles, ...iqacData.iso];
+        return dynamicFiles.length > 0 ? dynamicFiles : iqacData.iso;
     }, [dbData]);
 
     return (
