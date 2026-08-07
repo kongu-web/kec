@@ -527,7 +527,7 @@
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
   margin: 0;
   padding: 0;
 }
@@ -535,10 +535,12 @@
 /* MENU ITEM */
 .nav-menu li {
   position: relative;
-  padding: 8px 8px;
+  padding: 8px 6px;
+  font-size: 15px;
   font-weight: 600;
   color: #303877;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 /* TOP BAR */
@@ -699,6 +701,28 @@
   .tnea-badge-img {
     height: 30px;
     margin-right: 12px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1366px) {
+  .main-navbar {
+    padding: 12px 20px;
+  }
+  .nav-menu {
+    gap: 12px;
+  }
+  .nav-menu li {
+    font-size: 14.5px;
+    padding: 6px 4px;
+  }
+  .nav-left {
+    gap: 10px;
+  }
+  .nav-badges {
+    gap: 8px;
+  }
+  .nav-badges img {
+    height: 48px;
   }
 }
 

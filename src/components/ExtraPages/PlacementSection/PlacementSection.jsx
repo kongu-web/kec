@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import "./PlacementSection.css";
 import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
@@ -10,6 +11,7 @@ import Slider from "./Slider";
 const API_URL = process.env.REACT_APP_API_URL || '';
 
 const PlacementSection = () => {
+  const location = useLocation();
   const importSliderImages = (r) => r.keys().map(r);
   const sliderImages = importSliderImages(
     require.context(
@@ -18,7 +20,13 @@ const PlacementSection = () => {
       /\.(png|jpe?g|svg|webp)$/
     )
   );
-  const [activeTab, setActiveTab] = useState("Home");
+  const [activeTab, setActiveTab] = useState(() => location.state?.tab || "Status");
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab);
+    }
+  }, [location.state]);
 
   const renderImages = () => {
     const context = require.context(

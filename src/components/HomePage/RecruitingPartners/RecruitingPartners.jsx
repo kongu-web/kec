@@ -15,7 +15,7 @@ export default function RecruitingPartners() {
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) {
-          const uploaded = data.filter(c => c.logo && c.logo.startsWith('/uploads'));
+          const uploaded = data.filter(c => !c.is_hidden && c.logo && c.logo.startsWith('/uploads'));
           const core = [];
           const it = [];
           const mgmt = [];

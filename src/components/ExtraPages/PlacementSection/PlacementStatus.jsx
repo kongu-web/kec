@@ -82,13 +82,23 @@ const PlacementStatus = () => {
 
   const renderSummary = () => {
     if (data?.summary) {
+      const hasOffers = data.summary.offers !== null && data.summary.offers !== undefined && data.summary.offers !== "";
+      const hasPlaced = data.summary.placed !== null && data.summary.placed !== undefined && data.summary.placed !== "";
+      const hasCompanies = data.summary.companies !== null && data.summary.companies !== undefined && data.summary.companies !== "";
+
+      if (!hasOffers && !hasPlaced && !hasCompanies) return null;
+
       return (
         <div className="status-summary">
-          <p><strong>Total Offers:</strong> {data.summary.offers}</p>
-          {data.summary.placed ? (
+          {hasOffers ? (
+            <p><strong>Total Offers:</strong> {data.summary.offers}</p>
+          ) : null}
+          {hasPlaced ? (
             <p><strong>Students Placed:</strong> {data.summary.placed}</p>
           ) : null}
-          <p><strong>Companies Visited:</strong> {data.summary.companies}</p>
+          {hasCompanies ? (
+            <p><strong>Companies Visited:</strong> {data.summary.companies}</p>
+          ) : null}
         </div>
       );
     }

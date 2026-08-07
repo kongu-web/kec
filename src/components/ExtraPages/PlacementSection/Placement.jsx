@@ -168,7 +168,6 @@ const Placement = () => {
           setCompanies(data);
         }
       })
-      .catch(() => {});
   }, []);
 
   const getRecruitersByDept = (deptCategory) => {
@@ -180,9 +179,8 @@ const Placement = () => {
       "Bio / Food / Chemical": "BIO_FOOD_CHEM"
     };
     const targetCat = catMap[deptCategory] || deptCategory;
-    return companies.filter(c => c.category === targetCat);
+    return companies.filter(c => c.category === targetCat && !c.is_hidden);
   };
-
 
   return (
     <div className="placement-page">
