@@ -118,6 +118,7 @@ const staffMembers = [
 
 const IqacComposition = () => {
     const [formationFiles, setFormationFiles] = useState([]);
+    const [dynamicMembers, setDynamicMembers] = useState(teamMembers);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
@@ -136,6 +137,15 @@ const IqacComposition = () => {
             .catch(err => {
                 console.error("Error fetching IQAC formation documents", err);
             });
+
+        fetch(`${api_url}/kec/iqac/composition`)
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    setDynamicMembers(data);
+                }
+            })
+            .catch(() => {});
     }, []);
 
     const handleCardClick = (link) => {
@@ -169,26 +179,35 @@ const IqacComposition = () => {
 
                     {/* Faculty Grid */}
                     <div className="row justify-content-center p-3">
-                        {teamMembers.map((member) => (
-                            <div key={member.id} className="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex justify-content-center">
-                                <div
-                                    className="iqac-composition-card"
-                                    style={{ cursor: member.link ? 'pointer' : 'default' }}
-                                    onClick={() => handleCardClick(member.link)}
-                                >
-                                    <div className="iqac-card-accent"></div>
-                                    <div className="iqac-profile-container">
-                                        <img
-                                            src={member.image}
-                                            alt={member.name}
-                                            className="iqac-profile-img"
-                                        />
-                                        <div className="iqac-member-name">{member.name}</div>
-                                        <div className="iqac-member-role">{member.role}</div>
+                        {dynamicMembers.map((member) => {
+                            const imgSrc = member.image && member.image.startsWith('/uploads')
+                                ? `${API_URL}${member.image}`
+                                : (member.image || '/assets/iqac/Team/placeholder.jpg');
+
+                            return (
+                                <div key={member.id} className="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex justify-content-center">
+                                    <div
+                                        className="iqac-composition-card"
+                                        style={{ cursor: member.link ? 'pointer' : 'default' }}
+                                        onClick={() => handleCardClick(member.link)}
+                                    >
+                                        <div className="iqac-card-accent"></div>
+                                        <div className="iqac-profile-container">
+                                            <img
+                                                src={imgSrc}
+                                                alt={member.name}
+                                                className="iqac-profile-img"
+                                                onError={(e) => {
+                                                    e.target.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(member.name) + '&background=003d5b&color=fff';
+                                                }}
+                                            />
+                                            <div className="iqac-member-name">{member.name}</div>
+                                            <div className="iqac-member-role">{member.role}</div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
 
                     {/* Staff Grid */}
