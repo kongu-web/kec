@@ -48,14 +48,23 @@ const IqacNaac = () => {
         { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
     ];
 
-    const dbCertificates = dbData.filter(doc => doc.category === 'certificates');
-    const certificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
+    const dbCertificates = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'certificates');
+    const rawCertificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
+    const certificates = rawCertificates.filter((doc, index, self) =>
+        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+    );
 
-    const dbSsr = dbData.filter(doc => doc.category === 'ssr');
-    const ssr = dbSsr.length > 0 ? dbSsr : staticSsr;
+    const dbSsr = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'ssr');
+    const rawSsr = dbSsr.length > 0 ? dbSsr : staticSsr;
+    const ssr = rawSsr.filter((doc, index, self) =>
+        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+    );
 
-    const dbAqar = dbData.filter(doc => doc.category === 'aqar');
-    const aqar = dbAqar.length > 0 ? dbAqar : staticAqar;
+    const dbAqar = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar');
+    const rawAqar = dbAqar.length > 0 ? dbAqar : staticAqar;
+    const aqar = rawAqar.filter((doc, index, self) =>
+        index === self.findIndex(t => t.title?.trim().toLowerCase() === doc.title?.trim().toLowerCase() || t.file_path === doc.file_path)
+    );
 
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path.startsWith('/uploads/');
