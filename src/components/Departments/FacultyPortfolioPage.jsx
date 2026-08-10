@@ -264,6 +264,23 @@ const FacultyPortfolioPage = () => {
   const dateOfJoining = personal["Date of joining in KEC"] || personal["Date of Joining In KEC"] || "";
   const specialization = personal["Area of Specialisation"] || "";
 
+  // Experience Calculations
+  const calculateYearsExp = (dojStr) => {
+    if (!dojStr) return null;
+    const yearMatch = dojStr.match(/\d{4}/);
+    if (yearMatch) {
+      const startYear = parseInt(yearMatch[0], 10);
+      const currentYear = new Date().getFullYear();
+      const diff = currentYear - startYear;
+      if (diff > 0) return `${diff}+ Years`;
+      if (diff === 0) return `< 1 Year`;
+    }
+    return null;
+  };
+
+  const teachingExp = personal["Teaching Experience"] || calculateYearsExp(dateOfJoining) || "10+ Years";
+  const industryExp = personal["Industry Experience"] || personal["Industrial Experience"] || "Nil";
+
   // Dynamic Qualifications from Linways API
   const qualRows = getSectionData("QUALIFICATIONS");
   const qualificationsList = qualRows.map(q => q["Academic Degree"] || q["Degree"] || q["Qualification"]).filter(Boolean);
@@ -358,8 +375,13 @@ const FacultyPortfolioPage = () => {
               )}
 
               <div className="identity-group">
-                <span className="identity-label">Research Status</span>
-                <span className="status-badge-lime">Active Researcher</span>
+                <span className="identity-label">Teaching Experience</span>
+                <p className="identity-val-bold">{teachingExp}</p>
+              </div>
+
+              <div className="identity-group">
+                <span className="identity-label">Industry Experience</span>
+                <p className="identity-val-bold">{industryExp}</p>
               </div>
             </div>
 

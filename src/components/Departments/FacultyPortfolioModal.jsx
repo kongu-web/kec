@@ -97,8 +97,8 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             </div>
 
             <div className="identity-group">
-              <span className="identity-label">Research Status</span>
-              <span className="status-badge-lime">Active Researcher</span>
+              <span className="identity-label">Industry Experience</span>
+              <p className="identity-val-bold">Nil</p>
             </div>
 
             <div className="identity-group">
