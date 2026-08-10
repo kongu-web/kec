@@ -593,11 +593,8 @@ const IqacDownloads = () => {
                                                                                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
                                                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                                                             <span className="iqac-log-title">{file.title}</span>
-                                                                                            {file.is_updated ? (
-                                                                                                <span className="iso-updated-badge">UPDATED</span>
-                                                                                            ) : file.is_new ? (
-                                                                                                <span className="iso-new-badge">NEW</span>
-                                                                                            ) : null}
+                                                                                            {file.is_updated && <span className="iso-updated-badge">UPDATED</span>}
+                                                                                            {file.is_new && <span className="iso-new-badge">NEW</span>}
                                                                                         </div>
                                                                                         <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
                                                                                             <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
@@ -675,8 +672,7 @@ const IqacDownloads = () => {
                                 const dynExcel = visibleEomsDocs.filter(d => (d.category || '') === 'excel_format');
 
                                 return (
-                                    <>
-                                        {/* 1. Quality Plan */}
+                                    <>                                        {/* 1. Quality Plan */}
                                         <div className="download-card quality-plan">
                                             <h4>Quality Plan</h4>
                                             <ul>
@@ -689,7 +685,8 @@ const IqacDownloads = () => {
                                                                     <div className="d-flex align-items-center">
                                                                         <FontAwesomeIcon icon={faDownload} className="me-2" />
                                                                         {file.title}
-                                                                        {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                        {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                        {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                     </div>
                                                                     {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>{file.is_updated ? 'Updated by ' : 'by '}{file.uploaded_by}</small>}
                                                                 </a>
@@ -723,7 +720,8 @@ const IqacDownloads = () => {
                                                                     <div className="d-flex flex-column">
                                                                         <div className="d-flex items-center gap-1">
                                                                             <span>{file.title}</span>
-                                                                            {file.is_updated ? <span className="iso-updated-badge ms-1">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-1">NEW</span> : null}
+                                                                            {file.is_updated && <span className="iso-updated-badge ms-1">UPDATED</span>}
+                                                                            {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                         </div>
                                                                         {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>{file.is_updated ? 'Updated by ' : 'by '}{file.uploaded_by}</small>}
                                                                     </div>
@@ -756,7 +754,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} target="_blank" rel="noopener noreferrer">
                                                                     <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -779,7 +778,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} download>
                                                                     <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -802,7 +802,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} target="_blank" rel="noopener noreferrer">
                                                                     <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -825,7 +826,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} download>
                                                                     <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -848,7 +850,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} download>
                                                                     <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -871,7 +874,8 @@ const IqacDownloads = () => {
                                                                 <a href={url} download>
                                                                     <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
                                                                     <span className="flex-grow-1">{file.title}</span>
-                                                                    {file.is_updated ? <span className="iso-updated-badge ms-2">UPDATED</span> : file.is_new ? <span className="iso-new-badge ms-2">NEW</span> : null}
+                                                                    {file.is_updated && <span className="iso-updated-badge ms-2">UPDATED</span>}
+                                                                    {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                                                                 </a>
                                                             </li>
                                                         );
@@ -949,11 +953,8 @@ const IqacDownloads = () => {
                                                                                 <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
                                                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                                                         <span className="iqac-log-title">{file.title}</span>
-                                                                                        {file.is_updated ? (
-                                                                                            <span className="iso-updated-badge">UPDATED</span>
-                                                                                        ) : file.is_new ? (
-                                                                                            <span className="iso-new-badge">NEW</span>
-                                                                                        ) : null}
+                                                                                        {file.is_updated && <span className="iso-updated-badge">UPDATED</span>}
+                                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
                                                                                     </div>
                                                                                     <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
                                                                                         <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
