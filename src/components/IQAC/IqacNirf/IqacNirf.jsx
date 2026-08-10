@@ -78,7 +78,10 @@ const IqacNirf = () => {
                     ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
                     : doc.file_path
             }));
-        return [...dynamicReports, ...nirfFiles];
+        if (dynamicReports.length > 0) {
+            return dynamicReports;
+        }
+        return nirfFiles;
     }, [dbData]);
 
     return (
