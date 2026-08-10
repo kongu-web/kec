@@ -335,14 +335,6 @@ const FacultyPortfolioPage = () => {
             </div>
             <h2 className="hero-name">{name}</h2>
             <p className="hero-designation">{designation}</p>
-            <p className="hero-dept">{department}</p>
-            {qualificationsList.length > 0 && (
-              <div className="hero-degree-pills">
-                {qualificationsList.map((q, idx) => (
-                  <span key={idx} className="degree-pill">{q}</span>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Middle Column: Academic Identity */}
@@ -367,11 +359,6 @@ const FacultyPortfolioPage = () => {
               <div className="identity-group">
                 <span className="identity-label">Research Status</span>
                 <span className="status-badge-lime">Active Researcher</span>
-              </div>
-
-              <div className="identity-group">
-                <span className="identity-label">Institution</span>
-                <p className="identity-val">Kongu Engineering College, Erode</p>
               </div>
             </div>
 

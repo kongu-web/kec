@@ -79,12 +79,6 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             </div>
             <h2 className="hero-name">{name}</h2>
             <p className="hero-designation">{designation}</p>
-            <p className="hero-dept">{department}</p>
-            <div className="hero-degree-pills">
-              <span className="degree-pill">Ph.D.</span>
-              <span className="degree-pill">M.E.</span>
-              <span className="degree-pill">MCA</span>
-            </div>
           </div>
 
           {/* Middle Column: Academic Identity */}
@@ -104,11 +98,6 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             <div className="identity-group">
               <span className="identity-label">Research Status</span>
               <span className="status-badge-lime">Active Researcher</span>
-            </div>
-
-            <div className="identity-group">
-              <span className="identity-label">Institution</span>
-              <p className="identity-val">Kongu Engineering College, Erode</p>
             </div>
 
             <div className="identity-group">
