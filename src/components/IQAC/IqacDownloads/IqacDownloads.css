@@ -927,25 +927,59 @@
     text-overflow: ellipsis;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+    .download-card.uploaded-history {
+        padding: 1rem !important;
+        border-radius: 14px !important;
+    }
+
+    .download-card.uploaded-history > div:first-child {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .download-card.uploaded-history > div:first-child > div {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+
     .iqac-log-row-item {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        padding: 10px 12px;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+        border-radius: 12px !important;
+        background: #ffffff !important;
     }
+
     .iqac-log-row-left {
-        width: 100%;
+        width: 100% !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
     }
-    .iqac-log-row-right {
-        width: 100%;
-        justify-content: space-between;
-        padding-top: 6px;
-        border-top: 1px dashed #e2e8f0;
-    }
+
     .iqac-log-title {
         white-space: normal !important;
-        word-break: break-word;
-        font-size: 12px;
+        word-break: break-word !important;
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+    }
+
+    .iqac-log-row-right {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding-top: 8px !important;
+        border-top: 1px dashed #e2e8f0 !important;
+        margin-top: 2px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .download-card {
+        padding: 1rem !important;
+        border-radius: 14px !important;
     }
 }

@@ -43,18 +43,12 @@ const IqacGallery = () => {
         return fp;
     };
 
-    // Filter uploaded db images (categories are ignored, so merge all of them)
+    // Only show dynamic admin uploaded images from DB
     const uploadedImages = dbImages
         .filter(img => img.file_path && img.file_path.startsWith('/uploads/'))
         .map(img => ({ src: img.file_path, alt: img.alt }));
 
-    // Safely retrieve and combine all static gallery images (current + archived)
-    const staticCurrent = iqacData.gallery?.current || [];
-    const staticArchived = iqacData.gallery?.archived || [];
-    const staticImages = [...staticCurrent, ...staticArchived];
-
-    // Merge: Newly uploaded images first, then static ones below
-    const mergedImages = [...uploadedImages, ...staticImages];
+    const mergedImages = uploadedImages;
 
     return (
         <div className="iqac-wrapper">
