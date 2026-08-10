@@ -18,8 +18,13 @@ const Navbar = () => {
   const [dbAnnualReports, setDbAnnualReports] = useState([]);
   const [dbKapilaIprs, setDbKapilaIprs] = useState([]);
   const [dbInventionDisclosures, setDbInventionDisclosures] = useState([]);
+  const [dbContact, setDbContact] = useState(null);
 
   useEffect(() => {
+    fetch(`${API_URL}/kec/ief/contact`)
+      .then(res => res.json())
+      .then(data => { if (data) setDbContact(data); })
+      .catch(err => console.error("Error loading contact details:", err));
     fetch(`${API_URL}/kec/ief/policies`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
@@ -516,41 +521,41 @@ const Navbar = () => {
                   <i className="fas fa-user-tie"></i>
                 </div>
                 <div className="person-details">
-                  <h4>Dr. Praveen Kumar Subramanian</h4>
-                  <p>Convener – Innovation and Entrepreneurship Forum KEC (IEF @ KEC)</p>
+                  <h4>{dbContact?.name || "Dr. Praveen Kumar Subramanian"}</h4>
+                  <p>{dbContact?.designation || "Convener – Innovation and Entrepreneurship Forum KEC (IEF @ KEC)"}</p>
                 </div>
               </div>
 
               <div className="contact-methods-grid">
-                <a href="https://wa.me/919500575414" target="_blank" rel="noopener noreferrer" className="contact-method-card whatsapp">
+                <a href={`https://wa.me/${(dbContact?.whatsapp || '919500575414').replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="contact-method-card whatsapp">
                   <div className="method-icon"><i className="fab fa-whatsapp"></i></div>
                   <div className="method-info">
                     <span>Whatsapp</span>
-                    <strong>+91-9500-575-414</strong>
+                    <strong>{dbContact?.whatsapp || "+91-9500-575-414"}</strong>
                   </div>
                 </a>
 
-                <a href="tel:+916382650340" className="contact-method-card phone">
+                <a href={`tel:${(dbContact?.phone || '+916382650340').replace(/[^0-9+]/g, '')}`} className="contact-method-card phone">
                   <div className="method-icon"><i className="fas fa-phone-alt"></i></div>
                   <div className="method-info">
                     <span>Call Us</span>
-                    <strong>+91-6382-650-340</strong>
+                    <strong>{dbContact?.phone || "+91-6382-650-340"}</strong>
                   </div>
                 </a>
 
-                <a href="mailto:praveenkumar.mts@kongu.edu" className="contact-method-card email">
+                <a href={`mailto:${dbContact?.personal_email || "praveenkumar.mts@kongu.edu"}`} className="contact-method-card email">
                   <div className="method-icon"><i className="fas fa-envelope"></i></div>
                   <div className="method-info">
                     <span>Personal</span>
-                    <strong>praveenkumar.mts@kongu.edu</strong>
+                    <strong>{dbContact?.personal_email || "praveenkumar.mts@kongu.edu"}</strong>
                   </div>
                 </a>
 
-                <a href="mailto:iickec@kongu.edu" className="contact-method-card email-official">
+                <a href={`mailto:${dbContact?.official_email || "iickec@kongu.edu"}`} className="contact-method-card email-official">
                   <div className="method-icon"><i className="fas fa-building"></i></div>
                   <div className="method-info">
                     <span>Official</span>
-                    <strong>iickec@kongu.edu</strong>
+                    <strong>{dbContact?.official_email || "iickec@kongu.edu"}</strong>
                   </div>
                 </a>
               </div>
