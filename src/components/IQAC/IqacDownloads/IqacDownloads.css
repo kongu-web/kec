@@ -855,6 +855,26 @@
     animation: isoGlowPulse 1.2s infinite ease-in-out alternate !important;
 }
 
+.iso-updated-badge {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+    color: #ffffff !important;
+    font-size: 8.5px !important;
+    font-weight: 900 !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+    padding: 1px 5px !important;
+    border-radius: 4px !important;
+    margin-left: 6px !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    height: 16px !important;
+    vertical-align: middle !important;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.5) !important;
+}
+
 @keyframes isoGlowPulse {
     0% {
         transform: scale(0.96);

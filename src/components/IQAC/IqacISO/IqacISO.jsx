@@ -75,9 +75,13 @@ const IqacISO = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
                     <span className="file-name" style={{ margin: 0 }}>
                         {doc.title}
-                        {doc.is_new && <span className="iso-new-badge">NEW</span>}
+                        {doc.is_updated ? (
+                            <span className="iso-updated-badge ms-1">UPDATED</span>
+                        ) : doc.is_new ? (
+                            <span className="iso-new-badge ms-1">NEW</span>
+                        ) : null}
                     </span>
-                    {doc.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>by {doc.uploaded_by}</small>}
+                    {doc.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>{doc.is_updated ? 'Updated by ' : 'by '}{doc.uploaded_by}</small>}
                 </div>
                 <i className="fa-solid fa-download download-icon"></i>
             </a>
