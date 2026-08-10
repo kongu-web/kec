@@ -34,7 +34,12 @@ const IqacISO = () => {
 
     // Filter only visible/active documents uploaded from admin panel (Newest first)
     const visibleDocs = useMemo(() => {
-        return dbData.filter(doc => doc.is_active !== false).sort((a, b) => (b.id || 0) - (a.id || 0));
+        return dbData.filter(doc => doc.is_active !== false).sort((a, b) => {
+            const timeA = a.updated_at ? new Date(a.updated_at).getTime() : 0;
+            const timeB = b.updated_at ? new Date(b.updated_at).getTime() : 0;
+            if (timeA !== timeB) return timeB - timeA;
+            return (b.id || 0) - (a.id || 0);
+        });
     }, [dbData]);
 
     const getCategoryDocs = (categoryKey) => {
