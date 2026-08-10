@@ -497,21 +497,6 @@ const FacultyPortfolioPage = () => {
                     </div>
                   )}
 
-                  {/* Administrative Roles */}
-                  {positionRows.length > 0 && (
-                    <div className="snapshot-card">
-                      <div className="card-icon-badge" style={{ background: '#ffedd5', color: '#ea580c' }}>🏛️</div>
-                      <div className="card-lbl-bold">Academic Positions</div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', color: '#334155' }}>
-                        {positionRows.map((pos, idx) => (
-                          <div key={idx}>
-                            {pos["Name of Position"] || pos["Position"]}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Ph.D. Scholars Guided */}
                   {phdRows.length > 0 && (
                     <div className="snapshot-card">
