@@ -589,18 +589,20 @@ const IqacDownloads = () => {
                                                                                     <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : '#eff6ff', color: isPdf ? '#ef4444' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                                                                         <FontAwesomeIcon icon={isPdf ? faFilePdf : faFileWord} />
                                                                                     </div>
-                                                                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1, alignItems: 'flex-start', textAlign: 'left' }}>
+                                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                                                                             <span className="iqac-log-title">{file.title}</span>
                                                                                             {file.is_updated && <span className="iso-updated-badge">UPDATED</span>}
                                                                                             {file.is_new && <span className="iso-new-badge">NEW</span>}
                                                                                         </div>
-                                                                                        <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                                                                                            <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
-                                                                                            {file.is_updated 
-                                                                                                ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
-                                                                                                : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
-                                                                                        </span>
+                                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '3px' }}>
+                                                                                            <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', fontSize: '11px' }}>{categoryLabel}</span>
+                                                                                            <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                                                                                {file.is_updated 
+                                                                                                    ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
+                                                                                                    : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
+                                                                                            </span>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
                                                                                 <div className="iqac-log-row-right">
@@ -948,18 +950,20 @@ const IqacDownloads = () => {
                                                                                 <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : isExcel ? '#ecfdf5' : '#eff6ff', color: isPdf ? '#ef4444' : isExcel ? '#10b981' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                                                                     <FontAwesomeIcon icon={isPdf ? faFilePdf : isExcel ? faFileExcel : faFileWord} />
                                                                                 </div>
-                                                                                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1, alignItems: 'flex-start', textAlign: 'left' }}>
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                                                                         <span className="iqac-log-title">{file.title}</span>
                                                                                         {file.is_updated && <span className="iso-updated-badge">UPDATED</span>}
                                                                                         {file.is_new && <span className="iso-new-badge">NEW</span>}
                                                                                     </div>
-                                                                                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                                                                                        <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
-                                                                                        {file.is_updated 
-                                                                                            ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
-                                                                                            : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
-                                                                                    </span>
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '3px' }}>
+                                                                                        <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', fontSize: '11px' }}>{categoryLabel}</span>
+                                                                                        <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                                                                            {file.is_updated 
+                                                                                                ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
+                                                                                                : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
+                                                                                        </span>
+                                                                                    </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div className="iqac-log-row-right">
