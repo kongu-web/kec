@@ -50,12 +50,12 @@ const IqacNaac = () => {
 
     const getDocSignature = (doc) => {
         if (!doc) return '';
-        const title = (doc.title || '').toLowerCase().replace(/[\s\-_]/g, '');
+        const title = (doc.title || '').toLowerCase().replace(/\s+aqar$/i, '').replace(/[\s\-_]/g, '');
         const filename = (doc.file_path || '').split('/').pop().toLowerCase().replace(/[\s\-_]/g, '');
-        const combined = title + filename;
+        const combined = title + ' ' + filename;
 
-        const yearMatch = combined.match(/20\d{2}20\d{2}/);
-        if (yearMatch) return yearMatch[0];
+        const yearMatch = combined.match(/20\d{2}[-_\s]?(?:20)?\d{2}/);
+        if (yearMatch) return yearMatch[0].replace(/[\s\-_]/g, '');
 
         const cycleMatch = combined.match(/cycle\d+/);
         if (cycleMatch) return cycleMatch[0];
@@ -87,6 +87,7 @@ const IqacNaac = () => {
         const downloadUrl = isDynamic
             ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
             : doc.file_path;
+        const cleanTitle = (doc.title || '').replace(/\s+AQAR$/i, '');
         return (
             <a
                 key={index}
@@ -98,7 +99,7 @@ const IqacNaac = () => {
                 <div className="file-icon-wrapper">
                     <i className="fa-regular fa-file-pdf"></i>
                 </div>
-                <span className="file-name">{doc.title}</span>
+                <span className="file-name">{cleanTitle}</span>
                 <i className="fa-solid fa-download download-icon"></i>
             </a>
         );
