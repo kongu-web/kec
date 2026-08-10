@@ -933,14 +933,16 @@
         border-radius: 14px !important;
     }
 
-    .download-card.uploaded-history > div:first-child {
+    .iqac-log-header-container {
         flex-direction: column !important;
-        align-items: stretch !important;
+        align-items: flex-start !important;
         gap: 12px !important;
     }
 
-    .download-card.uploaded-history > div:first-child > div {
+    .iqac-log-header-controls {
         width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
         justify-content: space-between !important;
     }
 

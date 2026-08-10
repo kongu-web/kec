@@ -536,12 +536,15 @@ const IqacDownloads = () => {
                                                 const filteredIsoLogDocs = visibleIsoDocs.filter(file => isSameDay(file, selectedLogDate));
                                                 return (
                                                     <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
+                                                        <div className="iqac-log-header-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
                                                             <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
                                                                 <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
                                                                 Uploaded & Replaced Files Log
                                                             </h4>
-                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                            <div className="iqac-log-header-controls" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '6px 12px', borderRadius: '20px' }}>
+                                                                    Total: {filteredIsoLogDocs.length} Files
+                                                                </span>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '4px 10px' }}>
                                                                     <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb', fontSize: '13px' }}></i>
                                                                     <input
@@ -566,9 +569,6 @@ const IqacDownloads = () => {
                                                                         </button>
                                                                     )}
                                                                 </div>
-                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '6px 12px', borderRadius: '20px' }}>
-                                                                    Total: {filteredIsoLogDocs.length} Files
-                                                                </span>
                                                             </div>
                                                         </div>
 
