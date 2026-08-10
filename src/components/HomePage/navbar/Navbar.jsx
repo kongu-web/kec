@@ -529,7 +529,41 @@ const Navbar = () => {
           });
         }
       } catch (e) {
-        console.log("Linways search index fetch error:", e);
+        console.log("Linways search index error:", e);
+      }
+
+      // 2. Index static faculty members from data/facultyData.json
+      try {
+        const staticFacData = require("../../../data/facultyData.json");
+        if (staticFacData) {
+          Object.keys(staticFacData).forEach(deptKey => {
+            const list = staticFacData[deptKey];
+            if (Array.isArray(list)) {
+              list.forEach(fac => {
+                if (!fac.name) return;
+                const cleanSlug = deptKey.toLowerCase();
+                const slugifiedName = fac.name
+                  .toLowerCase()
+                  .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-+|-+$/g, "");
+                const staffId = fac.linways_staff_id || null;
+                const link = staffId ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}` : `/faculty/${cleanSlug}/${slugifiedName}`;
+                
+                allFaculty.push({
+                  name: fac.name,
+                  designation: fac.designation || "Faculty Member",
+                  deptName: `Department of ${cleanSlug.toUpperCase()}`,
+                  path: link,
+                  type: "Faculty",
+                  category: "Faculty & Staff"
+                });
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.log("Static faculty indexing error:", err);
       }
 
       setSearchIndex((prev) => [...prev, ...allFaculty]);
@@ -593,8 +627,8 @@ const Navbar = () => {
     const uniqueResults = [];
 
     for (const item of matched) {
-      const key = item.type === "Faculty" ? item.profileLink : item.path;
-      if (!seen.has(key)) {
+      const key = item.path || item.profileLink || item.name;
+      if (key && !seen.has(key)) {
         seen.add(key);
         uniqueResults.push(item);
       }

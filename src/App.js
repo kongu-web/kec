@@ -4,7 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 
 
 import HomePage from './components/HomePage/HomePage';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useParams } from 'react-router-dom';
 
 // Department
 import Auto from './components/Departments/Auto/Auto.jsx';
@@ -153,6 +153,16 @@ import EventsPage from './components/HomePage/EventsSection/EventsPage.jsx';
 import Nominie from './components/Common/NCC/Nominie.jsx';
 // import Admission from  './components/ExtraPages/Admission/Admission.jsx';
 
+const DepartmentRedirect = () => {
+  const { slug } = useParams();
+  const clean = (slug || '').toLowerCase().trim();
+  const directDepts = ["auto", "aids", "aiml", "chem", "chemistry", "civil", "csd", "cse", "ctug", "ctpg", "ece", "eie", "eee", "foodtech", "it", "architecture", "mba", "mca", "mech", "mts", "maths", "english", "physics"];
+  if (directDepts.includes(clean)) {
+    return <Navigate to={`/${clean}`} replace />;
+  }
+  return <DynamicDepartmentPage />;
+};
+
 const App = () => {
   const isFacultyPage = typeof window !== 'undefined' && window.location.pathname.includes('/faculty/');
   const [loading, setLoading] = useState(!isFacultyPage);
@@ -207,6 +217,7 @@ const App = () => {
           <Route path="/physics" element={<Physics />} />
           <Route path="/chemistry" element={<Chemistry />} />
           <Route path="/dept/:slug" element={<DynamicDepartmentPage />} />
+          <Route path="/department/:slug" element={<DepartmentRedirect />} />
           <Route path="/faculty/:staffId" element={<FacultyPortfolioPage />} />
           <Route path="/faculty/:deptSlug/:facultyName" element={<FacultyPortfolioPage />} />
 

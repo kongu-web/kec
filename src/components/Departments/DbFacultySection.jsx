@@ -7,34 +7,53 @@ const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined'
 
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
-const findMatchingStaticFaculty = (linwaysName, staticList) => {
-  if (!linwaysName || !staticList || !staticList.length) return null;
-  const normL = cleanName(linwaysName);
-  if (!normL) return null;
+const isStrictNameMatch = (rawA, rawB) => {
+  if (!rawA || !rawB) return false;
 
-  // 1. Exact clean match
-  let match = staticList.find(s => cleanName(s.name) === normL);
-  if (match) return match;
+  const clean = (s) => (s || "")
+    .toLowerCase()
+    .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+    .replace(/\s*kec\d+\s*$/i, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .trim();
 
-  // 2. Substring match
-  match = staticList.find(s => {
-    const normS = cleanName(s.name);
-    return normS && normL && (normS.includes(normL) || normL.includes(normS));
-  });
-  if (match) return match;
+  const strA = clean(rawA);
+  const strB = clean(rawB);
 
-  // 3. Word token match (Requires matching significant name tokens like "vijayalakshmi", "senthilkumar")
-  const partsL = normL.split(/[^a-z0-9]/).filter(p => p.length >= 3);
-  if (partsL.length > 0) {
-    match = staticList.find(s => {
-      const normS = cleanName(s.name);
-      const partsS = normS.split(/[^a-z0-9]/).filter(p => p.length >= 3);
-      return partsL.some(pL => partsS.includes(pL));
-    });
-    if (match) return match;
+  const normA = strA.replace(/\s+/g, "");
+  const normB = strB.replace(/\s+/g, "");
+  if (!normA || !normB) return false;
+  if (normA === normB) return true;
+
+  const tokensA = strA.split(/\s+/).filter(Boolean);
+  const tokensB = strB.split(/\s+/).filter(Boolean);
+
+  const mainA = tokensA.filter(t => t.length >= 3);
+  const mainB = tokensB.filter(t => t.length >= 3);
+
+  const initA = tokensA.filter(t => t.length === 1);
+  const initB = tokensB.filter(t => t.length === 1);
+
+  const mainMatch = mainA.length > 0 && mainB.length > 0 && mainA.every(mA => mainB.some(mB => mB === mA || (mB.length >= 5 && mA.length >= 5 && (mB.includes(mA) || mA.includes(mB)))));
+
+  if (!mainMatch) return false;
+
+  if (initA.length > 0) {
+    const missingInB = initA.some(iA => !initB.includes(iA) && !tokensB.includes(iA));
+    if (missingInB) return false;
   }
 
-  return null;
+  if (initB.length > 0) {
+    const missingInA = initB.some(iB => !initA.includes(iB) && !tokensA.includes(iB));
+    if (missingInA) return false;
+  }
+
+  return true;
+};
+
+const findMatchingStaticFaculty = (linwaysName, staticList) => {
+  if (!linwaysName || !staticList || !staticList.length) return null;
+  return staticList.find(s => isStrictNameMatch(s.name, linwaysName)) || null;
 };
 
 /**
@@ -122,23 +141,11 @@ const DbFacultySection = ({ deptName }) => {
               const matchedStaticList = staticFac.map(staticItem => {
                 const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
 
-                // 1. First attempt exact normalized name match
                 let liveMatch = merged.find(m => {
                   const mId = m.id || m.linways_staff_id || m.name;
                   if (usedLiveIds.has(mId)) return false;
-                  const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                  return normM === normS;
+                  return isStrictNameMatch(m.name, staticItem.name);
                 });
-
-                // 2. Second attempt partial match if exact match not found
-                if (!liveMatch) {
-                  liveMatch = merged.find(m => {
-                    const mId = m.id || m.linways_staff_id || m.name;
-                    if (usedLiveIds.has(mId)) return false;
-                    const normM = (m.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
-                    return normM.length >= 6 && normS.length >= 6 && (normM.includes(normS) || normS.includes(normM));
-                  });
-                }
 
                 if (liveMatch) {
                   const mId = liveMatch.id || liveMatch.linways_staff_id || liveMatch.name;
@@ -212,12 +219,14 @@ const DbFacultySection = ({ deptName }) => {
     <div className="auto-faculty-container" style={{ marginTop: "0" }}>
       {facultyList.map((fac, index) => {
         const imageUrl = fac.image;
-        const staffId = fac.linways_staff_id || fac.id;
+        const staffId = fac.linways_staff_id || null;
         const slugifiedName = fac.name
           ? fac.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-          : staffId;
+          : "faculty";
 
-        const internalLink = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+        const internalLink = staffId
+          ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`
+          : `/faculty/${cleanSlug}/${slugifiedName}`;
 
         return (
           <div
