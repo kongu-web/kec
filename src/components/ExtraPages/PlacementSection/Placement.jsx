@@ -559,9 +559,9 @@ const Placement = () => {
         </div>
       </section>
 
-      <section className="career-section">
-        <h2 className="section-title">Career Guidance & Higher Studies Cell</h2>
-        <p className="section-subtitle">
+      <section className="career-section" style={{ textAlign: 'center' }}>
+        <h2 className="section-title" style={{ textAlign: 'center' }}>Career Guidance &amp; Higher Studies Cell</h2>
+        <p className="section-subtitle" style={{ textAlign: 'center' }}>
           Empowering students to make informed decisions about their future
           career paths
         </p>
