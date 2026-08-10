@@ -69,8 +69,8 @@ const IefGallery = () => {
           ) : galleryImages.length === 0 ? (
             <div className="text-center py-5 my-5 border rounded-4 bg-light shadow-sm" style={{ maxWidth: '600px', margin: '0 auto' }}>
               <i className="fas fa-images fa-3x text-secondary mb-3"></i>
-              <h4 className="fw-bold text-dark">No Gallery Images Available</h4>
-              <p className="text-muted mb-0">Gallery photos will appear here once uploaded by the administration.</p>
+              <h4 className="fw-bold text-dark">Not Uploaded Yet</h4>
+              <p className="text-muted mb-0">No gallery images uploaded yet.</p>
             </div>
           ) : (
             <div className="ief-gallery-grid-container">
