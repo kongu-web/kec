@@ -191,14 +191,14 @@ const IqacISO = () => {
                                             const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
 
                                             return (
-                                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" style={{ background: '#f8fafc', borderRadius: '12px', padding: '12px 16px', border: '1px solid #e2e8f0', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.2s ease' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
+                                                    <div className="iqac-log-row-left">
                                                         <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : '#eff6ff', color: isPdf ? '#ef4444' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                                             <i className={isPdf ? "fa-regular fa-file-pdf" : "fa-regular fa-file-word"}></i>
                                                         </div>
-                                                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                <span style={{ fontSize: '13px', fontWeight: '700', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{file.title}</span>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                <span className="iqac-log-title">{file.title}</span>
                                                                 {file.is_new && <span className="iso-new-badge">NEW</span>}
                                                             </div>
                                                             <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
@@ -207,7 +207,7 @@ const IqacISO = () => {
                                                             </span>
                                                         </div>
                                                     </div>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
+                                                    <div className="iqac-log-row-right">
                                                         <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
                                                             <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
                                                             {file.created_date || '10 Aug 2026'}

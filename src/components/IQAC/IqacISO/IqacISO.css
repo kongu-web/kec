@@ -36,3 +36,63 @@
         box-shadow: 0 0 4px rgba(255, 0, 85, 0.5), 0 0 8px rgba(255, 85, 0, 0.3);
     }
 }
+
+.iqac-log-row-item {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.iqac-log-row-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.iqac-log-row-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.iqac-log-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+    .iqac-log-row-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .iqac-log-row-left {
+        width: 100%;
+    }
+    .iqac-log-row-right {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px dashed #e2e8f0;
+    }
+    .iqac-log-title {
+        white-space: normal !important;
+        word-break: break-word;
+        font-size: 12px;
+    }
+}
