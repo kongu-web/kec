@@ -140,6 +140,31 @@ const IqacDownloads = () => {
     const [eomsDbDocs, setEomsDbDocs] = useState([]);
     const [logPage, setLogPage] = useState(1);
     const [eomsLogPage, setEomsLogPage] = useState(1);
+    const [selectedLogDate, setSelectedLogDate] = useState('');
+
+    const isSameDay = (doc, targetYmd) => {
+        if (!targetYmd) return true;
+        if (doc.updated_at) {
+            const d = new Date(doc.updated_at);
+            if (!isNaN(d.getTime())) {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                if (`${year}-${month}-${day}` === targetYmd) return true;
+            }
+        }
+        if (doc.created_date) {
+            const d = new Date(doc.created_date);
+            if (!isNaN(d.getTime())) {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                if (`${year}-${month}-${day}` === targetYmd) return true;
+            }
+            if (doc.created_date.includes(targetYmd)) return true;
+        }
+        return false;
+    };
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
@@ -506,83 +531,121 @@ const IqacDownloads = () => {
                                                 )}
                                             </div>
 
-                                            {/* 6th CARD: Uploaded & Replaced Files Log (One By One, 10 per page, Pagination & Date) */}
-                                            <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-                                                    <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                                                        <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
-                                                        Uploaded & Replaced Files Log
-                                                    </h4>
-                                                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '20px' }}>
-                                                        Total: {visibleIsoDocs.length} Files
-                                                    </span>
-                                                </div>
+                                            {/* 6th CARD: Uploaded & Replaced Files Log for ISO 9001 */}
+                                            {(() => {
+                                                const filteredIsoLogDocs = visibleIsoDocs.filter(file => isSameDay(file, selectedLogDate));
+                                                return (
+                                                    <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
+                                                            <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                                                                <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
+                                                                Uploaded & Replaced Files Log
+                                                            </h4>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '4px 10px' }}>
+                                                                    <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb', fontSize: '13px' }}></i>
+                                                                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#475569' }}>Filter Date:</span>
+                                                                    <input
+                                                                        type="date"
+                                                                        value={selectedLogDate}
+                                                                        onChange={(e) => {
+                                                                            setSelectedLogDate(e.target.value);
+                                                                            setLogPage(1);
+                                                                        }}
+                                                                        style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '12px', color: '#1e293b', fontWeight: '600', cursor: 'pointer' }}
+                                                                    />
+                                                                    {selectedLogDate && (
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setSelectedLogDate('');
+                                                                                setLogPage(1);
+                                                                            }}
+                                                                            title="Clear Date Filter"
+                                                                            style={{ border: 'none', background: '#e2e8f0', color: '#475569', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', cursor: 'pointer', marginLeft: '4px' }}
+                                                                        >
+                                                                            ✕
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '6px 12px', borderRadius: '20px' }}>
+                                                                    Total: {filteredIsoLogDocs.length} Files
+                                                                </span>
+                                                            </div>
+                                                        </div>
 
-                                                {visibleIsoDocs.length > 0 ? (
-                                                    <>
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                                            {visibleIsoDocs.slice((logPage - 1) * 10, logPage * 10).map((file, idx) => {
-                                                                const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
-                                                                const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
-                                                                    : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
-                                                                    : file.category === 'copo_attainment' ? 'CO-PO Attainment'
-                                                                    : file.category === 'download_doc' ? 'DOC File' : 'PDF File';
-                                                                const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
+                                                        {filteredIsoLogDocs.length > 0 ? (
+                                                            <>
+                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                                    {filteredIsoLogDocs.slice((logPage - 1) * 10, logPage * 10).map((file, idx) => {
+                                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                        const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
+                                                                            : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                            : file.category === 'copo_attainment' ? 'CO-PO Attainment'
+                                                                            : file.category === 'download_doc' ? 'DOC File' : 'PDF File';
+                                                                        const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
 
-                                                                 return (
-                                                                    <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
-                                                                        <div className="iqac-log-row-left">
-                                                                            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : '#eff6ff', color: isPdf ? '#ef4444' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                                                                <FontAwesomeIcon icon={isPdf ? faFilePdf : faFileWord} />
-                                                                            </div>
-                                                                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                                                    <span className="iqac-log-title">{file.title}</span>
-                                                                                    {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        return (
+                                                                            <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
+                                                                                <div className="iqac-log-row-left">
+                                                                                    <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : '#eff6ff', color: isPdf ? '#ef4444' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                                                        <FontAwesomeIcon icon={isPdf ? faFilePdf : faFileWord} />
+                                                                                    </div>
+                                                                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                                            <span className="iqac-log-title">{file.title}</span>
+                                                                                            {file.is_updated ? (
+                                                                                                <span className="iso-updated-badge">UPDATED</span>
+                                                                                            ) : file.is_new ? (
+                                                                                                <span className="iso-new-badge">NEW</span>
+                                                                                            ) : null}
+                                                                                        </div>
+                                                                                        <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                                                                            <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
+                                                                                            {file.is_updated 
+                                                                                                ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
+                                                                                                : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
+                                                                                        </span>
+                                                                                    </div>
                                                                                 </div>
-                                                                                <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                                                                                    <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
-                                                                                    {file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin'}
-                                                                                </span>
-                                                                            </div>
-                                                                        </div>
-                                                                        <div className="iqac-log-row-right">
-                                                                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
-                                                                                <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
-                                                                                {file.created_date || '10 Aug 2026'}
-                                                                            </span>
-                                                                            <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
-                                                                        </div>
-                                                                    </a>
-                                                                );
-                                                            })}
-                                                        </div>
+                                                                                <div className="iqac-log-row-right">
+                                                                                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
+                                                                                        <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
+                                                                                        {file.created_date || '10 Aug 2026'}
+                                                                                    </span>
+                                                                                    <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
+                                                                                </div>
+                                                                            </a>
+                                                                        );
+                                                                    })}
+                                                                </div>
 
-                                                        {/* Always Visible Pagination Controls */}
-                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
-                                                            <button
-                                                                onClick={() => setLogPage(p => Math.max(p - 1, 1))}
-                                                                disabled={logPage === 1}
-                                                                style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage === 1 ? '#f1f5f9' : '#ffffff', color: logPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage === 1 ? 'not-allowed' : 'pointer' }}
-                                                            >
-                                                                Previous
-                                                            </button>
-                                                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
-                                                                Page {logPage} of {Math.ceil(visibleIsoDocs.length / 10) || 1}
-                                                            </span>
-                                                            <button
-                                                                onClick={() => setLogPage(p => Math.min(p + 1, Math.ceil(visibleIsoDocs.length / 10) || 1))}
-                                                                disabled={logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1)}
-                                                                style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
-                                                            >
-                                                                Next
-                                                            </button>
-                                                        </div>
-                                                    </>
-                                                ) : (
-                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged yet.</p>
-                                                )}
-                                            </div>
+                                                                {/* Always Visible Pagination Controls */}
+                                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                                                                    <button
+                                                                        onClick={() => setLogPage(p => Math.max(p - 1, 1))}
+                                                                        disabled={logPage === 1}
+                                                                        style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage === 1 ? '#f1f5f9' : '#ffffff', color: logPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage === 1 ? 'not-allowed' : 'pointer' }}
+                                                                    >
+                                                                        Previous
+                                                                    </button>
+                                                                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                                                        Page {logPage} of {Math.ceil(filteredIsoLogDocs.length / 10) || 1}
+                                                                    </span>
+                                                                    <button
+                                                                        onClick={() => setLogPage(p => Math.min(p + 1, Math.ceil(filteredIsoLogDocs.length / 10) || 1))}
+                                                                        disabled={logPage >= (Math.ceil(filteredIsoLogDocs.length / 10) || 1)}
+                                                                        style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage >= (Math.ceil(filteredIsoLogDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: logPage >= (Math.ceil(filteredIsoLogDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage >= (Math.ceil(filteredIsoLogDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
+                                                                    >
+                                                                        Next
+                                                                    </button>
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged {selectedLogDate ? 'for this date' : 'yet'}.</p>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })()}
                                         </>
                                     );
                                 })()
@@ -820,93 +883,125 @@ const IqacDownloads = () => {
                                         </div>
 
                                         {/* 6th CARD: Uploaded & Replaced Files Log for EOMS 21001 */}
-                                        <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-                                                <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                                                    <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
-                                                    Uploaded & Replaced Files Log (EOMS 21001)
-                                                </h4>
-                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '20px' }}>
-                                                    Total: {visibleEomsDocs.length} Files
-                                                </span>
-                                            </div>
+                                        {(() => {
+                                            const filteredEomsLogDocs = visibleEomsDocs.filter(file => isSameDay(file, selectedLogDate));
+                                            return (
+                                                <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
+                                                        <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                                                            <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
+                                                            Uploaded & Replaced Files Log (EOMS 21001)
+                                                        </h4>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '4px 10px' }}>
+                                                                <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb', fontSize: '13px' }}></i>
+                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#475569' }}>Filter Date:</span>
+                                                                <input
+                                                                    type="date"
+                                                                    value={selectedLogDate}
+                                                                    onChange={(e) => {
+                                                                        setSelectedLogDate(e.target.value);
+                                                                        setEomsLogPage(1);
+                                                                    }}
+                                                                    style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: '12px', color: '#1e293b', fontWeight: '600', cursor: 'pointer' }}
+                                                                />
+                                                                {selectedLogDate && (
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            setSelectedLogDate('');
+                                                                            setEomsLogPage(1);
+                                                                        }}
+                                                                        title="Clear Date Filter"
+                                                                        style={{ border: 'none', background: '#e2e8f0', color: '#475569', borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', cursor: 'pointer', marginLeft: '4px' }}
+                                                                    >
+                                                                        ✕
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '6px 12px', borderRadius: '20px' }}>
+                                                                Total: {filteredEomsLogDocs.length} Files
+                                                            </span>
+                                                        </div>
+                                                    </div>
 
-                                            {visibleEomsDocs.length > 0 ? (
-                                                <>
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                                        {visibleEomsDocs.slice((eomsLogPage - 1) * 10, eomsLogPage * 10).map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
-                                                            const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
-                                                                : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
-                                                                : file.category === 'eoms_mdi_pdf' ? 'MDI (PDF)'
-                                                                : file.category === 'eoms_mdi_doc' ? 'MDI (Word)'
-                                                                : file.category === 'eoms_mdf_pdf' ? 'MDF (PDF)'
-                                                                : file.category === 'eoms_mdf_doc' ? 'MDF (Word)'
-                                                                : file.category === 'eoms_copo' ? 'CO-PO Attainment'
-                                                                : file.category === 'excel_format' ? 'Excel Format' : 'EOMS File';
-                                                            const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
-                                                            const isExcel = (file.file_path || '').toLowerCase().endsWith('.xlsx') || (file.file_path || '').toLowerCase().endsWith('.xls') || (file.file_path || '').toLowerCase().endsWith('.csv');
+                                                    {filteredEomsLogDocs.length > 0 ? (
+                                                        <>
+                                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                                {filteredEomsLogDocs.slice((eomsLogPage - 1) * 10, eomsLogPage * 10).map((file, idx) => {
+                                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                    const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
+                                                                        : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                        : file.category === 'eoms_mdi_pdf' ? 'MDI (PDF)'
+                                                                        : file.category === 'eoms_mdi_doc' ? 'MDI (Word)'
+                                                                        : file.category === 'eoms_mdf_pdf' ? 'MDF (PDF)'
+                                                                        : file.category === 'eoms_mdf_doc' ? 'MDF (Word)'
+                                                                        : file.category === 'eoms_copo' ? 'CO-PO Attainment'
+                                                                        : file.category === 'excel_format' ? 'Excel Format' : 'EOMS File';
+                                                                    const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
+                                                                    const isExcel = (file.file_path || '').toLowerCase().endsWith('.xlsx') || (file.file_path || '').toLowerCase().endsWith('.xls') || (file.file_path || '').toLowerCase().endsWith('.csv');
 
-                                                            return (
-                                                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
-                                                                    <div className="iqac-log-row-left">
-                                                                        <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : isExcel ? '#ecfdf5' : '#eff6ff', color: isPdf ? '#ef4444' : isExcel ? '#10b981' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                                                            <FontAwesomeIcon icon={isPdf ? faFilePdf : isExcel ? faFileExcel : faFileWord} />
-                                                                        </div>
-                                                                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                                                <span className="iqac-log-title">{file.title}</span>
-                                                                                {file.is_updated ? (
-                                                                                    <span className="iso-updated-badge">UPDATED</span>
-                                                                                ) : file.is_new ? (
-                                                                                    <span className="iso-new-badge">NEW</span>
-                                                                                ) : null}
+                                                                    return (
+                                                                        <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
+                                                                            <div className="iqac-log-row-left">
+                                                                                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : isExcel ? '#ecfdf5' : '#eff6ff', color: isPdf ? '#ef4444' : isExcel ? '#10b981' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                                                    <FontAwesomeIcon icon={isPdf ? faFilePdf : isExcel ? faFileExcel : faFileWord} />
+                                                                                </div>
+                                                                                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                                        <span className="iqac-log-title">{file.title}</span>
+                                                                                        {file.is_updated ? (
+                                                                                            <span className="iso-updated-badge">UPDATED</span>
+                                                                                        ) : file.is_new ? (
+                                                                                            <span className="iso-new-badge">NEW</span>
+                                                                                        ) : null}
+                                                                                    </div>
+                                                                                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                                                                        <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
+                                                                                        {file.is_updated 
+                                                                                            ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
+                                                                                            : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
+                                                                                    </span>
+                                                                                </div>
                                                                             </div>
-                                                                            <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                                                                                <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
-                                                                                {file.is_updated 
-                                                                                    ? (file.uploaded_by ? `Updated by ${file.uploaded_by}` : 'Updated by Admin')
-                                                                                    : (file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin')}
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="iqac-log-row-right">
-                                                                        <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
-                                                                            <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
-                                                                            {file.created_date || '10 Aug 2026'}
-                                                                        </span>
-                                                                        <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
-                                                                    </div>
-                                                                </a>
-                                                            );
-                                                        })}
-                                                    </div>
+                                                                            <div className="iqac-log-row-right">
+                                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
+                                                                                    <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
+                                                                                    {file.created_date || '10 Aug 2026'}
+                                                                                </span>
+                                                                                <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
+                                                                            </div>
+                                                                        </a>
+                                                                    );
+                                                                })}
+                                                            </div>
 
-                                                    {/* Pagination Controls */}
-                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
-                                                        <button
-                                                            onClick={() => setEomsLogPage(p => Math.max(p - 1, 1))}
-                                                            disabled={eomsLogPage === 1}
-                                                            style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage === 1 ? '#f1f5f9' : '#ffffff', color: eomsLogPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage === 1 ? 'not-allowed' : 'pointer' }}
-                                                        >
-                                                            Previous
-                                                        </button>
-                                                        <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
-                                                            Page {eomsLogPage} of {Math.ceil(visibleEomsDocs.length / 10) || 1}
-                                                        </span>
-                                                        <button
-                                                            onClick={() => setEomsLogPage(p => Math.min(p + 1, Math.ceil(visibleEomsDocs.length / 10) || 1))}
-                                                            disabled={eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1)}
-                                                            style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
-                                                        >
-                                                            Next
-                                                        </button>
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged yet.</p>
-                                            )}
-                                        </div>
+                                                            {/* Pagination Controls */}
+                                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                                                                <button
+                                                                    onClick={() => setEomsLogPage(p => Math.max(p - 1, 1))}
+                                                                    disabled={eomsLogPage === 1}
+                                                                    style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage === 1 ? '#f1f5f9' : '#ffffff', color: eomsLogPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage === 1 ? 'not-allowed' : 'pointer' }}
+                                                                >
+                                                                    Previous
+                                                                </button>
+                                                                <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                                                    Page {eomsLogPage} of {Math.ceil(filteredEomsLogDocs.length / 10) || 1}
+                                                                </span>
+                                                                <button
+                                                                    onClick={() => setEomsLogPage(p => Math.min(p + 1, Math.ceil(filteredEomsLogDocs.length / 10) || 1))}
+                                                                    disabled={eomsLogPage >= (Math.ceil(filteredEomsLogDocs.length / 10) || 1)}
+                                                                    style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage >= (Math.ceil(filteredEomsLogDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: eomsLogPage >= (Math.ceil(filteredEomsLogDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage >= (Math.ceil(filteredEomsLogDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
+                                                                >
+                                                                    Next
+                                                                </button>
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged {selectedLogDate ? 'for this date' : 'yet'}.</p>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
                                     </>
                                 );
                             })()}
