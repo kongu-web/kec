@@ -50,8 +50,8 @@ const IqacNaac = () => {
 
     const getDocSignature = (doc) => {
         if (!doc) return '';
-        const title = (doc.title || '').toLowerCase().replace(/\s+aqar$/i, '').replace(/[\s\-_]/g, '');
-        const filename = (doc.file_path || '').split('/').pop().toLowerCase().replace(/[\s\-_]/g, '');
+        const title = (doc.title || '').toLowerCase().replace(/aqar/gi, '').replace(/[\s\-_]/g, '');
+        const filename = (doc.file_path || '').split('/').pop().toLowerCase().replace(/aqar/gi, '').replace(/[\s\-_]/g, '');
         const combined = title + ' ' + filename;
 
         const yearMatch = combined.match(/20\d{2}[-_\s]?(?:20)?\d{2}/);
@@ -80,7 +80,13 @@ const IqacNaac = () => {
 
     const dbAqar = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar');
     const rawAqar = dbAqar.length > 0 ? dbAqar : staticAqar;
-    const aqar = deduplicateDocs(rawAqar);
+    const aqar = deduplicateDocs(rawAqar).sort((a, b) => {
+        const yearA = (a.title || a.file_path || '').match(/20\d{2}/);
+        const yearB = (b.title || b.file_path || '').match(/20\d{2}/);
+        const numA = yearA ? parseInt(yearA[0]) : 0;
+        const numB = yearB ? parseInt(yearB[0]) : 0;
+        return numB - numA;
+    });
 
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path.startsWith('/uploads/');
