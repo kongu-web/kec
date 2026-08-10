@@ -79,6 +79,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             </div>
             <h2 className="hero-name">{name}</h2>
             <p className="hero-designation">{designation}</p>
+            {department && <p className="hero-dept">{department}</p>}
           </div>
 
           {/* Middle Column: Academic Identity */}
