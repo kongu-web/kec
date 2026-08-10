@@ -544,7 +544,6 @@ const IqacDownloads = () => {
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '4px 10px' }}>
                                                                     <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb', fontSize: '13px' }}></i>
-                                                                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#475569' }}>Filter Date:</span>
                                                                     <input
                                                                         type="date"
                                                                         value={selectedLogDate}
@@ -899,7 +898,6 @@ const IqacDownloads = () => {
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '4px 10px' }}>
                                                                 <i className="fa-regular fa-calendar-days" style={{ color: '#2563eb', fontSize: '13px' }}></i>
-                                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#475569' }}>Filter Date:</span>
                                                                 <input
                                                                     type="date"
                                                                     value={selectedLogDate}
