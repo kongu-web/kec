@@ -137,7 +137,9 @@ const IqacDownloads = () => {
     const [showArchived, setShowArchived] = useState(false);
     const [activeFolder, setActiveFolder] = useState(null);
     const [isoDbDocs, setIsoDbDocs] = useState([]);
+    const [eomsDbDocs, setEomsDbDocs] = useState([]);
     const [logPage, setLogPage] = useState(1);
+    const [eomsLogPage, setEomsLogPage] = useState(1);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
@@ -145,6 +147,11 @@ const IqacDownloads = () => {
             .then(res => res.ok ? res.json() : [])
             .then(data => { if (Array.isArray(data)) setIsoDbDocs(data); })
             .catch(err => console.error("Error loading dynamic ISO docs:", err));
+
+        fetch(`${api_url}/kec/eoms`)
+            .then(res => res.ok ? res.json() : [])
+            .then(data => { if (Array.isArray(data)) setEomsDbDocs(data); })
+            .catch(err => console.error("Error loading dynamic EOMS docs:", err));
     }, []);
 
     const handleGoogleLogin = async () => {
@@ -581,128 +588,330 @@ const IqacDownloads = () => {
                     {/* EOMS 21001 Content */}
                     {activeFolder === 'eoms21001' && (
                         <div className="downloads-grid">
-                            <div className="download-card quality-plan">
-                                <h4>Quality Plan</h4>
-                                <ul>
-                                    <li>
-                                        <a
-                                            href={`${BASE_PATH}/qualityplan/00_IQAC_PLAN_01.09.2023.pdf`}
-                                            className="iqac-download-link"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            download
-                                        >
-                                            <FontAwesomeIcon icon={faDownload} className="me-2" />
-                                            Download Quality Plan
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                            {(() => {
+                                const visibleEomsDocs = eomsDbDocs.filter(d => d.is_active !== false).sort((a, b) => (b.id || 0) - (a.id || 0));
+                                const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
-                            <div className="download-card roles">
-                                <h4>Roles and Responsibilities</h4>
-                                <ul>
-                                    <li>
-                                        <a
-                                            href={`${BASE_PATH}/roles/roles&res2026.pdf`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="roles-link"
-                                        >
-                                            <div className="icon-box">
-                                                <FontAwesomeIcon icon={faUserTie} />
+                                const dynQualityPlans = visibleEomsDocs.filter(d => (d.category || '') === 'quality_plans');
+                                const dynRoles = visibleEomsDocs.filter(d => (d.category || '') === 'roles_responsibilities');
+                                const dynMdiPdf = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdi_pdf');
+                                const dynMdiDoc = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdi_doc');
+                                const dynMdfPdf = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdf_pdf');
+                                const dynMdfDoc = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdf_doc');
+                                const dynCopo = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_copo');
+                                const dynExcel = visibleEomsDocs.filter(d => (d.category || '') === 'excel_format');
+
+                                return (
+                                    <>
+                                        {/* 1. Quality Plan */}
+                                        <div className="download-card quality-plan">
+                                            <h4>Quality Plan</h4>
+                                            <ul>
+                                                {dynQualityPlans.length > 0 ? (
+                                                    dynQualityPlans.map((file, idx) => {
+                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        return (
+                                                            <li key={idx}>
+                                                                <a href={url} className="iqac-download-link flex-column align-items-center" target="_blank" rel="noopener noreferrer" download>
+                                                                    <div className="d-flex align-items-center">
+                                                                        <FontAwesomeIcon icon={faDownload} className="me-2" />
+                                                                        {file.title}
+                                                                        {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                                    </div>
+                                                                    {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>by {file.uploaded_by}</small>}
+                                                                </a>
+                                                            </li>
+                                                        );
+                                                    })
+                                                ) : (
+                                                    <li>
+                                                        <a href={`${BASE_PATH}/qualityplan/00_IQAC_PLAN_01.09.2023.pdf`} className="iqac-download-link" target="_blank" rel="noopener noreferrer" download>
+                                                            <FontAwesomeIcon icon={faDownload} className="me-2" />
+                                                            Download Quality Plan
+                                                        </a>
+                                                    </li>
+                                                )}
+                                            </ul>
+                                        </div>
+
+                                        {/* 2. Roles and Responsibilities */}
+                                        <div className="download-card roles">
+                                            <h4>Roles and Responsibilities</h4>
+                                            <ul>
+                                                {dynRoles.length > 0 ? (
+                                                    dynRoles.map((file, idx) => {
+                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        return (
+                                                            <li key={idx}>
+                                                                <a href={url} target="_blank" rel="noopener noreferrer" className="roles-link">
+                                                                    <div className="icon-box">
+                                                                        <FontAwesomeIcon icon={faUserTie} />
+                                                                    </div>
+                                                                    <div className="d-flex flex-column">
+                                                                        <div className="d-flex items-center gap-1">
+                                                                            <span>{file.title}</span>
+                                                                            {file.is_new && <span className="iso-new-badge ms-1">NEW</span>}
+                                                                        </div>
+                                                                        {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>by {file.uploaded_by}</small>}
+                                                                    </div>
+                                                                </a>
+                                                            </li>
+                                                        );
+                                                    })
+                                                ) : (
+                                                    <li>
+                                                        <a href={`${BASE_PATH}/roles/roles&res2026.pdf`} target="_blank" rel="noopener noreferrer" className="roles-link">
+                                                            <div className="icon-box">
+                                                                <FontAwesomeIcon icon={faUserTie} />
+                                                            </div>
+                                                            <span>View Roles</span>
+                                                        </a>
+                                                    </li>
+                                                )}
+                                            </ul>
+                                        </div>
+
+                                        {/* 3. EOMS - MDI (PDF Documents) */}
+                                        <div className="download-card pdf-files">
+                                            <h4>EOMS - MDI (PDF Documents)</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynMdiPdf.length > 0 ? dynMdiPdf.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} target="_blank" rel="noopener noreferrer">
+                                                                <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : eomsMdiFiles.map((file, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={file.path} target="_blank" rel="noopener noreferrer">
+                                                            <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
+                                                            {file.name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 4. EOMS - MDI (Word Documents) */}
+                                        <div className="download-card doc-files">
+                                            <h4>EOMS - MDI (Word Documents)</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynMdiDoc.length > 0 ? dynMdiDoc.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} download>
+                                                                <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : eomsMdiDocFiles.map((name, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={`${EOMS_BASE_PATH}/MDI/WORD/${name}`} download>
+                                                            <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
+                                                            {name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 5. EOMS - MDF (PDF Documents) */}
+                                        <div className="download-card pdf-files">
+                                            <h4>EOMS - MDF (PDF Documents)</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynMdfPdf.length > 0 ? dynMdfPdf.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} target="_blank" rel="noopener noreferrer">
+                                                                <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : eomsMdfFiles.map((file, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={file.path} target="_blank" rel="noopener noreferrer">
+                                                            <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
+                                                            {file.name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 6. EOMS - MDF (Word Documents) */}
+                                        <div className="download-card doc-files">
+                                            <h4>EOMS - MDF (Word Documents)</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynMdfDoc.length > 0 ? dynMdfDoc.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} download>
+                                                                <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : eomsMdfDocFiles.map((name, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={`${EOMS_BASE_PATH}/MDF/WORD/${name}`} download>
+                                                            <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
+                                                            {name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 7. EOMS - CO-PO ATTAINMENT SHEET */}
+                                        <div className="download-card copo-sheet">
+                                            <h4>EOMS - CO-PO ATTAINMENT SHEET</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynCopo.length > 0 ? dynCopo.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} download>
+                                                                <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : eomsCopoFiles.map((file, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={file.path} download>
+                                                            <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
+                                                            {file.name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 8. EXCEL FORMAT */}
+                                        <div className="download-card copo-sheet">
+                                            <h4>EXCEL FORMAT</h4>
+                                            <ul className="iqac-file-list">
+                                                {dynExcel.length > 0 ? dynExcel.map((file, idx) => {
+                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                    return (
+                                                        <li key={idx}>
+                                                            <a href={url} download>
+                                                                <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
+                                                                <span className="flex-grow-1">{file.title}</span>
+                                                                {file.is_new && <span className="iso-new-badge ms-2">NEW</span>}
+                                                            </a>
+                                                        </li>
+                                                    );
+                                                }) : excel.map((file, idx) => (
+                                                    <li key={idx}>
+                                                        <a href={file.path} download>
+                                                            <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
+                                                            {file.name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* 6th CARD: Uploaded & Replaced Files Log for EOMS 21001 */}
+                                        <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+                                                <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                                                    <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
+                                                    Uploaded & Replaced Files Log (EOMS 21001)
+                                                </h4>
+                                                <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '20px' }}>
+                                                    Total: {visibleEomsDocs.length} Files
+                                                </span>
                                             </div>
-                                            <span>View Roles</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                            {/* MDI Documents */}
-                            <div className="download-card pdf-files">
-                                <h4>EOMS - MDI (PDF Documents)</h4>
-                                <ul className="iqac-file-list">
-                                    {eomsMdiFiles.map((file, idx) => (
-                                        <li key={idx}>
-                                            <a href={file.path} target="_blank" rel="noopener noreferrer">
-                                                <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
-                                                {file.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
 
-                            <div className="download-card doc-files">
-                                <h4>EOMS - MDI (Word Documents)</h4>
-                                <ul className="iqac-file-list">
-                                    {eomsMdiDocFiles.map((name, idx) => (
-                                        <li key={idx}>
-                                            <a href={`${EOMS_BASE_PATH}/MDI/WORD/${name}`} download>
-                                                <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
-                                                {name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                                            {visibleEomsDocs.length > 0 ? (
+                                                <>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                        {visibleEomsDocs.slice((eomsLogPage - 1) * 10, eomsLogPage * 10).map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
+                                                                : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                : file.category === 'eoms_mdi_pdf' ? 'MDI (PDF)'
+                                                                : file.category === 'eoms_mdi_doc' ? 'MDI (Word)'
+                                                                : file.category === 'eoms_mdf_pdf' ? 'MDF (PDF)'
+                                                                : file.category === 'eoms_mdf_doc' ? 'MDF (Word)'
+                                                                : file.category === 'eoms_copo' ? 'CO-PO Attainment'
+                                                                : file.category === 'excel_format' ? 'Excel Format' : 'EOMS File';
+                                                            const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
+                                                            const isExcel = (file.file_path || '').toLowerCase().endsWith('.xlsx') || (file.file_path || '').toLowerCase().endsWith('.xls') || (file.file_path || '').toLowerCase().endsWith('.csv');
 
-                            {/* MDF Documents */}
-                            <div className="download-card pdf-files">
-                                <h4>EOMS - MDF (PDF Documents)</h4>
-                                <ul className="iqac-file-list">
-                                    {eomsMdfFiles.map((file, idx) => (
-                                        <li key={idx}>
-                                            <a href={file.path} target="_blank" rel="noopener noreferrer">
-                                                <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
-                                                {file.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                                                            return (
+                                                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="iqac-log-row-item">
+                                                                    <div className="iqac-log-row-left">
+                                                                        <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : isExcel ? '#ecfdf5' : '#eff6ff', color: isPdf ? '#ef4444' : isExcel ? '#10b981' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                                            <FontAwesomeIcon icon={isPdf ? faFilePdf : isExcel ? faFileExcel : faFileWord} />
+                                                                        </div>
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                                                <span className="iqac-log-title">{file.title}</span>
+                                                                                {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                            </div>
+                                                                            <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                                                                <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
+                                                                                {file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin'}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="iqac-log-row-right">
+                                                                        <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
+                                                                            <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
+                                                                            {file.created_date || '10 Aug 2026'}
+                                                                        </span>
+                                                                        <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
+                                                                    </div>
+                                                                </a>
+                                                            );
+                                                        })}
+                                                    </div>
 
-                            <div className="download-card doc-files">
-                                <h4>EOMS - MDF (Word Documents)</h4>
-                                <ul className="iqac-file-list">
-                                    {eomsMdfDocFiles.map((name, idx) => (
-                                        <li key={idx}>
-                                            <a href={`${EOMS_BASE_PATH}/MDF/WORD/${name}`} download>
-                                                <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
-                                                {name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            <div className="download-card copo-sheet">
-                                <h4>EOMS - CO-PO ATTAINMENT SHEET</h4>
-                                <ul className="iqac-file-list">
-                                    {eomsCopoFiles.map((file, idx) => (
-                                        <li key={idx}>
-                                            <a href={file.path} download>
-                                                <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
-                                                {file.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            <div className="download-card copo-sheet">
-                                <h4>EXCEL FORMAT</h4>
-                                <ul className="iqac-file-list">
-                                    {excel.map((file, idx) => (
-                                        <li key={idx}>
-                                            <a href={file.path} download>
-                                                <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
-                                                {file.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
+                                                    {/* Pagination Controls */}
+                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                                                        <button
+                                                            onClick={() => setEomsLogPage(p => Math.max(p - 1, 1))}
+                                                            disabled={eomsLogPage === 1}
+                                                            style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage === 1 ? '#f1f5f9' : '#ffffff', color: eomsLogPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage === 1 ? 'not-allowed' : 'pointer' }}
+                                                        >
+                                                            Previous
+                                                        </button>
+                                                        <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                                            Page {eomsLogPage} of {Math.ceil(visibleEomsDocs.length / 10) || 1}
+                                                        </span>
+                                                        <button
+                                                            onClick={() => setEomsLogPage(p => Math.min(p + 1, Math.ceil(visibleEomsDocs.length / 10) || 1))}
+                                                            disabled={eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1)}
+                                                            style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: eomsLogPage >= (Math.ceil(visibleEomsDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
+                                                        >
+                                                            Next
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged yet.</p>
+                                            )}
+                                        </div>
+                                    </>
+                                );
+                            })()}
                         </div>
                     )}
                 </div>
