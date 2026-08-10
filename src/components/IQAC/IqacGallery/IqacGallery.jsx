@@ -27,8 +27,8 @@ const IqacGallery = () => {
             .catch(() => {});
     }, []);
 
-    const openImage = (src) => {
-        setSelectedImage(src);
+    const openImage = (img) => {
+        setSelectedImage(img);
         setShowModal(true);
     };
 
@@ -68,8 +68,13 @@ const IqacGallery = () => {
                     {mergedImages.length > 0 ? (
                         <div className="iqac-gallery-grid">
                             {mergedImages.map((img, idx) => (
-                                <div key={idx} className="iqac-gallery-item" onClick={() => openImage(getUrl(img.src))}>
-                                    <img src={getUrl(img.src)} alt={img.alt || 'Gallery Image'} loading="lazy" />
+                                <div key={idx} className="iqac-gallery-item" onClick={() => openImage(img)}>
+                                    <div className="iqac-gallery-image-wrapper">
+                                        <img src={getUrl(img.src)} alt={img.alt || 'Gallery Image'} loading="lazy" />
+                                    </div>
+                                    <div className="iqac-gallery-title-bar">
+                                        <p title={img.alt || 'Gallery Image'}>{img.alt || 'Gallery Image'}</p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -80,16 +85,16 @@ const IqacGallery = () => {
             </div>
 
             <Modal show={showModal} onHide={handleClose} size="lg" centered contentClassName="bg-transparent border-0">
-                <div style={{ position: 'relative' }}>
+                <div style={{ position: 'relative', background: '#0f172a', borderRadius: '20px', overflow: 'hidden', padding: '12px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)' }}>
                     <button
                         onClick={handleClose}
                         style={{
                             position: 'absolute',
-                            right: '15px',
-                            top: '15px',
-                            background: 'rgba(0,0,0,0.6)',
+                            right: '20px',
+                            top: '20px',
+                            background: 'rgba(0,0,0,0.7)',
                             color: '#fff',
-                            border: 'none',
+                            border: '1px solid rgba(255,255,255,0.2)',
                             borderRadius: '50%',
                             width: '36px',
                             height: '36px',
@@ -101,7 +106,7 @@ const IqacGallery = () => {
                             fontSize: '20px',
                             lineHeight: '1',
                             fontWeight: 'bold',
-                            boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
                             transition: 'all 0.2s'
                         }}
                         aria-label="Close"
@@ -109,19 +114,25 @@ const IqacGallery = () => {
                         &times;
                     </button>
                     {selectedImage && (
-                        <img
-                            src={selectedImage}
-                            alt="Full View"
-                            style={{
-                                width: '100%',
-                                display: 'block',
-                                borderRadius: '12px',
-                                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                                maxHeight: '85vh',
-                                objectFit: 'contain',
-                                background: '#000'
-                            }}
-                        />
+                        <>
+                            <img
+                                src={getUrl(selectedImage.src)}
+                                alt={selectedImage.alt || "Full View"}
+                                style={{
+                                    width: '100%',
+                                    display: 'block',
+                                    borderRadius: '14px',
+                                    maxHeight: '75vh',
+                                    objectFit: 'contain',
+                                    background: '#000000'
+                                }}
+                            />
+                            <div style={{ padding: '14px 20px 8px 20px', textAlign: 'center', background: '#0f172a' }}>
+                                <h5 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '700', color: '#f8fafc', letterSpacing: '0.2px' }}>
+                                    {selectedImage.alt || 'Gallery Image'}
+                                </h5>
+                            </div>
+                        </>
                     )}
                 </div>
             </Modal>

@@ -10,22 +10,57 @@
 }
 
 .iqac-gallery-item {
-    border-radius: 8px;
+    border-radius: 14px;
     overflow: hidden;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
-    height: 200px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 240px;
+    position: relative;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e2e8f0;
 }
 
 .iqac-gallery-item:hover {
-    transform: scale(1.05);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
-.iqac-gallery-item img {
+.iqac-gallery-image-wrapper {
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: #f8fafc;
+}
+
+.iqac-gallery-image-wrapper img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.iqac-gallery-item:hover .iqac-gallery-image-wrapper img {
+    transform: scale(1.06);
+}
+
+.iqac-gallery-title-bar {
+    padding: 10px 14px;
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+}
+
+.iqac-gallery-title-bar p {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Archive Section Styles */
