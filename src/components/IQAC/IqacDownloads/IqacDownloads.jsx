@@ -358,7 +358,7 @@ const IqacDownloads = () => {
                             ) : (
                                 // DYNAMIC VIEW (Always Show All 5 Headings)
                                 (() => {
-                                    const visibleIsoDocs = isoDbDocs.filter(d => d.is_active !== false);
+                                    const visibleIsoDocs = isoDbDocs.filter(d => d.is_active !== false).sort((a, b) => (b.id || 0) - (a.id || 0));
                                     const dynQualityPlans = visibleIsoDocs.filter(d => (d.category || 'quality_plans') === 'quality_plans');
                                     const dynRoles = visibleIsoDocs.filter(d => (d.category || '') === 'roles_responsibilities');
                                     const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');

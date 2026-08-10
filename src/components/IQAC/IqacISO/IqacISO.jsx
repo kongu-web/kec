@@ -32,9 +32,9 @@ const IqacISO = () => {
             });
     }, []);
 
-    // Filter only visible/active documents uploaded from admin panel
+    // Filter only visible/active documents uploaded from admin panel (Newest first)
     const visibleDocs = useMemo(() => {
-        return dbData.filter(doc => doc.is_active !== false);
+        return dbData.filter(doc => doc.is_active !== false).sort((a, b) => (b.id || 0) - (a.id || 0));
     }, [dbData]);
 
     const getCategoryDocs = (categoryKey) => {
