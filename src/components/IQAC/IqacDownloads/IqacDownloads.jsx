@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -8,7 +8,6 @@ import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 import '../IQAC.css';
 import './IqacDownloads.css';
 import { useAuth } from '../../../context/AuthContext';
-import { useState } from 'react';
 import { FaHistory } from 'react-icons/fa';
 import archivedData from './archived_data.json';
 
@@ -137,6 +136,15 @@ const IqacDownloads = () => {
     const [error, setError] = useState('');
     const [showArchived, setShowArchived] = useState(false);
     const [activeFolder, setActiveFolder] = useState(null);
+    const [isoDbDocs, setIsoDbDocs] = useState([]);
+
+    useEffect(() => {
+        const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+        fetch(`${api_url}/kec/iso`)
+            .then(res => res.ok ? res.json() : [])
+            .then(data => { if (Array.isArray(data)) setIsoDbDocs(data); })
+            .catch(err => console.error("Error loading dynamic ISO docs:", err));
+    }, []);
 
     const handleGoogleLogin = async () => {
         setError('');
@@ -347,93 +355,180 @@ const IqacDownloads = () => {
                                     )}
                                 </>
                             ) : (
-                                // CURRENT VIEW (Existing Layout)
-                                <>
-                                    {/* Row 1 */}
-                                    <div className="download-card quality-plan">
-                                        <h4>Quality Plan</h4>
-                                        <ul>
-                                            <li>
-                                                <a
-                                                    href={`${BASE_PATH}/qualityplan/00_IQAC_PLAN_01.09.2023.pdf`}
-                                                    className="iqac-download-link"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    download
-                                                >
-                                                    <FontAwesomeIcon icon={faDownload} className="me-2" />
-                                                    Download Quality Plan
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                // DYNAMIC VIEW (Admin Uploaded Files Only)
+                                (() => {
+                                    const visibleIsoDocs = isoDbDocs.filter(d => d.is_active !== false);
+                                    const dynQualityPlans = visibleIsoDocs.filter(d => (d.category || 'quality_plans') === 'quality_plans');
+                                    const dynRoles = visibleIsoDocs.filter(d => (d.category || '') === 'roles_responsibilities');
+                                    const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');
+                                    const dynPdf = visibleIsoDocs.filter(d => (d.category || '') === 'download_pdf' || d.category === 'download_files');
+                                    const dynDoc = visibleIsoDocs.filter(d => (d.category || '') === 'download_doc');
+                                    const hasDynamicData = visibleIsoDocs.length > 0;
+                                    const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
-                                    <div className="download-card roles">
-                                        <h4>Roles and Responsibilities</h4>
-                                        <ul>
-                                            <li>
-                                                <a
-                                                    href={`${BASE_PATH}/roles/Roles_v1.pdf`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="roles-link"
-                                                >
-                                                    <div className="icon-box">
-                                                        <FontAwesomeIcon icon={faUserTie} />
-                                                    </div>
-                                                    <span>View Roles</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    if (!hasDynamicData) {
+                                        return (
+                                            <>
+                                                {/* Fallback to default layout only if no admin files uploaded */}
+                                                <div className="download-card quality-plan">
+                                                    <h4>Quality Plan</h4>
+                                                    <ul>
+                                                        <li>
+                                                            <a href={`${BASE_PATH}/qualityplan/00_IQAC_PLAN_01.09.2023.pdf`} className="iqac-download-link" target="_blank" rel="noopener noreferrer" download>
+                                                                <FontAwesomeIcon icon={faDownload} className="me-2" />
+                                                                Download Quality Plan
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div className="download-card roles">
+                                                    <h4>Roles and Responsibilities</h4>
+                                                    <ul>
+                                                        <li>
+                                                            <a href={`${BASE_PATH}/roles/Roles_v1.pdf`} target="_blank" rel="noopener noreferrer" className="roles-link">
+                                                                <div className="icon-box"><FontAwesomeIcon icon={faUserTie} /></div>
+                                                                <span>View Roles</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div className="download-card copo-sheet">
+                                                    <h4>CO-PO ATTAINMENT SHEET</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {copoFiles.map((file, idx) => (
+                                                            <li key={idx}><a href={file.path} download><FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />{file.name}</a></li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                                <div className="download-card pdf-files">
+                                                    <h4>Download PDF Files</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {pdfFiles.map((name, idx) => (
+                                                            <li key={idx}><a href={`${BASE_PATH}/${name}`} target="_blank" rel="noopener noreferrer"><FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />{name}</a></li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                                <div className="download-card doc-files">
+                                                    <h4>Download DOC Files</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {docFiles.map((name, idx) => (
+                                                            <li key={idx}><a href={`${BASE_PATH}/${name}`} download><FontAwesomeIcon icon={faFileWord} className="file-icon word" />{name}</a></li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </>
+                                        );
+                                    }
 
-                                    {/* Row 2 / Large Columns */}
-                                    <div className="download-card copo-sheet">
-                                        <h4>CO-PO ATTAINMENT SHEET</h4>
-                                        <ul className="iqac-file-list">
-                                            {copoFiles.map((file, idx) => (
-                                                <li key={idx}>
-                                                    <a href={file.path} download>
-                                                        <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
-                                                        {file.name}
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                    return (
+                                        <>
+                                            {/* Dynamic Quality Plan */}
+                                            {dynQualityPlans.length > 0 && (
+                                                <div className="download-card quality-plan">
+                                                    <h4>Quality Plan</h4>
+                                                    <ul>
+                                                        {dynQualityPlans.map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            return (
+                                                                <li key={idx}>
+                                                                    <a href={url} className="iqac-download-link" target="_blank" rel="noopener noreferrer" download>
+                                                                        <FontAwesomeIcon icon={faDownload} className="me-2" />
+                                                                        {file.title}
+                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            )}
 
-                                    <div className="download-card pdf-files">
-                                        <h4>Download PDF Files</h4>
-                                        <ul className="iqac-file-list">
-                                            {pdfFiles.map((name, idx) => (
-                                                <li key={idx}>
-                                                    <a href={`${BASE_PATH}/${name}`} target="_blank" rel="noopener noreferrer">
-                                                        <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
-                                                        {name}
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                            {/* Dynamic Roles & Responsibilities */}
+                                            {dynRoles.length > 0 && (
+                                                <div className="download-card roles">
+                                                    <h4>Roles and Responsibilities</h4>
+                                                    <ul>
+                                                        {dynRoles.map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            return (
+                                                                <li key={idx}>
+                                                                    <a href={url} target="_blank" rel="noopener noreferrer" className="roles-link">
+                                                                        <div className="icon-box"><FontAwesomeIcon icon={faUserTie} /></div>
+                                                                        <span>{file.title}</span>
+                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            )}
 
-                                    <div className="download-card doc-files">
-                                        <h4>Download DOC Files</h4>
-                                        <ul className="iqac-file-list">
-                                            {docFiles.map((name, idx) => (
-                                                <li key={idx}>
-                                                    <a href={`${BASE_PATH}/${name}`} download>
-                                                        {name.endsWith('.xlsx') || name.endsWith('.xls') ? (
-                                                            <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
-                                                        ) : (
-                                                            <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
-                                                        )}
-                                                        {name}
-                                                    </a>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                </>
+                                            {/* Dynamic CO-PO Attainment */}
+                                            {dynCopo.length > 0 && (
+                                                <div className="download-card copo-sheet">
+                                                    <h4>CO-PO ATTAINMENT SHEET</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {dynCopo.map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            return (
+                                                                <li key={idx}>
+                                                                    <a href={url} target="_blank" rel="noopener noreferrer" download>
+                                                                        <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
+                                                                        {file.title}
+                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Dynamic Download PDF Files */}
+                                            {dynPdf.length > 0 && (
+                                                <div className="download-card pdf-files">
+                                                    <h4>Download PDF Files</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {dynPdf.map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            return (
+                                                                <li key={idx}>
+                                                                    <a href={url} target="_blank" rel="noopener noreferrer">
+                                                                        <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
+                                                                        {file.title}
+                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {/* Dynamic Download DOC Files */}
+                                            {dynDoc.length > 0 && (
+                                                <div className="download-card doc-files">
+                                                    <h4>Download DOC Files</h4>
+                                                    <ul className="iqac-file-list">
+                                                        {dynDoc.map((file, idx) => {
+                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            return (
+                                                                <li key={idx}>
+                                                                    <a href={url} target="_blank" rel="noopener noreferrer" download>
+                                                                        <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
+                                                                        {file.title}
+                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            )}
+                                        </>
+                                    );
+                                })()
                             )}
                         </div>
                     )}

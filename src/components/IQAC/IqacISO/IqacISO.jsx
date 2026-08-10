@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacISO.css';
 
@@ -10,6 +9,7 @@ const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' 
 
 const IqacISO = () => {
     const [dbData, setDbData] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
@@ -25,10 +25,13 @@ const IqacISO = () => {
             })
             .catch(err => {
                 console.error("Error fetching ISO documents", err);
+            })
+            .finally(() => {
+                setLoading(false);
             });
     }, []);
 
-    // Filter only visible/active documents
+    // Filter only visible/active documents uploaded from admin panel
     const visibleDocs = useMemo(() => {
         return dbData.filter(doc => doc.is_active !== false);
     }, [dbData]);
@@ -72,7 +75,7 @@ const IqacISO = () => {
         );
     };
 
-    const hasDynamicData = visibleDocs.length > 0;
+    const totalUploadedCount = visibleDocs.length;
 
     return (
         <div className="iqac-wrapper">
@@ -91,23 +94,22 @@ const IqacISO = () => {
                         </div>
                     </div>
 
+                    {/* Show Admin Uploaded Documents Only */}
+                    {totalUploadedCount === 0 && !loading && (
+                        <div className="iqac-card text-center py-5">
+                            <div className="iqac-card-body">
+                                <p className="iqac-text text-muted">No documents have been uploaded from the admin panel yet.</p>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Quality Plans */}
-                    {(qualityPlans.length > 0 || !hasDynamicData) && (
+                    {qualityPlans.length > 0 && (
                         <div className="iqac-card">
                             <h2 className="iqac-card-title">Quality Plans</h2>
                             <div className="iqac-card-body">
                                 <div className="file-grid">
-                                    {qualityPlans.length > 0 ? (
-                                        qualityPlans.map((file, index) => renderFileCard(file, index))
-                                    ) : (
-                                        (iqacData.iso || []).slice(0, 1).map((file, index) => (
-                                            <a key={index} href={file.path} className="file-card" target="_blank" rel="noopener noreferrer">
-                                                <div className="file-icon-wrapper"><i className="fa-regular fa-file-pdf"></i></div>
-                                                <span className="file-name">{file.name}</span>
-                                                <i className="fa-solid fa-download download-icon"></i>
-                                            </a>
-                                        ))
-                                    )}
+                                    {qualityPlans.map((file, index) => renderFileCard(file, index))}
                                 </div>
                             </div>
                         </div>
@@ -138,22 +140,12 @@ const IqacISO = () => {
                     )}
 
                     {/* Download PDF Files */}
-                    {(downloadPdf.length > 0 || (!hasDynamicData && (iqacData.iso || []).length > 1)) && (
+                    {downloadPdf.length > 0 && (
                         <div className="iqac-card">
                             <h2 className="iqac-card-title">Download PDF Files</h2>
                             <div className="iqac-card-body">
                                 <div className="file-grid">
-                                    {downloadPdf.length > 0 ? (
-                                        downloadPdf.map((file, index) => renderFileCard(file, index))
-                                    ) : (
-                                        (iqacData.iso || []).slice(1).map((file, index) => (
-                                            <a key={index} href={file.path} className="file-card" target="_blank" rel="noopener noreferrer">
-                                                <div className="file-icon-wrapper"><i className="fa-regular fa-file-pdf"></i></div>
-                                                <span className="file-name">{file.name}</span>
-                                                <i className="fa-solid fa-download download-icon"></i>
-                                            </a>
-                                        ))
-                                    )}
+                                    {downloadPdf.map((file, index) => renderFileCard(file, index))}
                                 </div>
                             </div>
                         </div>
