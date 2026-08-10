@@ -566,7 +566,7 @@ const Placement = () => {
           career paths
         </p>
 
-        <div className="career-grid">
+        <div className="career-grid"> 
           <div className="career-card blue">
             <div className="card-header">
               <span className="emoji">
