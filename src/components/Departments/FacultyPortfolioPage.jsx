@@ -247,7 +247,29 @@ const FacultyPortfolioPage = () => {
       rawName = fallbackSource.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     }
   }
-  const name = rawName || "Faculty Member";
+  const formatDrName = (rawStr) => {
+    if (!rawStr) return "Faculty Member";
+    let str = rawStr.trim();
+    str = str.replace(/^DR\.\s*/i, "Dr. ");
+    str = str.replace(/^DR\s+/i, "Dr. ");
+    if (str.startsWith("DR.")) {
+      str = "Dr. " + str.slice(3);
+    }
+    if (str.startsWith("Dr. ")) {
+      const namePart = str.slice(4).trim();
+      if (namePart === namePart.toUpperCase()) {
+        const formattedRest = namePart.split(/(\s+|\.)/).map(part => {
+          if (!part || part === "." || part.trim() === "") return part;
+          if (part.length === 1) return part.toUpperCase();
+          return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+        }).join("");
+        return `Dr. ${formattedRest}`;
+      }
+    }
+    return str;
+  };
+
+  const name = formatDrName(rawName);
 
   let rawDesig = personal["Designation"];
   if (!rawDesig || rawDesig === "Faculty Member" || rawDesig === "Academics") {

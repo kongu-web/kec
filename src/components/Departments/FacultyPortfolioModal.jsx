@@ -31,8 +31,29 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
 
   if (!faculty) return null;
 
-  // Extracted values from Linways Report Data or Faculty Props
-  const name = faculty.name || "Dr. Faculty Member";
+  const formatDrName = (rawStr) => {
+    if (!rawStr) return "Dr. Faculty Member";
+    let str = rawStr.trim();
+    str = str.replace(/^DR\.\s*/i, "Dr. ");
+    str = str.replace(/^DR\s+/i, "Dr. ");
+    if (str.startsWith("DR.")) {
+      str = "Dr. " + str.slice(3);
+    }
+    if (str.startsWith("Dr. ")) {
+      const namePart = str.slice(4).trim();
+      if (namePart === namePart.toUpperCase()) {
+        const formattedRest = namePart.split(/(\s+|\.)/).map(part => {
+          if (!part || part === "." || part.trim() === "") return part;
+          if (part.length === 1) return part.toUpperCase();
+          return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+        }).join("");
+        return `Dr. ${formattedRest}`;
+      }
+    }
+    return str;
+  };
+
+  const name = formatDrName(faculty.name);
   const designation = faculty.designation || "Associate Professor";
   const department = faculty.department || "Dept. of Information Technology";
   const email = faculty.email || `${name.toLowerCase().replace(/[^a-z]/g, '')}@kongu.ac.in`;
