@@ -137,6 +137,7 @@ const IqacDownloads = () => {
     const [showArchived, setShowArchived] = useState(false);
     const [activeFolder, setActiveFolder] = useState(null);
     const [isoDbDocs, setIsoDbDocs] = useState([]);
+    const [logPage, setLogPage] = useState(1);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
@@ -355,7 +356,7 @@ const IqacDownloads = () => {
                                     )}
                                 </>
                             ) : (
-                                // DYNAMIC VIEW (Admin Uploaded Files Only)
+                                // DYNAMIC VIEW (Always Show All 5 Headings)
                                 (() => {
                                     const visibleIsoDocs = isoDbDocs.filter(d => d.is_active !== false);
                                     const dynQualityPlans = visibleIsoDocs.filter(d => (d.category || 'quality_plans') === 'quality_plans');
@@ -363,90 +364,40 @@ const IqacDownloads = () => {
                                     const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');
                                     const dynPdf = visibleIsoDocs.filter(d => (d.category || '') === 'download_pdf' || d.category === 'download_files');
                                     const dynDoc = visibleIsoDocs.filter(d => (d.category || '') === 'download_doc');
-                                    const hasDynamicData = visibleIsoDocs.length > 0;
                                     const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
-
-                                    if (!hasDynamicData) {
-                                        return (
-                                            <>
-                                                {/* Fallback to default layout only if no admin files uploaded */}
-                                                <div className="download-card quality-plan">
-                                                    <h4>Quality Plan</h4>
-                                                    <ul>
-                                                        <li>
-                                                            <a href={`${BASE_PATH}/qualityplan/00_IQAC_PLAN_01.09.2023.pdf`} className="iqac-download-link" target="_blank" rel="noopener noreferrer" download>
-                                                                <FontAwesomeIcon icon={faDownload} className="me-2" />
-                                                                Download Quality Plan
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <div className="download-card roles">
-                                                    <h4>Roles and Responsibilities</h4>
-                                                    <ul>
-                                                        <li>
-                                                            <a href={`${BASE_PATH}/roles/Roles_v1.pdf`} target="_blank" rel="noopener noreferrer" className="roles-link">
-                                                                <div className="icon-box"><FontAwesomeIcon icon={faUserTie} /></div>
-                                                                <span>View Roles</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <div className="download-card copo-sheet">
-                                                    <h4>CO-PO ATTAINMENT SHEET</h4>
-                                                    <ul className="iqac-file-list">
-                                                        {copoFiles.map((file, idx) => (
-                                                            <li key={idx}><a href={file.path} download><FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />{file.name}</a></li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                                <div className="download-card pdf-files">
-                                                    <h4>Download PDF Files</h4>
-                                                    <ul className="iqac-file-list">
-                                                        {pdfFiles.map((name, idx) => (
-                                                            <li key={idx}><a href={`${BASE_PATH}/${name}`} target="_blank" rel="noopener noreferrer"><FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />{name}</a></li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                                <div className="download-card doc-files">
-                                                    <h4>Download DOC Files</h4>
-                                                    <ul className="iqac-file-list">
-                                                        {docFiles.map((name, idx) => (
-                                                            <li key={idx}><a href={`${BASE_PATH}/${name}`} download><FontAwesomeIcon icon={faFileWord} className="file-icon word" />{name}</a></li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            </>
-                                        );
-                                    }
 
                                     return (
                                         <>
-                                            {/* Dynamic Quality Plan */}
-                                            {dynQualityPlans.length > 0 && (
-                                                <div className="download-card quality-plan">
-                                                    <h4>Quality Plan</h4>
+                                            {/* Quality Plan */}
+                                            <div className="download-card quality-plan">
+                                                <h4>Quality Plan</h4>
+                                                {dynQualityPlans.length > 0 ? (
                                                     <ul>
                                                         {dynQualityPlans.map((file, idx) => {
                                                             const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
                                                             return (
                                                                 <li key={idx}>
-                                                                    <a href={url} className="iqac-download-link" target="_blank" rel="noopener noreferrer" download>
-                                                                        <FontAwesomeIcon icon={faDownload} className="me-2" />
-                                                                        {file.title}
-                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                    <a href={url} className="iqac-download-link flex-column align-items-center" target="_blank" rel="noopener noreferrer" download>
+                                                                        <div>
+                                                                            <FontAwesomeIcon icon={faDownload} className="me-2" />
+                                                                            {file.title}
+                                                                            {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        </div>
+                                                                        {file.uploaded_by && <span className="text-white-50" style={{ fontSize: '10px', marginTop: '3px' }}>by {file.uploaded_by}</span>}
                                                                     </a>
                                                                 </li>
                                                             );
                                                         })}
                                                     </ul>
-                                                </div>
-                                            )}
+                                                ) : (
+                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0.75rem 0 0 0' }}>No Quality Plan uploaded yet.</p>
+                                                )}
+                                            </div>
 
-                                            {/* Dynamic Roles & Responsibilities */}
-                                            {dynRoles.length > 0 && (
-                                                <div className="download-card roles">
-                                                    <h4>Roles and Responsibilities</h4>
+                                            {/* Roles & Responsibilities */}
+                                            <div className="download-card roles">
+                                                <h4>Roles and Responsibilities</h4>
+                                                {dynRoles.length > 0 ? (
                                                     <ul>
                                                         {dynRoles.map((file, idx) => {
                                                             const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
@@ -454,20 +405,24 @@ const IqacDownloads = () => {
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" className="roles-link">
                                                                         <div className="icon-box"><FontAwesomeIcon icon={faUserTie} /></div>
-                                                                        <span>{file.title}</span>
-                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                            <span>{file.title} {file.is_new && <span className="iso-new-badge">NEW</span>}</span>
+                                                                            {file.uploaded_by && <small style={{ fontSize: '10px', color: '#64748b' }}>Uploaded by {file.uploaded_by}</small>}
+                                                                        </div>
                                                                     </a>
                                                                 </li>
                                                             );
                                                         })}
                                                     </ul>
-                                                </div>
-                                            )}
+                                                ) : (
+                                                    <div style={{ padding: '0.75rem 0', color: '#94a3b8', fontSize: '0.8rem' }}>No Roles & Responsibilities uploaded yet.</div>
+                                                )}
+                                            </div>
 
-                                            {/* Dynamic CO-PO Attainment */}
-                                            {dynCopo.length > 0 && (
-                                                <div className="download-card copo-sheet">
-                                                    <h4>CO-PO ATTAINMENT SHEET</h4>
+                                            {/* CO-PO Attainment */}
+                                            <div className="download-card copo-sheet">
+                                                <h4>CO-PO ATTAINMENT SHEET</h4>
+                                                {dynCopo.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynCopo.map((file, idx) => {
                                                             const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
@@ -475,20 +430,24 @@ const IqacDownloads = () => {
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" download>
                                                                         <FontAwesomeIcon icon={faFileExcel} className="file-icon excel" />
-                                                                        {file.title}
-                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                                                                            <span>{file.title} {file.is_new && <span className="iso-new-badge">NEW</span>}</span>
+                                                                            {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>by {file.uploaded_by}</small>}
+                                                                        </div>
                                                                     </a>
                                                                 </li>
                                                             );
                                                         })}
                                                     </ul>
-                                                </div>
-                                            )}
+                                                ) : (
+                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0.75rem 0 0 0' }}>No CO-PO Attainment files uploaded yet.</p>
+                                                )}
+                                            </div>
 
-                                            {/* Dynamic Download PDF Files */}
-                                            {dynPdf.length > 0 && (
-                                                <div className="download-card pdf-files">
-                                                    <h4>Download PDF Files</h4>
+                                            {/* Download PDF Files */}
+                                            <div className="download-card pdf-files">
+                                                <h4>Download PDF Files</h4>
+                                                {dynPdf.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynPdf.map((file, idx) => {
                                                             const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
@@ -496,20 +455,24 @@ const IqacDownloads = () => {
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer">
                                                                         <FontAwesomeIcon icon={faFilePdf} className="file-icon pdf" />
-                                                                        {file.title}
-                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                                                                            <span>{file.title} {file.is_new && <span className="iso-new-badge">NEW</span>}</span>
+                                                                            {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>by {file.uploaded_by}</small>}
+                                                                        </div>
                                                                     </a>
                                                                 </li>
                                                             );
                                                         })}
                                                     </ul>
-                                                </div>
-                                            )}
+                                                ) : (
+                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0.75rem 0 0 0' }}>No PDF files uploaded yet.</p>
+                                                )}
+                                            </div>
 
-                                            {/* Dynamic Download DOC Files */}
-                                            {dynDoc.length > 0 && (
-                                                <div className="download-card doc-files">
-                                                    <h4>Download DOC Files</h4>
+                                            {/* Download DOC Files */}
+                                            <div className="download-card doc-files">
+                                                <h4>Download DOC Files</h4>
+                                                {dynDoc.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynDoc.map((file, idx) => {
                                                             const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
@@ -517,15 +480,97 @@ const IqacDownloads = () => {
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" download>
                                                                         <FontAwesomeIcon icon={faFileWord} className="file-icon word" />
-                                                                        {file.title}
-                                                                        {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                                                                            <span>{file.title} {file.is_new && <span className="iso-new-badge">NEW</span>}</span>
+                                                                            {file.uploaded_by && <small style={{ fontSize: '10px', color: '#94a3b8' }}>by {file.uploaded_by}</small>}
+                                                                        </div>
                                                                     </a>
                                                                 </li>
                                                             );
                                                         })}
                                                     </ul>
+                                                ) : (
+                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0.75rem 0 0 0' }}>No DOC files uploaded yet.</p>
+                                                )}
+                                            </div>
+
+                                            {/* 6th CARD: Uploaded & Replaced Files Log (One By One, 10 per page, Pagination & Date) */}
+                                            <div className="download-card uploaded-history" style={{ gridColumn: '1 / -1', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+                                                    <h4 style={{ color: '#0f172a', fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                                                        <FontAwesomeIcon icon={faFolder} style={{ color: '#2563eb' }} />
+                                                        Uploaded & Replaced Files Log
+                                                    </h4>
+                                                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '20px' }}>
+                                                        Total: {visibleIsoDocs.length} Files
+                                                    </span>
                                                 </div>
-                                            )}
+
+                                                {visibleIsoDocs.length > 0 ? (
+                                                    <>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                            {visibleIsoDocs.slice((logPage - 1) * 10, logPage * 10).map((file, idx) => {
+                                                                const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
+                                                                    : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                    : file.category === 'copo_attainment' ? 'CO-PO Attainment'
+                                                                    : file.category === 'download_doc' ? 'DOC File' : 'PDF File';
+                                                                const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
+
+                                                                return (
+                                                                    <a key={idx} href={url} target="_blank" rel="noopener noreferrer" style={{ background: '#f8fafc', borderRadius: '12px', padding: '12px 16px', border: '1px solid #e2e8f0', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.2s ease' }}>
+                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                                                                            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: isPdf ? '#fef2f2' : '#eff6ff', color: isPdf ? '#ef4444' : '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                                                <FontAwesomeIcon icon={isPdf ? faFilePdf : faFileWord} />
+                                                                            </div>
+                                                                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                                                    <span style={{ fontSize: '13px', fontWeight: '700', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{file.title}</span>
+                                                                                    {file.is_new && <span className="iso-new-badge">NEW</span>}
+                                                                                </div>
+                                                                                <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                                                                    <span style={{ background: '#e2e8f0', color: '#334155', padding: '1px 6px', borderRadius: '4px', fontWeight: '600', marginRight: '8px' }}>{categoryLabel}</span>
+                                                                                    {file.uploaded_by ? `Uploaded by ${file.uploaded_by}` : 'Uploaded by Admin'}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
+                                                                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748b', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 10px', borderRadius: '8px' }}>
+                                                                                <i className="fa-regular fa-calendar-days me-1" style={{ color: '#2563eb' }}></i>
+                                                                                {file.created_date || '10 Aug 2026'}
+                                                                            </span>
+                                                                            <FontAwesomeIcon icon={faDownload} style={{ color: '#94a3b8', fontSize: '14px' }} />
+                                                                        </div>
+                                                                    </a>
+                                                                );
+                                                            })}
+                                                        </div>
+
+                                                        {/* Always Visible Pagination Controls */}
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                                                            <button
+                                                                onClick={() => setLogPage(p => Math.max(p - 1, 1))}
+                                                                disabled={logPage === 1}
+                                                                style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage === 1 ? '#f1f5f9' : '#ffffff', color: logPage === 1 ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage === 1 ? 'not-allowed' : 'pointer' }}
+                                                            >
+                                                                Previous
+                                                            </button>
+                                                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                                                                Page {logPage} of {Math.ceil(visibleIsoDocs.length / 10) || 1}
+                                                            </span>
+                                                            <button
+                                                                onClick={() => setLogPage(p => Math.min(p + 1, Math.ceil(visibleIsoDocs.length / 10) || 1))}
+                                                                disabled={logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1)}
+                                                                style={{ padding: '6px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', background: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? '#f1f5f9' : '#ffffff', color: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? '#94a3b8' : '#1e293b', fontWeight: '600', fontSize: '12px', cursor: logPage >= (Math.ceil(visibleIsoDocs.length / 10) || 1) ? 'not-allowed' : 'pointer' }}
+                                                            >
+                                                                Next
+                                                            </button>
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <p className="text-muted" style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>No uploaded or replaced files logged yet.</p>
+                                                )}
+                                            </div>
                                         </>
                                     );
                                 })()

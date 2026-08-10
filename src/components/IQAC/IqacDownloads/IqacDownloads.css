@@ -835,32 +835,37 @@
 }
 
 .iso-new-badge {
-    background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%);
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 2px 7px;
-    border-radius: 10px;
-    margin-left: 6px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    display: inline-flex;
-    align-items: center;
-    box-shadow: 0 2px 8px rgba(255, 0, 85, 0.4);
-    animation: isoPulse 1.5s infinite alternate;
+    background: linear-gradient(135deg, #ff0055 0%, #ff0000 50%, #ff5500 100%);
+    color: #ffffff !important;
+    font-size: 8.5px !important;
+    font-weight: 900 !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+    padding: 1px 5px !important;
+    border-radius: 4px !important;
+    margin-left: 6px !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    height: 16px !important;
+    vertical-align: middle !important;
+    box-shadow: 0 0 8px rgba(255, 0, 85, 0.5) !important;
+    animation: isoGlowPulse 1.2s infinite ease-in-out alternate !important;
 }
 
-@keyframes isoPulse {
+@keyframes isoGlowPulse {
     0% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(255, 0, 85, 0.7);
+        transform: scale(0.96);
+        box-shadow: 0 0 4px rgba(255, 0, 85, 0.5), 0 0 8px rgba(255, 85, 0, 0.3);
     }
-    70% {
-        transform: scale(1.05);
-        box-shadow: 0 0 0 8px rgba(255, 0, 85, 0);
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 12px rgba(255, 0, 85, 0.9), 0 0 20px rgba(255, 85, 0, 0.7);
     }
     100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(255, 0, 85, 0);
+        transform: scale(0.96);
+        box-shadow: 0 0 4px rgba(255, 0, 85, 0.5), 0 0 8px rgba(255, 85, 0, 0.3);
     }
 }
