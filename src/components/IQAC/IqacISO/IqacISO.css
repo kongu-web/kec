@@ -1,3 +1,33 @@
 /* IqacISO.css */
 /* Common styles are now imported from ../IQAC.css */
-/* Add specific overrides here if needed */
+
+.iso-new-badge {
+    background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(255, 0, 85, 0.4);
+    animation: isoPulse 1.5s infinite alternate;
+}
+
+@keyframes isoPulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(255, 0, 85, 0.7);
+    }
+    70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 8px rgba(255, 0, 85, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 0, 85, 0);
+    }
+}
