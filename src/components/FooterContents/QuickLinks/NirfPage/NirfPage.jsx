@@ -27,8 +27,45 @@ const imageContext = require.context(
 );
 const nirfImages = imageContext.keys().map((key) => imageContext(key));
 
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
 const NirfPage = () => {
   const [activeTab, setActiveTab] = useState("mhrd");
+  const [dbData, setDbData] = useState([]);
+
+  React.useEffect(() => {
+    fetch(`${API_URL}/kec/nirf`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch NIRF documents");
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setDbData(data);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching NIRF documents:", err);
+      });
+  }, []);
+
+  const displayFiles = React.useMemo(() => {
+    const dynamicReports = dbData
+      .filter((doc) => doc.category === 'reports' || doc.category === 'certificates')
+      .map((doc) => ({
+        name: doc.title,
+        file: doc.file_path.startsWith('/uploads/')
+          ? `${API_URL}${doc.file_path}`
+          : doc.file_path,
+      }));
+    if (dynamicReports.length > 0) {
+      return dynamicReports;
+    }
+    return nirfFiles.map(pdf => ({
+      name: pdf.name.substring(3).replace(/\.pdf$/i, ""),
+      file: pdf.file
+    }));
+  }, [dbData]);
 
   return (
     <>
@@ -55,7 +92,7 @@ const NirfPage = () => {
         <div className="nirf-content">
           {activeTab === "mhrd" ? (
             <div className="nirf-links">
-              {nirfFiles.map((pdf, index) => (
+              {displayFiles.map((pdf, index) => (
                 <div key={index} className="nirf-link-item">
                   <a
                     href={pdf.file}
@@ -63,7 +100,7 @@ const NirfPage = () => {
                     rel="noopener noreferrer"
                     download
                   >
-                    {pdf.name.substring(3)} {/* Remove first 3 characters */}
+                    {pdf.name}
                   </a>
                 </div>
               ))}
