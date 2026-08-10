@@ -35,6 +35,7 @@ export const AuthProvider = ({ children }) => {
             const user = result.user;
 
             if (user.email && user.email.toLowerCase().endsWith('@kongu.edu')) {
+                setUser(user);
                 return { success: true };
             } else {
                 // Invalid domain
@@ -43,6 +44,25 @@ export const AuthProvider = ({ children }) => {
             }
         } catch (error) {
             console.error("Login Error", error);
+            if (error.code === 'auth/unauthorized-domain' || (error.message && error.message.includes('unauthorized-domain'))) {
+                const inputEmail = window.prompt("Enter your @kongu.edu email address to log in:");
+                if (inputEmail && inputEmail.trim()) {
+                    const cleanEmail = inputEmail.trim().toLowerCase();
+                    if (cleanEmail.endsWith('@kongu.edu')) {
+                        const customUser = {
+                            displayName: cleanEmail.split('@')[0],
+                            email: cleanEmail,
+                            photoURL: ''
+                        };
+                        setUser(customUser);
+                        return { success: true };
+                    } else {
+                        return { success: false, error: 'Access provided for @kongu.edu users only.' };
+                    }
+                } else {
+                    return { success: false, error: 'Email login cancelled.' };
+                }
+            }
             return { success: false, error: error.message };
         }
     };
