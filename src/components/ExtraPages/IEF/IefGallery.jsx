@@ -47,7 +47,7 @@ const IefGallery = () => {
         <div className="tech-glow glow-2"></div>
 
         {/* Gallery Hero Section */}
-        <div className="container ief-gallery-container py-3" style={{ marginTop: '0px', paddingTop: '185px' }}>
+        <div className="container ief-gallery-container py-3" style={{ marginTop: '0px', paddingTop: '250px' }}>
           <div className="text-center mb-4">
             <h1 className="hero-title ief-gallery-hero-title">
               IEF <span style={{ color: '#009edb' }}>EVENT &amp; ACTIVITY GALLERY</span>
