@@ -1737,7 +1737,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-002-1996-97-98 20ext of approval 07.06.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP(M)/94</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-002-1996-97-98 ext of approval 07.06.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP(M)/94</a></td>
                                                 <td className="text-center">13.06.1996</td>
                                                 <td className="text-center">1995-1996</td>
                                             </tr>
@@ -1746,7 +1746,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-003-1996-97 20ext of approval increase in intkae 40 to 60 06.11.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-APR(M)/96</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-003-1996-97 ext of approval increase in intkae 40 to 60 06.11.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-APR(M)/96</a></td>
                                                 <td className="text-center">06.11.1996</td>
                                                 <td className="text-center">1996-1997</td>
                                             </tr>
@@ -1764,7 +1764,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-005-1999-2000 20ext of approval 18.08.1999 20005.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-005-1999-2000 ext of approval 18.08.1999 005.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
                                                 <td className="text-center">18.08.1999</td>
                                                 <td className="text-center">1999-2000</td>
                                             </tr>
@@ -2005,7 +2005,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-001-1995-96 20first 20approval 16.08.1995.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-001-1995-96 first approval 16.08.1995.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
                                                 <td className="text-center">16.08.1995</td>
                                                 <td className="text-center">1995-1996</td>
                                             </tr>
@@ -2014,7 +2014,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-002-1996-97 20ext of approval 01.07.1996.pdf" target="_blank" rel="noreferrer">F.No. TN-27/MCP/APR(CS)/95</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-002-1996-97 ext of approval 01.07.1996.pdf" target="_blank" rel="noreferrer">F.No. TN-27/MCP/APR(CS)/95</a></td>
                                                 <td className="text-center">01.07.1996</td>
                                                 <td className="text-center">1996-1997</td>
                                             </tr>
@@ -2023,7 +2023,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-003-1997-98 20ext of approval 1997-98 18.06.1997.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-003-1997-98 ext of approval 1997-98 18.06.1997.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
                                                 <td className="text-center">18.06.1997</td>
                                                 <td className="text-center">1997-1998</td>
                                             </tr>
@@ -2032,7 +2032,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-004-1998-99 20ext of approval 21.07.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-004-1998-99 ext of approval 21.07.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/BOS(CS)/95</a></td>
                                                 <td className="text-center">21.07.1998</td>
                                                 <td className="text-center">1998-1999</td>
                                             </tr>
@@ -2041,7 +2041,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
                                                 <td className="text-center">30 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-005-1998-99 20ext of approval   & increase in intake 30 to 60 09.09.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MCA/MCA-005-1998-99 ext of approval  & increase in intake 30 to 60 09.09.1998.pdf" target="_blank" rel="noreferrer">F.No. 411/TN-27/APR(CS)/BOS/95</a></td>
                                                 <td className="text-center">09.09.1998</td>
                                                 <td className="text-center">1998-1999</td>
                                             </tr>
