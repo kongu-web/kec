@@ -406,924 +406,6 @@ const IqacAffiliation = () => {
                                                     </React.Fragment>
                                                 );
                                             })}
-                                            {/* 01 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E.Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/1.E&T-001-1993-94 FIRST APPROVAL OF THE COLLEGE (E&T) 19.04.1993 001.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/586</a></td>
-                                                <td className="text-center">19.04.1993</td>
-                                                <td className="text-center">1992-1994</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Computer Science and Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 02 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E.Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/2.E&T-002-1993-94 ext of APPROVAL 28.10.1993.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/9532</a></td>
-                                                <td className="text-center">28.10.1993</td>
-                                                <td className="text-center">1993-1994</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 03 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/3.E&T-003-1994-95-96 EXT OF APPROVAL 17.04.1994.pdf" target="_blank" rel="noreferrer">F.No. 2-15/BIII/RC(M)/93</a></td>
-                                                <td className="text-center">17.04.1994</td>
-                                                <td className="text-center">1994-1997</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 04 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/4.E&T-004-1994-95 APPROVAL of CHEM & EEE 12.08.1994.pdf" target="_blank" rel="noreferrer">F.No. 732-50-10/RC/94</a></td>
-                                                <td className="text-center">12.08.1994</td>
-                                                <td className="text-center">1994-1995</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">40<br />(New Course)</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 05 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/5.E&T-005-1995-97 ext OF APPROVAL 05.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
-                                                <td className="text-center">05.06.1995</td>
-                                                <td className="text-center">1995-1997</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 06 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">30 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/6.E&T-006-1996-97 increase in intake OF CSE 30 to 60 07.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
-                                                <td className="text-center">07.06.1995</td>
-                                                <td className="text-center">1996-1997</td>
-                                            </tr>
-
-                                            {/* 07 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/7.E&T-007-1996-99 ext of approval 08.04.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
-                                                <td className="text-center">08.04.1996</td>
-                                                <td className="text-center">1996-1999</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Computer Science and Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech.Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 08 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">40 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/8.E&T-008-1996-99 increase in intake OF EEE 40 to 60 24.05.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
-                                                <td className="text-center">24.05.1996</td>
-                                                <td className="text-center">1996-1999</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 09 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Engineering Design</td>
-                                                <td className="text-center">18<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/9.E&T-009-1996-97 approval OF ME ED 14.11.1996.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/E&amp;T(PG)/92</a></td>
-                                                <td className="text-center">14.11.1996</td>
-                                                <td className="text-center">1996-1997</td>
-                                            </tr>
-
-                                            {/* 10 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E.Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">30<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/10.E&T-010-1997-99 approval of EIE 29.08.1997.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">29.08.1997</td>
-                                                <td className="text-center">1997-1999</td>
-                                            </tr>
-
-                                            {/* 11 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.Tech Information Technology</td>
-                                                <td className="text-center">30<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/11.E&T-011-1998-99 approval of IT 09.06.1998.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ ET/97</a></td>
-                                                <td className="text-center">09.06.1998</td>
-                                                <td className="text-center">1998-1999</td>
-                                            </tr>
-
-                                            {/* 12 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/12.E&T-012-1999-2002 EOA & INCREASE IN INTKAE OF EIE, IT AND NEW COURSE MTS 29.06.1999.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">29.06.1999</td>
-                                                <td className="text-center">1999-2002</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Information Technology</td>
-                                                <td className="text-center">30 to 60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">30 to 40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Mechatronics Engineering</td>
-                                                <td className="text-center">40<br />(New Course)</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 13 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Computer Science and Engineering</td>
-                                                <td className="text-center">18</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/13.E&T-013-1999-2000 APPROVAL OF ME CSE 25.08.1999.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/BOS(PG)/92</a></td>
-                                                <td className="text-center">25.08.1999</td>
-                                                <td className="text-center">1999-2000</td>
-                                            </tr>
-
-                                            {/* 14 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/14.E&T-014-2000-2001 EOA & INCREASE IN INTAKE OF ECE CSE IT FROM 60 TO 90 14.11.2000.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">14.11.2000</td>
-                                                <td className="text-center">2000-2001</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">60 to 90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">60 to 90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Information Technology</td>
-                                                <td className="text-center">60 to 90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">30 to 40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Mechatronics Engineering</td>
-                                                <td className="text-center">40<br />(New Course)</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 15 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/15.E&T-015-2001-2003 EOA AND INCREASE IN INTKAE OF CSE 90 TO 120 22.06.2001.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">22.06.2001</td>
-                                                <td className="text-center">2001-2003</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">90 to 120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Information Technology</td>
-                                                <td className="text-center">90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Mechatronics Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 16 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E.Applied Elcetronics</td>
-                                                <td className="text-center">25<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/16.E&T-016-2002-2003 APPROVAL OF ME AE 08.02.2002.pdf" target="_blank" rel="noreferrer">F.No. XVII-AIBPG/APP-1602/ET/2001</a></td>
-                                                <td className="text-center">08.02.2002</td>
-                                                <td className="text-center">2002-2003</td>
-                                            </tr>
-
-                                            {/* 17 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">30 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/17.E&T-017-2002-2005 EOA & INCREASE IN INTAKE OF ECE 90 TO 120, CIVIL 30 TO 60.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">19.06.2002</td>
-                                                <td className="text-center">2002-2005</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Electronics and Communication<br />Engineering</td>
-                                                <td className="text-center">90 to 120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Computer Science and Engineering</td>
-                                                <td className="text-center">120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.Tech. Information Technology</td>
-                                                <td className="text-center">90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Mechatronics Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 18 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Computer Science and Engineering</td>
-                                                <td className="text-center">18 to 25</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/18.E&T-018-2002-2003 INCREASE IN INTAKE OF ME CSE & ED 18 TO 2529.08.2002.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
-                                                <td className="text-center">29.08.2002</td>
-                                                <td className="text-center">2002-2003</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Engineering Design</td>
-                                                <td className="text-center">18 to 25</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 19 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Construction Engineering and Management</td>
-                                                <td className="text-center">18<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/19.E&T-019-2003-05 APPROVAL OF ME CONST ENGG AND MGMT 27.03.2003.pdf" target="_blank" rel="noreferrer">F.No. 07/05/TN/PG/2002/CIVIL-19</a></td>
-                                                <td className="text-center">27.03.2003</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-
-                                            {/* 20 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. CAD/CAM</td>
-                                                <td className="text-center">18<br />(New course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/20.E&T-020-2003-2005 APPROVAL OF ME CAD CAM 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/ME/MECH/2003/57</a></td>
-                                                <td className="text-center">07.07.2003</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-
-                                            {/* 21 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Chemical Engineering</td>
-                                                <td className="text-center">18<br />(New course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/21.E&T-021-2003-2005 APPROVAL OF ME CHEMICAL Engg 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.TECH/CHEM/2003/75</a></td>
-                                                <td className="text-center">07.07.2003</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-
-                                            {/* 22 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. VLSI Design</td>
-                                                <td className="text-center">18<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/22.E&T-022-2003-2005 APPROVAL OF ME VLSI 25.08.2003.pdf" target="_blank" rel="noreferrer">ECE F.No. Nil</a></td>
-                                                <td className="text-center">25.08.2003</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-
-                                            {/* 23 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Computer Science and Engineering</td>
-                                                <td className="text-center">25</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/23.E&T-023-2003-2005 EXT OF APPROVAL ME ED CSE CEM 21.08.2003.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
-                                                <td className="text-center">21.08.2003</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Engineering Design</td>
-                                                <td className="text-center">25</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Construction Engineering and Management</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 24 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.E. Mechatronics Engineering</td>
-                                                <td className="text-center">18<br />(New Course)</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/24.E&T-024-2004-2006 APPROVAL OF ME ME MECHATRONICS 22.07.2004.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.E/2004/MECH-50/75</a></td>
-                                                <td className="text-center">22.07.2004</td>
-                                                <td className="text-center">2004-2006</td>
-                                            </tr>
-
-                                            {/* 25 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>M.Tech Chemical Engineering<br />(Change of Nomenclature M.Tech. Chemical Engineering instead of M.E. Chemical Engineering)</td>
-                                                <td className="text-center">---</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/25.E&T-025-2003-2005 CHANGE OF NOMENCLATURE ME TO MTECH Chemical 21.12.2004.pdf" target="_blank" rel="noreferrer">F.No.255-50/PG/TN/2003/186</a></td>
-                                                <td className="text-center">21.12.2004</td>
-                                                <td className="text-center">2003-2005</td>
-                                            </tr>
-
-                                            {/* 26 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/26.E&T-026-2005-2006 EXTENSION OF APPROVAL 24.06.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">24.06.2005</td>
-                                                <td className="text-center">2005-2006</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Computer Science and Engineering</td>
-                                                <td className="text-center">120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Electronics and Communication Engineering</td>
-                                                <td className="text-center">120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Electronics and Instrumentation Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Information Technology</td>
-                                                <td className="text-center">90</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Applied Electronics</td>
-                                                <td className="text-center">25</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Computer Science and Engineering</td>
-                                                <td className="text-center">25</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Mechatronics Engineering</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. VLSI Design</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. CAD/CAM</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Construction Engineering and Management</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.E. Engineering Design</td>
-                                                <td className="text-center">25</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.Tech. Chemical Engineering</td>
-                                                <td className="text-center">18</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.B.A. (Standalone)</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>M.C.A. (Standalone)</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechanical Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E.Mechatronics Engineering</td>
-                                                <td className="text-center">40</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-
-                                            {/* 27 */}
-                                            <tr>
-                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
-                                                <td>B.Tech. Chemical Engineering</td>
-                                                <td className="text-center">40 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/27.E&T-027-2005-2006 EOA & IN INTAKE OF CHEM 60, EEE 120 , MECH 120, EIE 60, MTS 60 & NEW COU FT 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
-                                                <td className="text-center">19.09.2005</td>
-                                                <td className="text-center">2005-2006</td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>B.E. Civil Engineering</td>
-                                                <td className="text-center">60</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Computer Science and Engineering</td>
-                                                <td className="text-center">120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            <tr>
-                                                <td></td>
-                                                <td>Electrical and Electronics Engineering</td>
-                                                <td className="text-center">60 to 120</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                        
                                             {/* 50 */}
                                             <tr>
                                                 <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
@@ -1687,6 +769,923 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">24.05.2006</td>
                                                 <td className="text-center">2006-2007</td>
                                             </tr>
+                        {/* 27 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40 to 60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/27.E&T-027-2005-2006 EOA & IN INTAKE OF CHEM 60, EEE 120 , MECH 120, EIE 60, MTS 60 & NEW COU FT 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">19.09.2005</td>
+                                                <td className="text-center">2005-2006</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Computer Science and Engineering</td>
+                                                <td className="text-center">120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60 to 120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                            {/* 26 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/26.E&T-026-2005-2006 EXTENSION OF APPROVAL 24.06.2005.pdf" target="_blank" rel="noreferrer">F.No.730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">24.06.2005</td>
+                                                <td className="text-center">2005-2006</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Computer Science and Engineering</td>
+                                                <td className="text-center">120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Electronics and Communication Engineering</td>
+                                                <td className="text-center">120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>Information Technology</td>
+                                                <td className="text-center">90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Applied Electronics</td>
+                                                <td className="text-center">25</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Computer Science and Engineering</td>
+                                                <td className="text-center">25</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Mechatronics Engineering</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. VLSI Design</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. CAD/CAM</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Construction Engineering and Management</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Engineering Design</td>
+                                                <td className="text-center">25</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.Tech. Chemical Engineering</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.B.A. (Standalone)</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.C.A. (Standalone)</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechatronics Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 25 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.Tech Chemical Engineering<br />(Change of Nomenclature M.Tech. Chemical Engineering instead of M.E. Chemical Engineering)</td>
+                                                <td className="text-center">---</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/25.E&T-025-2003-2005 CHANGE OF NOMENCLATURE ME TO MTECH Chemical 21.12.2004.pdf" target="_blank" rel="noreferrer">F.No.255-50/PG/TN/2003/186</a></td>
+                                                <td className="text-center">21.12.2004</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+
+                                            {/* 24 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Mechatronics Engineering</td>
+                                                <td className="text-center">18<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/24.E&T-024-2004-2006 APPROVAL OF ME ME MECHATRONICS 22.07.2004.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.E/2004/MECH-50/75</a></td>
+                                                <td className="text-center">22.07.2004</td>
+                                                <td className="text-center">2004-2006</td>
+                                            </tr>
+
+                                            {/* 23 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Computer Science and Engineering</td>
+                                                <td className="text-center">25</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/23.E&T-023-2003-2005 EXT OF APPROVAL ME ED CSE CEM 21.08.2003.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
+                                                <td className="text-center">21.08.2003</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Engineering Design</td>
+                                                <td className="text-center">25</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Construction Engineering and Management</td>
+                                                <td className="text-center">18</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 22 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. VLSI Design</td>
+                                                <td className="text-center">18<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/22.E&T-022-2003-2005 APPROVAL OF ME VLSI 25.08.2003.pdf" target="_blank" rel="noreferrer">ECE F.No. Nil</a></td>
+                                                <td className="text-center">25.08.2003</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+
+                                            {/* 21 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Chemical Engineering</td>
+                                                <td className="text-center">18<br />(New course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/21.E&T-021-2003-2005 APPROVAL OF ME CHEMICAL Engg 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/M.TECH/CHEM/2003/75</a></td>
+                                                <td className="text-center">07.07.2003</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+
+                                            {/* 20 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. CAD/CAM</td>
+                                                <td className="text-center">18<br />(New course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/20.E&T-020-2003-2005 APPROVAL OF ME CAD CAM 07.07.2003.pdf" target="_blank" rel="noreferrer">F.No.PG/TN/ME/MECH/2003/57</a></td>
+                                                <td className="text-center">07.07.2003</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+
+                                            {/* 19 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Construction Engineering and Management</td>
+                                                <td className="text-center">18<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/19.E&T-019-2003-05 APPROVAL OF ME CONST ENGG AND MGMT 27.03.2003.pdf" target="_blank" rel="noreferrer">F.No. 07/05/TN/PG/2002/CIVIL-19</a></td>
+                                                <td className="text-center">27.03.2003</td>
+                                                <td className="text-center">2003-2005</td>
+                                            </tr>
+
+                                            {/* 18 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Computer Science and Engineering</td>
+                                                <td className="text-center">18 to 25</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/18.E&T-018-2002-2003 INCREASE IN INTAKE OF ME CSE & ED 18 TO 2529.08.2002.pdf" target="_blank" rel="noreferrer">F.No. 441/TND-93/E&amp;T(PG)/92</a></td>
+                                                <td className="text-center">29.08.2002</td>
+                                                <td className="text-center">2002-2003</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>M.E. Engineering Design</td>
+                                                <td className="text-center">18 to 25</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 17 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30 to 60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/17.E&T-017-2002-2005 EOA & INCREASE IN INTAKE OF ECE 90 TO 120, CIVIL 30 TO 60.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">19.06.2002</td>
+                                                <td className="text-center">2002-2005</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">90 to 120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Information Technology</td>
+                                                <td className="text-center">90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Mechatronics Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 16 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E.Applied Elcetronics</td>
+                                                <td className="text-center">25<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/16.E&T-016-2002-2003 APPROVAL OF ME AE 08.02.2002.pdf" target="_blank" rel="noreferrer">F.No. XVII-AIBPG/APP-1602/ET/2001</a></td>
+                                                <td className="text-center">08.02.2002</td>
+                                                <td className="text-center">2002-2003</td>
+                                            </tr>
+
+                                            {/* 15 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/15.E&T-015-2001-2003 EOA AND INCREASE IN INTKAE OF CSE 90 TO 120 22.06.2001.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">22.06.2001</td>
+                                                <td className="text-center">2001-2003</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">90 to 120</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Information Technology</td>
+                                                <td className="text-center">90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Mechatronics Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 14 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/14.E&T-014-2000-2001 EOA & INCREASE IN INTAKE OF ECE CSE IT FROM 60 TO 90 14.11.2000.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">14.11.2000</td>
+                                                <td className="text-center">2000-2001</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60 to 90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">60 to 90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Information Technology</td>
+                                                <td className="text-center">60 to 90</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">30 to 40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Mechatronics Engineering</td>
+                                                <td className="text-center">40<br />(New Course)</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 13 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Computer Science and Engineering</td>
+                                                <td className="text-center">18</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/13.E&T-013-1999-2000 APPROVAL OF ME CSE 25.08.1999.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/BOS(PG)/92</a></td>
+                                                <td className="text-center">25.08.1999</td>
+                                                <td className="text-center">1999-2000</td>
+                                            </tr>
+
+                                            {/* 12 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/12.E&T-012-1999-2002 EOA & INCREASE IN INTKAE OF EIE, IT AND NEW COURSE MTS 29.06.1999.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">29.06.1999</td>
+                                                <td className="text-center">1999-2002</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Information Technology</td>
+                                                <td className="text-center">30 to 60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">30 to 40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Mechatronics Engineering</td>
+                                                <td className="text-center">40<br />(New Course)</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 11 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.Tech Information Technology</td>
+                                                <td className="text-center">30<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/11.E&T-011-1998-99 approval of IT 09.06.1998.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ ET/97</a></td>
+                                                <td className="text-center">09.06.1998</td>
+                                                <td className="text-center">1998-1999</td>
+                                            </tr>
+
+                                            {/* 10 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E.Electronics and Instrumentation Engineering</td>
+                                                <td className="text-center">30<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/10.E&T-010-1997-99 approval of EIE 29.08.1997.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/97</a></td>
+                                                <td className="text-center">29.08.1997</td>
+                                                <td className="text-center">1997-1999</td>
+                                            </tr>
+
+                                            {/* 09 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>M.E. Engineering Design</td>
+                                                <td className="text-center">18<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/9.E&T-009-1996-97 approval OF ME ED 14.11.1996.pdf" target="_blank" rel="noreferrer">F.No.441/TND-93/E&amp;T(PG)/92</a></td>
+                                                <td className="text-center">14.11.1996</td>
+                                                <td className="text-center">1996-1997</td>
+                                            </tr>
+
+                                            {/* 08 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">40 to 60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/8.E&T-008-1996-99 increase in intake OF EEE 40 to 60 24.05.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
+                                                <td className="text-center">24.05.1996</td>
+                                                <td className="text-center">1996-1999</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 07 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/7.E&T-007-1996-99 ext of approval 08.04.1996.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230(E)/ET/96</a></td>
+                                                <td className="text-center">08.04.1996</td>
+                                                <td className="text-center">1996-1999</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Computer Science and Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech.Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 06 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">30 to 60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/6.E&T-006-1996-97 increase in intake OF CSE 30 to 60 07.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
+                                                <td className="text-center">07.06.1995</td>
+                                                <td className="text-center">1996-1997</td>
+                                            </tr>
+
+                                            {/* 05 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/5.E&T-005-1995-97 ext OF APPROVAL 05.06.1995.pdf" target="_blank" rel="noreferrer">F.No. 730-52-230/RC/94</a></td>
+                                                <td className="text-center">05.06.1995</td>
+                                                <td className="text-center">1995-1997</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">40</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 04 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.Tech. Chemical Engineering</td>
+                                                <td className="text-center">40<br />(New Course)</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/4.E&T-004-1994-95 APPROVAL of CHEM & EEE 12.08.1994.pdf" target="_blank" rel="noreferrer">F.No. 732-50-10/RC/94</a></td>
+                                                <td className="text-center">12.08.1994</td>
+                                                <td className="text-center">1994-1995</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Electrical and Electronics Engineering</td>
+                                                <td className="text-center">40<br />(New Course)</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 03 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E. Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/3.E&T-003-1994-95-96 EXT OF APPROVAL 17.04.1994.pdf" target="_blank" rel="noreferrer">F.No. 2-15/BIII/RC(M)/93</a></td>
+                                                <td className="text-center">17.04.1994</td>
+                                                <td className="text-center">1994-1997</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 02 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E.Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/2.E&T-002-1993-94 ext of APPROVAL 28.10.1993.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/9532</a></td>
+                                                <td className="text-center">28.10.1993</td>
+                                                <td className="text-center">1993-1994</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E. Computer Science and Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+
+                                            {/* 01 */}
+                                            <tr>
+                                                <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                <td>B.E.Civil Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/ENG/1.E&T-001-1993-94 FIRST APPROVAL OF THE COLLEGE (E&T) 19.04.1993 001.pdf" target="_blank" rel="noreferrer">F.No. 45-46/91-AICTE/586</a></td>
+                                                <td className="text-center">19.04.1993</td>
+                                                <td className="text-center">1992-1994</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Mechanical Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Electronics and Communication<br />Engineering</td>
+                                                <td className="text-center">60</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td>B.E.Computer Science and Engineering</td>
+                                                <td className="text-center">30</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
 
                                             
                                         </tbody>
@@ -1755,194 +1754,23 @@ const IqacAffiliation = () => {
                                                     </React.Fragment>
                                                 );
                                             })}
-                                            {/* 1 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">40</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-001-1994-96 firt approval 31.03.1994.pdf" target="_blank" rel="noreferrer">F.No: 453/BII/BOS( M)/94 23880</a></td>
-                                                <td className="text-center">31.03.1994</td>
-                                                <td className="text-center">1994-1995</td>
-                                            </tr>
-                                            {/* 2 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">40</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-002-1996-97-98 ext of approval 07.06.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP(M)/94</a></td>
-                                                <td className="text-center">13.06.1996</td>
-                                                <td className="text-center">1995-1996</td>
-                                            </tr>
-                                            {/* 3 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">40 to 60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-003-1996-97 ext of approval increase in intkae 40 to 60 06.11.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-APR(M)/96</a></td>
-                                                <td className="text-center">06.11.1996</td>
-                                                <td className="text-center">1996-1997</td>
-                                            </tr>
-                                            {/* 4 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-004-1998-99  ext  of approval 20.07.1998.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
-                                                <td className="text-center">20.07.1998</td>
-                                                <td className="text-center">1998-1999</td>
-                                            </tr>
-                                            {/* 5 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-005-1999-2000 ext of approval 18.08.1999 005.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
-                                                <td className="text-center">18.08.1999</td>
-                                                <td className="text-center">1999-2000</td>
-                                            </tr>
-                                            {/* 6 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-006-2000-2003 EXT OF APPROVAL 16.07.2000.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
-                                                <td className="text-center">16.07.2000</td>
-                                                <td className="text-center">2000-2001</td>
-                                            </tr>
-                                            {/* 7 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-007-2001-2003 EXTENSION OF APPROVAL 19.06.2001.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
-                                                <td className="text-center">19.06.2001</td>
-                                                <td className="text-center">2001-2003</td>
-                                            </tr>
-                                            {/* 8 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-008-2003-2006 EXTENSION OF APPROVAL 07.05.2003.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
-                                                <td className="text-center">07.05.2003</td>
-                                                <td className="text-center">2003-2006</td>
-                                            </tr>
-                                            {/* 9 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-009-2005-2006 EOA APPROVAL ALONGWITH E&T APPROVAL 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No : 730-52-230 (E)/ET/97</a></td>
-                                                <td className="text-center">19.09.2005</td>
-                                                <td className="text-center">2005-2006</td>
-                                            </tr>
-                                            {/* 10 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-010-2006-2007 EOA & CONDITIONAL APPROVAL REMOVED STATUS25.05.2006.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
-                                                <td className="text-center">25.05.2006</td>
-                                                <td className="text-center">2006-2007</td>
-                                            </tr>
-                                            {/* 11 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-011-2007-2008 EXTENSION OF APPROVAL 10.05.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
-                                                <td className="text-center">10.05.2007</td>
-                                                <td className="text-center">2007-2008</td>
-                                            </tr>
-                                            {/* 12 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">60 to 120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-012-2007-2008 INCREASE IN INTAKE  60 TO 120 24.08.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
-                                                <td className="text-center">24.08.2007</td>
-                                                <td className="text-center">2007-2008</td>
-                                            </tr>
-                                            {/* 13 */}
+                                            {/* 24 */}
                                             <tr>
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-013-2008-2009 extension of approval 17.06.2008.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
-                                                <td className="text-center">17.06.2008</td>
-                                                <td className="text-center">2008-2009</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-023-2019-2020 Extension of Approval 04.05.2019.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-4262183587/2019/EOA</a></td>
+                                                <td className="text-center">10.04.2019</td>
+                                                <td className="text-center">2019-2020</td>
                                             </tr>
-                                            {/* 14 */}
+                        {/* 23 */}
                                             <tr>
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-014-2009-2012 EXTENSION OF APPROVAL 02.06.2009.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
-                                                <td className="text-center">02.06.2009</td>
-                                                <td className="text-center">2009-2012</td>
-                                            </tr>
-                                            {/* 15 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-015-2010-2011 EXTENSION OF APPROVAL 23.08.2010.pdf" target="_blank" rel="noreferrer">Southern Region/1-10174461/2010/EOA</a></td>
-                                                <td className="text-center">23.08.2010</td>
-                                                <td className="text-center">2010-2011</td>
-                                            </tr>
-                                            {/* 16 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-016-2011-2012 EXTENSION OF APPROVAL 01.09.2011.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-428254321/2011/EOA</a></td>
-                                                <td className="text-center">01.09.2011</td>
-                                                <td className="text-center">2011-2012</td>
-                                            </tr>
-                                            {/* 17 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-017-2012-2013 Extension of approval 10.05.2012.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-709001562/2012/EOA</a></td>
-                                                <td className="text-center">10.05.2012</td>
-                                                <td className="text-center">2012-2013</td>
-                                            </tr>
-                                            {/* 18 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-018-2013-2014 Extension of approval 19.03.2013.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-1406862122/2013/EOA</a></td>
-                                                <td className="text-center">19.03.2013</td>
-                                                <td className="text-center">2013-2014</td>
-                                            </tr>
-                                            {/* 19 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2014-2015 Extension of approval 4.6.2014.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2017025665/2014/EOA</a></td>
-                                                <td className="text-center">04.06.2014</td>
-                                                <td className="text-center">2014-2015</td>
-                                            </tr>
-                                            {/* 20 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2015-2016 Extension of approval 07.06.2015.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2454242505/ 2015/EOA</a></td>
-                                                <td className="text-center">07.04.2015</td>
-                                                <td className="text-center">2015-2016</td>
-                                            </tr>
-                                            {/* 21 */}
-                                            <tr>
-                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                <td>M.B.A</td>
-                                                <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-020-2016-2017 Extension of Approval 25.04.2016.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2810903855/2016/EOA</a></td>
-                                                <td className="text-center">25.04.2016</td>
-                                                <td className="text-center">2016-2017</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-022-2018-2019 Extension of Approval 21.04.2018.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3517173811/2018/EOA</a></td>
+                                                <td className="text-center">04.04.2018</td>
+                                                <td className="text-center">2018-2019</td>
                                             </tr>
                                             {/* 22 */}
                                             <tr>
@@ -1953,24 +1781,196 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">30.03.2017</td>
                                                 <td className="text-center">2017-2018</td>
                                             </tr>
-                                            {/* 23 */}
+                                            {/* 21 */}
                                             <tr>
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-022-2018-2019 Extension of Approval 21.04.2018.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-3517173811/2018/EOA</a></td>
-                                                <td className="text-center">04.04.2018</td>
-                                                <td className="text-center">2018-2019</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-020-2016-2017 Extension of Approval 25.04.2016.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2810903855/2016/EOA</a></td>
+                                                <td className="text-center">25.04.2016</td>
+                                                <td className="text-center">2016-2017</td>
                                             </tr>
-                                            {/* 24 */}
+                                            {/* 20 */}
                                             <tr>
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">120</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-023-2019-2020 Extension of Approval 04.05.2019.pdf" target="_blank" rel="noreferrer">F.No. Southern/1-4262183587/2019/EOA</a></td>
-                                                <td className="text-center">10.04.2019</td>
-                                                <td className="text-center">2019-2020</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2015-2016 Extension of approval 07.06.2015.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2454242505/ 2015/EOA</a></td>
+                                                <td className="text-center">07.04.2015</td>
+                                                <td className="text-center">2015-2016</td>
                                             </tr>
+                                            {/* 19 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-019-2014-2015 Extension of approval 4.6.2014.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-2017025665/2014/EOA</a></td>
+                                                <td className="text-center">04.06.2014</td>
+                                                <td className="text-center">2014-2015</td>
+                                            </tr>
+                                            {/* 18 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-018-2013-2014 Extension of approval 19.03.2013.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-1406862122/2013/EOA</a></td>
+                                                <td className="text-center">19.03.2013</td>
+                                                <td className="text-center">2013-2014</td>
+                                            </tr>
+                                            {/* 17 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-017-2012-2013 Extension of approval 10.05.2012.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-709001562/2012/EOA</a></td>
+                                                <td className="text-center">10.05.2012</td>
+                                                <td className="text-center">2012-2013</td>
+                                            </tr>
+                                            {/* 16 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-016-2011-2012 EXTENSION OF APPROVAL 01.09.2011.pdf" target="_blank" rel="noreferrer">F.No: Southern/1-428254321/2011/EOA</a></td>
+                                                <td className="text-center">01.09.2011</td>
+                                                <td className="text-center">2011-2012</td>
+                                            </tr>
+                                            {/* 15 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-015-2010-2011 EXTENSION OF APPROVAL 23.08.2010.pdf" target="_blank" rel="noreferrer">Southern Region/1-10174461/2010/EOA</a></td>
+                                                <td className="text-center">23.08.2010</td>
+                                                <td className="text-center">2010-2011</td>
+                                            </tr>
+                                            {/* 14 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-014-2009-2012 EXTENSION OF APPROVAL 02.06.2009.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
+                                                <td className="text-center">02.06.2009</td>
+                                                <td className="text-center">2009-2012</td>
+                                            </tr>
+                                            {/* 13 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-013-2008-2009 extension of approval 17.06.2008.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
+                                                <td className="text-center">17.06.2008</td>
+                                                <td className="text-center">2008-2009</td>
+                                            </tr>
+                                            {/* 12 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60 to 120</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-012-2007-2008 INCREASE IN INTAKE  60 TO 120 24.08.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
+                                                <td className="text-center">24.08.2007</td>
+                                                <td className="text-center">2007-2008</td>
+                                            </tr>
+                                            {/* 11 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-011-2007-2008 EXTENSION OF APPROVAL 10.05.2007.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
+                                                <td className="text-center">10.05.2007</td>
+                                                <td className="text-center">2007-2008</td>
+                                            </tr>
+                                            {/* 10 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-010-2006-2007 EOA & CONDITIONAL APPROVAL REMOVED STATUS25.05.2006.pdf" target="_blank" rel="noreferrer">F.No: 431/45-2/MCP(M)/94</a></td>
+                                                <td className="text-center">25.05.2006</td>
+                                                <td className="text-center">2006-2007</td>
+                                            </tr>
+                                            {/* 9 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-009-2005-2006 EOA APPROVAL ALONGWITH E&T APPROVAL 19.09.2005.pdf" target="_blank" rel="noreferrer">F.No : 730-52-230 (E)/ET/97</a></td>
+                                                <td className="text-center">19.09.2005</td>
+                                                <td className="text-center">2005-2006</td>
+                                            </tr>
+                                            {/* 8 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-008-2003-2006 EXTENSION OF APPROVAL 07.05.2003.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td className="text-center">07.05.2003</td>
+                                                <td className="text-center">2003-2006</td>
+                                            </tr>
+                                            {/* 7 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-007-2001-2003 EXTENSION OF APPROVAL 19.06.2001.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td className="text-center">19.06.2001</td>
+                                                <td className="text-center">2001-2003</td>
+                                            </tr>
+                                            {/* 6 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-006-2000-2003 EXT OF APPROVAL 16.07.2000.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td className="text-center">16.07.2000</td>
+                                                <td className="text-center">2000-2001</td>
+                                            </tr>
+                                            {/* 5 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-005-1999-2000 ext of approval 18.08.1999 005.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td className="text-center">18.08.1999</td>
+                                                <td className="text-center">1999-2000</td>
+                                            </tr>
+                                            {/* 4 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-004-1998-99  ext  of approval 20.07.1998.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-(M)/94</a></td>
+                                                <td className="text-center">20.07.1998</td>
+                                                <td className="text-center">1998-1999</td>
+                                            </tr>
+                                            {/* 3 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">40 to 60</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-003-1996-97 ext of approval increase in intkae 40 to 60 06.11.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP-APR(M)/96</a></td>
+                                                <td className="text-center">06.11.1996</td>
+                                                <td className="text-center">1996-1997</td>
+                                            </tr>
+                                            {/* 2 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">40</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-002-1996-97-98 ext of approval 07.06.1996.pdf" target="_blank" rel="noreferrer">F.No: 431/45-3/MCP(M)/94</a></td>
+                                                <td className="text-center">13.06.1996</td>
+                                                <td className="text-center">1995-1996</td>
+                                            </tr>
+                                            {/* 1 */}
+                                            <tr>
+                                                <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                <td>M.B.A</td>
+                                                <td className="text-center">40</td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-001-1994-96 firt approval 31.03.1994.pdf" target="_blank" rel="noreferrer">F.No: 453/BII/BOS( M)/94 23880</a></td>
+                                                <td className="text-center">31.03.1994</td>
+                                                <td className="text-center">1994-1995</td>
+                                            </tr>
+                                            
                                         </tbody>
                                     </table>
                                 </div>
@@ -2034,7 +2034,9 @@ const IqacAffiliation = () => {
                                                                 </tr>
                                                             );
                                                         })}
-                                            {/* 23 */}
+                                                    </React.Fragment>
+                                                );
+                                            })}{/* 23 */}
                                             <tr>
                                                 <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
                                                 <td>MCA</td>
@@ -2263,11 +2265,6 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">16.08.1995</td>
                                                 <td className="text-center">1995-1996</td>
                                             </tr>
-                                            
-                                            
-                                                    </React.Fragment>
-                                                );
-                                            })}
                                             
                                         </tbody>
                                     </table>

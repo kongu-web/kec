@@ -280,9 +280,9 @@ const AicteMca = () => {
               </tr>
             </thead>
             <tbody>
-              {mcaApprovals.map((item, idx) => (
+              {[...mcaApprovals].reverse().map((item, idx) => (
                 <tr key={idx}>
-                  <td>{item.slNo}</td>
+                  <td>{String(idx + 1).padStart(2, "0")}.</td>
                   <td>{item.name}</td>
                   <td>{item.intake}</td>
                   <td>
