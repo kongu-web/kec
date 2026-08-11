@@ -3,7 +3,7 @@ import './CellClubTemplate.css';
 import { Link } from 'react-router-dom';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
-import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, FaUsers, FaChevronRight, FaBullseye, FaCheckCircle } from 'react-icons/fa';
+import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, FaUsers, FaChevronRight, FaBullseye, FaCheckCircle, FaCamera, FaImages, FaTimes, FaExpand } from 'react-icons/fa';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
@@ -28,23 +28,33 @@ const CellClubTemplate = ({
     heroImage = null
 }) => {
     const [dynamicEvents, setDynamicEvents] = useState([]);
+    const [dynamicGallery, setDynamicGallery] = useState([]);
     const [activeYear, setActiveYear] = useState('');
+    const [lightboxImage, setLightboxImage] = useState(null);
+    const [activeGalleryFilter, setActiveGalleryFilter] = useState('All');
 
     useEffect(() => {
         if (!id) return;
-        const fetchDynamicEvents = async () => {
+        const fetchDynamicData = async () => {
             try {
                 const API = process.env.REACT_APP_API_URL || API_URL;
-                const resp = await fetch(`${API}/kec/student-centric?club_id=${id}`);
-                if (resp.ok) {
-                    const data = await resp.json();
+                const [eventsResp, galleryResp] = await Promise.all([
+                    fetch(`${API}/kec/student-centric?club_id=${id}`),
+                    fetch(`${API}/kec/student-centric/gallery?club_id=${id}`)
+                ]);
+                if (eventsResp.ok) {
+                    const data = await eventsResp.json();
                     setDynamicEvents(data);
                 }
+                if (galleryResp.ok) {
+                    const gData = await galleryResp.json();
+                    setDynamicGallery(gData.map(g => `${API}${g.image_path}`));
+                }
             } catch (err) {
-                console.error("Failed to fetch dynamic events:", err);
+                console.error("Failed to fetch dynamic data:", err);
             }
         };
-        fetchDynamicEvents();
+        fetchDynamicData();
     }, [id]);
 
     useEffect(() => {
@@ -247,6 +257,20 @@ const CellClubTemplate = ({
                                     <h4 className="event-title">{event.name}</h4>
                                     <div className="event-meta">
                                         <span className="event-date-tag"><FaCalendarAlt /> {event.date}</span>
+                                        <button 
+                                            type="button" 
+                                            className="event-gallery-btn"
+                                            onClick={() => {
+                                                const elem = document.getElementById('gallery');
+                                                if (elem) {
+                                                    elem.scrollIntoView({ behavior: 'smooth' });
+                                                } else if (dynamicGallery.length > 0) {
+                                                    setLightboxImage(dynamicGallery[0]);
+                                                }
+                                            }}
+                                        >
+                                            <FaCamera /> View Event Gallery
+                                        </button>
                                     </div>
                                     {event.details && <p className="event-description">{event.details}</p>}
                                 </div>
@@ -294,20 +318,81 @@ const CellClubTemplate = ({
             )}
 
             {/* Gallery Section */}
-            {gallery && gallery.length > 0 && (
-                <section className="cc-section gallery-section-enhanced" id="gallery">
-                    <div className="cc-section-header" data-aos="fade-up">
-                        <h2>Gallery</h2>
-                        <p>Moments captured from our various events and sessions</p>
+            {(() => {
+                const mergedGallery = [...(gallery || []), ...dynamicGallery];
+                if (mergedGallery.length === 0) return null;
+                return (
+                    <section className="cc-section gallery-section-enhanced" id="gallery">
+                        <div className="cc-section-header" data-aos="fade-up">
+                            <h2>Gallery</h2>
+                            <p>Moments captured from our various events and sessions</p>
+                        </div>
+
+                        {/* Interactive Gallery Filter Buttons */}
+                        <div className="gallery-filter-container" data-aos="fade-up">
+                            <button
+                                type="button"
+                                className={`gallery-filter-btn ${activeGalleryFilter === 'All' ? 'active' : ''}`}
+                                onClick={() => setActiveGalleryFilter('All')}
+                            >
+                                <FaImages /> All Gallery Photos ({mergedGallery.length})
+                            </button>
+                            {dynamicGallery.length > 0 && (
+                                <button
+                                    type="button"
+                                    className={`gallery-filter-btn ${activeGalleryFilter === 'Dynamic' ? 'active' : ''}`}
+                                    onClick={() => setActiveGalleryFilter('Dynamic')}
+                                >
+                                    <FaCamera /> Event Uploads ({dynamicGallery.length})
+                                </button>
+                            )}
+                            {gallery && gallery.length > 0 && (
+                                <button
+                                    type="button"
+                                    className={`gallery-filter-btn ${activeGalleryFilter === 'Static' ? 'active' : ''}`}
+                                    onClick={() => setActiveGalleryFilter('Static')}
+                                >
+                                    <FaHistory /> Club Highlights ({gallery.length})
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="gallery-grid">
+                            {(activeGalleryFilter === 'Dynamic' 
+                                ? dynamicGallery 
+                                : activeGalleryFilter === 'Static' 
+                                ? (gallery || []) 
+                                : mergedGallery
+                            ).map((img, index) => (
+                                <div 
+                                    className="gallery-card interactive-gallery-card" 
+                                    key={index} 
+                                    data-aos="zoom-in" 
+                                    data-aos-delay={index * 50}
+                                    onClick={() => setLightboxImage(img)}
+                                >
+                                    <img src={img} alt={`${name} Gallery ${index}`} />
+                                    <div className="gallery-overlay">
+                                        <FaExpand className="expand-icon" />
+                                        <span>Click to View</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                );
+            })()}
+
+            {/* Lightbox Modal */}
+            {lightboxImage && (
+                <div className="cc-lightbox-modal" onClick={() => setLightboxImage(null)}>
+                    <div className="cc-lightbox-content" onClick={(e) => e.stopPropagation()}>
+                        <button className="cc-lightbox-close" onClick={() => setLightboxImage(null)}>
+                            <FaTimes />
+                        </button>
+                        <img src={lightboxImage} alt="Event Gallery Fullview" className="cc-lightbox-img" />
                     </div>
-                    <div className="gallery-grid">
-                        {gallery.map((img, index) => (
-                            <div className="gallery-card" key={index} data-aos="zoom-in" data-aos-delay={index * 50}>
-                                <img src={img} alt={`${name} Gallery ${index}`} />
-                            </div>
-                        ))}
-                    </div>
-                </section>
+                </div>
             )}
 
             <Footer />
