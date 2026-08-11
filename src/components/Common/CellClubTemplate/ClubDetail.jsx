@@ -15,31 +15,55 @@ const ClubDetail = () => {
     useEffect(() => {
         const fetchClub = async () => {
             const foundClub = clubsData.find(c => c.id === id);
-            if (foundClub) {
-                setClub(foundClub);
+            let dynamicClub = null;
+
+            try {
+                const API = process.env.REACT_APP_API_URL || API_URL;
+                const resp = await fetch(`${API}/kec/student-centric/clubs`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    dynamicClub = data.find(c => c.id === id);
+                }
+            } catch (err) {
+                console.error("Failed to fetch dynamic club details", err);
+            }
+
+            const baseClub = foundClub || dynamicClub;
+            if (!baseClub) {
+                setClub(null);
                 setLoading(false);
-            } else {
-                try {
-                    const API = process.env.REACT_APP_API_URL || API_URL;
-                    const resp = await fetch(`${API}/kec/student-centric/clubs`);
-                    if (resp.ok) {
-                        const data = await resp.json();
-                        const dynamicClub = data.find(c => c.id === id);
-                        if (dynamicClub) {
-                            setClub({
-                                ...dynamicClub,
-                                about: dynamicClub.about || `Activities and events for ${dynamicClub.name}`,
-                                objectives: dynamicClub.objectives ? dynamicClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) : [],
-                                coordinators: dynamicClub.coordinators ? JSON.parse(dynamicClub.coordinators) : []
-                            });
-                        }
-                    }
-                } catch (err) {
-                    console.error("Failed to fetch dynamic club", err);
-                } finally {
-                    setLoading(false);
+                return;
+            }
+
+            let staticCoords = [];
+            if (foundClub) {
+                if (Array.isArray(foundClub.coordinators)) {
+                    staticCoords = foundClub.coordinators;
+                } else if (typeof foundClub.coordinators === 'string') {
+                    try { staticCoords = JSON.parse(foundClub.coordinators || '[]'); } catch (e) {}
                 }
             }
+
+            let finalCoords = staticCoords;
+            if (dynamicClub && dynamicClub.coordinators !== null && dynamicClub.coordinators !== undefined) {
+                try {
+                    finalCoords = typeof dynamicClub.coordinators === 'string'
+                        ? JSON.parse(dynamicClub.coordinators)
+                        : dynamicClub.coordinators;
+                } catch (e) {
+                    finalCoords = [];
+                }
+            }
+
+            setClub({
+                ...baseClub,
+                about: dynamicClub?.about || baseClub.about || `Activities and events for ${baseClub.name}`,
+                objectives: dynamicClub?.objectives 
+                    ? dynamicClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) 
+                    : (Array.isArray(baseClub.objectives) ? baseClub.objectives : []),
+                coordinators: finalCoords
+            });
+            setLoading(false);
         };
         fetchClub();
         window.scrollTo(0, 0);

@@ -48,7 +48,10 @@ const CellClubTemplate = ({
                 }
                 if (galleryResp.ok) {
                     const gData = await galleryResp.json();
-                    setDynamicGallery(gData.map(g => `${API}${g.image_path}`));
+                    setDynamicGallery(gData.map(g => ({
+                        ...g,
+                        src: `${API}${g.image_path}`
+                    })));
                 }
             } catch (err) {
                 console.error("Failed to fetch dynamic data:", err);
@@ -181,7 +184,14 @@ const CellClubTemplate = ({
                         {coordinators.map((coord, index) => (
                             <div className="coordinator-profile-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
                                 <div className="profile-img-container">
-                                    {coord.image ? <img src={coord.image} alt={coord.name} /> : <div className="default-avatar"><FaUsers /></div>}
+                                    {coord.image ? (
+                                        <img 
+                                            src={coord.image.startsWith('http') || coord.image.startsWith('data:') ? coord.image : `${API_URL}${coord.image}`} 
+                                            alt={coord.name} 
+                                        />
+                                    ) : (
+                                        <div className="default-avatar"><FaUsers /></div>
+                                    )}
                                 </div>
                                 <div className="profile-details">
                                     <h4>{coord.name}</h4>
@@ -250,32 +260,24 @@ const CellClubTemplate = ({
                     </div>
 
                     <div className="event-list-container" data-aos="fade-up">
-                        {mergedEventDetails.find(ed => ed.year === activeYear)?.events.map((event, idx) => (
-                            <div className="event-item-card" key={idx}>
-                                <div className="event-sno">{event.sno || idx + 1}</div>
-                                <div className="event-main-info">
-                                    <h4 className="event-title">{event.name}</h4>
-                                    <div className="event-meta">
-                                        <span className="event-date-tag"><FaCalendarAlt /> {event.date}</span>
-                                        <button 
-                                            type="button" 
-                                            className="event-gallery-btn"
-                                            onClick={() => {
-                                                const elem = document.getElementById('gallery');
-                                                if (elem) {
-                                                    elem.scrollIntoView({ behavior: 'smooth' });
-                                                } else if (dynamicGallery.length > 0) {
-                                                    setLightboxImage(dynamicGallery[0]);
-                                                }
-                                            }}
-                                        >
-                                            <FaCamera /> View Event Gallery
-                                        </button>
+                        {mergedEventDetails.find(ed => ed.year === activeYear)?.events.map((event, idx) => {
+                            const eventPhotoCount = dynamicGallery.filter(g => 
+                                g.event_name && g.event_name.trim().toLowerCase() === event.name?.trim().toLowerCase()
+                            ).length;
+
+                            return (
+                                <div className="event-item-card" key={idx}>
+                                    <div className="event-sno">{event.sno || idx + 1}</div>
+                                    <div className="event-main-info">
+                                        <h4 className="event-title">{event.name}</h4>
+                                        <div className="event-meta">
+                                            <span className="event-date-tag"><FaCalendarAlt /> {event.date}</span>
+                                        </div>
+                                        {event.details && <p className="event-description">{event.details}</p>}
                                     </div>
-                                    {event.details && <p className="event-description">{event.details}</p>}
                                 </div>
-                            </div>
-                        )) || (
+                            );
+                        }) || (
                             <div className="no-events-placeholder">
                                 <FaHistory size={40} />
                                 <p>No events recorded for this academic year.</p>
@@ -319,8 +321,24 @@ const CellClubTemplate = ({
 
             {/* Gallery Section */}
             {(() => {
-                const mergedGallery = [...(gallery || []), ...dynamicGallery];
+                const staticImgs = (gallery || []).map(img => typeof img === 'string' ? { src: img, event_name: 'Club Highlights' } : img);
+                const mergedGallery = [...staticImgs, ...dynamicGallery];
                 if (mergedGallery.length === 0) return null;
+
+                // Extract unique trimmed event names
+                const eventNames = Array.from(new Set(
+                    dynamicGallery.map(g => g.event_name ? g.event_name.trim() : null).filter(Boolean)
+                ));
+
+                let displayedGallery = mergedGallery;
+                if (activeGalleryFilter === 'Static') {
+                    displayedGallery = staticImgs;
+                } else if (activeGalleryFilter !== 'All') {
+                    displayedGallery = mergedGallery.filter(g => 
+                        g.event_name && g.event_name.trim().toLowerCase() === activeGalleryFilter.trim().toLowerCase()
+                    );
+                }
+
                 return (
                     <section className="cc-section gallery-section-enhanced" id="gallery">
                         <div className="cc-section-header" data-aos="fade-up">
@@ -328,56 +346,64 @@ const CellClubTemplate = ({
                             <p>Moments captured from our various events and sessions</p>
                         </div>
 
-                        {/* Interactive Gallery Filter Buttons */}
+                        {/* Interactive Gallery Filter Buttons by Event Name */}
                         <div className="gallery-filter-container" data-aos="fade-up">
                             <button
                                 type="button"
                                 className={`gallery-filter-btn ${activeGalleryFilter === 'All' ? 'active' : ''}`}
                                 onClick={() => setActiveGalleryFilter('All')}
                             >
-                                <FaImages /> All Gallery Photos ({mergedGallery.length})
+                                <FaImages /> All Gallery Photos
                             </button>
-                            {dynamicGallery.length > 0 && (
+
+                            {/* Event Name Filter Buttons */}
+                            {eventNames.map(eventName => (
                                 <button
+                                    key={eventName}
                                     type="button"
-                                    className={`gallery-filter-btn ${activeGalleryFilter === 'Dynamic' ? 'active' : ''}`}
-                                    onClick={() => setActiveGalleryFilter('Dynamic')}
+                                    className={`gallery-filter-btn ${activeGalleryFilter === eventName ? 'active' : ''}`}
+                                    onClick={() => setActiveGalleryFilter(eventName)}
                                 >
-                                    <FaCamera /> Event Uploads ({dynamicGallery.length})
+                                    {eventName}
                                 </button>
-                            )}
-                            {gallery && gallery.length > 0 && (
+                            ))}
+
+                            {staticImgs.length > 0 && (
                                 <button
                                     type="button"
                                     className={`gallery-filter-btn ${activeGalleryFilter === 'Static' ? 'active' : ''}`}
                                     onClick={() => setActiveGalleryFilter('Static')}
                                 >
-                                    <FaHistory /> Club Highlights ({gallery.length})
+                                    <FaHistory /> Club Highlights
                                 </button>
                             )}
                         </div>
 
                         <div className="gallery-grid">
-                            {(activeGalleryFilter === 'Dynamic' 
-                                ? dynamicGallery 
-                                : activeGalleryFilter === 'Static' 
-                                ? (gallery || []) 
-                                : mergedGallery
-                            ).map((img, index) => (
-                                <div 
-                                    className="gallery-card interactive-gallery-card" 
-                                    key={index} 
-                                    data-aos="zoom-in" 
-                                    data-aos-delay={index * 50}
-                                    onClick={() => setLightboxImage(img)}
-                                >
-                                    <img src={img} alt={`${name} Gallery ${index}`} />
-                                    <div className="gallery-overlay">
-                                        <FaExpand className="expand-icon" />
-                                        <span>Click to View</span>
+                            {displayedGallery.map((imgObj, index) => {
+                                const imgSrc = typeof imgObj === 'string' ? imgObj : imgObj.src;
+                                const evtTitle = typeof imgObj === 'string' ? '' : imgObj.event_name;
+                                return (
+                                    <div 
+                                        className="gallery-card interactive-gallery-card" 
+                                        key={index} 
+                                        data-aos="zoom-in" 
+                                        data-aos-delay={index * 50}
+                                        onClick={() => setLightboxImage(imgSrc)}
+                                    >
+                                        <img src={imgSrc} alt={`${name} Gallery ${index}`} />
+                                        {evtTitle && (
+                                            <div className="gallery-card-badge">
+                                                {evtTitle}
+                                            </div>
+                                        )}
+                                        <div className="gallery-overlay">
+                                            <FaExpand className="expand-icon" />
+                                            <span>Click to View</span>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </section>
                 );

@@ -130,19 +130,40 @@
     max-width: 700px;
 }
 
-/* About Grid */
-.cc-about-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 0.6fr;
-    gap: 30px;
-    align-items: flex-start;
+/* About & Objectives Section & Card - Enforce 100% Full Width End to End */
+#about.cc-section {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 20px 4% !important;
+    box-sizing: border-box !important;
 }
 
-.cc-about-text {
+.cc-about-card {
     background: var(--white);
-    padding: 30px;
-    border-radius: 20px;
+    padding: 35px 40px !important;
+    border-radius: 24px;
     box-shadow: var(--shadow-sm);
+    border: 1px solid #f1f5f9;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    display: block !important;
+}
+
+.cc-about-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.cc-about-content h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .cc-intro-text {
@@ -150,50 +171,91 @@
     color: var(--text-dark);
     font-weight: 500;
     line-height: 1.7;
-    margin-bottom: 10px;
+    margin-bottom: 25px;
     border-left: 5px solid var(--accent-color);
     padding-left: 20px;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 .cc-objectives-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 20px !important;
+    box-sizing: border-box !important;
 }
 
-.cc-objectives-list li {
-    padding: 10px 15px;
-    background: #fdfdfd;
-    border-radius: 12px;
+.cc-objective-item {
+    background: #f8fafc;
+    padding: 18px 24px !important;
+    border-radius: 16px;
+    display: flex !important;
+    gap: 15px !important;
+    align-items: flex-start !important;
+    transition: all 0.3s ease;
     border: 1px solid #f1f5f9;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 
-.cc-objectives-list li::before {
-    content: "\2713";
-    background: var(--secondary-color);
-    color: white;
-    width: 24px;
-    height: 24px;
+.cc-objective-item .status-icon {
+    width: 28px;
+    height: 28px;
+    background: white;
+    color: #3b82f6;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
     flex-shrink: 0;
+    margin-top: 2px;
 }
 
-/* Status Card */
-.cc-about-card {
-    background: var(--white);
-    padding: 25px;
-    border-radius: 20px;
-    box-shadow: var(--shadow-sm);
-    position: sticky;
-    top: 100px;
+.cc-objective-item p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--text-dark);
+    font-weight: 500;
+    flex: 1;
+}
+
+.cc-objective-item:hover {
+    transform: translateX(6px);
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    border-color: var(--secondary-color);
+}
+
+@media (max-width: 768px) {
+    .cc-about-card {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .cc-intro-text {
+        font-size: 1rem;
+        padding-left: 14px;
+        border-left-width: 4px;
+        margin-bottom: 18px;
+    }
+
+    .cc-objective-item {
+        padding: 12px 14px;
+        gap: 10px;
+        border-radius: 12px;
+    }
+
+    .cc-objective-item p {
+        font-size: 0.95rem;
+    }
 }
 
 .status-item {
@@ -231,6 +293,8 @@
     box-shadow: 0 4px 15px rgba(0,0,0,0.03);
     border: 1px solid #f1f5f9;
     transition: all 0.3s ease;
+    max-width: 450px;
+    width: 100%;
 }
 
 .coordinator-profile-card:hover {
@@ -252,6 +316,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
 }
 
 .default-avatar {
@@ -2285,5 +2350,25 @@
 @keyframes ccFadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+.gallery-card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 5;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    max-width: 85%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
