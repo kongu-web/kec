@@ -362,8 +362,13 @@ const IqacAffiliation = () => {
                                         </thead>
                                         <tbody>
                                             {dbData.filter(doc => doc.category === 'aicte_eng').map((row, idx) => {
-                                                const courses = (row.course_name || '').split('\n');
-                                                const intakes = (row.intake || '').split('\n');
+                                                const courseText = (row.course_name || row.title || '').trim() || 'Course';
+                                                const courses = courseText.split('\n');
+                                                const intakeText = (row.intake || '').trim() || '-';
+                                                const intakes = intakeText.split('\n');
+                                                const approvalNum = (row.approval_number || row.title || '').trim() || 'View Approval';
+                                                const approvalDate = (row.approval_date || '').trim() || '-';
+                                                const periodText = (row.period || '').trim() || '-';
                                                 const rowCount = Math.max(courses.length, intakes.length, 1);
                                                 return (
                                                     <React.Fragment key={`db-eng-row-${idx}`}>
@@ -382,11 +387,11 @@ const IqacAffiliation = () => {
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
                                                                                 >
-                                                                                    {row.approval_number}
+                                                                                    {approvalNum}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{approvalDate}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{periodText}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
@@ -1684,8 +1689,13 @@ const IqacAffiliation = () => {
                                         </thead>
                                         <tbody>
                                             {dbData.filter(doc => doc.category === 'aicte_mba').map((row, idx) => {
-                                                const courses = (row.course_name || '').split('\n');
-                                                const intakes = (row.intake || '').split('\n');
+                                                const courseText = (row.course_name || row.title || '').trim() || 'MBA';
+                                                const courses = courseText.split('\n');
+                                                const intakeText = (row.intake || '').trim() || '-';
+                                                const intakes = intakeText.split('\n');
+                                                const approvalNum = (row.approval_number || row.title || '').trim() || 'View Approval';
+                                                const approvalDate = (row.approval_date || '').trim() || '-';
+                                                const periodText = (row.period || '').trim() || '-';
                                                 const rowCount = Math.max(courses.length, intakes.length, 1);
                                                 return (
                                                     <React.Fragment key={`db-mba-row-${idx}`}>
@@ -1704,11 +1714,11 @@ const IqacAffiliation = () => {
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
                                                                                 >
-                                                                                    {row.approval_number}
+                                                                                    {approvalNum}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{approvalDate}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{periodText}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
@@ -1961,8 +1971,13 @@ const IqacAffiliation = () => {
                                         </thead>
                                         <tbody>
                                             {dbData.filter(doc => doc.category === 'aicte_mca').map((row, idx) => {
-                                                const courses = (row.course_name || '').split('\n');
-                                                const intakes = (row.intake || '').split('\n');
+                                                const courseText = (row.course_name || row.title || '').trim() || 'MCA';
+                                                const courses = courseText.split('\n');
+                                                const intakeText = (row.intake || '').trim() || '-';
+                                                const intakes = intakeText.split('\n');
+                                                const approvalNum = (row.approval_number || row.title || '').trim() || 'View Approval';
+                                                const approvalDate = (row.approval_date || '').trim() || '-';
+                                                const periodText = (row.period || '').trim() || '-';
                                                 const rowCount = Math.max(courses.length, intakes.length, 1);
                                                 return (
                                                     <React.Fragment key={`db-mca-row-${idx}`}>
@@ -1981,11 +1996,11 @@ const IqacAffiliation = () => {
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
                                                                                 >
-                                                                                    {row.approval_number}
+                                                                                    {approvalNum}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{approvalDate}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{periodText}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
