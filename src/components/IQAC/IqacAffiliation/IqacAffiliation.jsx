@@ -1323,8 +1323,7 @@ const IqacAffiliation = () => {
                                                 <td></td>
                                                 <td></td>
                                             </tr>
-                                        </tbody>
-                                        <t
+                                        
                                             {/* 50 */}
                                             <tr>
                                                 <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
@@ -1689,8 +1688,6 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">2006-2007</td>
                                             </tr>
 
-                                            
-                                            body>
                                             
                                         </tbody>
                                     </table>
