@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacAudit.css';
 
@@ -34,6 +33,7 @@ const FileCard = ({ file }) => {
 
 const IqacAudit = () => {
     const [uploaded, setUploaded] = useState({ audit_details: [], action_taken: [], audit_reports: [] });
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         fetch(`${API}/kec/iqac/audit`)
@@ -42,31 +42,17 @@ const IqacAudit = () => {
                 const grouped = { audit_details: [], action_taken: [], audit_reports: [] };
                 if (Array.isArray(data)) {
                     data.forEach(doc => {
-                        if (doc.file_path && doc.file_path.startsWith('/uploads/') && grouped[doc.doc_type]) {
-                            grouped[doc.doc_type].push(doc);
+                        const cat = doc.doc_type || 'audit_details';
+                        if (grouped[cat]) {
+                            grouped[cat].push(doc);
                         }
                     });
                 }
                 setUploaded(grouped);
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => setLoading(false));
     }, []);
-
-    // Always show static files + newly uploaded files combined (uploaded first)
-    const auditDetails = [
-        ...uploaded.audit_details,
-        ...iqacData.audit.files.map(f => ({ title: f.name, file_path: f.path }))
-    ];
-
-    const actionTaken = [
-        ...uploaded.action_taken,
-        ...iqacData.audit.actionTaken.map(f => ({ title: f.name, file_path: f.path }))
-    ];
-
-    const auditReports = [
-        ...uploaded.audit_reports,
-        ...iqacData.audit.reports.map(f => ({ title: f.name, file_path: f.path }))
-    ];
 
     return (
         <div className="iqac-wrapper">
@@ -87,14 +73,21 @@ const IqacAudit = () => {
                         </div>
                     </div>
 
+                    {/* Audit Details */}
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Audit Details</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid mb-5">
-                                {auditDetails.map((file, idx) => (
-                                    <FileCard key={file.id || idx} file={file} />
-                                ))}
-                            </div>
+                            {loading ? (
+                                <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                            ) : uploaded.audit_details.length > 0 ? (
+                                <div className="file-grid mb-5">
+                                    {uploaded.audit_details.map((file, idx) => (
+                                        <FileCard key={file.id || idx} file={file} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted" style={{ margin: 0 }}>No documents available.</p>
+                            )}
                         </div>
                     </div>
 
@@ -103,11 +96,17 @@ const IqacAudit = () => {
                             <div className="iqac-card">
                                 <h2 className="iqac-card-title">Action Taken Reports</h2>
                                 <div className="iqac-card-body">
-                                    <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
-                                        {actionTaken.map((file, idx) => (
-                                            <FileCard key={file.id || idx} file={file} />
-                                        ))}
-                                    </div>
+                                    {loading ? (
+                                        <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                                    ) : uploaded.action_taken.length > 0 ? (
+                                        <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
+                                            {uploaded.action_taken.map((file, idx) => (
+                                                <FileCard key={file.id || idx} file={file} />
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="iqac-text text-muted" style={{ margin: 0 }}>No documents available.</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -115,11 +114,17 @@ const IqacAudit = () => {
                             <div className="iqac-card">
                                 <h2 className="iqac-card-title">Audit Reports</h2>
                                 <div className="iqac-card-body">
-                                    <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
-                                        {auditReports.map((file, idx) => (
-                                            <FileCard key={file.id || idx} file={file} />
-                                        ))}
-                                    </div>
+                                    {loading ? (
+                                        <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                                    ) : uploaded.audit_reports.length > 0 ? (
+                                        <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
+                                            {uploaded.audit_reports.map((file, idx) => (
+                                                <FileCard key={file.id || idx} file={file} />
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="iqac-text text-muted" style={{ margin: 0 }}>No documents available.</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
