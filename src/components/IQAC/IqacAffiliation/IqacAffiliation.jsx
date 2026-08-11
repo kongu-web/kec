@@ -1728,7 +1728,7 @@ const IqacAffiliation = () => {
                                                 <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
                                                 <td>M.B.A</td>
                                                 <td className="text-center">40</td>
-                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-001-1994-96 20firt 20approval 31.03.1994.pdf" target="_blank" rel="noreferrer">F.No: 453/BII/BOS( M)/94 23880</a></td>
+                                                <td><a href="/files/iqac/Affliation & Approval/AICTE/MBA/MBA-001-1994-96 firt approval 31.03.1994.pdf" target="_blank" rel="noreferrer">F.No: 453/BII/BOS( M)/94 23880</a></td>
                                                 <td className="text-center">31.03.1994</td>
                                                 <td className="text-center">1994-1995</td>
                                             </tr>
