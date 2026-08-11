@@ -64,30 +64,6 @@ const IqacAffiliation = () => {
                 <div className="tab-content outer-tab-content active fade-in">
                     <h4 className="heading">Autonomous</h4>
                     <div className="clean-file-list">
-                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2032-2033") && (
-                        <div className="clean-file-item">
-                            <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2032-2033</span>
-                            <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/3.KEC_autonomous_approval_23-33.pdf" target="_blank" rel="noreferrer" className="text-download-link">
-                                Download
-                            </a>
-                        </div>
-                    )}
-                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2022-2023") && (
-                        <div className="clean-file-item">
-                            <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2022-2023</span>
-                            <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/2.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
-                                Download
-                            </a>
-                        </div>
-                    )}
-                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2012-2013") && (
-                        <div className="clean-file-item">
-                            <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2012-2013</span>
-                            <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/1.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
-                                Download
-                            </a>
-                        </div>
-                    )}
                         {dbAutonomous.map((file, idx) => (
                             <div key={`db-auto-${idx}`} className="clean-file-item">
                                 <span className="file-name-text">{file.title}</span>
@@ -101,6 +77,30 @@ const IqacAffiliation = () => {
                                 </a>
                             </div>
                         ))}
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2022-2023 to 2032-2033") && !hasDbTitle("Kongu Engineering College autonomous status valid upto 2032-2033") && (
+                            <div className="clean-file-item">
+                                <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2022-2023 to 2032-2033</span>
+                                <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/3.KEC_autonomous_approval_23-33.pdf" target="_blank" rel="noreferrer" className="text-download-link">
+                                    Download
+                                </a>
+                            </div>
+                        )}
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2017-2018 to 2022-2023") && !hasDbTitle("Kongu Engineering College autonomous status valid upto 2022-2023") && (
+                            <div className="clean-file-item">
+                                <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2017-2018 to 2022-2023</span>
+                                <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/2.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
+                                    Download
+                                </a>
+                            </div>
+                        )}
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2012-2013") && (
+                            <div className="clean-file-item">
+                                <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2012-2013</span>
+                                <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/1.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
+                                    Download
+                                </a>
+                            </div>
+                        )}
                     </div>
                 </div>
             );
