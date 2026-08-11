@@ -7,39 +7,9 @@ import './IqacNirf.css';
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
-// Dynamically load NIRF PDF files
-const nirfContext = require.context(
-    "../../../assets/docs/Footer/Nirf",
-    false,
-    /\.pdf$/
-);
-const nirfFiles = nirfContext
-    .keys()
-    .map((key) => {
-        const mod = nirfContext(key);
-        const rawName = key.replace("./", ""); // e.g. "aa-Institution Data Submitted for NIRF 2017.pdf"
-        const displayName = rawName
-            .replace(/^[a-z]+-/i, "")   // strip leading sort prefix like "aa-"
-            .replace(/\.pdf$/i, "");     // strip .pdf extension
-        return {
-            name: rawName,
-            displayName,
-            file: mod.default || mod,    // handle both ES module and CJS exports
-        };
-    })
-    .sort((a, b) => b.name.localeCompare(a.name)); // Sort descending (newest first)
-
-// Dynamically load facility images
-const imageContext = require.context(
-    "../../../assets/images/Footer/NirfPage",
-    false,
-    /\.(png|jpe?g|webp)$/
-);
-const nirfImages = imageContext.keys().map((key) => imageContext(key));
-
 const IqacNirf = () => {
-    const [lightboxImg, setLightboxImg] = useState(null);
     const [dbData, setDbData] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
@@ -55,6 +25,9 @@ const IqacNirf = () => {
             })
             .catch(err => {
                 console.error("Error fetching NIRF documents", err);
+            })
+            .finally(() => {
+                setLoading(false);
             });
     }, []);
 
@@ -70,7 +43,7 @@ const IqacNirf = () => {
     }, [dbData]);
 
     const reports = React.useMemo(() => {
-        const dynamicReports = dbData
+        return dbData
             .filter(doc => doc.category === 'reports')
             .map(doc => ({
                 displayName: doc.title,
@@ -78,10 +51,6 @@ const IqacNirf = () => {
                     ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
                     : doc.file_path
             }));
-        if (dynamicReports.length > 0) {
-            return dynamicReports;
-        }
-        return nirfFiles;
     }, [dbData]);
 
     return (
@@ -106,10 +75,10 @@ const IqacNirf = () => {
                     </div>
 
                     {/* NIRF Certificates - PDF Downloads */}
-                    {certificates.length > 0 && (
-                        <div className="iqac-card">
-                            <h2 className="iqac-card-title">NIRF Certificates</h2>
-                            <div className="iqac-card-body">
+                    <div className="iqac-card">
+                        <h2 className="iqac-card-title">NIRF Certificates</h2>
+                        <div className="iqac-card-body">
+                            {certificates.length > 0 ? (
                                 <div className="file-grid">
                                     {certificates.map((pdf, index) => (
                                         <a
@@ -118,7 +87,6 @@ const IqacNirf = () => {
                                             className="file-card"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            download
                                         >
                                             <div className="file-icon-wrapper">
                                                 <i className="fa-regular fa-file-pdf"></i>
@@ -128,24 +96,25 @@ const IqacNirf = () => {
                                         </a>
                                     ))}
                                 </div>
-                            </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No NIRF certificates uploaded yet.</p>
+                            )}
                         </div>
-                    )}
+                    </div>
 
                     {/* NIRF Reports - PDF Downloads */}
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NIRF Reports</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {reports.length > 0 ? (
-                                    reports.map((pdf, index) => (
+                            {reports.length > 0 ? (
+                                <div className="file-grid">
+                                    {reports.map((pdf, index) => (
                                         <a
                                             key={index}
                                             href={pdf.file}
                                             className="file-card"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            download
                                         >
                                             <div className="file-icon-wrapper">
                                                 <i className="fa-regular fa-file-pdf"></i>
@@ -153,11 +122,11 @@ const IqacNirf = () => {
                                             <span className="file-name">{pdf.displayName}</span>
                                             <i className="fa-solid fa-download download-icon"></i>
                                         </a>
-                                    ))
-                                ) : (
-                                    <p className="iqac-text">No NIRF reports available.</p>
-                                )}
-                            </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No NIRF reports uploaded yet.</p>
+                            )}
                         </div>
                     </div>
 

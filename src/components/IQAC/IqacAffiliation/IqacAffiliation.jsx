@@ -28,6 +28,17 @@ const IqacAffiliation = () => {
     const [activeSubTab, setActiveSubTab] = useState('ENG');
     const [dbData, setDbData] = useState([]);
 
+    const dbTitles = React.useMemo(() => {
+        return new Set(dbData.map(d => (d.title || '').toLowerCase().trim()));
+    }, [dbData]);
+
+    const dbApprovalNumbers = React.useMemo(() => {
+        return new Set(dbData.filter(d => d.approval_number).map(d => (d.approval_number || '').toLowerCase().trim()));
+    }, [dbData]);
+
+    const hasDbTitle = (t) => dbTitles.has((t || '').toLowerCase().trim());
+    const hasDbApproval = (num) => dbApprovalNumbers.has((num || '').toLowerCase().trim());
+
     useEffect(() => {
         const api_url = process.env.REACT_APP_API_URL || '';
         fetch(`${api_url}/kec/affiliation-approvals`)
@@ -53,24 +64,30 @@ const IqacAffiliation = () => {
                 <div className="tab-content outer-tab-content active fade-in">
                     <h4 className="heading">Autonomous</h4>
                     <div className="clean-file-list">
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2032-2033") && (
                         <div className="clean-file-item">
                             <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2032-2033</span>
                             <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/3.KEC_autonomous_approval_23-33.pdf" target="_blank" rel="noreferrer" className="text-download-link">
                                 Download
                             </a>
                         </div>
+                    )}
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2022-2023") && (
                         <div className="clean-file-item">
                             <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2022-2023</span>
                             <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/2.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
                                 Download
                             </a>
                         </div>
+                    )}
+                        {!hasDbTitle("Kongu Engineering College autonomous status valid upto 2012-2013") && (
                         <div className="clean-file-item">
                             <span className="file-name-text">Kongu Engineering College autonomous status valid upto 2012-2013</span>
                             <a href="/files/iqac/Affliation & Approval/AUTONOMOUS/1.KEC_autonomous_approval.pdf" target="_blank" rel="noreferrer" className="text-download-link">
                                 Download
                             </a>
                         </div>
+                    )}
                         {dbAutonomous.map((file, idx) => (
                             <div key={`db-auto-${idx}`} className="clean-file-item">
                                 <span className="file-name-text">{file.title}</span>
@@ -119,66 +136,96 @@ const IqacAffiliation = () => {
                                         </td>
                                     </tr>
                                 ))}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2025-26") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2025-2026.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2025-26</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2024-25") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2024-2025.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2024-25</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2023-24") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2023-2024.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2023-24</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2022-23") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2022-2023.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2022-23</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2021-22") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/19_KEC_AU_affiliation_28.07.2021.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2021-22</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2020-21") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/18_KEC_AU_affiliation_30.06.2020.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2020-21</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2019-20") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/17_KEC_AU_affiliation_ 03.01.2020.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2019-20</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2018-19") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/16_KEC_AU_affiliation_15.05.2019.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2018-19</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2017-18") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/15_KEC_AU_affiliation_15.05.2018.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2017-18</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2016-17") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/6. AU affiliation 2016-2017.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2016-17</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2015-16") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/5. AU Affiliation 2015-2016.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2015-16</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2014-15") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/4. AU Affiliation 2014-2015.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2014-15</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2013-14") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/3. AU Affiliation 2013-2014.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2013-14</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2012-13") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/2. AU Affiliation 2012-2013.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2012-13</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Anna University Affiliation order for the year 2011-12") && (
                                 <tr>
                                     <td className="text-center">{++auCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/1. AUT affiliation 2011-2012.pdf" target="_blank" rel="noreferrer">Anna University Affiliation order for the year 2011-12</a></td>
                                 </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
@@ -207,42 +254,60 @@ const IqacAffiliation = () => {
                                         </td>
                                     </tr>
                                 ))}
+                                {!hasDbTitle("Permanent Affiliation order 2011-2012") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P1. Permanent affiliation 2011-2012.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2011-2012</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliationorder 2012-2013") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P2. Permanent affiliation 2012-2013.pdf" target="_blank" rel="noreferrer">Permanent Affiliationorder 2012-2013</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order2013-2014") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P3. Permanent Affiliation 2013-2014.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order2013-2014</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order 2013-2014 10 courses BE EIE MTS BTECH IT ME MTECH") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P4. Permanent Affiliation 2013-14 - 10 Courses.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2013-2014 10 courses BE EIE MTS BTECH IT ME MTECH</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order 2014-2015 ME MTS") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P5. Permanent Affiliation M.E. MTS - 2014-15.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2014-2015 ME MTS</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order 2016-2017 BTECH FT") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P6. Permanent affiliation for BTECH FT from 2016-2017.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2016-2017 BTECH FT</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order 2018-2019 Renaming of MTS") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/p7.Renaming_Mechatronics Engineering.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2018-2019 Renaming of MTS</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation order 2019-2020 ME Structural and ME Embedded 2019-2020") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P7. Permanent Affiliation ME Structural and ME Embedded 2019-2020.pdf" target="_blank" rel="noreferrer">Permanent Affiliation order 2019-2020 ME Structural and ME Embedded 2019-2020</a></td>
                                 </tr>
+                                )}
+                                {!hasDbTitle("Permanent Affiliation M.Tech Food Tech 2020-2021") && (
                                 <tr>
                                     <td className="text-center">{++auPermCounter}</td>
                                     <td className="text-left"><a href="/files/iqac/Affliation & Approval/AU Affiliation/P8. Permanent Affiliation M.Tech Food Tech  2020-2021.pdf" target="_blank" rel="noreferrer">Permanent Affiliation M.Tech Food Tech 2020-2021</a></td>
                                 </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
@@ -305,30 +370,29 @@ const IqacAffiliation = () => {
                                                         {Array.from({ length: rowCount }).map((_, subIdx) => {
                                                             const isFirst = subIdx === 0;
                                                             return (
-                                                                <tr key={`db-eng-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                <tr key={`db-eng-row-${idx}-${subIdx}`}>
                                                                     {isFirst ? (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++engCounter).padStart(2, "0")}.</td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center">{String(++engCounter).padStart(2, "0")}.</td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                             <td rowSpan={rowCount}>
                                                                                 <a
                                                                                     href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
-                                                                                    className="font-bold text-[#009edb]"
                                                                                 >
                                                                                     {row.approval_number}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center"></td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                         </>
                                                                     )}
                                                                 </tr>
@@ -1628,30 +1692,29 @@ const IqacAffiliation = () => {
                                                         {Array.from({ length: rowCount }).map((_, subIdx) => {
                                                             const isFirst = subIdx === 0;
                                                             return (
-                                                                <tr key={`db-mba-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                <tr key={`db-mba-row-${idx}-${subIdx}`}>
                                                                     {isFirst ? (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++mbaCounter).padStart(2, "0")}.</td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center">{String(++mbaCounter).padStart(2, "0")}.</td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                             <td rowSpan={rowCount}>
                                                                                 <a
                                                                                     href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
-                                                                                    className="font-bold text-[#009edb]"
                                                                                 >
                                                                                     {row.approval_number}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center"></td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                         </>
                                                                     )}
                                                                 </tr>
@@ -1906,30 +1969,29 @@ const IqacAffiliation = () => {
                                                         {Array.from({ length: rowCount }).map((_, subIdx) => {
                                                             const isFirst = subIdx === 0;
                                                             return (
-                                                                <tr key={`db-mca-row-${idx}-${subIdx}`} style={{ backgroundColor: '#f0fbf0' }}>
+                                                                <tr key={`db-mca-row-${idx}-${subIdx}`}>
                                                                     {isFirst ? (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]">{String(++mcaCounter).padStart(2, "0")}.</td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center">{String(++mcaCounter).padStart(2, "0")}.</td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                             <td rowSpan={rowCount}>
                                                                                 <a
                                                                                     href={row.file_path.startsWith('/uploads/') ? `${process.env.REACT_APP_API_URL || ''}${row.file_path}` : row.file_path}
                                                                                     target="_blank"
                                                                                     rel="noreferrer"
-                                                                                    className="font-bold text-[#009edb]"
                                                                                 >
                                                                                     {row.approval_number}
                                                                                 </a>
                                                                             </td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.approval_date}</td>
-                                                                            <td className="text-center font-bold" rowSpan={rowCount}>{row.period}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.approval_date}</td>
+                                                                            <td className="text-center" rowSpan={rowCount}>{row.period}</td>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <td className="text-center font-bold text-[#91c04a]"></td>
-                                                                            <td className="font-bold">{courses[subIdx] || ''}</td>
-                                                                            <td className="text-center font-bold">{intakes[subIdx] || ''}</td>
+                                                                            <td className="text-center"></td>
+                                                                            <td>{courses[subIdx] || ''}</td>
+                                                                            <td className="text-center">{intakes[subIdx] || ''}</td>
                                                                         </>
                                                                     )}
                                                                 </tr>
