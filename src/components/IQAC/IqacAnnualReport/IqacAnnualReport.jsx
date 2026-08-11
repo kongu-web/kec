@@ -36,6 +36,8 @@ const IqacAnnualReport = () => {
         ...iqacData.annualReport
     ];
 
+    const cleanTitle = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
@@ -70,7 +72,7 @@ const IqacAnnualReport = () => {
                                         <div className="file-icon-wrapper">
                                             <i className="fa-regular fa-file-pdf"></i>
                                         </div>
-                                        <span className="file-name">{file.name}</span>
+                                        <span className="file-name">{cleanTitle(file.name)}</span>
                                         <i className="fa-solid fa-download download-icon"></i>
                                     </a>
                                 ))}

@@ -9,6 +9,8 @@ const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' 
 
 const API = process.env.REACT_APP_API_URL || API_URL;
 
+const cleanTitle = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
+
 const FileCard = ({ file }) => {
     const getUrl = (fp) => {
         if (!fp) return '#';
@@ -25,7 +27,7 @@ const FileCard = ({ file }) => {
             <div className="file-icon-wrapper">
                 <i className="fa-regular fa-file-pdf"></i>
             </div>
-            <span className="file-name">{file.title || file.name}</span>
+            <span className="file-name">{cleanTitle(file.title || file.name)}</span>
             <i className="fa-solid fa-download download-icon"></i>
         </a>
     );

@@ -77,7 +77,7 @@ const IqacStrategicPlan = () => {
                                         <div className="file-icon-wrapper">
                                             <i className="fa-regular fa-file-pdf"></i>
                                         </div>
-                                        <span className="file-name">{file.name}</span>
+                                        <span className="file-name">{(file.name || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}</span>
                                         <i className="fa-solid fa-download download-icon"></i>
                                     </a>
                                 ))}

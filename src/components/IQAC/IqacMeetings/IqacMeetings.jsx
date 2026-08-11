@@ -68,7 +68,7 @@ const IqacMeetings = () => {
                                             <div className="file-icon-wrapper">
                                                 <i className="fa-regular fa-file-pdf"></i>
                                             </div>
-                                            <span className="file-name">{file.title}</span>
+                                            <span className="file-name">{(file.title || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}</span>
                                             <i className="fa-solid fa-download download-icon"></i>
                                         </a>
                                     ))}

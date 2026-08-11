@@ -76,7 +76,7 @@ const IqacISO = () => {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
                     <span className="file-name" style={{ margin: 0 }}>
-                        {doc.title}
+                        {(doc.title || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}
                         {doc.is_updated && <span className="iso-updated-badge ms-1">UPDATED</span>}
                         {doc.is_new && <span className="iso-new-badge ms-1">NEW</span>}
                     </span>
