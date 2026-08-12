@@ -192,8 +192,8 @@ const FacultyPortfolioPage = () => {
 
       setMatchedFaculty(found || null);
 
-      // 2. Fetch Linways report data ONLY for the verified linways_staff_id or matching staff name
-      const linwaysIdToFetch = found?.linways_staff_id || null;
+      // 2. Fetch Linways report data for verified linways_staff_id, URL exactStaffId, or matching staff name
+      const linwaysIdToFetch = found?.linways_staff_id || exactStaffId || null;
       const searchName = found?.name || facultyName || staffId;
 
       let fetchedReport = null;
