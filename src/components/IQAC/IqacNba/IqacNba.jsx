@@ -5,7 +5,7 @@ import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacNba.css';
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
 
 // Define base path for documents (per-programme subfolders)
 const docPath = "/assets/docs/Nba/";

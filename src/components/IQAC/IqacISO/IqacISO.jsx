@@ -5,7 +5,7 @@ import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacISO.css';
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
 
 const staticCertificates = [
     { title: "Cycle 3 Certificate 30.05.2026.pdf", file_path: "/files/iqac/ISO/Cycle 3 Certificate 30.05.2026.pdf", created_date: "30.05.2026" },
