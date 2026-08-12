@@ -17,7 +17,7 @@ const CoeDetail = () => {
     if (!coe) {
       const fetchDynamicItem = async () => {
         try {
-          const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+          const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
           const realId = id.replace('dynamic-', '');
           const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
           if (res.ok) {

@@ -167,7 +167,7 @@ const IqacDownloads = () => {
     };
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+        const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
         fetch(`${api_url}/kec/iso`)
             .then(res => res.ok ? res.json() : [])
             .then(data => { if (Array.isArray(data)) setIsoDbDocs(data); })
@@ -401,7 +401,7 @@ const IqacDownloads = () => {
                                     const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');
                                     const dynPdf = visibleIsoDocs.filter(d => (d.category || '') === 'download_pdf' || d.category === 'download_files');
                                     const dynDoc = visibleIsoDocs.filter(d => (d.category || '') === 'download_doc');
-                                    const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+                                    const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
                                     return (
                                         <>
@@ -661,7 +661,7 @@ const IqacDownloads = () => {
                                     if (timeA !== timeB) return timeB - timeA;
                                     return (b.id || 0) - (a.id || 0);
                                 });
-                                const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+                                const api_url = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
                                 const dynQualityPlans = visibleEomsDocs.filter(d => (d.category || '') === 'quality_plans');
                                 const dynRoles = visibleEomsDocs.filter(d => (d.category || '') === 'roles_responsibilities');

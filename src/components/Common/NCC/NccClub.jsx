@@ -15,7 +15,7 @@ import orgChartImg from '../../../assets/images/Clubs/ncc/organisationla chart.w
 import nccLogoImg from '../../../assets/images/Clubs/ncc/Ncc logo.webp';
 import nccImg2 from '../../../assets/images/Clubs/ncc/ncc-2.webp';
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
 const NccClub = () => {
     const {

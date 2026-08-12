@@ -51,7 +51,7 @@ import { useLocation } from "react-router-dom";
 import AdmissionForm from "../../AdmissionForm/AdmissionForm"; // Add this import
 import collegeData from "../../kongu.json";
 
-const RAW_API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://kecbackend.navaneeth.space');
+const RAW_API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 
 const coursePathMap = {
