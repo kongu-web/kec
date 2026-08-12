@@ -204,7 +204,7 @@ const FacultyPortfolioPage = () => {
           if (res.ok) {
             const data = await res.json();
             const reportName = data?.staff_info?.name || data?.staff_name || "";
-            if (isStrictNameMatch(reportName, searchName)) {
+            if (!reportName || isStrictNameMatch(reportName, searchName)) {
               fetchedReport = data;
             }
           }
@@ -238,7 +238,7 @@ const FacultyPortfolioPage = () => {
               if (reportRes.ok) {
                 const data = await reportRes.json();
                 const reportName = data?.staff_info?.name || data?.staff_name || "";
-                if (isStrictNameMatch(reportName, searchName)) {
+                if (!reportName || isStrictNameMatch(reportName, searchName)) {
                   fetchedReport = data;
                 }
               }
