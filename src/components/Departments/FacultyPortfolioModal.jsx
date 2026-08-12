@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { fetchLinwaysStaffReport } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
-
-const API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
 const FacultyPortfolioModal = ({ faculty, onClose }) => {
   const [reportData, setReportData] = useState(null);
@@ -14,9 +13,8 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
       setLoading(true);
       const staffId = faculty.linways_staff_id || faculty.id;
       try {
-        const res = await fetch(`${API_BASE}/kec/linways/staff/${staffId}/report`);
-        if (res.ok) {
-          const data = await res.json();
+        const data = await fetchLinwaysStaffReport(staffId);
+        if (data) {
           setReportData(data);
         }
       } catch (err) {

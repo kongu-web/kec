@@ -51,8 +51,7 @@ import { useLocation } from "react-router-dom";
 import AdmissionForm from "../../AdmissionForm/AdmissionForm"; // Add this import
 import collegeData from "../../kongu.json";
 
-const RAW_API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
-const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
+import { API_BASE, fetchAllLinwaysStaffs } from "../../../utils/linwaysApi";
 
 const coursePathMap = {
   cse: "/cse",
@@ -469,10 +468,8 @@ const Navbar = () => {
       
       // 1. Fetch Live Linways Staffs (614+ staff members across all departments)
       try {
-        const linwaysRes = await fetch(`${API_BASE}/kec/linways/staffs`);
-        if (linwaysRes.ok) {
-          const linwaysJson = await linwaysRes.json();
-          const staffs = linwaysJson.data || [];
+        const staffs = await fetchAllLinwaysStaffs();
+        if (staffs && staffs.length > 0) {
           
           const deptSlugMap = {
             'CSR': 'cse', 'MER': 'mech', 'CER': 'civil', 'ECR': 'ece',

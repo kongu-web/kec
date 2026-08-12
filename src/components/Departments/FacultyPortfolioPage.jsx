@@ -3,10 +3,8 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../HomePage/navbar/Navbar';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
+import { API_BASE, LINWAYS_ENDPOINTS, fetchLinwaysStaffReport, fetchAllLinwaysStaffs } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
-
-const RAW_API_BASE = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
-const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
