@@ -497,7 +497,7 @@ const Navbar = () => {
             )}
           </li>
           <li><Link to="/ief/gallery" className="link">Gallery</Link></li>
-          <li><a href=" https://rnd.kongu.edu/patents.php" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
+          <li><a href="https://rnd.kongu.edu/#/patents" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
           <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li> {/* Apply className */}
 
         </ul>
