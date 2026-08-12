@@ -506,30 +506,7 @@ const Navbar = () => {
             )}
           </li>
 
-          <li className={dbAchievements.length > 0 ? "dropdown" : "link"}
-            onMouseEnter={() => dbAchievements.length > 0 && handleMouseEnter('achievements')}
-            onMouseLeave={() => dbAchievements.length > 0 && handleMouseLeave('achievements')}
-            onClick={() => dbAchievements.length > 0 && handleDropdownClick('achievements')}
-            style={{ color: 'rgba(255, 255, 255, 0.95)' }}
-          >
-            Achievements {dbAchievements.length > 0 && '▾'}
-            {dbAchievements.length > 0 && activeDropdowns.achievements && (
-              <ul className="dropdownMenu">
-                {dbAchievements.map(item => (
-                  <li key={item.id}>
-                    <a 
-                      href={`${API_URL}${item.pdf_path}`} 
-                      className="link" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                    >
-                      {item.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
+          <li><Link to="/ief/achievements" className="link">Achievements</Link></li>
           <li><Link to="/ief/gallery" className="link">Gallery</Link></li>
           <li><a href="https://rnd.kongu.edu/#/patents" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
           <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li> {/* Apply className */}

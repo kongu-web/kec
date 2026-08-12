@@ -142,6 +142,7 @@ import CoeDetail from './components/ExtraPages/COE/CoeDetail.jsx';
 import Hackathon from './components/ExtraPages/Hackathons/Hackathon.jsx';
 import IEF from './components/ExtraPages/IEF/IEF.jsx';
 import IefGallery from './components/ExtraPages/IEF/IefGallery.jsx';
+import IefAchievements from './components/ExtraPages/IEF/IefAchievements.jsx';
 import Preloader from './components/Preloader/Preloader.jsx';
 
 import CampusLife from './components/ExtraPages/CampusLifePage/CampusLife';
@@ -250,6 +251,7 @@ const App = () => {
           <Route path="/facilities" element={<Facilites />} />
           <Route path="/ief" element={<IEF />} />
           <Route path="/ief/gallery" element={<IefGallery />} />
+          <Route path="/ief/achievements" element={<IefAchievements />} />
           <Route path="/ug" element={<Ug />} />
           <Route path="/pg" element={<Pg />} />
           <Route path="/doctoral" element={<Phd />} />
