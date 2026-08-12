@@ -1520,6 +1520,7 @@ body {
 .ief-gallery-container {
   max-width: 1400px !important;
   margin: 0 auto;
+  padding-top: 160px !important;
   padding-left: 20px !important;
   padding-right: 20px !important;
 }
@@ -1528,7 +1529,7 @@ body {
   font-size: 2.3rem;
   font-weight: 800;
   color: #303877;
-  margin-top: 5px;
+  margin-top: 10px;
   margin-bottom: 8px;
 }
 
