@@ -1,4 +1,5 @@
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const RAW_API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = RAW_API_URL.replace(/\/+$/, '');
 
 /**
  * Normalizes and formats image URLs for static assets and dynamic uploads from backend API.
