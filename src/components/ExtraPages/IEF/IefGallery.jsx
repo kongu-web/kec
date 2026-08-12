@@ -50,7 +50,7 @@ const IefGallery = () => {
         <div className="container ief-gallery-container py-3" style={{ marginTop: '0px', paddingTop: '380px' }}>
           <div className="text-center mb-4" style={{ marginTop: '40px' }}>
             <h1 className="hero-title ief-gallery-hero-title" style={{ marginTop: '40px' }}>
-              IEF <span style={{ color: '#009edb' }}>EVENT &amp; ACTIVITY GALLERY</span>
+              IEF <span style={{ color: '#009edb' }}>EVENTS AND ACHIEVERS GALLERY</span>
             </h1>
             <p className="hero-subtitle ief-gallery-hero-subtitle">
               Glimpses of innovation hackathons, entrepreneurship development programs, prototype expos, and startup incubation milestones at Kongu Engineering College.
