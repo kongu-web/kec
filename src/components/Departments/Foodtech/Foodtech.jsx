@@ -5,6 +5,7 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import DbFacultySection from "../DbFacultySection";
 import "../Deptstyle.css";
+import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./foodtech.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/foodtech.webp";
@@ -223,39 +224,8 @@ const Foodtech = () => {
 
           {activeSection === "Highlights" && (
             <div>
-              <h2>Highlights</h2>
-              <ul className="highlights-list">
-                {Object.entries(autoData.highlights || {}).map(
-                  ([category, details], index) =>
-                    details === true || details === "" ? (
-                      <li key={index}>{category.replace(/_/g, " ")}</li>
-                    ) : null
-                )}
-              </ul>
-
-              <table className="highlights-table">
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(autoData.highlights || {}).map(
-                    ([category, details], index) =>
-                      details !== true && details !== "" ? (
-                        <tr key={index}>
-                          <td>{category.replace(/_/g, " ")}</td>
-                          <td>
-                            {Array.isArray(details)
-                              ? details.join(", ")
-                              : details}
-                          </td>
-                        </tr>
-                      ) : null
-                  )}
-                </tbody>
-              </table>
+              <h2>Department Highlights</h2>
+              <DeptHighlightsSection highlights={autoData.highlights} />
 
               <h2>Milestones</h2>
               <div className="milestone-container">

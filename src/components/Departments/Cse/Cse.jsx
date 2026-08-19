@@ -226,8 +226,6 @@ const Cse = () => {
             <div>
               <h2>Department Highlights</h2>
               <DeptHighlightsSection highlights={autoData.highlights} />
-            </div>
-          )}
 
               <h2>Milestones</h2>
               <div className="milestone-container">

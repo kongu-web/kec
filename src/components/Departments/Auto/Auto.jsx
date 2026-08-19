@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
+import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./Auto.json";
 import Slider from "./Slider";
 import DbFacultySection from "../DbFacultySection";
@@ -220,43 +221,9 @@ const Auto = () => {
           )}
 
           {activeSection === "Highlights" && (
-            <div className="highlights-content">
+            <div>
               <h2>Department Highlights</h2>
-              <Slider />
-
-              {/* Highlights List & Table */}
-              <ul className="highlights-list" style={{ marginTop: "2rem" }}>
-                {Object.entries(autoData.highlights || {}).map(
-                  ([category, details], index) =>
-                    details === true || details === "" ? (
-                      <li key={index}>{category.replace(/_/g, " ")}</li>
-                    ) : null
-                )}
-              </ul>
-
-              <table className="highlights-table" style={{ marginTop: "1.5rem", width: "100%" }}>
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(autoData.highlights || {}).map(
-                    ([category, details], index) =>
-                      details !== true && details !== "" ? (
-                        <tr key={index}>
-                          <td>{category.replace(/_/g, " ")}</td>
-                          <td>
-                            {Array.isArray(details)
-                              ? details.join(", ")
-                              : details}
-                          </td>
-                        </tr>
-                      ) : null
-                  )}
-                </tbody>
-              </table>
+              <DeptHighlightsSection highlights={autoData.highlights} />
 
               {/* Department Milestones Section */}
               {autoData.milestones && autoData.milestones.length > 0 && (

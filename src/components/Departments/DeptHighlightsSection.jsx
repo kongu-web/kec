@@ -1,8 +1,35 @@
 import React from 'react';
+import "./Deptstyle.css";
+
+const parseDetailsField = (val) => {
+  if (val === null || val === undefined) return [];
+  if (Array.isArray(val)) {
+    return val.map(s => String(s).trim()).filter(Boolean);
+  }
+  const str = String(val).trim();
+  if (!str) return [];
+
+  // Split by newlines first if present
+  if (str.includes('\n')) {
+    return str.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+
+  // Split by semicolon if present
+  if (str.includes(';')) {
+    return str.split(';').map(s => s.trim()).filter(Boolean);
+  }
+
+  // Split by bullet character '•' if present
+  if (str.includes('•')) {
+    return str.split('•').map(s => s.trim()).filter(Boolean);
+  }
+
+  return [str];
+};
 
 const DeptHighlightsSection = ({ highlights }) => {
   if (!highlights || (typeof highlights === 'object' && Object.keys(highlights).length === 0)) {
-    return <p className="text-slate-400 text-xs py-6 text-center border border-dashed rounded-xl">No highlights available.</p>;
+    return <p className="no-data-msg">No highlights available.</p>;
   }
 
   const entries = Array.isArray(highlights)
@@ -11,8 +38,8 @@ const DeptHighlightsSection = ({ highlights }) => {
     ? highlights.split('\n').filter(Boolean)
     : Object.entries(highlights);
 
-  const sections = [];
-  let currentGroup = { heading: null, items: [], detailsMap: [] };
+  const simplePoints = [];
+  const detailedRows = [];
 
   entries.forEach((item) => {
     let key = '';
@@ -31,80 +58,78 @@ const DeptHighlightsSection = ({ highlights }) => {
     if (!key) return;
     const cleanKey = key.trim();
 
-    // Check if cleanKey is a HEADING (ends with ':' or contains ':' with boolean val)
-    const isHeading = cleanKey.endsWith(':') || (cleanKey.includes(':') && (val === true || val === ''));
-
-    if (isHeading) {
-      if (currentGroup.heading || currentGroup.items.length > 0 || currentGroup.detailsMap.length > 0) {
-        sections.push(currentGroup);
+    if (val === true || val === '' || val === false) {
+      const cleanBullet = cleanKey.replace(/^[•\-*\s]+/, '').trim();
+      if (cleanBullet) {
+        simplePoints.push(cleanBullet);
       }
-      currentGroup = {
-        heading: cleanKey.replace(/:$/, '').trim(),
-        items: [],
-        detailsMap: []
-      };
     } else {
-      // It's a Bullet Point or Detailed Key-Value
-      if (val === true || val === '' || val === false) {
-        const cleanBullet = cleanKey.replace(/^[•\-*\s]+/, '').trim();
-        if (cleanBullet) {
-          currentGroup.items.push(cleanBullet);
-        }
-      } else {
-        const valStr = Array.isArray(val) ? val.join(', ') : String(val);
-        currentGroup.detailsMap.push({ category: cleanKey.replace(/_/g, ' '), details: valStr });
-      }
+      detailedRows.push({ key: cleanKey, val });
     }
   });
 
-  if (currentGroup.heading || currentGroup.items.length > 0 || currentGroup.detailsMap.length > 0) {
-    sections.push(currentGroup);
-  }
-
   return (
-    <div className="dept-highlights-wrapper space-y-6 my-4">
-      {sections.map((sec, idx) => (
-        <div key={idx} className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
-          {sec.heading && (
-            <h3 className="text-base md:text-lg font-black text-[#003d5b] tracking-tight pb-2 border-b border-slate-100 flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#91c04a]"></span>
-              <span>{sec.heading}</span>
-            </h3>
-          )}
+    <div className="dept-highlights-container">
+      {/* Top Section: Simple Highlight Cards with Star Icon */}
+      {simplePoints.length > 0 && (
+        <ul className="highlights-list">
+          {simplePoints.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      )}
 
-          {sec.items.length > 0 && (
-            <ul className="space-y-2.5 pl-1">
-              {sec.items.map((bullet, bIdx) => (
-                <li key={bIdx} className="flex items-start gap-3 text-xs md:text-sm font-medium text-slate-700 leading-relaxed">
-                  <span className="w-2 h-2 rounded-full bg-[#91c04a] mt-1.5 shrink-0 shadow-xs"></span>
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+      {/* Table Section: Category vs Details */}
+      {detailedRows.length > 0 && (
+        <table className="highlights-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detailedRows.map((row, idx) => {
+              const detailItems = parseDetailsField(row.val);
+              // Single item that does NOT end with a colon ':' is rendered as plain text (no bullet dot)
+              const isSinglePlainItem = detailItems.length === 1 && !detailItems[0].trim().endsWith(':');
 
-          {sec.detailsMap.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-slate-200/80 mt-3">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80">
-                  <tr>
-                    <th className="p-3">Category</th>
-                    <th className="p-3">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {sec.detailsMap.map((d, dIdx) => (
-                    <tr key={dIdx} className="hover:bg-slate-50/50">
-                      <td className="p-3 font-semibold text-[#003d5b]">{d.category}</td>
-                      <td className="p-3 text-slate-600 font-medium">{d.details}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      ))}
+              return (
+                <tr key={idx}>
+                  <td>{row.key.replace(/_/g, " ")}</td>
+                  <td>
+                    {isSinglePlainItem ? (
+                      <p style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{detailItems[0]}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        {detailItems.map((item, i) => {
+                          const clean = item.replace(/^[•\-*\s]+/, '').trim();
+                          const isSubHeader = clean.endsWith(':') || item.trim().endsWith(':');
+
+                          if (isSubHeader) {
+                            return (
+                              <p key={i} style={{ margin: '6px 0 2px 0', fontWeight: 700, color: '#334155', fontSize: '0.95rem' }}>
+                                {clean}
+                              </p>
+                            );
+                          }
+
+                          return (
+                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
+                              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
+                              <span>{clean}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 };

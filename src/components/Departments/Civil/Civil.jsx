@@ -5,6 +5,7 @@ import DbFacultySection from "../DbFacultySection";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
+import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./civil.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/civil.webp";
@@ -235,22 +236,7 @@ const Civil = () => {
           {activeSection === "Highlights" && autoData.highlights && (
             <div className="animate-fade-in">
               <h2>Department Highlights</h2>
-              <div className="highlights-list-container">
-                {Object.entries(autoData.highlights).map(([key, val], idx) => {
-                  const displayVal = Array.isArray(val) ? val.join(", ") : String(val);
-                  return (
-                    <div key={idx} className="highlight-item-card">
-                      <div className="highlight-bullet">✦</div>
-                      <div className="highlight-info">
-                        <span className="highlight-title">{key}</span>
-                        {displayVal && displayVal !== "true" && (
-                          <div className="highlight-detail-text">{displayVal}</div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <DeptHighlightsSection highlights={autoData.highlights} />
 
               {autoData.milestones && autoData.milestones.length > 0 && (
                 <div style={{ marginTop: "3rem" }}>
