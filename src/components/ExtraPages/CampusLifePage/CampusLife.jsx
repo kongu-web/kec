@@ -217,15 +217,13 @@ const CampusLife = () => {
         { name: "Priya Sharma", role: "MBA, 2nd Year", text: "The diversity on campus is beautiful. I've learned so much from peers from different backgrounds.", rating: 5 },
     ];
 
-    const gallery = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery6, gallery7, gallery8];
-    const API_URL = process.env.REACT_APP_API_URL || API_URL;
-    const mergedGallery = [
-        ...gallery.map(img => ({ url: img, caption: "Campus Image" })),
-        ...dbGallery.map(img => ({
-            url: img.image_url.startsWith('http') ? img.image_url : `${API_URL}${img.image_url}`,
-            caption: img.caption || "Campus Life"
-        }))
-    ];
+    const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+    
+    // Only display images uploaded from Admin Panel (no static hardcoded images)
+    const mergedGallery = dbGallery.map(img => ({
+        url: img.image_url.startsWith('http') ? img.image_url : `${API_URL}${img.image_url}`,
+        caption: img.caption || "Campus Life"
+    }));
 
     return loading ? (
         <Spinner />
@@ -338,13 +336,19 @@ const CampusLife = () => {
                     <h2>Campus Gallery</h2>
                     <p>A glimpse into our vibrant campus life</p>
                 </div>
-                <div className="gallery-grid">
-                    {mergedGallery.map((img, index) => (
-                        <div className="gallery-item" key={index} data-aos="fade-up" data-aos-delay={index * 50}>
-                            <img src={img.url} alt={img.caption || `Gallery ${index}`} />
-                        </div>
-                    ))}
-                </div>
+                {mergedGallery.length > 0 ? (
+                    <div className="gallery-grid">
+                        {mergedGallery.map((img, index) => (
+                            <div className="gallery-item" key={index} data-aos="fade-up" data-aos-delay={index * 50}>
+                                <img src={img.url} alt={img.caption || `Gallery ${index}`} />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="py-12 text-center text-slate-400 font-medium bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 my-6">
+                        No campus gallery images uploaded yet.
+                    </div>
+                )}
             </section>
 
 
