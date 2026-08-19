@@ -9,6 +9,8 @@ import "./Deptstyle.css";
 import Deptimg from "../../assets/images/Department Banner/auto.webp";
 import Depthomeimg from "../../assets/images/Department Banner/auto_home.webp";
 
+import DeptHighlightsSection from "./DeptHighlightsSection";
+
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
 const NAV_ITEMS = [
@@ -238,18 +240,7 @@ const DynamicDepartmentPage = () => {
           {activeSection === "Highlights" && (
             <div className="animate-fade-in">
               <h2>Department Highlights</h2>
-              {content.highlights && Object.keys(content.highlights).length > 0 ? (
-                <div className="dept-stats-grid">
-                  {Object.entries(content.highlights).map(([key, val], idx) => (
-                    <div key={idx} className="dept-stat-card">
-                      <div className="stat-label">{key}</div>
-                      <div className="stat-value">{Array.isArray(val) ? val.join(", ") : String(val)}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="no-data-msg">No highlights available.</p>
-              )}
+              <DeptHighlightsSection highlights={content.highlights} />
             </div>
           )}
 
