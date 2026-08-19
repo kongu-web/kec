@@ -49,9 +49,11 @@ const GrievanceRedressalCommitteeSCST = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/scst-grievance-committee`)
-      .then((res) => res.json())
-      .then((data) => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/scst-grievance-committee`);
+        if (!res.ok) return;
+        const data = await res.json();
         if (data) {
           if (data.members && data.members.length > 0) {
             setMembers(data.members.filter((m) => m.is_active));
@@ -60,11 +62,14 @@ const GrievanceRedressalCommitteeSCST = () => {
             setObjectives(data.objectives.filter((o) => o.is_active));
           }
         }
-      })
-      .catch((err) =>
-        console.error("Error fetching SC/ST Grievance Committee data:", err)
-      )
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.warn("Backend API not reachable, using default SC/ST committee data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
 
   const displayMembers =
