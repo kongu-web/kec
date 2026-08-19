@@ -149,7 +149,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
               </div>
               <div className="metric-pill">
                 <span className="metric-num">{confCount}</span>
-                <span className="metric-lbl">Conferences</span>
+                <span className="metric-lbl">International Conferences</span>
               </div>
               <div className="metric-pill">
                 <span className="metric-num">{booksCount}</span>
@@ -192,7 +192,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
                     <span className="stat-cyan-pill">{journalsCount}</span>
                   </div>
                   <div className="navy-stat-row">
-                    <span>Conferences</span>
+                    <span>International Conferences</span>
                     <span className="stat-lime-pill">{confCount}</span>
                   </div>
                   <div className="progress-bar-bg">
@@ -347,7 +347,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
                       </div>
                       <div className="stat-box">
                         <span className="stat-box-num">{confCount}</span>
-                        <span className="stat-box-lbl">Conferences</span>
+                        <span className="stat-box-lbl">International Conferences</span>
                       </div>
                       <div className="stat-box">
                         <span className="stat-box-num">06</span>

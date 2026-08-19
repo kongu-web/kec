@@ -717,9 +717,9 @@ const FacultyPortfolioPage = () => {
                 <span className="metric-num">{pubRows.length}</span>
                 <span className="metric-lbl">Journals</span>
               </div>
-              <div className="metric-pill" onClick={() => scrollToSection('conf')} title="Click to view Conferences" style={{ cursor: 'pointer' }}>
+              <div className="metric-pill" onClick={() => scrollToSection('conf')} title="Click to view International Conferences" style={{ cursor: 'pointer' }}>
                 <span className="metric-num">{confRows.length}</span>
-                <span className="metric-lbl">Int'l Conferences</span>
+                <span className="metric-lbl">International Conferences</span>
               </div>
               <div className="metric-pill" onClick={() => scrollToSection('patents')} title="Click to view Patents" style={{ cursor: 'pointer' }}>
                 <span className="metric-num">{patentRows.length < 10 ? `0${patentRows.length}` : patentRows.length}</span>
@@ -927,7 +927,7 @@ const FacultyPortfolioPage = () => {
                       className={`research-tab-btn ${activeResearchTab === 'conf' ? 'active' : ''}`}
                       onClick={() => setActiveResearchTab('conf')}
                     >
-                      <span>🎤 Conferences</span>
+                      <span>🎤 International Conferences</span>
                       <span className="tab-count-pill">{confRows.length}</span>
                     </button>
                   )}
