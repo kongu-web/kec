@@ -157,7 +157,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
               </div>
               <div className="metric-pill">
                 <span className="metric-num">{projectsCount}</span>
-                <span className="metric-lbl">Projects</span>
+                <span className="metric-lbl">Funded Research Projects</span>
               </div>
             </div>
             
