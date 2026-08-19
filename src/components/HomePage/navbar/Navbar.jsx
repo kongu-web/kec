@@ -1102,14 +1102,6 @@ const Navbar = () => {
               Placement
             </li>
 
-            <li
-              className={location.pathname === "/placement-details" ? "active" : ""}
-              onMouseEnter={() => handleMouseEnter(null)}
-              onClick={() => navigate("/placement-details", { state: { tab: "Status" } })}
-            >
-              Placement Status
-            </li>
-
             {/* <li
               className={
                 location.pathname.startsWith("/campus-life")
@@ -1557,7 +1549,6 @@ const Navbar = () => {
                 )} */}
 
                 <li onClick={() => { navigate("/placement"); setMobileMenu(false); }}>Placement</li>
-                <li onClick={() => { navigate("/placement-details", { state: { tab: "Status" } }); setMobileMenu(false); }}>Placement Status</li>
                 <li onClick={() => window.open("https://kongu.ac.in/admission", "_blank")}>Admission</li>
 
                 {/* PLACEMENT */}

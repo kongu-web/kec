@@ -17,6 +17,11 @@ import video13 from "../../../assets/images/HomePage/video13thum.webp";
 
 const API_URL = process.env.REACT_APP_API_URL || '';
 
+const cleanId = (id) => {
+  if (!id) return '';
+  return id.split('?')[0].split('&')[0];
+};
+
 const getYouTubeId = (url) => {
   if (!url) return '';
   const regExp = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|shorts\/)?([a-zA-Z0-9_-]{11})([\?&].*)?$/;
@@ -106,12 +111,57 @@ const defaultVideos = [
 ];
 
 function FelicitationSection() {
-  const [currentVideo, setCurrentVideo] = useState("xFd5g7vmZeQ");
   const [showVideo, setShowVideo] = useState(false);
   const [playVideo, setPlayVideo] = useState(false);
   const scrollRef = useRef(null);
+  const lastEndedTimeRef = useRef(0);
   const [videos, setVideos] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const activeIndexRef = useRef(activeIndex);
+  const videosRef = useRef(videos);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  useEffect(() => {
+    videosRef.current = videos;
+  }, [videos]);
+
+  // Load YouTube IFrame API script
+  useEffect(() => {
+    if (!window.YT) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      const firstScriptTag = document.getElementsByTagName('script')[0];
+      if (firstScriptTag && firstScriptTag.parentNode) {
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      } else {
+        document.head.appendChild(tag);
+      }
+    }
+  }, []);
+
+  const handleVideoEnd = () => {
+    const now = Date.now();
+    if (now - lastEndedTimeRef.current < 1500) return;
+    lastEndedTimeRef.current = now;
+
+    if (!videosRef.current || videosRef.current.length === 0) return;
+    const nextIndex = (activeIndexRef.current + 1) % videosRef.current.length;
+    setActiveIndex(nextIndex);
+    setShowVideo(true);
+    setPlayVideo(true);
+
+    if (scrollRef.current && scrollRef.current.children[nextIndex]) {
+      scrollRef.current.children[nextIndex].scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'start'
+      });
+    }
+  };
 
   useEffect(() => {
     const fetchCelebrations = async () => {
@@ -144,6 +194,38 @@ function FelicitationSection() {
     fetchCelebrations();
   }, []);
 
+  const activeVideo = videos[activeIndex] || videos[0] || { id: "", title: "", desc: "", thumb: "" };
+
+  // Listen to YouTube Iframe postMessage events safely without mutating React's DOM tree
+  useEffect(() => {
+    if (!playVideo) return;
+
+    const handlePostMessage = (event) => {
+      try {
+        let data = event.data;
+        if (typeof data === 'string') {
+          data = JSON.parse(data);
+        }
+        if (data) {
+          if (
+            (data.event === 'onStateChange' && data.info === 0) ||
+            (data.event === 'infoDelivery' && data.info && data.info.playerState === 0)
+          ) {
+            handleVideoEnd();
+          }
+        }
+      } catch (e) {
+        // ignore non-JSON messages
+      }
+    };
+
+    window.addEventListener('message', handlePostMessage);
+
+    return () => {
+      window.removeEventListener('message', handlePostMessage);
+    };
+  }, [playVideo]);
+
   if (videos.length === 0) {
     return (
       <section className="felicitation-section fallback-section">
@@ -164,8 +246,6 @@ function FelicitationSection() {
       </section>
     );
   }
-
-  const activeVideo = videos[activeIndex] || videos[0] || { id: "", title: "", desc: "", thumb: "" };
 
   const handleThumbnailClick = (index) => {
     setActiveIndex(index);
@@ -194,7 +274,7 @@ function FelicitationSection() {
       {/* Main Video */}
       <div className="video-card">
         {!showVideo ? (
-          <div className="video-poster" onClick={() => setShowVideo(true)}>
+          <div className="video-poster" onClick={() => { setShowVideo(true); setPlayVideo(true); }}>
             <img src={activeVideo.thumb} alt={activeVideo.title} />
             <button className="play-btn">▶</button>
 
@@ -218,7 +298,8 @@ function FelicitationSection() {
               </div>
             ) : (
               <iframe
-                src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1&rel=0`}
+                id="felicitation-yt-player"
+                src={`https://www.youtube.com/embed/${cleanId(activeVideo.id)}?autoplay=1&rel=0&enablejsapi=1`}
                 title={activeVideo.title}
                 frameBorder="0"
                 allow="autoplay; encrypted-media"

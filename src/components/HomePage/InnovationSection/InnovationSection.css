@@ -58,6 +58,10 @@
   border-color: #16a34a;
 }
 
+.innovation-card.orange:hover {
+  border-color: #ea580c;
+}
+
 .icon-box {
   width: 56px;
   height: 56px;
@@ -79,6 +83,10 @@
 
 .icon-box.green {
   background: linear-gradient(135deg, #009f3b, #004c1c);
+}
+
+.icon-box.orange {
+  background: linear-gradient(135deg, #f97316, #c2410c);
 }
 
 .innovation-card h3 {
@@ -138,6 +146,10 @@
   background: #059669;
 }
 
+.innovation-card.orange ul li::before {
+  background: #ea580c;
+}
+
 .btn {
   width: 100%;
   padding: 14px;
@@ -148,13 +160,9 @@
   cursor: pointer;
   font-size: 15px;
   display: inline-block;
-  /* Changed from default */
   text-decoration: none;
-  /* No underline */
   text-align: center;
-  /* Center text */
   box-sizing: border-box;
-  /* Include padding in width */
 }
 
 .btn.purple {
@@ -167,6 +175,14 @@
 
 .btn.green {
   background: #009f3b;
+}
+
+.btn.orange {
+  background: #ea580c;
+}
+
+.btn.orange:hover {
+  background: #c2410c;
 }
 
 .btn::after {

@@ -8,6 +8,13 @@ import "aos/dist/aos.css";
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 
+const getYouTubeId = (url) => {
+  if (!url) return '';
+  const regExp = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|shorts\/)?([a-zA-Z0-9_-]{11})([\?&].*)?$/;
+  const match = url.match(regExp);
+  return (match && match[5]) ? match[5] : '';
+};
+
 const WebAlbum = () => {
   const [activeTab, setActiveTab] = useState("photos");
   const [images, setImages] = useState([]);
@@ -92,8 +99,12 @@ const WebAlbum = () => {
             const url = item.file_url.startsWith("http")
               ? item.file_url
               : `${API_URL}${item.file_url.startsWith("/") ? "" : "/"}${item.file_url}`;
+            const ytId = getYouTubeId(item.file_url);
+            const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : url;
             return {
               src: url,
+              ytId: ytId,
+              thumb: thumb,
               name: item.title || "GALLERY VIDEO",
               type: "video",
               isDynamic: true
@@ -232,6 +243,13 @@ const WebAlbum = () => {
                       loading="lazy"
                       className="gallery-media"
                     />
+                  ) : item.ytId ? (
+                    <img
+                      src={item.thumb}
+                      alt={item.name}
+                      loading="lazy"
+                      className="gallery-media"
+                    />
                   ) : (
                     <video
                       src={item.src}
@@ -273,6 +291,15 @@ const WebAlbum = () => {
           <div className="fullscreen-content" onClick={(e) => e.stopPropagation()}>
             {fullMedia.type === "image" ? (
               <img src={fullMedia.src} alt="Full View" className="fullscreen-media" />
+            ) : fullMedia.ytId ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${fullMedia.ytId}?autoplay=1&rel=0`}
+                title={fullMedia.name}
+                className="fullscreen-media"
+                style={{ border: 0, width: '100%', minHeight: '65vh' }}
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+              />
             ) : (
               <video src={fullMedia.src} controls autoPlay className="fullscreen-media" />
             )}

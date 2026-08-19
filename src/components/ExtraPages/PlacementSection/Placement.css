@@ -473,6 +473,38 @@
   text-align: center;
 }
 
+.placement-stats-main-heading {
+  font-family: 'Graphik Black', 'Graphik', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 35px;
+  font-weight: 900;
+  line-height: 42.2px;
+  letter-spacing: 0px;
+  color: #303877;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.placement-stats-main-heading .heading-vertical-bar {
+  display: inline-block;
+  width: 4.5px;
+  height: 35px;
+  background-color: #009edb;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.placement-stats-subtitle {
+  margin-top: 10px;
+  color: #666;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+}
+
 .section-title {
   margin: 0;
   font-size: 28px;
@@ -508,8 +540,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  position: relative;
-  /* overflow: hidden; */
+  align-items: center;
   border-radius: 20px;
   overflow: visible;
   text-align: center;
@@ -593,6 +624,38 @@
 
 .ps-stat-card h4 {
   font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 15px auto;
+}
+
+.card-icon img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
+}
+
+.Placement-stat-valu {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+  letter-spacing: 0.5px;
 }
 
 .ps-stat-card {

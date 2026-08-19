@@ -301,11 +301,12 @@ const Placement = () => {
         <div className="wave-bg"></div>
 
         <div className="container">
-          {" "}
-          <h2 className="section-title">Placement Statistics  {placementStatData ? placementStatData.year.replace('-', ' - ') : '2025 - 2026'}</h2>{" "}
-          <p className="section-subtitle">
-            {" "}
-            A comprehensive overview of our placement performance{" "}
+          <h2 className="placement-stats-main-heading">
+            <span className="heading-vertical-bar"></span>
+            Placement Statistics {placementStatData ? placementStatData.year.replace('-', ' - ') : '2025 - 2026'}
+          </h2>
+          <p className="placement-stats-subtitle">
+            A comprehensive overview of our placement performance
           </p>
           <div className="stats-wrapper">
             <div className="ps-stat-card green">
@@ -349,7 +350,10 @@ const Placement = () => {
 
       <section className="recruiters-section">
         <div className="recruiters-container">
-          <h2 className="section-title">Department-wise Recruiting Companies</h2>
+          <h2 className="placement-stats-main-heading">
+            <span className="heading-vertical-bar"></span>
+            Recruiting Companies
+          </h2>
 
           <div className="dept-nav">
             {categories.map((cat) => (
@@ -404,7 +408,10 @@ const Placement = () => {
       </section>
 
       <section className="training-section">
-        <h2 className="section-title">Training Programs</h2>
+        <h2 className="placement-stats-main-heading">
+          <span className="heading-vertical-bar"></span>
+          Training Programs
+        </h2>
         <p className="section-subtitle">
           We prepare our students to be industry-ready from day one through a
           structured training curriculum
@@ -560,7 +567,10 @@ const Placement = () => {
       </section>
 
       <section className="career-section" style={{ textAlign: 'center' }}>
-        <h2 className="section-title" style={{ textAlign: 'center' }}>Career Guidance &amp; Higher Studies Cell</h2>
+        <h2 className="placement-stats-main-heading">
+          <span className="heading-vertical-bar"></span>
+          Career Guidance &amp; Higher Studies Cell
+        </h2>
         <p className="section-subtitle" style={{ textAlign: 'center' }}>
           Empowering students to make informed decisions about their future
           career paths

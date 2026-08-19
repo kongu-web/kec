@@ -1,9 +1,17 @@
 import React, { useEffect, useState } from "react";
 import "./Hackathon.css";
-import eventData from "../../../assets/docs/Knowafest/details.json";
 import Footer from "../../HomePage/Footer/Footer";
 import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
+
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
+const getMediaUrl = (urlPath) => {
+  if (!urlPath) return '';
+  if (urlPath.startsWith('http://') || urlPath.startsWith('https://')) return urlPath;
+  const cleanPath = urlPath.startsWith('/') ? urlPath : `/${urlPath}`;
+  return `${API_URL}${cleanPath}`;
+};
 
 const Hackathon = () => {
   const [events, setEvents] = useState([]);
@@ -13,7 +21,20 @@ const Hackathon = () => {
   const [modalImage, setModalImage] = useState(null);
 
   useEffect(() => {
-    setEvents(eventData);
+    fetch(`${API_URL}/kec/hackathons`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setEvents(data);
+        } else {
+          setEvents([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Error loading hackathons from API:", err);
+        setEvents([]);
+      });
+
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -22,7 +43,7 @@ const Hackathon = () => {
   const filteredEvents = events
     .filter((event) =>
       Object.values(event).some((val) =>
-        String(val).toLowerCase().includes(searchTerm.toLowerCase())
+        String(val || '').toLowerCase().includes(searchTerm.toLowerCase())
       )
     )
     .sort((a, b) => {
@@ -65,7 +86,11 @@ const Hackathon = () => {
           </select>
         </div>
 
-        {!isMobile ? (
+        {filteredEvents.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748b', fontSize: '15px', fontWeight: '500' }}>
+            No events listed.
+          </div>
+        ) : !isMobile ? (
           <div className="hackathon-table-wrapper">
             <table className="hackathon-table">
               <thead>
@@ -90,10 +115,10 @@ const Hackathon = () => {
                     <td>
                       {event.poster ? (
                         <img
-                          src={event.poster}
+                          src={getMediaUrl(event.poster)}
                           alt="poster"
                           className="event-poster"
-                          onClick={() => openModal(event.poster)}
+                          onClick={() => openModal(getMediaUrl(event.poster))}
                           style={{ cursor: "pointer" }}
                         />
                       ) : (
@@ -103,7 +128,7 @@ const Hackathon = () => {
                     <td>
                       {event.link ? (
                         <a
-                          href={event.link}
+                          href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -137,16 +162,16 @@ const Hackathon = () => {
                 </p>
                 {event.poster && (
                   <img
-                    src={event.poster}
+                    src={getMediaUrl(event.poster)}
                     alt="poster"
-                    className="card-poster"
-                    onClick={() => openModal(event.poster)}
+                    className="event-poster"
+                    onClick={() => openModal(getMediaUrl(event.poster))}
                     style={{ cursor: "pointer" }}
                   />
                 )}
                 {event.link && (
                   <a
-                    href={event.link}
+                    href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

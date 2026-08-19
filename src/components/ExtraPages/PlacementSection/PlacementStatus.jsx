@@ -132,7 +132,16 @@ const PlacementStatus = () => {
   return (
     <div className="placement-status-wrapper">
       <div className="status-header">
-        <h2>Placement Status {year === availableYears[0] && "(As on June,2026*)"}</h2>
+        <div className="status-title-group">
+          <h2 className="status-main-heading">
+            <span className="heading-vertical-bar"></span>
+            Placement Statistics {year ? year.replace('-', ' - ') : '2025 - 2026'}
+          </h2>
+          <p className="status-subtitle">
+            A comprehensive overview of our placement performance
+          </p>
+        </div>
+
         {availableYears.length > 0 && (
           <select value={year} onChange={(e) => setYear(e.target.value)}>
             {availableYears.map((y) => (
