@@ -1,8 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import './IEF.css'; // Import the CSS file
 
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
+const getDocumentUrl = (path) => {
+  if (!path) return '#';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_URL}${cleanPath}`;
+};
 
 const Navbar = () => {
   const [activeDropdowns, setActiveDropdowns] = useState({});
@@ -21,11 +28,14 @@ const Navbar = () => {
   const [dbAchievements, setDbAchievements] = useState([]);
   const [dbContact, setDbContact] = useState(null);
 
+  const closeTimerRef = useRef(null);
+
   useEffect(() => {
     fetch(`${API_URL}/kec/ief/contact`)
       .then(res => res.json())
       .then(data => { if (data) setDbContact(data); })
       .catch(err => console.error("Error loading contact details:", err));
+
     fetch(`${API_URL}/kec/ief/policies`)
       .then(res => {
         if (!res.ok) throw new Error("Fetch failed");
@@ -115,22 +125,85 @@ const Navbar = () => {
       .catch(err => console.error("Error loading Achievements documents:", err));
   }, []);
 
-  const isMobile = () => window.innerWidth <= 768;
-
   const handleMouseEnter = (dropdownName) => {
-    if (isMobile()) return;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     setActiveDropdowns(prev => ({ ...prev, [dropdownName]: true }));
   };
 
   const handleMouseLeave = (dropdownName) => {
-    if (isMobile()) return;
-    setActiveDropdowns(prev => ({ ...prev, [dropdownName]: false }));
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = setTimeout(() => {
+      setActiveDropdowns(prev => ({ ...prev, [dropdownName]: false }));
+    }, 250);
   };
 
-  const handleDropdownClick = (dropdownName) => {
-    if (!isMobile()) return;
-    setActiveDropdowns(prev => ({ ...prev, [dropdownName]: !prev[dropdownName] }));
+  const handleDropdownClick = (dropdownName, e) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setActiveDropdowns(prev => {
+      const willOpen = !prev[dropdownName];
+      const isNested = ['previousYearPlan', 'overallReport', 'previousEmdcActivity', 'nirfAriia', 'iicRatings'].includes(dropdownName);
+      if (willOpen) {
+        if (!isNested) {
+          return { [dropdownName]: true };
+        }
+        return { ...prev, [dropdownName]: true };
+      } else {
+        return { ...prev, [dropdownName]: false };
+      }
+    });
   };
+
+  // Close dropdowns on outside click or Escape key
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (!e.target.closest('.nav')) {
+        setActiveDropdowns({});
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setActiveDropdowns({});
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Lock background scroll when contact modal is open
+  useEffect(() => {
+    if (showContactModal) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') handleCloseModal();
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = originalOverflow || 'unset';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+  }, [showContactModal]);
 
   const handleContactClick = (e) => {
     e.preventDefault();
@@ -145,7 +218,9 @@ const Navbar = () => {
     <>
       <nav className="nav">
         {/* Brand visible only on mobile */}
-        <span className="nav-brand">IEF @ KEC</span>
+        <span className="nav-brand">
+          <Link to="/ief" style={{ color: 'inherit', textDecoration: 'none' }}>IEF @ KEC</Link>
+        </span>
 
         {/* Hamburger button */}
         <button
@@ -160,17 +235,24 @@ const Navbar = () => {
 
         <ul className={`navItems${isMobileOpen ? ' mobile-open' : ''}`}>
 
+          <li><Link to="/ief" className="link">Home</Link></li>
+
           <li className={dbPolicies.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbPolicies.length > 0 && handleMouseEnter('policies')}
             onMouseLeave={() => dbPolicies.length > 0 && handleMouseLeave('policies')}
-            onClick={() => dbPolicies.length > 0 && handleDropdownClick('policies')}>
+            onClick={(e) => dbPolicies.length > 0 && handleDropdownClick('policies', e)}>
             Policies {dbPolicies.length > 0 && "▾"}
             {dbPolicies.length > 0 && activeDropdowns.policies && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('policies')}
+                onMouseLeave={() => handleMouseLeave('policies')}
+              >
                 {dbPolicies.map(policy => (
                   <li key={policy.id}>
                     <a 
-                      href={`${API_URL}${policy.pdf_path}`} 
+                      href={getDocumentUrl(policy.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -186,14 +268,19 @@ const Navbar = () => {
           <li className={dbMembers.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbMembers.length > 0 && handleMouseEnter('members')}
             onMouseLeave={() => dbMembers.length > 0 && handleMouseLeave('members')}
-            onClick={() => dbMembers.length > 0 && handleDropdownClick('members')}>
+            onClick={(e) => dbMembers.length > 0 && handleDropdownClick('members', e)}>
             Members {dbMembers.length > 0 && "▾"}
             {dbMembers.length > 0 && activeDropdowns.members && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('members')}
+                onMouseLeave={() => handleMouseLeave('members')}
+              >
                 {dbMembers.map(member => (
                   <li key={member.id}>
                     <a 
-                      href={`${API_URL}${member.pdf_path}`} 
+                      href={getDocumentUrl(member.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -209,14 +296,19 @@ const Navbar = () => {
           <li className="dropdown"
             onMouseEnter={() => handleMouseEnter('yearPlan')}
             onMouseLeave={() => handleMouseLeave('yearPlan')}
-            onClick={() => handleDropdownClick('yearPlan')}>
+            onClick={(e) => handleDropdownClick('yearPlan', e)}>
             Year Plan ▾
             {activeDropdowns.yearPlan && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('yearPlan')}
+                onMouseLeave={() => handleMouseLeave('yearPlan')}
+              >
                 {dbYearPlans.filter(p => p.plan_type === 'current').map(plan => (
                   <li key={plan.id}>
                     <a 
-                      href={`${API_URL}${plan.pdf_path}`} 
+                      href={getDocumentUrl(plan.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -230,15 +322,21 @@ const Navbar = () => {
                   <li className="nestedDropdown link"
                     onMouseEnter={() => handleMouseEnter('previousYearPlan')}
                     onMouseLeave={() => handleMouseLeave('previousYearPlan')}
+                    onClick={(e) => handleDropdownClick('previousYearPlan', e)}
                     style={{ color: 'rgba(255, 255, 255, 0.95)' }}
                   >
                     Previous Year Plan ▸
                     {activeDropdowns.previousYearPlan && (
-                      <ul className="nestedDropdownMenu">
+                      <ul 
+                        className="nestedDropdownMenu" 
+                        onClick={e => e.stopPropagation()}
+                        onMouseEnter={() => handleMouseEnter('previousYearPlan')}
+                        onMouseLeave={() => handleMouseLeave('previousYearPlan')}
+                      >
                         {dbYearPlans.filter(p => p.plan_type === 'previous').map(plan => (
                           <li key={plan.id}>
                             <a 
-                              href={`${API_URL}${plan.pdf_path}`} 
+                              href={getDocumentUrl(plan.pdf_path)} 
                               className="link" 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -258,16 +356,21 @@ const Navbar = () => {
           <li className={dbIicActivities.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbIicActivities.length > 0 && handleMouseEnter('iicActivities')}
             onMouseLeave={() => dbIicActivities.length > 0 && handleMouseLeave('iicActivities')}
-            onClick={() => dbIicActivities.length > 0 && handleDropdownClick('iicActivities')}
+            onClick={(e) => dbIicActivities.length > 0 && handleDropdownClick('iicActivities', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             IIC - Activities {dbIicActivities.length > 0 && '▾'}
             {dbIicActivities.length > 0 && activeDropdowns.iicActivities && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('iicActivities')}
+                onMouseLeave={() => handleMouseLeave('iicActivities')}
+              >
                 {dbIicActivities.filter(p => p.activity_type === 'activity').map(act => (
                   <li key={act.id}>
                     <a 
-                      href={`${API_URL}${act.pdf_path}`} 
+                      href={getDocumentUrl(act.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -281,15 +384,21 @@ const Navbar = () => {
                   <li className="nestedDropdown link"
                     onMouseEnter={() => handleMouseEnter('overallReport')}
                     onMouseLeave={() => handleMouseLeave('overallReport')}
+                    onClick={(e) => handleDropdownClick('overallReport', e)}
                     style={{ color: 'rgba(255, 255, 255, 0.95)' }}
                   >
                     Overall Report Year ▸
                     {activeDropdowns.overallReport && (
-                      <ul className="nestedDropdownMenu">
+                      <ul 
+                        className="nestedDropdownMenu" 
+                        onClick={e => e.stopPropagation()}
+                        onMouseEnter={() => handleMouseEnter('overallReport')}
+                        onMouseLeave={() => handleMouseLeave('overallReport')}
+                      >
                         {dbIicActivities.filter(p => p.activity_type === 'overall').map(act => (
                           <li key={act.id}>
                             <a 
-                              href={`${API_URL}${act.pdf_path}`} 
+                              href={getDocumentUrl(act.pdf_path)} 
                               className="link" 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -309,16 +418,21 @@ const Navbar = () => {
           <li className={dbEmdcActivities.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbEmdcActivities.length > 0 && handleMouseEnter('emdcActivities')}
             onMouseLeave={() => dbEmdcActivities.length > 0 && handleMouseLeave('emdcActivities')}
-            onClick={() => dbEmdcActivities.length > 0 && handleDropdownClick('emdcActivities')}
+            onClick={(e) => dbEmdcActivities.length > 0 && handleDropdownClick('emdcActivities', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             EMDC Activities {dbEmdcActivities.length > 0 && '▾'}
             {dbEmdcActivities.length > 0 && activeDropdowns.emdcActivities && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('emdcActivities')}
+                onMouseLeave={() => handleMouseLeave('emdcActivities')}
+              >
                 {dbEmdcActivities.filter(p => p.activity_type === 'current' || !p.activity_type).map(act => (
                   <li key={act.id}>
                     <a 
-                      href={`${API_URL}${act.pdf_path}`} 
+                      href={getDocumentUrl(act.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -332,15 +446,21 @@ const Navbar = () => {
                   <li className="nestedDropdown link"
                     onMouseEnter={() => handleMouseEnter('previousEmdcActivity')}
                     onMouseLeave={() => handleMouseLeave('previousEmdcActivity')}
+                    onClick={(e) => handleDropdownClick('previousEmdcActivity', e)}
                     style={{ color: 'rgba(255, 255, 255, 0.95)' }}
                   >
                     Previous Year Activities ▸
                     {activeDropdowns.previousEmdcActivity && (
-                      <ul className="nestedDropdownMenu">
+                      <ul 
+                        className="nestedDropdownMenu" 
+                        onClick={e => e.stopPropagation()}
+                        onMouseEnter={() => handleMouseEnter('previousEmdcActivity')}
+                        onMouseLeave={() => handleMouseLeave('previousEmdcActivity')}
+                      >
                         {dbEmdcActivities.filter(p => p.activity_type === 'previous').map(act => (
                           <li key={act.id}>
                             <a 
-                              href={`${API_URL}${act.pdf_path}`} 
+                              href={getDocumentUrl(act.pdf_path)} 
                               className="link" 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -360,22 +480,33 @@ const Navbar = () => {
           <li className={dbRatings.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbRatings.length > 0 && handleMouseEnter('ratings')}
             onMouseLeave={() => dbRatings.length > 0 && handleMouseLeave('ratings')}
-            onClick={() => dbRatings.length > 0 && handleDropdownClick('ratings')}
+            onClick={(e) => dbRatings.length > 0 && handleDropdownClick('ratings', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             Ratings {dbRatings.length > 0 && '▾'}
             {dbRatings.length > 0 && activeDropdowns.ratings && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('ratings')}
+                onMouseLeave={() => handleMouseLeave('ratings')}
+              >
                 {dbRatings.some(r => r.rating_type === 'nirf_ariia') && (
                   <li className="nestedDropdown"
                     onMouseEnter={() => handleMouseEnter('nirfAriia')}
-                    onMouseLeave={() => handleMouseLeave('nirfAriia')}>
+                    onMouseLeave={() => handleMouseLeave('nirfAriia')}
+                    onClick={(e) => handleDropdownClick('nirfAriia', e)}>
                     NIRF/ARIIA
                     {activeDropdowns.nirfAriia && (
-                      <ul className="nestedDropdownMenu">
+                      <ul 
+                        className="nestedDropdownMenu" 
+                        onClick={e => e.stopPropagation()}
+                        onMouseEnter={() => handleMouseEnter('nirfAriia')}
+                        onMouseLeave={() => handleMouseLeave('nirfAriia')}
+                      >
                         {dbRatings.filter(r => r.rating_type === 'nirf_ariia').map(r => (
                           <li key={r.id}>
-                            <a href={`${API_URL}${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                            <a href={getDocumentUrl(r.pdf_path)} className="link" target="_blank" rel="noopener noreferrer">
                               {r.rating_name}
                             </a>
                           </li>
@@ -387,13 +518,19 @@ const Navbar = () => {
                 {dbRatings.some(r => r.rating_type === 'iic_rating') && (
                   <li className="nestedDropdown"
                     onMouseEnter={() => handleMouseEnter('iicRatings')}
-                    onMouseLeave={() => handleMouseLeave('iicRatings')}>
+                    onMouseLeave={() => handleMouseLeave('iicRatings')}
+                    onClick={(e) => handleDropdownClick('iicRatings', e)}>
                     IIC Ratings
                     {activeDropdowns.iicRatings && (
-                      <ul className="nestedDropdownMenu">
+                      <ul 
+                        className="nestedDropdownMenu" 
+                        onClick={e => e.stopPropagation()}
+                        onMouseEnter={() => handleMouseEnter('iicRatings')}
+                        onMouseLeave={() => handleMouseLeave('iicRatings')}
+                      >
                         {dbRatings.filter(r => r.rating_type === 'iic_rating').map(r => (
                           <li key={r.id}>
-                            <a href={`${API_URL}${r.pdf_path}`} className="link" target="_blank" rel="noopener noreferrer">
+                            <a href={getDocumentUrl(r.pdf_path)} className="link" target="_blank" rel="noopener noreferrer">
                               {r.rating_name}
                             </a>
                           </li>
@@ -409,16 +546,21 @@ const Navbar = () => {
           <li className={dbSparkFunds.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbSparkFunds.length > 0 && handleMouseEnter('sparkFund')}
             onMouseLeave={() => dbSparkFunds.length > 0 && handleMouseLeave('sparkFund')}
-            onClick={() => dbSparkFunds.length > 0 && handleDropdownClick('sparkFund')}
+            onClick={(e) => dbSparkFunds.length > 0 && handleDropdownClick('sparkFund', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             Spark Fund {dbSparkFunds.length > 0 && '▾'}
             {dbSparkFunds.length > 0 && activeDropdowns.sparkFund && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('sparkFund')}
+                onMouseLeave={() => handleMouseLeave('sparkFund')}
+              >
                 {dbSparkFunds.map(fund => (
                   <li key={fund.id}>
                     <a 
-                      href={`${API_URL}${fund.pdf_path}`} 
+                      href={getDocumentUrl(fund.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -434,16 +576,21 @@ const Navbar = () => {
           <li className={dbAnnualReports.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbAnnualReports.length > 0 && handleMouseEnter('annualReport')}
             onMouseLeave={() => dbAnnualReports.length > 0 && handleMouseLeave('annualReport')}
-            onClick={() => dbAnnualReports.length > 0 && handleDropdownClick('annualReport')}
+            onClick={(e) => dbAnnualReports.length > 0 && handleDropdownClick('annualReport', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             Annual Report {dbAnnualReports.length > 0 && '▾'}
             {dbAnnualReports.length > 0 && activeDropdowns.annualReport && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('annualReport')}
+                onMouseLeave={() => handleMouseLeave('annualReport')}
+              >
                 {dbAnnualReports.map(report => (
                   <li key={report.id}>
                     <a 
-                      href={`${API_URL}${report.pdf_path}`} 
+                      href={getDocumentUrl(report.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -459,16 +606,21 @@ const Navbar = () => {
           <li className={dbKapilaIprs.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbKapilaIprs.length > 0 && handleMouseEnter('kapilaIpr')}
             onMouseLeave={() => dbKapilaIprs.length > 0 && handleMouseLeave('kapilaIpr')}
-            onClick={() => dbKapilaIprs.length > 0 && handleDropdownClick('kapilaIpr')}
+            onClick={(e) => dbKapilaIprs.length > 0 && handleDropdownClick('kapilaIpr', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             KAPILA / IPR {dbKapilaIprs.length > 0 && '▾'}
             {dbKapilaIprs.length > 0 && activeDropdowns.kapilaIpr && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('kapilaIpr')}
+                onMouseLeave={() => handleMouseLeave('kapilaIpr')}
+              >
                 {dbKapilaIprs.map(item => (
                   <li key={item.id}>
                     <a 
-                      href={`${API_URL}${item.pdf_path}`} 
+                      href={getDocumentUrl(item.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -484,16 +636,21 @@ const Navbar = () => {
           <li className={dbInventionDisclosures.length > 0 ? "dropdown" : "link"}
             onMouseEnter={() => dbInventionDisclosures.length > 0 && handleMouseEnter('inventionDisclosure')}
             onMouseLeave={() => dbInventionDisclosures.length > 0 && handleMouseLeave('inventionDisclosure')}
-            onClick={() => dbInventionDisclosures.length > 0 && handleDropdownClick('inventionDisclosure')}
+            onClick={(e) => dbInventionDisclosures.length > 0 && handleDropdownClick('inventionDisclosure', e)}
             style={{ color: 'rgba(255, 255, 255, 0.95)' }}
           >
             Invention Disclosure {dbInventionDisclosures.length > 0 && '▾'}
             {dbInventionDisclosures.length > 0 && activeDropdowns.inventionDisclosure && (
-              <ul className="dropdownMenu">
+              <ul 
+                className="dropdownMenu" 
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => handleMouseEnter('inventionDisclosure')}
+                onMouseLeave={() => handleMouseLeave('inventionDisclosure')}
+              >
                 {dbInventionDisclosures.map(item => (
                   <li key={item.id}>
                     <a 
-                      href={`${API_URL}${item.pdf_path}`} 
+                      href={getDocumentUrl(item.pdf_path)} 
                       className="link" 
                       target="_blank" 
                       rel="noopener noreferrer"
@@ -509,7 +666,7 @@ const Navbar = () => {
           <li><Link to="/ief/achievements" className="link">Achievements</Link></li>
           <li><Link to="/ief/gallery" className="link">Gallery</Link></li>
           <li><a href="https://rnd.kongu.edu/#/patents" target="_blank" rel="noopener noreferrer" className="link">Patent Details</a></li>
-          <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li> {/* Apply className */}
+          <li><a href="" className="link" onClick={handleContactClick}>Contact</a></li>
 
         </ul>
       </nav>
@@ -546,7 +703,7 @@ const Navbar = () => {
                   </div>
                 </a>
 
-                <a href={`tel:${(dbContact?.phone || '+916382650340').replace(/[^0-9+]/g, '')}`} className="contact-method-card phone">
+                <a href={`tel:${(dbContact?.phone || '916382650340').replace(/[^0-9+]/g, '')}`} className="contact-method-card call">
                   <div className="method-icon"><i className="fas fa-phone-alt"></i></div>
                   <div className="method-info">
                     <span>Call Us</span>
@@ -554,37 +711,42 @@ const Navbar = () => {
                   </div>
                 </a>
 
-                <a href={`mailto:${dbContact?.personal_email || "praveenkumar.mts@kongu.edu"}`} className="contact-method-card email">
+                <a href={`mailto:${dbContact?.personal_email || 'praveenkumar.mts@kongu.edu'}`} className="contact-method-card email">
                   <div className="method-icon"><i className="fas fa-envelope"></i></div>
                   <div className="method-info">
-                    <span>Personal</span>
+                    <span>Personal Email</span>
                     <strong>{dbContact?.personal_email || "praveenkumar.mts@kongu.edu"}</strong>
                   </div>
                 </a>
 
-                <a href={`mailto:${dbContact?.official_email || "iickec@kongu.edu"}`} className="contact-method-card email-official">
-                  <div className="method-icon"><i className="fas fa-building"></i></div>
+                <a href={`mailto:${dbContact?.official_email || 'iickec@kongu.edu'}`} className="contact-method-card official">
+                  <div className="method-icon"><i className="fas fa-university"></i></div>
                   <div className="method-info">
-                    <span>Official</span>
+                    <span>Official Email</span>
                     <strong>{dbContact?.official_email || "iickec@kongu.edu"}</strong>
                   </div>
                 </a>
               </div>
 
-              <div className="social-connect">
-                <p>Follow our Journey</p>
-                <div className="social-pills">
-                  <a href="https://www.facebook.com/iickec" target="_blank" rel="noopener noreferrer" className="social-pill fb">
-                    <i className="fab fa-facebook-f"></i> Facebook
-                  </a>
-                  <a href="https://twitter.com/IicKongu" target="_blank" rel="noopener noreferrer" className="social-pill tw">
-                    <i className="fab fa-twitter"></i> Twitter
-                  </a>
-                  <a href="https://www.instagram.com/iic_kec/" target="_blank" rel="noopener noreferrer" className="social-pill ig">
-                    <i className="fab fa-instagram"></i> Instagram
-                  </a>
+              {(dbContact?.facebook_url || dbContact?.twitter_url || dbContact?.instagram_url) && (
+                <div className="modal-socials">
+                  {dbContact?.facebook_url && (
+                    <a href={dbContact.facebook_url} target="_blank" rel="noopener noreferrer" className="social-pill fb">
+                      <i className="fab fa-facebook-f"></i> Facebook
+                    </a>
+                  )}
+                  {dbContact?.twitter_url && (
+                    <a href={dbContact.twitter_url} target="_blank" rel="noopener noreferrer" className="social-pill tw">
+                      <i className="fab fa-twitter"></i> Twitter
+                    </a>
+                  )}
+                  {dbContact?.instagram_url && (
+                    <a href={dbContact.instagram_url} target="_blank" rel="noopener noreferrer" className="social-pill ig">
+                      <i className="fab fa-instagram"></i> Instagram
+                    </a>
+                  )}
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

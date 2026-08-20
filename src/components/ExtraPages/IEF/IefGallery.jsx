@@ -7,6 +7,13 @@ import Footer from "../../HomePage/Footer/Footer";
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 const API = process.env.REACT_APP_API_URL || API_URL;
 
+const getDocumentUrl = (path) => {
+  if (!path) return '#';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API}${cleanPath}`;
+};
+
 const IefGallery = () => {
   const [galleryImages, setGalleryImages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,6 +32,26 @@ const IefGallery = () => {
       .catch(err => console.error("Error loading IEF gallery:", err))
       .finally(() => setLoading(false));
   }, []);
+
+  // Lock background scroll when lightbox modal is open
+  useEffect(() => {
+    if (showModal) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') closeModal();
+      };
+      window.addEventListener('keydown', handleKeyDown);
+
+      return () => {
+        document.body.style.overflow = originalOverflow || 'unset';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+  }, [showModal]);
 
   const openLightbox = (img) => {
     setSelectedImage(img);
@@ -98,7 +125,7 @@ const IefGallery = () => {
                   >
                     <div className="position-relative overflow-hidden ief-gallery-image-wrapper">
                       <img 
-                        src={`${API}${item.image_path}`} 
+                        src={getDocumentUrl(item.image_path)} 
                         alt={item.title || "IEF Gallery Photo"} 
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
@@ -135,6 +162,8 @@ const IefGallery = () => {
         <div 
           className="modal-overlay" 
           onClick={closeModal}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
           style={{
             position: 'fixed',
             top: 0,
@@ -146,7 +175,8 @@ const IefGallery = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px'
+            padding: '20px',
+            overscrollBehavior: 'contain'
           }}
         >
           {/* Prominent Circular Close Button */}
@@ -202,7 +232,7 @@ const IefGallery = () => {
             }}
           >
             <img 
-              src={`${API}${selectedImage.image_path}`} 
+              src={getDocumentUrl(selectedImage.image_path)} 
               alt={selectedImage.title || "Gallery View"} 
               style={{ 
                 maxWidth: '100%', 

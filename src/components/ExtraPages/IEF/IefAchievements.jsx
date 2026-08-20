@@ -7,6 +7,13 @@ import Footer from "../../HomePage/Footer/Footer";
 const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
 const API = process.env.REACT_APP_API_URL || API_URL;
 
+const getDocumentUrl = (path) => {
+  if (!path) return '#';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API}${cleanPath}`;
+};
+
 const IefAchievements = () => {
   const [achievements, setAchievements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,53 +67,52 @@ const IefAchievements = () => {
               <p className="text-muted mb-0">No achievement documents uploaded yet.</p>
             </div>
           ) : (
-            <div className="row g-3 g-md-4 justify-content-center">
+            <div className="row g-3 justify-content-center" style={{ maxWidth: '900px', margin: '0 auto' }}>
               {achievements
                 .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0) || (b.id - a.id))
                 .map((item) => (
-                <div key={item.id} className="col-12 col-md-6 col-lg-4">
+                <div key={item.id} className="col-12 col-sm-6 col-md-4" style={{ maxWidth: '270px' }}>
                   <a 
-                    href={`${API}${item.pdf_path}`} 
+                    href={getDocumentUrl(item.pdf_path)} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-decoration-none"
+                    className="text-decoration-none d-block h-100"
                   >
                     <div 
-                      className="p-3 bg-white border d-flex align-items-center justify-content-between h-100"
+                      className="px-3 py-2.5 bg-white border d-flex align-items-center h-100"
                       style={{ 
-                        borderRadius: '12px',
+                        borderRadius: '10px',
                         borderColor: '#eef2f6',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
                         transition: 'all 0.25s ease',
                         cursor: 'pointer'
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.transform = 'translateY(-3px)';
-                        e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.08)';
+                        e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.08)';
                         e.currentTarget.style.borderColor = '#009edb';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.03)';
+                        e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.03)';
                         e.currentTarget.style.borderColor = '#eef2f6';
                       }}
                     >
-                      <div className="d-flex align-items-center gap-3 overflow-hidden me-2">
+                      <div className="d-flex align-items-center gap-2.5 overflow-hidden w-100">
                         <div 
                           className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
-                          style={{ width: '44px', height: '44px', backgroundColor: '#fdeded', color: '#e53935' }}
+                          style={{ width: '36px', height: '36px', backgroundColor: '#fdeded', color: '#e53935' }}
                         >
-                          <i className="far fa-file-pdf fa-lg"></i>
+                          <i className="far fa-file-pdf"></i>
                         </div>
                         <span 
                           className="fw-semibold text-dark text-truncate" 
-                          style={{ fontSize: '0.92rem', color: '#1e293b' }}
+                          style={{ fontSize: '0.88rem', color: '#1e293b' }}
                           title={item.title}
                         >
                           {item.title}
                         </span>
                       </div>
-                      <i className="fas fa-download text-muted flex-shrink-0" style={{ fontSize: '0.85rem' }}></i>
                     </div>
                   </a>
                 </div>
