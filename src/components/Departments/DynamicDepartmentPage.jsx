@@ -15,6 +15,7 @@ const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' 
 
 const NAV_ITEMS = [
   "Home",
+  "Milestones",
   "Highlights",
   "Laboratories",
   "Faculty",
@@ -25,10 +26,13 @@ const NAV_ITEMS = [
   "R&D (Activities)",
 ];
 
-const getSlug = (name) => {
-  if (!name) return "";
-  return name
+const normalizeDeptSlug = (str) => {
+  if (!str) return "";
+  return str
     .toLowerCase()
+    .replace(/^(b\.e|b\.tech|m\.e|m\.tech|be|me|bsc|msc|master of business administration \(mba\)|master of computer applications \(mca\))\s*-?\s*/i, "")
+    .replace(/&/g, "and")
+    .replace(/\+/g, "and")
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")
@@ -68,11 +72,21 @@ const DynamicDepartmentPage = () => {
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
-          const matched = data.find((d) => getSlug(d.name) === slug);
+          const normSlug = normalizeDeptSlug(slug);
+          const rawSlug = (slug || "").toLowerCase().trim();
+
+          const matched = data.find((d) => {
+            if (!d) return false;
+            if (String(d.id) === rawSlug) return true;
+            const dNorm = normalizeDeptSlug(d.name);
+            const dRaw = (d.name || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "-");
+            return dNorm === normSlug || dRaw === rawSlug || dNorm === rawSlug || dRaw === normSlug || dNorm.includes(normSlug) || normSlug.includes(dNorm);
+          });
+
           if (matched) {
             setDeptData(matched);
             const fac = getFacultyByDepartment(matched.name);
-            if (fac.length > 0) {
+            if (fac && fac.length > 0) {
               setFacultyData(fac);
             }
           }
@@ -234,6 +248,30 @@ const DynamicDepartmentPage = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {activeSection === "Milestones" && (
+            <div className="animate-fade-in">
+              <h2>Department Milestones</h2>
+              {content.milestones && content.milestones.length > 0 ? (
+                <div className="space-y-4 mt-6">
+                  {content.milestones.map((m, idx) => (
+                    <div key={idx} className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs text-left">
+                      <span className="inline-block px-3 py-1 bg-blue-50 text-blue-600 font-bold rounded-lg text-sm mb-2">
+                        {m.year}
+                      </span>
+                      <ul className="list-disc list-inside text-slate-700 space-y-1.5 text-sm mt-1 leading-relaxed">
+                        {(Array.isArray(m.event) ? m.event : String(m.event || '').split('\n')).filter(Boolean).map((pt, pIdx) => (
+                          <li key={pIdx}>{pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="no-data-msg">No milestones recorded yet.</p>
+              )}
             </div>
           )}
 
