@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import "./Placement.css";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -49,13 +49,36 @@ import II_card6 from "../../../assets/images/Placement/II_card6.webp";
 
 import staticCompaniesData from "./Data/companies_data.json";
 
-const categories = ["CS / IT / AI", "EIE / EEE / ECE", "Mechanical / Mechatronics / Auto", "Core Companies"];
-const API_URL = process.env.REACT_APP_API_URL || '';
+const mainCategories = ["IT Companies", "Core Companies"];
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
+const normalizeCategory = (cat) => {
+  if (!cat) return "Core Companies";
+  const c = String(cat).trim();
+  const cLower = c.toLowerCase();
+  if (cLower === "it companies" || cLower === "it company" || cLower === "it" || cLower === "cse_it") {
+    return "IT Companies";
+  }
+  if (cLower === "core companies" || cLower === "core company" || cLower === "core" || cLower === "civil_core" || cLower === "eee_ece" || cLower === "mech_auto" || cLower === "bio_food_chem") {
+    return "Core Companies";
+  }
+  return c;
+};
+
+// Deduplicate companies by name
+const getUniqueCompanies = (list) => {
+  const seen = new Set();
+  return (list || []).filter((c) => {
+    if (!c.name || seen.has(c.name.trim().toLowerCase())) return false;
+    seen.add(c.name.trim().toLowerCase());
+    return true;
+  });
+};
 
 const companyLogos = require.context(
   "../../../assets/images/Placement/Companies",
   true,
-  /\.(png|jpe?g|svg|webp)$/
+  /\.(png|jpe?g|svg|webp)$/i
 );
 
 const logoKeys = companyLogos.keys();
@@ -78,18 +101,27 @@ const getLogo = (jsonPath) => {
     if (asset) return asset;
   } catch (err) {}
 
-  // 2. Try fuzzy match by filename
-  const filename = clean.split("/").pop().split(".")[0].toLowerCase();
-  const foundKey = logoKeys.find((key) => key.toLowerCase().includes(filename));
-
-  if (foundKey) {
+  // 2. Try case-insensitive path match
+  const cleanPathLower = `./${clean}`.toLowerCase();
+  const exactKey = logoKeys.find((key) => key.toLowerCase() === cleanPathLower);
+  if (exactKey) {
     try {
-      const asset = companyLogos(foundKey);
-      if (asset) return asset;
+      return companyLogos(exactKey);
     } catch (err) {}
   }
 
-  // 3. Fallback to live backend static route
+  // 3. Fallback to matching by file basename
+  const basename = clean.split("/").pop().toLowerCase();
+  if (basename && basename !== "image.png" && basename !== "logo.png" && basename !== "image.webp") {
+    const foundKey = logoKeys.find((key) => key.split("/").pop().toLowerCase() === basename);
+    if (foundKey) {
+      try {
+        return companyLogos(foundKey);
+      } catch (err) {}
+    }
+  }
+
+  // 4. Fallback to live backend static route
   const backendHost = API_URL || 'http://localhost:8000';
   return `${backendHost}/companies-assets/${clean}`;
 };
@@ -128,15 +160,15 @@ export const teamData = [
   },
   {
     id: 5,
-    name: "Mr.G.Srivaths Karthic",
+    name: "Mr. D. Suresh",
     role: "Assistant Placement Officer",
-    mobile: "9442751513",
+    mobile: "9942203678",
     img: team5,
   },
 ];
 
 const Placement = () => {
-  const [activeCategory, setActiveCategory] = useState(categories[0]);
+  const [activeCategory, setActiveCategory] = useState("IT Companies");
   const [companies, setCompanies] = useState(staticCompaniesData);
   const [tpcStats, setTpcStats] = useState({
     students_trained_annually: null,
@@ -168,18 +200,41 @@ const Placement = () => {
           setCompanies(data);
         }
       })
+      .catch(() => {});
   }, []);
 
-  const getRecruitersByDept = (deptCategory) => {
-    const catMap = {
-      "CS / IT / AI": "CSE_IT",
-      "EIE / EEE / ECE": "EEE_ECE",
-      "Mechanical / Mechatronics / Auto": "MECH_AUTO",
-      "Core Companies": "CIVIL_CORE",
-      "Bio / Food / Chemical": "BIO_FOOD_CHEM"
-    };
-    const targetCat = catMap[deptCategory] || deptCategory;
-    return companies.filter(c => c.category === targetCat && !c.is_hidden);
+  // Compute categories that have active visible companies
+  const displayCategories = useMemo(() => {
+    const catsSet = new Set();
+    (companies || []).forEach(c => {
+      if (c && !c.is_hidden && c.category) {
+        catsSet.add(normalizeCategory(c.category));
+      }
+    });
+
+    const list = Array.from(catsSet);
+    const ordered = [];
+    if (list.includes("IT Companies")) ordered.push("IT Companies");
+    if (list.includes("Core Companies")) ordered.push("Core Companies");
+    list.forEach(cat => {
+      if (!ordered.includes(cat)) ordered.push(cat);
+    });
+
+    return ordered.length > 0 ? ordered : ["IT Companies", "Core Companies"];
+  }, [companies]);
+
+  // Ensure activeCategory points to a valid category in displayCategories
+  useEffect(() => {
+    if (displayCategories.length > 0 && !displayCategories.includes(activeCategory)) {
+      setActiveCategory(displayCategories[0]);
+    }
+  }, [displayCategories, activeCategory]);
+
+  const getRecruitersBySector = (sector) => {
+    const visibleList = (companies || []).filter(c => !c.is_hidden);
+    return getUniqueCompanies(
+      visibleList.filter(c => normalizeCategory(c.category) === sector)
+    );
   };
 
   return (
@@ -355,21 +410,22 @@ const Placement = () => {
             Recruiting Companies
           </h2>
 
-          <div className="dept-nav">
-            {categories.map((cat) => (
+          {/* Category Filter Tabs (Dynamic Categories) */}
+          <div className="dept-nav main-nav">
+            {displayCategories.map((sector) => (
               <button
-                key={cat}
-                className={activeCategory === cat ? "active" : ""}
-                onClick={() => setActiveCategory(cat)}
+                key={sector}
+                className={activeCategory === sector ? "active" : ""}
+                onClick={() => setActiveCategory(sector)}
               >
-                {cat}
+                {sector}
               </button>
             ))}
           </div>
 
-          <h2 className="category-heading">{activeCategory} Companies</h2>
+          {/* Company Logos Grid */}
           <div className="company-grid-container">
-            {getRecruitersByDept(activeCategory).map((company, index) => {
+            {getRecruitersBySector(activeCategory).map((company, index) => {
               const logoSrc = getLogo(company.logo);
               return (
                 <div className="company-info-box" key={company.id || index}>
@@ -392,7 +448,7 @@ const Placement = () => {
                       }
                     }}
                   />
-                  <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '1.1rem', textAlign: 'center', padding: '10px' }}>
+                  <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '1rem', textAlign: 'center', padding: '10px' }}>
                     {company.name}
                   </div>
                   <div className="company-overlay">
@@ -841,3 +897,4 @@ const Placement = () => {
 };
 
 export default Placement;
+

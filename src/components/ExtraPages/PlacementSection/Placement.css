@@ -740,7 +740,7 @@
 }
 
 .recruiters-container {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: auto;
 }
 
@@ -751,76 +751,85 @@
   margin-bottom: 40px;
 }
 
-.dept-nav {
-  display: flex;
-  justify-content: center;
-  background: #fff;
-  padding: 10px;
+/* Navigation Tab Container */
+.dept-nav.main-nav {
+  margin: 30px auto 25px;
+  width: fit-content;
+  max-width: 95%;
+  background: #edf3ff;
+  border: 1px solid #d5e3ff;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  margin: 30px auto;
-  max-width: 1000px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.dept-nav button {
-  background: transparent;
-  border: none;
-  color: #555;
-  font-weight: 600;
-  padding: 10px 25px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.dept-nav button:hover,
-.dept-nav button.active {
-  color: #fff;
-  background: #007bff;
-  border-radius: 8px;
-}
-
-.category-heading {
-  font-size: 24px;
-  color: #333;
-  margin: 40px 0 30px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #007bff;
-  display: inline-block;
-}
-
-.company-grid-container {
   display: flex;
   flex-wrap: wrap;
+  padding: 8px;
+  gap: 10px;
   justify-content: center;
-  gap: 25px;
+}
+
+.dept-nav.main-nav button {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 24px;
+  border: none;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.dept-nav.main-nav button:hover {
+  color: #007bff;
+}
+
+.dept-nav.main-nav button.active {
+  background: #007bff;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.25);
+}
+
+/* 7-Column Grid Container */
+.company-grid-container {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 20px;
   padding: 20px 0;
 }
 
+/* Individual Logo Card */
 .company-info-box {
-  width: 200px;
-  height: 140px;
+  width: 100%;
+  height: 130px;
   background: #fff;
-  border-radius: 12px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
   position: relative;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 1px solid #f0f0f0;
+  border: 1px solid #eef2f6;
+  padding: 12px;
+  box-sizing: border-box;
 }
 
 .company-info-box img {
-  max-width: 85%;
-  max-height: 80%;
-  width: auto;
-  height: auto;
+  max-width: 92%;
+  max-height: 88%;
   object-fit: contain;
-  padding: 8px;
+  transition: transform 0.3s ease;
+}
+
+/* Hover Animations */
+.company-info-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.company-info-box:hover img {
+  transform: scale(1.08);
 }
 
 .company-overlay {
@@ -839,11 +848,7 @@
   transition: opacity 0.4s ease;
   text-align: center;
   padding: 15px;
-}
-
-.company-info-box:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
 }
 
 .company-info-box:hover .company-overlay {
@@ -851,35 +856,68 @@
 }
 
 .company-overlay h3 {
-  font-size: 16px;
-  margin: 0 0 8px 0;
+  font-size: 15px;
+  margin: 0 0 6px 0;
   font-weight: 600;
 }
 
 .company-overlay p {
-  font-size: 13px;
-  margin: 4px 0;
+  font-size: 12px;
+  margin: 3px 0;
   line-height: 1.4;
 }
 
-/* RESPONSIVE */
-@media (max-width: 768px) {
-  .dept-nav {
-    padding: 5px;
+/* Responsive Grid Breakpoints */
+@media (max-width: 1400px) {
+  .company-grid-container {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
   }
-  .dept-nav button {
-    padding: 8px 15px;
-    font-size: 14px;
+}
+
+@media (max-width: 1200px) {
+  .company-grid-container {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 992px) {
+  .company-grid-container {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
   }
   .company-info-box {
-    width: 160px;
-    height: 110px;
+    height: 120px;
   }
-  .company-overlay h3 {
+}
+
+@media (max-width: 768px) {
+  .dept-nav.main-nav {
+    max-width: 360px;
+    padding: 6px;
+  }
+  .dept-nav.main-nav button {
     font-size: 14px;
+    padding: 8px 16px;
   }
-  .company-overlay p {
-    font-size: 11px;
+  .company-grid-container {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .company-info-box {
+    height: 105px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .company-grid-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .company-info-box {
+    height: 95px;
   }
 }
 
