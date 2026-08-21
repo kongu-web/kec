@@ -14,7 +14,8 @@ const ClubDetail = () => {
 
     useEffect(() => {
         const fetchClub = async () => {
-            const foundClub = clubsData.find(c => c.id === id);
+            const cleanId = (id || '').trim().toLowerCase();
+            const foundClub = clubsData.find(c => c.id.toLowerCase() === cleanId);
             let dynamicClub = null;
 
             try {
@@ -22,7 +23,7 @@ const ClubDetail = () => {
                 const resp = await fetch(`${API}/kec/student-centric/clubs`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    dynamicClub = data.find(c => c.id === id);
+                    dynamicClub = data.find(c => c.id.toLowerCase() === cleanId);
                 }
             } catch (err) {
                 console.error("Failed to fetch dynamic club details", err);
@@ -47,20 +48,35 @@ const ClubDetail = () => {
             let finalCoords = staticCoords;
             if (dynamicClub && dynamicClub.coordinators !== null && dynamicClub.coordinators !== undefined) {
                 try {
-                    finalCoords = typeof dynamicClub.coordinators === 'string'
+                    const parsed = typeof dynamicClub.coordinators === 'string'
                         ? JSON.parse(dynamicClub.coordinators)
                         : dynamicClub.coordinators;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        finalCoords = parsed;
+                    }
                 } catch (e) {
-                    finalCoords = [];
+                    // keep staticCoords
                 }
+            }
+
+            let parsedObjectives = [];
+            if (dynamicClub?.objectives) {
+                parsedObjectives = typeof dynamicClub.objectives === 'string'
+                    ? dynamicClub.objectives.split('\n').map(o => o.trim()).filter(Boolean)
+                    : (Array.isArray(dynamicClub.objectives) ? dynamicClub.objectives : []);
+            } else if (baseClub?.objectives) {
+                parsedObjectives = Array.isArray(baseClub.objectives)
+                    ? baseClub.objectives
+                    : (typeof baseClub.objectives === 'string' ? baseClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) : []);
             }
 
             setClub({
                 ...baseClub,
-                about: dynamicClub?.about || baseClub.about || `Activities and events for ${baseClub.name}`,
-                objectives: dynamicClub?.objectives 
-                    ? dynamicClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) 
-                    : (Array.isArray(baseClub.objectives) ? baseClub.objectives : []),
+                id: dynamicClub?.id || baseClub.id,
+                name: dynamicClub?.name || baseClub.name,
+                category: dynamicClub?.category || baseClub.category,
+                about: dynamicClub?.about || baseClub.about || `Activities and events for ${dynamicClub?.name || baseClub.name}`,
+                objectives: parsedObjectives,
                 coordinators: finalCoords
             });
             setLoading(false);
@@ -69,15 +85,15 @@ const ClubDetail = () => {
         window.scrollTo(0, 0);
     }, [id]);
 
-    if (loading) return null; // Or a spinner
+    if (loading) return null;
 
     if (!club) {
         return <Navigate to="/student-centric-activities" replace />;
     }
 
     // Use standalone components for NCC and NSS
-    if (id === 'ncc') return <NccClub />;
-    if (id === 'nss') return <NssClub />;
+    if (id?.toLowerCase() === 'ncc') return <NccClub />;
+    if (id?.toLowerCase() === 'nss') return <NssClub />;
 
     return <CellClubTemplate {...club} />;
 };

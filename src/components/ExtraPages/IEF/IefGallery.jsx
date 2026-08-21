@@ -36,8 +36,13 @@ const IefGallery = () => {
   // Lock background scroll when lightbox modal is open
   useEffect(() => {
     if (showModal) {
-      const originalOverflow = document.body.style.overflow;
+      const originalBodyOverflow = document.body.style.overflow;
+      const originalHtmlOverflow = document.documentElement.style.overflow;
+      const originalBodyTouchAction = document.body.style.touchAction;
+
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
 
       const handleKeyDown = (e) => {
         if (e.key === 'Escape') closeModal();
@@ -45,11 +50,15 @@ const IefGallery = () => {
       window.addEventListener('keydown', handleKeyDown);
 
       return () => {
-        document.body.style.overflow = originalOverflow || 'unset';
+        document.body.style.overflow = originalBodyOverflow || '';
+        document.documentElement.style.overflow = originalHtmlOverflow || '';
+        document.body.style.touchAction = originalBodyTouchAction || '';
         window.removeEventListener('keydown', handleKeyDown);
       };
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.touchAction = '';
     }
   }, [showModal]);
 

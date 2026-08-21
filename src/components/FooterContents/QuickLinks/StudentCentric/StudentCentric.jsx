@@ -38,7 +38,7 @@ const StudentCentric = () => {
                     const existingIds = new Set(clubsData.map(c => c.id));
                     const newClubs = data.filter(c => !existingIds.has(c.id)).map(c => ({
                         ...c,
-                        about: `Activities and events for ${c.name}`
+                        about: c.about || `Activities and events for ${c.name}`
                     }));
                     
                     const mergedClubs = [...clubsData, ...newClubs];
