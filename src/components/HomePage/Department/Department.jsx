@@ -86,13 +86,16 @@ const Department = () => {
     const matched = allHardcoded.find(c => c.name.toLowerCase().includes(cleanName.toLowerCase()) || cleanName.toLowerCase().includes(c.name.toLowerCase()));
     
     if (matched) {
-      return { name: dept.name, abbrev: matched.abbrev, icon: matched.icon };
+      return { name: dept.name, route: `/${matched.abbrev.toLowerCase()}`, icon: matched.icon };
     }
-    return { name: dept.name, abbrev: dept.name.toLowerCase().replace(/[^a-z0-9]/g, ''), icon: <FontAwesomeIcon icon={faBookOpen} /> };
+    const slug = dept.name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return { name: dept.name, route: `/department/${slug}`, icon: <FontAwesomeIcon icon={faBookOpen} /> };
   };
 
-  const handleCourseClick = (abbrev) => {
-    navigate(`/${abbrev.toLowerCase()}`);
+  const handleCourseClick = (route) => {
+    if (route) {
+      navigate(route.startsWith('/') ? route : `/${route}`);
+    }
   };
 
   const getCourses = () => {
@@ -127,7 +130,7 @@ const Department = () => {
             <div
               key={index}
               className="dep-course-box"
-              onClick={() => handleCourseClick(course.abbrev)}
+              onClick={() => handleCourseClick(course.route || course.abbrev)}
             >
               <div className="dep-icon">{course.icon}</div>
               <div className="dep-abbrev">{course.name}</div>
