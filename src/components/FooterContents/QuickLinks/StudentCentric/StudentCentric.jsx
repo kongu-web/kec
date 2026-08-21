@@ -35,17 +35,41 @@ const StudentCentric = () => {
                 const resp = await fetch(`${API}/kec/student-centric/clubs`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    const existingIds = new Set(clubsData.map(c => c.id));
-                    const newClubs = data.filter(c => !existingIds.has(c.id)).map(c => ({
-                        ...c,
-                        about: c.about || `Activities and events for ${c.name}`
-                    }));
+                    const dbClubMap = new Map((data || []).map(c => [c.id.toLowerCase().trim(), c]));
                     
-                    const mergedClubs = [...clubsData, ...newClubs];
+                    const mergedClubs = clubsData.map(staticClub => {
+                        const dbClub = dbClubMap.get(staticClub.id.toLowerCase().trim());
+                        if (dbClub) {
+                            return {
+                                ...staticClub,
+                                name: dbClub.name || staticClub.name,
+                                category: dbClub.category || staticClub.category,
+                                about: dbClub.about || staticClub.about,
+                                objectives: dbClub.objectives
+                                    ? (typeof dbClub.objectives === 'string' ? dbClub.objectives.split('\n').map(o => o.trim()).filter(Boolean) : dbClub.objectives)
+                                    : staticClub.objectives
+                            };
+                        }
+                        return staticClub;
+                    });
+                    
+                    // Add newly created dynamic clubs not in clubsData
+                    const staticIds = new Set(clubsData.map(c => c.id.toLowerCase().trim()));
+                    (data || []).forEach(dbClub => {
+                        if (!staticIds.has(dbClub.id.toLowerCase().trim())) {
+                            mergedClubs.push({
+                                ...dbClub,
+                                about: dbClub.about || `Activities and events for ${dbClub.name}`
+                            });
+                        }
+                    });
+                    
                     setAllClubs(mergedClubs);
                     
                     const dynamicCats = new Set(['All', 'Technical', 'Social', 'Cultural', 'Skill', 'Professional', 'Professional Societies', 'NSS', 'NCC']);
-                    newClubs.forEach(c => dynamicCats.add(c.category));
+                    mergedClubs.forEach(c => {
+                        if (c.category) dynamicCats.add(c.category);
+                    });
                     setCategories(Array.from(dynamicCats));
                 }
             } catch (err) {
