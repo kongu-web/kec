@@ -6,6 +6,127 @@ import Footer from "../../../HomePage/Footer/Footer";
 import Section from "../../../HomePage/Section/Section";
 import Navbar from "../../../HomePage/navbar/Navbar";
 
+const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+
+const defaultBookCollections = [
+  { department: "Civil Engineering", title: 2501, volume: 6228 },
+  { department: "Mechanical Engineering", title: 2956, volume: 6415 },
+  { department: "Automobile Engineering", title: 745, volume: 2656 },
+  { department: "Mechatronics Engineering", title: 2092, volume: 4636 },
+  { department: "Chemical Engineering", title: 2216, volume: 4812 },
+  { department: "Food Technology", title: 1746, volume: 3972 },
+  { department: "Electronics and Communication Engineering", title: 2390, volume: 6366 },
+  { department: "Electrical and Electronics Engineering", title: 2294, volume: 5521 },
+  { department: "Electronics and Instrumentation Engineering", title: 2011, volume: 4707 },
+  { department: "Computer Science and Engineering", title: 2615, volume: 5760 },
+  { department: "Information Technology", title: 1977, volume: 4768 },
+  { department: "Artificial Intelligence and Machine Learning", title: 415, volume: 1685 },
+  { department: "Artificial Intelligence and Data Science", title: 397, volume: 1658 },
+  { department: "Computer Science and Design", title: 480, volume: 1343 },
+  { department: "B.Sc", title: 2811, volume: 6204 },
+  { department: "M.Sc", title: 252, volume: 611 },
+  { department: "Science and Humanities", title: 4376, volume: 9394 },
+  { department: "Master of Computer Applications", title: 4087, volume: 9606 },
+  { department: "Master of Business Administration", title: 4415, volume: 9878 },
+  { department: "PG Courses in Engineering", title: 763, volume: 1779 },
+];
+
+const defaultNationalJournals = [
+  { dept: "CIVIL", course: "B.E.CIVIL, ME-SE", no_of_journals: 4 },
+  { dept: "MECHANICAL/ MECHATRONICS/ AUTOMOBILE", course: "B.E.MECH, B.E.MTS, B.E.AUTO", no_of_journals: 6 },
+  { dept: "CHEMICAL/ FOOD TECH", course: "B.Tech.Chem, B.Tech.FT, M.Tech.FT", no_of_journals: 6 },
+  { dept: "ECE / EEE / EIE", course: "B.E.ECE, M.E. VLSI, B.E.EEE, B.E.EIE", no_of_journals: 6 },
+  { dept: "CSE / IT/ AI/ CSD/ BSC/ MSC/ MCA", course: "B.E.CSE, M.E.CSE, B.Tech.IT, B.Tech.AIDS, B.Tech. AIML, B.E.CSD, B.Sc.CSD, B.Sc.IS, B.Sc.SS, M.Sc.SS, MCA", no_of_journals: 8 },
+  { dept: "MBA", course: "MBA", no_of_journals: 5 },
+  { dept: "SCIENCE & HUMANITIES", course: "MATHS, PHYSICS, CHEMISTRY, ENGLISH", no_of_journals: 7 },
+];
+
+const defaultDigitalResources = [
+  { resource_name: "IEEE ASPP", total_journals: 230 },
+  { resource_name: "EBSCO-BSE", total_journals: 7537 },
+  { resource_name: "ELSEVIER: Computer Science", total_journals: 139 },
+  { resource_name: "ELSEVIER: Engineering", total_journals: 230 },
+  { resource_name: "ELSEVIER: Mathematics", total_journals: 95 },
+  { resource_name: "ELSEVIER: Chemical Engineering", total_journals: 105 },
+  { resource_name: "ELSEVIER: Materials Science", total_journals: 163 },
+  { resource_name: "SPRINGER NATURE: Engineering", total_journals: 188 },
+  { resource_name: "SPRINGER NATURE-Computer Science", total_journals: 101 },
+  { resource_name: "SPRINGER NATURE:Chemistry and Materials Science", total_journals: 190 },
+  { resource_name: "SPRINGER NATURE: Mathematics and Statistics", total_journals: 204 },
+  { resource_name: "SPRINGER NATURE: Physics and Astronomy", total_journals: 109 },
+  { resource_name: "SPRINGER NATURE: Energy, Education, Business, Biomedical,Earth and Environment", total_journals: 10 },
+];
+
+const defaultFacilityCategories = [
+  {
+    category_key: "ebooks",
+    title: "E-Books",
+    columns: [
+      { key: "col1", label: "Publisher" },
+      { key: "col2", label: "No. of E-Books" }
+    ]
+  },
+  {
+    category_key: "plagiarism_tools",
+    title: "Plagiarism Check Tools",
+    columns: [
+      { key: "col1", label: "Tool" },
+      { key: "col2", label: "Count" }
+    ]
+  },
+  {
+    category_key: "digimate_nptel",
+    title: "Digimate - NPTEL",
+    columns: [
+      { key: "col1", label: "Platform" },
+      { key: "col2", label: "Details" }
+    ]
+  },
+  {
+    category_key: "impaired_students",
+    title: "Reading Facility for Partially Impaired Students",
+    columns: [
+      { key: "col1", label: "Facility" },
+      { key: "col2", label: "Access" }
+    ]
+  },
+  {
+    category_key: "remote_access",
+    title: "Remote Access",
+    columns: [
+      { key: "col1", label: "Platform" },
+      { key: "col2", label: "Access Type" }
+    ]
+  }
+];
+
+const defaultFacilityItems = [
+  { category_key: "ebooks", data: { col1: "SPRINGER E-BOOKS", col2: "3707" } },
+  { category_key: "plagiarism_tools", data: { col1: "Originality Check, Turnitin Originality", col2: "1" } },
+  { category_key: "digimate_nptel", data: { col1: "NPTEL PDF Lecturers", col2: "56647" } },
+  { category_key: "impaired_students", data: { col1: "Lex Scanner", col2: "1 Access" } },
+  { category_key: "remote_access", data: { col1: "INFED – Shibboleth", col2: "Multi Access" } }
+];
+
+const defaultStaffIncharge = [
+  { id: 1, name: "Dr.P.Karthikeyan", department: "MBA", designation: "Professor In-charge - Library" }
+];
+
+const defaultStaffMembers = [
+  { id: 1, name: "Dr. S. ARJUNAN", qualification: "MA., M.Lib.I.Sc., M.Phil., Ph.D.", designation: "LIBRARIAN (As.P)" },
+  { id: 2, name: "Mr. D. SHANMUGASUNDARAM", qualification: "MA., M.Lib.I.Sc., M.Phil., PGDCA.", designation: "DEPUTY LIBRARIAN" },
+  { id: 3, name: "Mr. S. JAGANATHAN", qualification: "BA., M.Lib.I.Sc., PGDCA.", designation: "DEPUTY LIBRARIAN" },
+  { id: 4, name: "Mr. C. SWAMINATHAN", qualification: "B.Com., M.Lib.I.Sc., DPCS.", designation: "ASSISTANT LIBRARIAN" },
+  { id: 5, name: "Mr. R. THANGARAJ", qualification: "B.Com., M.Lib.I.Sc.", designation: "LIB. ASST. (SL.G)" },
+  { id: 6, name: "Mr. S. SURESH", qualification: "C.Lib.I.Sc.", designation: "LIBRARY ASSISTANT (SR.G)" },
+  { id: 7, name: "Mr. S. SHANMUGAM", qualification: "C.Lib.I.Sc.", designation: "LIBRARY ASSISTANT" },
+  { id: 8, name: "Ms. N. GOMATHIPRIYA", qualification: "M.Sc., B.Lib.I.Sc.", designation: "LIBRARY ASSISTANT (SR.G)" },
+  { id: 9, name: "Mr. K. DURAISWAMI", qualification: "T/W BOTH HIGHER/SHORT HAND (English Jr.)", designation: "DATA ENTRY OPERATOR (SR.G)" },
+  { id: 10, name: "Mr. V. NANDHAKUMAR", qualification: "B.Com (CS)", designation: "LIBRARY ASSISTANT (L1)" },
+  { id: 11, name: "Ms. M. SATHYA", qualification: "B.A", designation: "LIBRARY ASSISTANT (L1)" },
+  { id: 12, name: "Mr. J. KARTHIK", qualification: "BBA", designation: "TECHNICAL ASSISTANT" },
+];
+
 const Library = () => {
   const [activeSection, setActiveSection] = useState("Home");
 
@@ -14,10 +135,72 @@ const Library = () => {
   };
 
   const [loading, setLoading] = useState(true);
+  const [bookCollections, setBookCollections] = useState(defaultBookCollections);
+  const [nationalJournals, setNationalJournals] = useState(defaultNationalJournals);
+  const [digitalResources, setDigitalResources] = useState(defaultDigitalResources);
+  const [facilityCategories, setFacilityCategories] = useState(defaultFacilityCategories);
+  const [facilityItems, setFacilityItems] = useState(defaultFacilityItems);
+  const [staffIncharge, setStaffIncharge] = useState(defaultStaffIncharge);
+  const [staffMembers, setStaffMembers] = useState(defaultStaffMembers);
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1800);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const fetchLibraryData = async () => {
+      try {
+        const [bRes, jRes, dRes, fCatRes, fItemRes, sIncRes, sMemRes] = await Promise.allSettled([
+          fetch(`${API_URL}/kec/library/book-collections`),
+          fetch(`${API_URL}/kec/library/national-journals`),
+          fetch(`${API_URL}/kec/library/digital-resources`),
+          fetch(`${API_URL}/kec/library/facility-categories`),
+          fetch(`${API_URL}/kec/library/facility-items`),
+          fetch(`${API_URL}/kec/library/staff-incharge`),
+          fetch(`${API_URL}/kec/library/staff-members`),
+        ]);
+
+        if (bRes.status === "fulfilled" && bRes.value.ok) {
+          const bData = await bRes.value.json();
+          if (Array.isArray(bData) && bData.length > 0) setBookCollections(bData);
+        }
+
+        if (jRes.status === "fulfilled" && jRes.value.ok) {
+          const jData = await jRes.value.json();
+          if (Array.isArray(jData) && jData.length > 0) setNationalJournals(jData);
+        }
+
+        if (dRes.status === "fulfilled" && dRes.value.ok) {
+          const dData = await dRes.value.json();
+          if (Array.isArray(dData) && dData.length > 0) setDigitalResources(dData);
+        }
+
+        if (fCatRes.status === "fulfilled" && fCatRes.value.ok) {
+          const catData = await fCatRes.value.json();
+          if (Array.isArray(catData) && catData.length > 0) setFacilityCategories(catData);
+        }
+
+        if (fItemRes.status === "fulfilled" && fItemRes.value.ok) {
+          const itemData = await fItemRes.value.json();
+          if (Array.isArray(itemData) && itemData.length > 0) setFacilityItems(itemData);
+        }
+
+        if (sIncRes.status === "fulfilled" && sIncRes.value.ok) {
+          const incData = await sIncRes.value.json();
+          if (Array.isArray(incData) && incData.length > 0) setStaffIncharge(incData);
+        }
+
+        if (sMemRes.status === "fulfilled" && sMemRes.value.ok) {
+          const memData = await sMemRes.value.json();
+          if (Array.isArray(memData) && memData.length > 0) setStaffMembers(memData);
+        }
+      } catch (err) {
+        console.warn("Using default library fallback data:", err);
+      }
+    };
+
+    fetchLibraryData();
   }, []);
 
   return loading ? (
@@ -36,8 +219,8 @@ const Library = () => {
             "Digital Library",
             "Institutional Memberships",
             "Circulation Information",
+            "Rules",
             "Staff",
-            "AUERC",
             "Contact Us",
           ].map((item, index) =>
             item === "AUERC" ? (
@@ -132,41 +315,25 @@ const Library = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    ["Civil Engineering", 2501, 6228],
-                    ["Mechanical Engineering", 2956, 6415],
-                    ["Automobile Engineering", 745, 2656],
-                    ["Mechatronics Engineering", 2092, 4636],
-                    ["Chemical Engineering", 2216, 4812],
-                    ["Food Technology", 1746, 3972],
-                    ["Electronics and Communication Engineering", 2390, 6366],
-                    ["Electrical and Electronics Engineering", 2294, 5521],
-                    ["Electronics and Instrumentation Engineering", 2011, 4707],
-                    ["Computer Science and Engineering", 2615, 5760],
-                    ["Information Technology", 1977, 4768],
-                    ["Artificial Intelligence and Machine Learning", 415, 1685],
-                    ["Artificial Intelligence and Data Science", 397, 1658],
-                    ["Computer Science and Design", 480, 1343],
-                    ["B.Sc", 2811, 6204],
-                    ["M.Sc", 252, 611],
-                    ["Science and Humanities", 4376, 9394],
-                    ["Master of Computer Applications", 4087, 9606],
-                    ["Master of Business Administration", 4415, 9878],
-                    ["PG Courses in Engineering", 763, 1779],
-                    ["Total", 41539, 97999],
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td>{i + 1 <= 20 ? i + 1 : ""}</td>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
-                      <td>{row[2]}</td>
+                  {bookCollections.map((row, i) => (
+                    <tr key={row.id || i}>
+                      <td>{i + 1}</td>
+                      <td>{row.department}</td>
+                      <td>{Number(row.title).toLocaleString('en-IN')}</td>
+                      <td>{Number(row.volume).toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
+                  <tr style={{ fontWeight: "bold", backgroundColor: "#f9f9f9" }}>
+                    <td></td>
+                    <td>Total</td>
+                    <td>{bookCollections.reduce((acc, curr) => acc + (Number(curr.title) || 0), 0).toLocaleString('en-IN')}</td>
+                    <td>{bookCollections.reduce((acc, curr) => acc + (Number(curr.volume) || 0), 0).toLocaleString('en-IN')}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
 
-            <h3>National Journal Clusterwise : 42</h3>
+            <h3>National Journal Clusterwise</h3>
             <div className="library-table-container">
               <table className="mainlibrary-table library-legacy-table">
                 <thead className="mainlibrary-table-thead">
@@ -178,102 +345,25 @@ const Library = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    [
-                      "CIVIL",
-                      "B.E.CIVIL, ME-SE",
-                      "4",
-                    ],
-                    [
-                      "MECHANICAL/ MECHATRONICS/ AUTOMOBILE",
-                      "B.E.MECH, B.E.MTS, B.E.AUTO",
-                      "6",
-                    ],
-                    [
-                      "CHEMICAL/ FOOD TECH",
-                      "B.Tech.Chem, B.Tech.FT, M.Tech.FT",
-                      "6",
-                    ],
-                    [
-                      "ECE / EEE / EIE",
-                      "B.E.ECE, M.E. VLSI, B.E.EEE, B.E.EIE",
-                      "6",
-                    ],
-                    [
-                      "CSE / IT/ AI/ CSD/ BSC/ MSC/ MCA",
-                      "B.E.CSE, M.E.CSE, B.Tech.IT, B.Tech.AIDS, B.Tech. AIML, B.E.CSD, B.Sc.CSD, B.Sc.IS, B.Sc.SS, M.Sc.SS, MCA",
-                      "8",
-                    ],
-                    [
-                      "MBA",
-                      "MBA",
-                      "5",
-                    ],
-                    [
-                      "SCIENCE & HUMANITIES",
-                      "MATHS, PHYSICS, CHEMISTRY, ENGLISH",
-                      "7",
-                    ],
-                  ].map((row, i) => (
-                    <tr key={i}>
+                  {nationalJournals.map((row, i) => (
+                    <tr key={row.id || i}>
                       <td>{i + 1}</td>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
-                      <td>{row[2]}</td>
+                      <td>{row.dept}</td>
+                      <td>{row.course}</td>
+                      <td>{row.no_of_journals ?? row.noOfJournals}</td>
                     </tr>
                   ))}
+                  <tr style={{ fontWeight: "bold", backgroundColor: "#f9f9f9" }}>
+                    <td></td>
+                    <td>Total</td>
+                    <td></td>
+                    <td>{nationalJournals.reduce((acc, curr) => acc + (Number(curr.no_of_journals ?? curr.noOfJournals ?? 0)), 0)}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
 
-           {/* <h3>National and International Journal</h3>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>S.No.</th>
-                    <th>Department</th>
-                    <th>National Journals</th>
-                    <th>International Journals</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["Civil Engineering", 22, 35],
-                    ["Mechanical Engineering", 12, 56],
-                    ["Automobile Engineering", 7, 37],
-                    ["Mechatronics Engineering", 12, 59],
-                    ["Electronics and Communication Engineering", 17, 22],
-                    ["Electrical and Electronics Engineering", 6, 19],
-                    ["Electronics and Instrumentation Engineering", 7, 25],
-                    ["Computer Science and Engineering", 12, 35],
-                    ["Computer Science and Design", 6, 11],
-                    ["Information Technology", 6, 15],
-                    ["Artificial Intelligence", 12, 23],
-                    ["Chemical Engineering", 6, 91],
-                    ["Food Technology", 25, 16],
-                    ["Computer Technology - UG", 19, 34],
-                    ["Computer Technology - PG", 6, 15],
-                    ["Master Of Business Administration", 15, 45],
-                    ["Master Of Computer Applications", 7, 20],
-                    ["Science And Humanities", 62, 38],
-                    ["TOTAL", 259, 596],
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td>{i + 1 <= 18 ? i + 1 : ""}</td>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
-                      <td>{row[2]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>  */}
-                      
-
             <h3>Digital Resources</h3>
-
-            {/* <h4>AUERC Subscription - E-Journals</h4> */}
             <div className="library-table-container">
               <table className="mainlibrary-table">
                 <thead className="mainlibrary-table-thead">
@@ -284,31 +374,18 @@ const Library = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    ["IEEE ASPP", 230],
-                    ["EBSCO-BSE", 7537],
-                    ["ELSEVIER: Computer Science", 139],
-                    ["ELSEVIER: Engineering", 230],
-                    ["ELSEVIER: Mathematics", 95],
-                    ["ELSEVIER: Chemical Engineering", 105],
-                    ["ELSEVIER: Materials Science", 163],
-                    ["SPRINGER NATURE: Engineering", 188],
-                    ["SPRINGER NATURE-Computer Science", 101],
-                    ["SPRINGER NATURE:Chemistry and Materials Science", 190],
-                    ["SPRINGER NATURE: Mathematics and Statistics", 204],
-                     ["SPRINGER NATURE: Physics and Astronomy", 109],
-                    ["SPRINGER NATURE: Energy, Education, Business, Biomedical,Earth and Environment", 10],
-                    
-                   
-                    ["TOTAL", 9301],
-
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td>{i < 13 ? i + 1 : ""}</td>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
+                  {digitalResources.map((row, i) => (
+                    <tr key={row.id || i}>
+                      <td>{i + 1}</td>
+                      <td>{row.resource_name || row.resourceName}</td>
+                      <td>{Number(row.total_journals ?? row.totalJournals ?? 0).toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
+                  <tr style={{ fontWeight: "bold", backgroundColor: "#f9f9f9" }}>
+                    <td></td>
+                    <td>TOTAL</td>
+                    <td>{digitalResources.reduce((acc, curr) => acc + (Number(curr.total_journals ?? curr.totalJournals ?? 0)), 0).toLocaleString('en-IN')}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -347,111 +424,47 @@ const Library = () => {
               </table>
             </div> */}
 
-            <h4>E-Books</h4>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>S.No</th>
-                    <th>Publisher</th>
-                    <th>No. of E-Books</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["SPRINGER E-BOOKS ", 3707],
-                    // ["CBS", 731],
-                    // ["Elsevier", 195],
-                    // ["NewAge", 112],
-                    // ["Pearson", 215],
-                    // ["PHI", 146],
-                    // ["SChand", 99],
-                    // ["Springer", 7463],
-                    // ["Wiley India", 159],
-                    // ["Wiley Online", 1657],
-                    // ["Total", 17723],
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td>{i < 10 ? i + 1 : ""}</td>
-                      <td>{row[0]}</td>
-                      <td>{row[1]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <h4>Plagiarism Check Tools</h4>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>Tool</th>
-                    <th>Count</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Originality Check, Turnitin Originality</td>
-                    <td>1</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h4>Digimate - NPTEL</h4>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>Platform</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>NPTEL PDF Lecturers</td>
-                    <td>56647</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h4>Reading Facility for Partially Impaired Students</h4>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>Facility</th>
-                    <th>Access</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Lex Scanner</td>
-                    <td>1 Access</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h4>Remote Access</h4>
-            <div className="library-table-container">
-              <table className="mainlibrary-table">
-                <thead className="mainlibrary-table-thead">
-                  <tr>
-                    <th>Platform</th>
-                    <th>Access Type</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>INFED – Shibboleth</td>
-                    <td>Multi Access</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            {facilityCategories.map((cat) => {
+              const items = facilityItems.filter((item) => item.category_key === cat.category_key);
+              const showSNo = cat.category_key === "ebooks" || cat.columns?.length > 2;
+              return (
+                <React.Fragment key={cat.category_key || cat.id}>
+                  <h4>{cat.title}</h4>
+                  <div className="library-table-container">
+                    <table className="mainlibrary-table">
+                      <thead className="mainlibrary-table-thead">
+                        <tr>
+                          {showSNo && <th>S.No</th>}
+                          {cat.columns && cat.columns.map((col, idx) => (
+                            <th key={col.key || idx}>{col.label}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {items.length === 0 ? (
+                          <tr>
+                            <td colSpan={(cat.columns?.length || 2) + (showSNo ? 1 : 0)} style={{ textAlign: "center", color: "#888" }}>
+                              No records currently available.
+                            </td>
+                          </tr>
+                        ) : (
+                          items.map((rowItem, rIdx) => (
+                            <tr key={rowItem.id || rIdx}>
+                              {showSNo && <td>{rIdx + 1}</td>}
+                              {cat.columns && cat.columns.map((col, cIdx) => (
+                                <td key={col.key || cIdx}>
+                                  {rowItem.data ? (rowItem.data[col.key] || "—") : "—"}
+                                </td>
+                              ))}
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </React.Fragment>
+              );
+            })}
 
             <h3>LIBRARY RESOURCES (Values)</h3>
             <ul className="library-bullet-list">
@@ -1357,16 +1370,334 @@ const Library = () => {
           </div>
         )}
 
+        {activeSection === "Rules" && (
+          <div className="library-section-content">
+            <h2 className="rules-section-title">Rules & Regulations</h2>
+
+            <div className="rules-card-container">
+              {/* 1. General Rules */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">📖</span>
+                  <h3>General Rules</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>The library is open to students, faculty members, research scholars, and staff of the institution who possess valid library membership.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>All users must maintain silence and discipline inside the library.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Bags, personal books, and other belongings must be kept in the designated place at the entrance.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Users must sign the entry register / use biometric or RFID entry system while entering the library.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Mobile phones must be kept in silent mode inside the library.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Eating, drinking, and smoking are strictly prohibited inside the library.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Users should handle library books, journals, and other materials carefully.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Any damage, marking, or loss of books will be treated as a serious violation.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 2. Library Membership */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">💳</span>
+                  <h3>Library Membership</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Library membership is provided to all students based on roll numbers received from the office / departments.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Teaching and non-teaching staff must obtain approval from the Principal for library membership.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Library membership is enabled through RFID / Library Management Software.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 3. Borrowing Eligibility */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">📊</span>
+                  <h3>Borrowing Eligibility</h3>
+                </div>
+                <p style={{ margin: "0 0 1rem 0", color: "#475569", fontSize: "0.95rem" }}>
+                  Users are permitted to borrow books as per the following limits:
+                </p>
+                <div className="library-table-container" style={{ marginTop: "0.5rem", marginBottom: "0.5rem" }}>
+                  <table className="mainlibrary-table" style={{ margin: 0 }}>
+                    <thead className="mainlibrary-table-thead">
+                      <tr>
+                        <th>Category</th>
+                        <th>No. of Books</th>
+                        <th>Loan Period</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>UG Students</td>
+                        <td>4 Books</td>
+                        <td>14 Days</td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>PG Students</td>
+                        <td>6 Books</td>
+                        <td>14 Days</td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>Research Scholars</td>
+                        <td>6 Books</td>
+                        <td>14 Days</td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>Teaching Staff</td>
+                        <td>6 Books</td>
+                        <td>3 Months</td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>Non-Teaching Staff</td>
+                        <td>2 Books</td>
+                        <td>3 Months</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 4. Borrowing Rules */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">📚</span>
+                  <h3>Borrowing Rules</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>The library follows an Open Access System, allowing users to select books directly from shelves.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Books must be issued through the RFID Kiosk Self-Issue System.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>The due date slip inside the book indicates the return date.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Reference books, journals, magazines, and rare books will not be issued for borrowing.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>All books must be returned on or before the due date.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Books must be returned through the RFID Book Drop System or circulation counter.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 5. Renewal of Books */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">🔄</span>
+                  <h3>Renewal of Books</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>One renewal is permitted for UG students, PG students, and research scholars, provided the book is not reserved by another user.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Renewal must be done before the due date through the library system or circulation desk.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 6. Overdue and Fine */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">💰</span>
+                  <h3>Overdue and Fine</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>A nominal fine per day will be charged from students for overdue books.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Staff members are exempted from overdue fines.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Fine collection is recorded in the Fine Collection Register and deposited in the office daily.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 7. Loss or Damage of Books */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">⚠️</span>
+                  <h3>Loss or Damage of Books</h3>
+                </div>
+                <p style={{ margin: "0 0 0.75rem 0", color: "#475569", fontSize: "0.95rem", fontWeight: 500 }}>
+                  If a book is lost or damaged, the borrower must:
+                </p>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Replace the book with the latest edition, OR</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Pay the cost of the book along with processing charges as decided by the library.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Borrowing privileges may be temporarily suspended until the issue is resolved.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 8. Periodicals and Reference Section */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">📰</span>
+                  <h3>Periodicals and Reference Section</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Journals, magazines, newspapers, and reference materials are for library use only.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>These materials must not be taken outside the library.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 9. Digital Library and E-Resources */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">💻</span>
+                  <h3>Digital Library and E-Resources</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Users must access e-journals, databases, and digital resources only for academic and research purposes.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Unauthorized downloading, sharing, or misuse of e-resources is strictly prohibited.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 10. Library Discipline */}
+              <div className="rules-card">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">👥</span>
+                  <h3>Library Discipline</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Users must maintain silence and proper conduct in the reading hall.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Library staff have the authority to suspend library privileges for violation of rules.</span>
+                  </li>
+                  <li>
+                    <span className="rule-check-icon">✓</span>
+                    <span>Users must follow all instructions given by library staff.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* 11. Clearance Certificate */}
+              <div className="rules-card rules-card-green">
+                <div className="rules-card-header">
+                  <span className="rules-card-icon">📋</span>
+                  <h3>Clearance Certificate</h3>
+                </div>
+                <ul className="rules-list">
+                  <li>
+                    <span className="rule-check-icon rule-check-icon-green">✓</span>
+                    <span>Final year students, staff leaving the institution, or research scholars must obtain a Library No Due Certificate from the library.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
         {activeSection === "Staff" && (
           <div className="library-section-content">
             <h2>Library Staff</h2>
 
             <h3>Professor In-charge - Library</h3>
-            <p>
-              <strong>Dr.P.Karthikeyan</strong>
-              <br />
-              MBA
-            </p>
+            <div className="incharge-box-grid">
+              {staffIncharge.length === 0 ? (
+                <div className="incharge-box-card">
+                  <div className="incharge-box-avatar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
+                  <div className="incharge-box-info">
+                    <h4 className="incharge-box-name">Dr.P.Karthikeyan</h4>
+                    <p className="incharge-box-dept">MBA</p>
+                  </div>
+                </div>
+              ) : (
+                staffIncharge.map((item, idx) => (
+                  <div key={item.id || idx} className="incharge-box-card">
+                    <div className="incharge-box-avatar">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </div>
+                    <div className="incharge-box-info">
+                      <h4 className="incharge-box-name">{item.name}</h4>
+                      <p className="incharge-box-dept">{item.department}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
 
             <h3>Library Staff Members</h3>
             <div className="staff-table-wrapper">
@@ -1380,71 +1711,12 @@ const Library = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    [
-                      "1",
-                      "Dr. S. ARJUNAN",
-                      "MA., M.Lib.I.Sc., M.Phil., Ph.D.",
-                      "LIBRARIAN (As.P)",
-                    ],
-                    [
-                      "2",
-                      "Mr. D. SHANMUGASUNDARAM",
-                      "MA., M.Lib.I.Sc., M.Phil., PGDCA.",
-                      "DEPUTY LIBRARIAN",
-                    ],
-                    [
-                      "3",
-                      "Mr. S. JAGANATHAN",
-                      "BA., M.Lib.I.Sc., PGDCA.",
-                      "DEPUTY LIBRARIAN",
-                    ],
-                     [
-                      "4",
-                      "Mr. C. SWAMINATHAN",
-                      "B.Com., M.Lib.I.Sc., DPCS.",
-                      "ASSISTANT LIBRARIAN",
-                    ],
-                    [
-                      "5",
-                      "Mr. R. THANGARAJ",
-                      "B.Com., M.Lib.I.Sc.",
-                      "LIB. ASST. (SL.G)",
-                    ],
-                   
-                    ["6", "Mr. S. SURESH", "C.Lib.I.Sc.", "LIBRARY ASSISTANT (SR.G)"],
-                    [
-                      "7",
-                      "Mr. S. SHANMUGAM",
-                      "C.Lib.I.Sc.",
-                      "LIBRARY ASSISTANT",
-                    ],
-                    [
-                      "8",
-                      "Ms. N. GOMATHIPRIYA",
-                      "M.Sc., B.Lib.I.Sc.",
-                      "LIBRARY ASSISTANT (SR.G)",
-                    ],
-                    [
-                      "9",
-                      "Mr. K. DURAISWAMI",
-                      "T/W BOTH HIGHER/SHORT HAND (English Jr.)",
-                      "DATA ENTRY OPERATOR (SR.G)",
-                    ],
-                    [
-                      "10",
-                      "Mr. V. NANDHAKUMAR",
-                      "B.Com (CS)",
-                      "LIBRARY ASSISTANT (L1)",
-                    ],
-                    ["11", "Ms. M. SATHYA", "B.A", "LIBRARY ASSISTANT (L1)"],
-                    ["12", "Mr. J. KARTHIK", "BBA", "TECHNICAL ASSISTANT"],
-                  ].map(([sl, name, qualification, designation]) => (
-                    <tr key={sl}>
-                      <td>{sl}</td>
-                      <td>{name}</td>
-                      <td>{qualification}</td>
-                      <td>{designation}</td>
+                  {staffMembers.map((item, index) => (
+                    <tr key={item.id || index}>
+                      <td>{index + 1}</td>
+                      <td style={{ fontWeight: 600 }}>{item.name}</td>
+                      <td>{item.qualification}</td>
+                      <td>{item.designation}</td>
                     </tr>
                   ))}
                 </tbody>

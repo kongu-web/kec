@@ -69,17 +69,22 @@
   .library-section h3 {
     font-size: 1.5rem;
     color: #009EDB;
-    margin-bottom: 1rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
   }
 
   .library-section h4 {
-    font-size: 1.3rem;
-    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    color: #003d5b;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
   }
   
   .library-section-content h3 {
     color: #303877;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
     font-size: 1.4rem;
   }
   
@@ -92,18 +97,20 @@
   
   .library-section ul {
     padding-left: 1.5rem;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
   }
 
   .library-table-container {
-    margin-top: 2rem;
+    margin-top: 0.25rem;
+    margin-bottom: 1.5rem;
     overflow-x: auto;
   }
   
   .mainlibrary-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 2rem;
+    margin-bottom: 0;
     background-color: #fdfdfd;
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
   }
@@ -162,25 +169,6 @@
     font-size: 1rem;
   }
 
-  .mainlibrary-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1rem 0;
-    font-size: 1rem;
-  }
-  
-  .mainlibrary-table th,
-  .mainlibrary-table td {
-    border: 1px solid #ccc;
-    padding: 0.75rem;
-    text-align: left;
-  }
-  
-  .mainlibrary-table th {
-    background-color: #f2f2f2;
-    color: #303877;
-  }
-  
   .library-section-content a{
     color: #1a73e8;
     text-decoration: none;
@@ -285,42 +273,67 @@
   .contact-list {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
   }
   
   .contact-item {
-    /* border-left: 4px solid #1d4ed8; */
-    padding-left: 1rem;
-    /* background-color: #f9f9f9; */
-    border-radius: 4px;
-    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #009edb;
+    background-color: #f8fafc;
+    border-radius: 10px;
+    padding: 0.9rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
+  }
+
+  .contact-item:hover {
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: #cbd5e1;
+    border-left-color: #003d5b;
   }
   
   .contact-name {
-    font-weight: bold;
-    font-size: 1.1rem;
+    font-weight: 700 !important;
+    font-size: 1.05rem !important;
+    color: #000000 !important;
+    margin: 0;
+    min-width: 220px;
   }
   
   .contact-role {
-    margin-top: 0.25rem;
-    font-size: 0.95rem;
-    color: #555;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    margin: 0;
+    flex: 1;
   }
   
   .contact-phone {
-    color: #2563eb;
-    font-size: 0.95rem;
-    margin-top: 0.25rem;
+    color: #0284c7 !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    margin: 0;
   }
   
   .contact-email {
     text-align: center;
-    margin-top: 2rem;
+    margin-top: 2.5rem;
     font-size: 1rem;
+    color: #1e293b;
+    font-weight: 500;
   }
   
   .email-link {
-    color: #1e40af;
+    color: #009edb;
+    font-weight: 700;
     text-decoration: underline;
   }
   
@@ -422,4 +435,185 @@
       padding: 1rem;
     }
   }
-  
+
+  /* Rules & Regulations Section Styling */
+  .rules-section-title {
+    font-size: 1.3rem;
+    color: #009EDB;
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #009EDB;
+    padding-left: 0.75rem;
+    font-weight: 700;
+  }
+
+  .rules-card-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-top: 1rem;
+  }
+
+  .rules-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #1e3a8a;
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .rules-card:hover {
+    box-shadow: 0 8px 22px rgba(0, 61, 91, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .rules-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 0.75rem;
+  }
+
+  .rules-card-icon {
+    font-size: 1.4rem;
+  }
+
+  .rules-card-header h3 {
+    font-size: 1.2rem;
+    color: #003d5b;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .rules-list {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .rules-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #475569;
+    margin-bottom: 0 !important;
+  }
+
+  .rule-check-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #009edb;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Green Accent Card for Clearance Certificate */
+  .rules-card-green {
+    border-left: 5px solid #16a34a !important;
+    background-color: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+  }
+
+  .rules-card-green .rules-card-header h3 {
+    color: #15803d !important;
+  }
+
+  .rules-card-green .rules-card-header {
+    border-bottom: 1px solid #dcfce7 !important;
+  }
+
+  .rule-check-icon-green {
+    background-color: #16a34a !important;
+  }
+
+  /* Professor In-charge Box Cards */
+  .incharge-box-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 340px));
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+    margin-top: 0.85rem;
+  }
+
+  .incharge-box-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #003d5b;
+    border-radius: 14px;
+    padding: 1.15rem 1.35rem;
+    box-shadow: 0 4px 14px rgba(0, 61, 91, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.25s ease;
+  }
+
+  .incharge-box-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 61, 91, 0.09);
+    border-color: #cbd5e1;
+    border-left-color: #009edb;
+  }
+
+  .incharge-box-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #003d5b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    border: 1px solid #bfdbfe;
+  }
+
+  .incharge-box-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .incharge-box-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #000000 !important;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .incharge-box-dept {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0;
+  }
+
+  .incharge-box-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0284c7;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    padding: 2px 8px;
+    border-radius: 6px;
+    width: fit-content;
+    margin-top: 2px;
+  }
