@@ -26,12 +26,12 @@
 
 /* Hero Section */
 .cell-club-hero {
-    max-height: 340px;
+    min-height: 240px;
     background: #0f172a;
     background-image: 
         radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.8) 0px, transparent 50%),
         radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.5) 0px, transparent 50%);
-    padding: 10px 10px;
+    padding: 40px 20px;
     text-align: center;
     color: white;
     position: relative;
@@ -39,6 +39,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
 }
 
 .hero-overlay {
@@ -100,16 +101,17 @@
 
 /* Section Base */
 .cc-section {
-    padding: 20px 3%;
+    padding: 30px 3%;
     max-width: 1400px;
     margin: 0 auto;
     position: relative;
+    box-sizing: border-box;
 }
 
 .cell-club-hero + .cc-section {
-    margin-top: -40px;
+    margin-top: 20px;
     background: transparent;
-    padding-top: 0;
+    padding-top: 10px;
 }
 
 .cc-section-header {
@@ -148,6 +150,8 @@
     max-width: 100% !important;
     box-sizing: border-box !important;
     display: block !important;
+    position: relative;
+    overflow: hidden;
 }
 
 .cc-about-content {
@@ -177,6 +181,9 @@
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
 }
 
 .cc-objectives-list {
@@ -225,6 +232,9 @@
     color: var(--text-dark);
     font-weight: 500;
     flex: 1;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
 }
 
 .cc-objective-item:hover {
@@ -481,13 +491,15 @@
 
 .event-item-card {
     background: var(--white);
-    padding: 15px 20px;
+    padding: 18px 22px;
     border-radius: 16px;
     display: flex;
-    align-items: center;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 18px;
     border: 1px solid #f1f5f9;
     transition: all 0.3s ease;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .event-item-card:hover {
@@ -508,38 +520,50 @@
     font-weight: 800;
     font-size: 1rem;
     flex-shrink: 0;
+    margin-top: 2px;
 }
 
 .event-main-info {
     flex-grow: 1;
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .event-title {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--primary-color);
-    margin-bottom: 2px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .event-meta {
     display: flex;
+    flex-wrap: wrap;
     gap: 15px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 .event-date-tag {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--secondary-color);
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 6px;
+    word-break: break-word;
 }
 
 .event-description {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--text-light);
-    line-height: 1.5;
+    line-height: 1.6;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    margin-top: 4px;
 }
 
 .no-events-placeholder {

@@ -472,6 +472,11 @@ button.contact-btn {
   /* Creates the visual gap */
   left: 0;
   min-width: 260px;
+  max-width: 380px;
+  max-height: calc(80vh - 80px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 12px;
   border-radius: 20px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
@@ -481,17 +486,15 @@ button.contact-btn {
   transform: translateY(0);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 217, 0, 0.3) transparent;
+  scrollbar-color: rgba(255, 217, 0, 0.4) rgba(255, 255, 255, 0.05);
   z-index: 1000;
 }
 
-.dropdownMenu {
-  overflow: visible;
-}
-
 .nestedDropdownMenu {
-  max-height: 75vh;
+  max-height: calc(80vh - 80px);
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .dropdownMenu::-webkit-scrollbar,
@@ -503,14 +506,15 @@ button.contact-btn {
 .dropdownMenu::-webkit-scrollbar-thumb,
 .nestedDropdownMenu::-webkit-scrollbar-thumb,
 .modal-content::-webkit-scrollbar-thumb {
-  background: rgba(255, 217, 0, 0.25);
+  background: rgba(255, 217, 0, 0.4);
   border-radius: 999px;
 }
 
 .dropdownMenu::-webkit-scrollbar-track,
 .nestedDropdownMenu::-webkit-scrollbar-track,
 .modal-content::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
 }
 
 /* Invisible bridge so mouse doesn't fall into the gap when moving down */

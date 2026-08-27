@@ -211,17 +211,22 @@ input[type="date"].category-select {
 }
 
 .grid-card-content {
-    padding: 15px;
+    padding: 18px 20px;
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .grid-card-content h3 {
     font-size: 1.2rem;
     color: #2c3e50;
     margin-bottom: 10px;
-    line-height: 1;
+    line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .grid-location {
@@ -231,6 +236,8 @@ input[type="date"].category-select {
     display: flex;
     align-items: center;
     gap: 5px;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .read-more {

@@ -33,6 +33,31 @@ const CellClubTemplate = ({
     const [lightboxImage, setLightboxImage] = useState(null);
     const [activeGalleryFilter, setActiveGalleryFilter] = useState('All');
 
+    // Lock background scroll when lightbox modal is open
+    useEffect(() => {
+        if (lightboxImage) {
+            const originalBodyOverflow = document.body.style.overflow;
+            const originalHtmlOverflow = document.documentElement.style.overflow;
+            const originalTouchAction = document.body.style.touchAction;
+
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+
+            const handleKeyDown = (e) => {
+                if (e.key === 'Escape') setLightboxImage(null);
+            };
+            window.addEventListener('keydown', handleKeyDown);
+
+            return () => {
+                document.body.style.overflow = originalBodyOverflow || '';
+                document.documentElement.style.overflow = originalHtmlOverflow || '';
+                document.body.style.touchAction = originalTouchAction || '';
+                window.removeEventListener('keydown', handleKeyDown);
+            };
+        }
+    }, [lightboxImage]);
+
     useEffect(() => {
         if (!id) return;
         const fetchDynamicData = async () => {

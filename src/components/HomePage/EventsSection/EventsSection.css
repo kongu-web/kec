@@ -125,13 +125,16 @@
 }
 
 .card-content-new {
-    padding: 14px;
+    padding: 16px 18px;
     flex-grow: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
     background: #fff;
     position: relative;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .card-content-new::before {
@@ -155,7 +158,9 @@
     color: #2c3e50;
     margin: 0;
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.45;
+    word-break: break-word;
+    overflow-wrap: break-word;
     transition: color 0.3s ease;
 }
 

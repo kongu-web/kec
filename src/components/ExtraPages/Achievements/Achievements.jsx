@@ -95,6 +95,31 @@ const Achievements = () => {
   const handleCardClick = (img) => setSelectedImage(img);
   const handleCloseModal = () => setSelectedImage(null);
 
+  // Lock background scroll when modal is open
+  useEffect(() => {
+    if (selectedImage) {
+      const originalBodyOverflow = document.body.style.overflow;
+      const originalHtmlOverflow = document.documentElement.style.overflow;
+      const originalTouchAction = document.body.style.touchAction;
+
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.touchAction = 'none';
+
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') handleCloseModal();
+      };
+      window.addEventListener('keydown', handleKeyDown);
+
+      return () => {
+        document.body.style.overflow = originalBodyOverflow || '';
+        document.documentElement.style.overflow = originalHtmlOverflow || '';
+        document.body.style.touchAction = originalTouchAction || '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [selectedImage]);
+
   return loading ? (
     <Spinner />
   ) : (
