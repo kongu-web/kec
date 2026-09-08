@@ -44,44 +44,59 @@ const Footer = () => {
   const [phdPdfUrl, setPhdPdfUrl] = useState(null);
   const [pmsssPdfUrl, setPmsssPdfUrl] = useState(null);
 
-  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+  const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+  const PROD_API_URL = 'https://api.kongu.edu';
 
   React.useEffect(() => {
-    fetch(`${API_URL}/kec/professional-societies`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.pdf && data.pdf.pdf_path) {
-          const fullUrl = data.pdf.pdf_path.startsWith('http')
-            ? data.pdf.pdf_path
-            : `${API_URL}${data.pdf.pdf_path}`;
-          setProfPdfUrl(fullUrl);
+    const fetchWithFallback = async (endpoint) => {
+      try {
+        const res = await fetch(`${API_URL}${endpoint}`);
+        if (res.ok) {
+          const data = await res.json();
+          return { data, baseUrl: API_URL };
         }
-      })
-      .catch(err => console.error("Error fetching Professional Societies PDF:", err));
+      } catch (err) {
+        if (API_URL !== PROD_API_URL) {
+          try {
+            const resProd = await fetch(`${PROD_API_URL}${endpoint}`);
+            if (resProd.ok) {
+              const data = await resProd.json();
+              return { data, baseUrl: PROD_API_URL };
+            }
+          } catch (prodErr) {
+            // Silently fallback to static files
+          }
+        }
+      }
+      return { data: null, baseUrl: '' };
+    };
 
-    fetch(`${API_URL}/kec/fulltime-phd`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.pdf && data.pdf.pdf_path) {
-          const fullUrl = data.pdf.pdf_path.startsWith('http')
-            ? data.pdf.pdf_path
-            : `${API_URL}${data.pdf.pdf_path}`;
-          setPhdPdfUrl(fullUrl);
-        }
-      })
-      .catch(err => console.error("Error fetching Full Time PhD PDF:", err));
+    fetchWithFallback('/kec/professional-societies').then(({ data, baseUrl }) => {
+      if (data && data.pdf && data.pdf.pdf_path) {
+        const fullUrl = data.pdf.pdf_path.startsWith('http')
+          ? data.pdf.pdf_path
+          : `${baseUrl}${data.pdf.pdf_path}`;
+        setProfPdfUrl(fullUrl);
+      }
+    });
 
-    fetch(`${API_URL}/kec/pm-usp-scholarship`)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.pdf && data.pdf.pdf_path) {
-          const fullUrl = data.pdf.pdf_path.startsWith('http')
-            ? data.pdf.pdf_path
-            : `${API_URL}${data.pdf.pdf_path}`;
-          setPmsssPdfUrl(fullUrl);
-        }
-      })
-      .catch(err => console.error("Error fetching PM-USP Scholarship PDF:", err));
+    fetchWithFallback('/kec/fulltime-phd').then(({ data, baseUrl }) => {
+      if (data && data.pdf && data.pdf.pdf_path) {
+        const fullUrl = data.pdf.pdf_path.startsWith('http')
+          ? data.pdf.pdf_path
+          : `${baseUrl}${data.pdf.pdf_path}`;
+        setPhdPdfUrl(fullUrl);
+      }
+    });
+
+    fetchWithFallback('/kec/pm-usp-scholarship').then(({ data, baseUrl }) => {
+      if (data && data.pdf && data.pdf.pdf_path) {
+        const fullUrl = data.pdf.pdf_path.startsWith('http')
+          ? data.pdf.pdf_path
+          : `${baseUrl}${data.pdf.pdf_path}`;
+        setPmsssPdfUrl(fullUrl);
+      }
+    });
   }, [API_URL]);
 
   const toggleFooter = (index) => {

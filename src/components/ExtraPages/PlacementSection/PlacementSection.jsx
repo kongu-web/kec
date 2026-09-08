@@ -95,7 +95,7 @@ const PlacementSection = () => {
       <Navbar />
       <div className="placement-section-container">
         <nav className="placement-navbar">
-          {["Home", "Training", "Status", "Contact"].map((tab) => (
+          {["Home", "Status", "Contact"].map((tab) => (
             <button
               key={tab}
               className={`placement-tab ${activeTab === tab ? "active" : ""}`}

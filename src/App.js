@@ -144,6 +144,8 @@ import IEF from './components/ExtraPages/IEF/IEF.jsx';
 import IefGallery from './components/ExtraPages/IEF/IefGallery.jsx';
 import IefAchievements from './components/ExtraPages/IEF/IefAchievements.jsx';
 import Preloader from './components/Preloader/Preloader.jsx';
+import SkillEnhancementCell from './components/ExtraPages/SkillEnhancementCell/SkillEnhancementCell.jsx';
+import TrainingCell from './components/ExtraPages/TrainingCell/TrainingCell.jsx';
 
 import CampusLife from './components/ExtraPages/CampusLifePage/CampusLife';
 import ClubDetail from './components/Common/CellClubTemplate/ClubDetail';
@@ -260,6 +262,8 @@ const App = () => {
           <Route path="/snh" element={<Snh />} />
           <Route path="/placement-details" element={<PlacementSection />} />
           <Route path="/placement" element={<Placement />} />
+          <Route path="/training-cell" element={<TrainingCell />} />
+          <Route path="/skill-enhancement-cell" element={<SkillEnhancementCell />} />
 
           <Route path="/onlinepayment" element={<OnlinePayment />} />
           <Route path="/contact" element={<Contact />} />
