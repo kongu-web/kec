@@ -316,8 +316,8 @@ const FacultyPortfolioPage = () => {
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
   const department = getFullDepartmentName(rawDepartment);
   const email = personal["E-mail"] || personal["Email"] || reportData?.staff_info?.email || "";
-  const mobile = personal["Mobile"] || personal["Mobile Number"] || "";
-  const dateOfJoining = personal["Date of joining in KEC"] || personal["Date of Joining In KEC"] || "";
+  const mobile = personal["Mobile"] || personal["Mobile Number"] || reportData?.staff_info?.phone || "";
+  const dateOfJoining = personal["Date of joining in KEC"] || personal["Date of Joining In KEC"] || reportData?.staff_info?.date_of_joining || "";
   const specialization = personal["Area of Specialisation"] || "";
 
   // Experience Calculations
