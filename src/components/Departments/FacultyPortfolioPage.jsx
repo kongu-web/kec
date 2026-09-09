@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../HomePage/navbar/Navbar';
+import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
 import { API_BASE, LINWAYS_ENDPOINTS, fetchLinwaysStaffReport, fetchAllLinwaysStaffs } from '../../utils/linwaysApi';
@@ -147,6 +148,7 @@ const FacultyPortfolioPage = () => {
   const targetIdentifier = exactStaffId || facultyName || staffId;
 
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
   const [reportData, setReportData] = useState(null);
   const [matchedFaculty, setMatchedFaculty] = useState(null);
   const [expandedSection, setExpandedSection] = useState('journals');
@@ -154,6 +156,10 @@ const FacultyPortfolioPage = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setLoading(true);
+
+    let isMounted = true;
+    const minLoadTimer = new Promise(resolve => setTimeout(resolve, 3000));
 
     const resolveAndFetch = async () => {
       // 1. Resolve matchedFaculty first using ID or Name Slug
@@ -188,7 +194,9 @@ const FacultyPortfolioPage = () => {
         }
       }
 
-      setMatchedFaculty(found || null);
+      if (isMounted) {
+        setMatchedFaculty(found || null);
+      }
 
       // 2. Fetch Linways report data for verified linways_staff_id, URL exactStaffId, or matching staff name
       const linwaysIdToFetch = found?.linways_staff_id || exactStaffId || null;
@@ -247,10 +255,20 @@ const FacultyPortfolioPage = () => {
         }
       }
 
-      setReportData(fetchedReport);
+      if (isMounted) {
+        setReportData(fetchedReport);
+      }
     };
 
-    resolveAndFetch();
+    Promise.all([resolveAndFetch(), minLoadTimer]).then(() => {
+      if (isMounted) {
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, [exactStaffId, facultyName, staffId, deptSlug]);
 
   // Helper to extract rows from Linways API sections
@@ -635,6 +653,10 @@ const FacultyPortfolioPage = () => {
       }, 50);
     }
   };
+
+  if (loading) {
+    return <Spinner />;
+  }
 
   return (
     <div style={{ background: '#f8fafc', minHeight: '100vh', width: '100%' }}>

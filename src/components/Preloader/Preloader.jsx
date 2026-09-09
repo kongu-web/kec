@@ -3,16 +3,16 @@ import './Preloader.css';
 import loaderGif from '../../assets/gif/Five_Dots_Loading_combined_colors.gif';
 
 const Preloader = ({ onComplete }) => {
-  const [loading, setLoading] = useState(true);
+  const [internalLoading, setInternalLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-      if (onComplete) {
+    if (onComplete) {
+      const timer = setTimeout(() => {
+        setInternalLoading(false);
         onComplete();
-      }
-    }, 2800);
-    return () => clearTimeout(timer);
+      }, 2800);
+      return () => clearTimeout(timer);
+    }
   }, [onComplete]);
 
   const renderStaggeredText = (text, startDelay = 0) => {
@@ -23,7 +23,7 @@ const Preloader = ({ onComplete }) => {
     ));
   };
 
-  if (!loading) return null;
+  if (onComplete && !internalLoading) return null;
 
   return (
     <div className="preloader-overlay">
