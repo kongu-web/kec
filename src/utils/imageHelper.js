@@ -14,8 +14,22 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
 
   const cleanPath = imagePath.trim();
 
+  // Filter out any internal Linways or private API endpoints that require auth headers or return 400/403/failed
+  if (
+    cleanPath.includes('profile-picture') ||
+    cleanPath.startsWith('/api/v1/') ||
+    cleanPath.startsWith('api/v1/') ||
+    cleanPath.includes('/staffs/') ||
+    (cleanPath.includes('token=') && !cleanPath.startsWith('http'))
+  ) {
+    return fallbackImage;
+  }
+
   // 1. Absolute HTTP/HTTPS or Data URLs
   if (cleanPath.startsWith('http://') || cleanPath.startsWith('https://') || cleanPath.startsWith('data:')) {
+    if (cleanPath.includes('linways.com') && cleanPath.includes('profile-picture')) {
+      return fallbackImage;
+    }
     return cleanPath;
   }
 

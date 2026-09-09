@@ -312,7 +312,18 @@ const FacultyPortfolioPage = () => {
   if (!rawDesig || rawDesig === "Faculty Member" || rawDesig === "Academics") {
     rawDesig = matchedFaculty?.designation || "Assistant Professor";
   }
-  const designation = rawDesig;
+  const formatDesignation = (desigStr) => {
+    if (!desigStr) return "Assistant Professor";
+    let s = String(desigStr).replace(/\s+/g, ' ').trim();
+    if (s === s.toUpperCase() && s.length > 4) {
+      s = s.toLowerCase().split(' ').map(w => {
+        if (w === 'hod') return 'HoD';
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(' ');
+    }
+    return s.replace(/\bAnd\b/g, 'and').replace(/\bHod\b/g, 'HoD');
+  };
+  const designation = formatDesignation(rawDesig);
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
   const department = getFullDepartmentName(rawDepartment);
   const email = personal["E-mail"] || personal["Email"] || reportData?.staff_info?.email || "";
@@ -526,8 +537,9 @@ const FacultyPortfolioPage = () => {
     return resList.length > 0 ? resList : ["Core Engineering", "Applied Sciences", "Laboratory Practice"];
   })();
 
-  const rawImage = reportData?.staff_info?.image_url || matchedFaculty?.image || null;
-  const image = getFormattedImageUrl(rawImage);
+  const fallbackStaticImage = matchedFaculty?.image ? getFormattedImageUrl(matchedFaculty.image) : null;
+  const rawImage = matchedFaculty?.image || reportData?.staff_info?.image_url || null;
+  const image = getFormattedImageUrl(rawImage, fallbackStaticImage);
 
   const hasSpecificNetworkLinks = matchedFaculty && (matchedFaculty.googleScholar || matchedFaculty.orcid || matchedFaculty.scopus || matchedFaculty.researchGate);
   const finalProfileLink = reportData?.staff_info?.profile_link || matchedFaculty?.profileLink || null;
@@ -653,12 +665,27 @@ const FacultyPortfolioPage = () => {
           <div className="hero-profile-col">
             <div className="hero-photo-wrapper">
               {image ? (
-                <img src={image} alt={name} className="hero-photo" onError={(e) => { e.target.style.display = 'none'; }} />
-              ) : (
-                <div className="hero-photo-placeholder">
-                  {name.charAt(0)}
-                </div>
-              )}
+                <img 
+                  src={image} 
+                  alt={name} 
+                  className="hero-photo" 
+                  onError={(e) => {
+                    if (fallbackStaticImage && e.target.src !== fallbackStaticImage) {
+                      e.target.src = fallbackStaticImage;
+                    } else {
+                      e.target.style.display = 'none';
+                      const placeholder = e.target.parentElement?.querySelector('.hero-photo-placeholder');
+                      if (placeholder) placeholder.style.display = 'flex';
+                    }
+                  }} 
+                />
+              ) : null}
+              <div 
+                className="hero-photo-placeholder"
+                style={{ display: image ? 'none' : 'flex' }}
+              >
+                {name ? name.replace(/^(dr|mr|mrs|ms|prof)\.?\s*/i, '').charAt(0) : 'K'}
+              </div>
             </div>
             <h2 className="hero-name">{name}</h2>
             <p className="hero-designation">{designation}</p>

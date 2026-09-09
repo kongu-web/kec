@@ -84,7 +84,7 @@ const DbFacultySection = ({ deptName }) => {
           const merged = liveStaffs.map(item => {
             const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
 
-            const rawImg = item.image_url || (matchedStatic ? matchedStatic.image : null);
+            const rawImg = matchedStatic?.image || item.image_url || null;
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = item.linways_staff_id || item.id;
 
@@ -148,7 +148,7 @@ const DbFacultySection = ({ deptName }) => {
                 const mId = liveMatch.id || liveMatch.linways_staff_id || liveMatch.name;
                 usedLiveIds.add(mId);
 
-                const finalImg = liveMatch.image_url || liveMatch.image || staticItem.image;
+                const finalImg = staticItem.image || liveMatch.image_url || liveMatch.image;
                 
                 // Prioritize specific static designation over generic designation from Linways
                 let finalDesig = staticItem.designation;
