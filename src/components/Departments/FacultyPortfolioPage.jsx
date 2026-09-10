@@ -365,25 +365,50 @@ const FacultyPortfolioPage = () => {
 
   const teachingExp = personal["Teaching Experience"] || calculateYearsExp(dateOfJoining) || "10+ Years";
 
-  // Dynamic Industry Experience calculation from personal data, matched faculty, or previous experience rows
+  // Previous Experience data
   const expRows = getSectionData("PREVIOUS EXPERIENCE");
-  let calculatedIndExp = personal["Industry Experience"] || personal["Industrial Experience"] || personal["Industry Exp"] || matchedFaculty?.industryExperience || matchedFaculty?.industry_experience;
 
-  if (!calculatedIndExp && expRows && expRows.length > 0) {
-    let indYears = 0;
-    expRows.forEach(ex => {
-      const org = (ex["Name of the Institution"] || ex["Organization"] || ex["Company"] || "").toLowerCase();
-      const des = (ex["Designation"] || "").toLowerCase();
-      const isAcademia = org.includes("college") || org.includes("university") || org.includes("school") || org.includes("institute") || org.includes("polytechnic");
-      const isIndustry = org.includes("ltd") || org.includes("pvt") || org.includes("inc") || org.includes("corp") || org.includes("industry") || org.includes("tech") || org.includes("solutions") || des.includes("engineer") || des.includes("developer") || des.includes("analyst") || des.includes("consultant") || (!isAcademia && org.length > 2);
-      
-      if (isIndustry && ex["No of Years"]) {
-        const y = parseFloat(ex["No of Years"]);
-        if (!isNaN(y)) indYears += y;
+  // Calculate Industry Experience from Linways / ExAT data
+  let calculatedIndExp =
+    personal["Industry Experience"] ||
+    personal["Industrial Experience"] ||
+    personal["Industry Exp"] ||
+    matchedFaculty?.industryExperience ||
+    matchedFaculty?.industry_experience ||
+    null;
+
+  if (!calculatedIndExp && expRows.length > 0) {
+    let totalMonths = 0;
+
+    expRows.forEach((ex) => {
+      const organizationType = String(
+        ex["Type of Organization"] || ""
+      ).trim().toLowerCase();
+
+      // Only calculate records marked as Industry
+      if (organizationType === "industry") {
+        const duration = String(ex["Duration"] || "").toLowerCase();
+
+        // Example: "2 years10 months"
+        const yearMatch = duration.match(/(\d+(?:\.\d+)?)\s*years?/);
+        const monthMatch = duration.match(/(\d+)\s*months?/);
+
+        const years = yearMatch ? parseFloat(yearMatch[1]) : 0;
+        const months = monthMatch ? parseInt(monthMatch[1], 10) : 0;
+
+        totalMonths += years * 12 + months;
       }
     });
-    if (indYears > 0) {
-      calculatedIndExp = `${indYears}+ Years`;
+
+    if (totalMonths > 0) {
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+
+      if (months > 0) {
+        calculatedIndExp = `${years} Years ${months} Months`;
+      } else {
+        calculatedIndExp = `${years} Years`;
+      }
     }
   }
 
@@ -578,63 +603,72 @@ const FacultyPortfolioPage = () => {
   };
 
   const extractExpDetails = (ex) => {
-    if (!ex || typeof ex !== 'object') return { desig: 'Faculty', inst: 'Previous Institution', duration: 'Prior Service' };
-
-    const desigKeys = ["Designation", "Designation/Role", "Post Held", "Position", "Role", "Job Title", "designation"];
-    let desig = "";
-    for (const k of desigKeys) {
-      if (ex[k]) { desig = ex[k]; break; }
+    if (!ex || typeof ex !== "object") {
+      return {
+        desig: "Faculty",
+        inst: "Previous Institution",
+        duration: "Prior Service",
+        startDate: "",
+        endDate: "",
+        type: ""
+      };
     }
 
-    const instKeys = ["Name of the Institution", "Name of Institution", "Institution", "Name of the Organization", "Organization", "Company", "Employer", "Name of Industry/Organization", "College", "University", "institution"];
-    let inst = "";
-    for (const k of instKeys) {
-      if (ex[k]) { inst = ex[k]; break; }
-    }
+    // Actual EXAT / Linways keys
+    const type =
+      ex["Type of Organization"] ||
+      ex["Organization Type"] ||
+      "";
 
-    const yearKeys = ["No of Years", "No. of Years", "Experience", "Duration", "Years", "No of years"];
-    let years = "";
-    for (const k of yearKeys) {
-      if (ex[k]) { years = ex[k]; break; }
-    }
+    const desig =
+      ex["Position/Designation"] ||
+      ex["Designation"] ||
+      ex["Designation/Role"] ||
+      ex["Post Held"] ||
+      ex["Position"] ||
+      ex["Role"] ||
+      ex["Job Title"] ||
+      "";
 
-    let periodStr = "";
-    if (ex["From"] && ex["To"]) {
-      periodStr = `${ex["From"]} – ${ex["To"]}`;
-    } else if (ex["From Date"] && ex["To Date"]) {
-      periodStr = `${ex["From Date"]} – ${ex["To Date"]}`;
-    } else if (ex["Period"]) {
-      periodStr = ex["Period"];
-    }
+    const inst =
+      ex["Name of Institution/Organization"] ||
+      ex["Name of the Institution"] ||
+      ex["Name of Institution"] ||
+      ex["Institution"] ||
+      ex["Name of the Organization"] ||
+      ex["Organization"] ||
+      ex["Company"] ||
+      ex["Employer"] ||
+      "";
 
-    const keys = Object.keys(ex);
-    if (!desig && keys.length > 0) {
-      const match = keys.find(k => k.toLowerCase().includes('desig') || k.toLowerCase().includes('role') || k.toLowerCase().includes('post') || k.toLowerCase().includes('title'));
-      if (match) desig = ex[match];
-    }
-    if (!inst && keys.length > 0) {
-      const match = keys.find(k => k.toLowerCase().includes('inst') || k.toLowerCase().includes('org') || k.toLowerCase().includes('college') || k.toLowerCase().includes('univ') || k.toLowerCase().includes('company') || k.toLowerCase().includes('name'));
-      if (match) inst = ex[match];
-    }
+    const startDate =
+      ex["Start Date"] ||
+      ex["From Date"] ||
+      ex["From"] ||
+      "";
 
-    const valList = Object.values(ex).filter(v => typeof v === 'string' && v.trim() !== '' && !v.match(/^\d+$/));
-    if (!desig && valList.length > 0) desig = valList[0];
-    if (!inst && valList.length > 1) inst = valList[1];
+    const endDate =
+      ex["End Date"] ||
+      ex["To Date"] ||
+      ex["To"] ||
+      "";
 
-    const finalDesig = desig || "Faculty";
-    const finalInst = inst || "Previous Institution";
-    
-    let finalDuration = "";
-    if (years) {
-      const yNum = parseFloat(years);
-      finalDuration = !isNaN(yNum) ? `${yNum} ${yNum === 1 ? 'Year' : 'Years'}` : years;
-    } else if (periodStr) {
-      finalDuration = periodStr;
-    } else {
-      finalDuration = "Prior Service";
-    }
+    const duration =
+      ex["Duration"] ||
+      ex["Experience"] ||
+      ex["No of Years"] ||
+      ex["No. of Years"] ||
+      ex["Years"] ||
+      "";
 
-    return { desig: finalDesig, inst: finalInst, duration: finalDuration };
+    return {
+      desig: desig || "Faculty",
+      inst: inst || "Previous Institution",
+      duration: duration || "",
+      startDate,
+      endDate,
+      type
+    };
   };
 
   const scrollToSection = (secKey) => {
@@ -928,18 +962,69 @@ const FacultyPortfolioPage = () => {
                           PREVIOUS EXPERIENCE ({expRows.length})
                         </span>
                         {expRows.map((ex, idx) => {
-                          const { desig: exDesig, inst: exInst, duration: exDur } = extractExpDetails(ex);
+                          const {
+                            desig: exDesig,
+                            inst: exInst,
+                            duration: exDur,
+                            startDate,
+                            endDate,
+                            type
+                          } = extractExpDetails(ex);
+
                           return (
-                            <div key={idx} style={{ fontSize: '12px', color: '#1e293b', marginBottom: '8px', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                              <span style={{ color: '#0284c7', fontWeight: 'bold' }}>•</span>
-                              <div>
-                                <strong style={{ color: '#0f172a', fontWeight: 600 }}>{exDesig}</strong> — {exInst}
-                                {exDur && (
-                                  <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '1px 7px', borderRadius: '10px', fontSize: '11px', fontWeight: 500, marginLeft: '6px', display: 'inline-block' }}>
-                                    {exDur}
-                                  </span>
-                                )}
-                              </div>
+                            <div key={idx} style={{
+                              fontSize: '12px',
+                              color: '#1e293b',
+                              marginBottom: '10px'
+                            }}>
+                              <strong style={{
+                                color: '#0f172a',
+                                fontWeight: 600
+                              }}>
+                                {exDesig}
+                              </strong>
+
+                              {" — "}
+
+                              <span>{exInst}</span>
+
+                              {type && (
+                                <span style={{
+                                  marginLeft: '6px',
+                                  color: '#0284c7',
+                                  fontSize: '11px',
+                                  fontWeight: 500
+                                }}>
+                                  ({type})
+                                </span>
+                              )}
+
+                              {exDur && (
+                                <span style={{
+                                  background: '#e0f2fe',
+                                  color: '#0369a1',
+                                  padding: '1px 7px',
+                                  borderRadius: '10px',
+                                  fontSize: '11px',
+                                  fontWeight: 500,
+                                  marginLeft: '6px',
+                                  display: 'inline-block'
+                                }}>
+                                  {exDur}
+                                </span>
+                              )}
+
+                              {(startDate || endDate) && (
+                                <div style={{
+                                  marginTop: '3px',
+                                  color: '#64748b',
+                                  fontSize: '11px'
+                                }}>
+                                  📅 {startDate}
+                                  {startDate && endDate ? " — " : ""}
+                                  {endDate}
+                                </div>
+                              )}
                             </div>
                           );
                         })}
