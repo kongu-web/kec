@@ -275,15 +275,22 @@ const FacultyPortfolioPage = () => {
   const reportSections = reportData?.data || [];
   
   const getSectionData = (secName) => {
-    const sec = reportSections.find(s => s.name?.toUpperCase().includes(secName.toUpperCase()));
-    if (!sec || !sec.data) return [];
+    const keywords = Array.isArray(secName) ? secName : [secName];
+    const matchingSecs = reportSections.filter(s => {
+      const name = (s.name || "").toUpperCase();
+      return keywords.some(k => name.includes(k.toUpperCase()));
+    });
     
     const rows = [];
-    sec.data.forEach(item => {
-      if (item.data && Array.isArray(item.data)) {
-        rows.push(...item.data);
-      } else if (typeof item === 'object' && !item.headers) {
-        rows.push(item);
+    matchingSecs.forEach(sec => {
+      if (sec.data && Array.isArray(sec.data)) {
+        sec.data.forEach(item => {
+          if (item.data && Array.isArray(item.data)) {
+            rows.push(...item.data);
+          } else if (typeof item === 'object' && !item.headers) {
+            rows.push(item);
+          }
+        });
       }
     });
     return rows;
@@ -575,25 +582,25 @@ const FacultyPortfolioPage = () => {
   };
 
   // Dynamic Sections from Linways API
-  const rawPubRows = getSectionData("PUBLICATIONS");
-  const rawConfRows = getSectionData("CONFERENCE");
-  const rawPatentRows = getSectionData("PATENT");
-  const rawProjectRows = getSectionData("PROJECTS");
-  const rawConsultancyRows = getSectionData("CONSULTANCY");
-  const rawMembershipRows = getSectionData("MEMBERSHIP");
-  const rawAwardRows = getSectionData("AWARDS");
-  const rawPositionRows = getSectionData("ACADEMIC POSITION");
-  const rawEventRows = getSectionData("EVENTS ORGANIZED");
-  const rawFdpRows = getSectionData("FACULTY DEVELOPMENT PROGRAM");
-  const rawPhdRows = getSectionData("PHD");
-  const rawOutsideRows = getSectionData("OUTSIDE WORLD INTERACTION");
+  const rawPubRows = getSectionData(["PUBLICATIONS", "JOURNAL", "BOOK", "CHAPTER"]);
+  const rawConfRows = getSectionData(["CONFERENCE", "PROCEEDING"]);
+  const rawPatentRows = getSectionData(["PATENT"]);
+  const rawProjectRows = getSectionData(["PROJECTS", "PROJECT", "FUNDED"]);
+  const rawConsultancyRows = getSectionData(["CONSULTANCY", "CONSULTING"]);
+  const rawMembershipRows = getSectionData(["MEMBERSHIP", "MEMBER", "SOCIETY"]);
+  const rawAwardRows = getSectionData(["AWARDS", "ACHIEVEMENT", "HONOUR", "HONOR"]);
+  const rawPositionRows = getSectionData(["ACADEMIC POSITION", "POSITION", "RESPONSIBILITY"]);
+  const rawEventRows = getSectionData(["EVENTS ORGANIZED", "EVENT", "WORKSHOP"]);
+  const rawFdpRows = getSectionData(["FACULTY DEVELOPMENT PROGRAM", "FDP", "STTP", "TRAINING"]);
+  const rawPhdRows = getSectionData(["PHD", "GUIDESHIP", "RESEARCH GUIDESHIP", "GUIDE"]);
+  const rawOutsideRows = getSectionData(["OUTSIDE WORLD INTERACTION", "OUTSIDE WORLD", "EXPERT VISIT"]);
 
   const pubRows = dedupeEventRows(rawPubRows, r => r["Title of the Paper"] || r["Paper Title"] || r["Title"]);
-  const confRows = dedupeEventRows(rawConfRows, r => r["Title of the Paper"] || r["Paper Title"] || r["Title"]);
-  const patentRows = dedupeEventRows(rawPatentRows, r => r["Title of Patent"] || r["Title"] || r["Patent Title"]);
+  const confRows = dedupeEventRows(rawConfRows, r => r["Title of the Paper"] || r["Paper Title"] || r["Title"] || r["Title of Paper"]);
+  const patentRows = dedupeEventRows(rawPatentRows, r => r["Title of Patent"] || r["Title"] || r["Patent Title"] || r["Title of the Patent"]);
   const projectRows = dedupeEventRows(rawProjectRows, r => r["Title of Project"] || r["Project Title"] || r["Title"]);
-  const consultancyRows = dedupeEventRows(rawConsultancyRows, r => r["Title of Consultancy"] || r["Title"] || r["Name of Industry/Organization"]);
-  const membershipRows = dedupeEventRows(rawMembershipRows, r => r["Name of the Professional Body/Society"] || r["Professional Body"]);
+  const consultancyRows = dedupeEventRows(rawConsultancyRows, r => r["Title of Consultancy"] || r["Nature of Consultancy"] || r["Title"] || r["Name of Industry/Organization"]);
+  const membershipRows = dedupeEventRows(rawMembershipRows, r => r["Name of the Professional Body/Society"] || r["Professional Body"] || r["Name of Professional Body"]);
   const awardRows = dedupeEventRows(rawAwardRows, r => r["Name of Award/Achievement"] || r["Award Name"] || r["Title"]);
   const eventRows = dedupeEventRows(rawEventRows, r => r["Name of Event"] || r["Title of Event"] || r["Type of Event"]);
   const fdpRows = dedupeEventRows(rawFdpRows, extractEventTitle);
