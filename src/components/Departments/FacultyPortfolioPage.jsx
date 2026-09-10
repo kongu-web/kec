@@ -349,26 +349,64 @@ const FacultyPortfolioPage = () => {
   const dateOfJoining = personal["Date of joining in KEC"] || personal["Date of Joining In KEC"] || reportData?.staff_info?.date_of_joining || "";
   const specialization = personal["Area of Specialisation"] || "";
 
-  // Experience Calculations
-  const calculateYearsExp = (dojStr) => {
-    if (!dojStr) return null;
-    const yearMatch = dojStr.match(/\d{4}/);
-    if (yearMatch) {
-      const startYear = parseInt(yearMatch[0], 10);
-      const currentYear = new Date().getFullYear();
-      const diff = currentYear - startYear;
-      if (diff > 0) return `${diff}+ Years`;
-      if (diff === 0) return `< 1 Year`;
+  // Universal Duration Parser Helper (handles '2 years10 months', '1Y 7M', '11M', '4Y 9M', '2.5', dates)
+  const parseExperienceMonths = (durationStr, startDateStr, endDateStr) => {
+    let dur = String(durationStr || '').trim().toLowerCase();
+    let totalMonths = 0;
+
+    if (dur) {
+      // Normalize attached numbers and letters: 'years10' -> 'years 10', '1y' -> '1 y'
+      dur = dur.replace(/([a-zA-Z])(\d)/g, '$1 $2').replace(/(\d)([a-zA-Z])/g, '$1 $2');
+
+      const yearMatch = dur.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|y)\b/i);
+      const monthMatch = dur.match(/(\d+)\s*(?:months?|mos?|m)\b/i);
+
+      const y = yearMatch ? parseFloat(yearMatch[1]) : 0;
+      const m = monthMatch ? parseInt(monthMatch[1], 10) : 0;
+
+      if (!yearMatch && !monthMatch) {
+        const numVal = parseFloat(dur);
+        if (!isNaN(numVal)) {
+          totalMonths = Math.round(numVal * 12);
+        }
+      } else {
+        totalMonths = Math.round(y * 12 + m);
+      }
     }
-    return null;
+
+    // Fallback: calculate from Start Date and End Date if duration wasn't parseable
+    if (totalMonths === 0 && startDateStr && endDateStr) {
+      try {
+        const parseD = (s) => {
+          const parts = String(s).trim().split(/[-/]/);
+          if (parts.length === 3) {
+            if (parts[2].length === 4) return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+            if (parts[0].length === 4) return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          }
+          if (parts.length === 1 && /^\d{4}$/.test(parts[0])) {
+            return new Date(parseInt(parts[0], 10), 0, 1);
+          }
+          return null;
+        };
+
+        const sDate = parseD(startDateStr);
+        const eDate = parseD(endDateStr);
+        if (sDate && eDate && !isNaN(sDate.getTime()) && !isNaN(eDate.getTime())) {
+          const diffMonths = (eDate.getFullYear() - sDate.getFullYear()) * 12 + (eDate.getMonth() - sDate.getMonth());
+          if (diffMonths > 0) totalMonths = diffMonths;
+        }
+      } catch (err) {
+        // ignore date parse errors
+      }
+    }
+
+    return totalMonths;
   };
 
-  const teachingExp = personal["Teaching Experience"] || calculateYearsExp(dateOfJoining) || "10+ Years";
-
-  // Previous Experience data
+  // Previous Experience data from Linways / ExAT
   const expRows = getSectionData("PREVIOUS EXPERIENCE");
 
-  // Calculate Industry Experience from Linways / ExAT data
+  // 1. Calculate Industry Experience across all formats & records
   let calculatedIndExp =
     personal["Industry Experience"] ||
     personal["Industrial Experience"] ||
@@ -378,41 +416,79 @@ const FacultyPortfolioPage = () => {
     null;
 
   if (!calculatedIndExp && expRows.length > 0) {
-    let totalMonths = 0;
+    let indMonths = 0;
 
     expRows.forEach((ex) => {
-      const organizationType = String(
-        ex["Type of Organization"] || ""
-      ).trim().toLowerCase();
+      const orgType = String(ex["Type of Organization"] || ex["Organization Type"] || "").trim().toLowerCase();
+      const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || ex["Company"] || ex["Organization"] || "").trim().toLowerCase();
+      const des = String(ex["Position/Designation"] || ex["Designation"] || "").trim().toLowerCase();
 
-      // Only calculate records marked as Industry
-      if (organizationType === "industry") {
-        const duration = String(ex["Duration"] || "").toLowerCase();
+      const isExplicitIndustry = orgType.includes("industry") || orgType.includes("industrial") || orgType.includes("corporate") || orgType.includes("company") || orgType.includes("pvt");
+      const isExplicitAcademia = orgType.includes("academic") || orgType.includes("academia") || orgType.includes("teaching") || org.includes("college") || org.includes("university") || org.includes("school") || org.includes("polytechnic") || org.includes("institute");
+      
+      const isIndustryKeywords = org.includes("ltd") || org.includes("pvt") || org.includes("inc") || org.includes("corp") || org.includes("tech") || org.includes("solutions") || org.includes("consultancy") || org.includes("services") || org.includes("tcs") || org.includes("infosys") || org.includes("wipro") || org.includes("cognizant") || des.includes("engineer") || des.includes("developer") || des.includes("analyst") || des.includes("consultant");
 
-        // Example: "2 years10 months"
-        const yearMatch = duration.match(/(\d+(?:\.\d+)?)\s*years?/);
-        const monthMatch = duration.match(/(\d+)\s*months?/);
+      const isIndustry = isExplicitIndustry || (!isExplicitAcademia && isIndustryKeywords);
 
-        const years = yearMatch ? parseFloat(yearMatch[1]) : 0;
-        const months = monthMatch ? parseInt(monthMatch[1], 10) : 0;
-
-        totalMonths += years * 12 + months;
+      if (isIndustry) {
+        const m = parseExperienceMonths(ex["Duration"] || ex["Experience"] || ex["No of Years"], ex["Start Date"] || ex["From Date"] || ex["From"], ex["End Date"] || ex["To Date"] || ex["To"]);
+        indMonths += m;
       }
     });
 
-    if (totalMonths > 0) {
-      const years = Math.floor(totalMonths / 12);
-      const months = totalMonths % 12;
+    if (indMonths > 0) {
+      const years = Math.floor(indMonths / 12);
+      const months = indMonths % 12;
 
-      if (months > 0) {
+      if (years > 0 && months > 0) {
         calculatedIndExp = `${years} Years ${months} Months`;
-      } else {
+      } else if (years > 0) {
         calculatedIndExp = `${years} Years`;
+      } else if (months > 0) {
+        calculatedIndExp = `${months} Months`;
       }
     }
   }
 
   const industryExp = calculatedIndExp || "Nil";
+
+  // 2. Calculate Total Teaching Experience (KEC Experience + Previous Academic Experience)
+  let calculatedTeachingExp = personal["Teaching Experience"] || null;
+  if (!calculatedTeachingExp) {
+    let kecYears = 0;
+    if (dateOfJoining) {
+      const yearMatch = dateOfJoining.match(/\b(19|20)\d{2}\b/);
+      if (yearMatch) {
+        const startYear = parseInt(yearMatch[0], 10);
+        const currentYear = new Date().getFullYear();
+        kecYears = Math.max(0, currentYear - startYear);
+      }
+    }
+
+    let prevAcadMonths = 0;
+    if (expRows.length > 0) {
+      expRows.forEach((ex) => {
+        const orgType = String(ex["Type of Organization"] || ex["Organization Type"] || "").trim().toLowerCase();
+        const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || "").trim().toLowerCase();
+        const isExplicitIndustry = orgType.includes("industry") || orgType.includes("industrial") || orgType.includes("corporate");
+        const isAcademic = orgType.includes("academic") || orgType.includes("teaching") || org.includes("college") || org.includes("university") || org.includes("school") || org.includes("institute") || !isExplicitIndustry;
+
+        if (isAcademic && !isExplicitIndustry) {
+          const m = parseExperienceMonths(ex["Duration"] || ex["Experience"] || ex["No of Years"], ex["Start Date"] || ex["From Date"] || ex["From"], ex["End Date"] || ex["To Date"] || ex["To"]);
+          prevAcadMonths += m;
+        }
+      });
+    }
+
+    const totalTeachingYears = kecYears + Math.floor(prevAcadMonths / 12);
+    if (totalTeachingYears > 0) {
+      calculatedTeachingExp = `${totalTeachingYears}+ Years`;
+    } else {
+      calculatedTeachingExp = "1+ Years";
+    }
+  }
+
+  const teachingExp = calculatedTeachingExp;
   const shortenDegree = (degStr) => {
     if (!degStr || typeof degStr !== 'string') return "";
     let d = degStr.trim();
