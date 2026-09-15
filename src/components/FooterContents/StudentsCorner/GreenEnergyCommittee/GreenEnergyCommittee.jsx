@@ -47,7 +47,7 @@ const defaultCommitteeData = [
 
 const GreenEnergyCommittee = () => {
   const [data, setData] = useState([]);
-  const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
+  const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
   useEffect(() => {
     fetch(`${API_URL}/kec/green-energy-audit`)

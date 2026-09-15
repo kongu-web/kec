@@ -20,7 +20,7 @@ import nagarajan from "../../../assets/images/Testimonials/nagarajan.webp";
 import kalaiyarasi from "../../../assets/images/Testimonials/kalaiyarasi.webp";
 import aarthi from "../../../assets/images/Testimonials/aarthi.webp";
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const testimonialsData = [
     {
@@ -308,7 +308,7 @@ const Testimonials = () => {
     // Fetch testimonials from database
     React.useEffect(() => {
         const fetchTestimonials = async () => {
-            const api_url = process.env.REACT_APP_API_URL || '';
+            const api_url = API_URL;
             try {
                 const res = await fetch(`${api_url}/kec/home-testimonials?limit=100`);
                 if (res.ok) {

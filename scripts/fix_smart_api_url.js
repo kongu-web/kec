@@ -17,15 +17,23 @@ function getFiles(dir, fileList = []) {
 }
 
 const allFiles = getFiles(srcDir);
-const smartFallback = "process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu')";
+const smartApiDefinition = "((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'))";
 
+let count = 0;
 allFiles.forEach((filePath) => {
   let content = fs.readFileSync(filePath, 'utf-8');
-  if (content.includes('REACT_APP_API_URL')) {
-    console.log(`Updating smart API URL in ${path.relative(srcDir, filePath)}...`);
-    content = content.replace(/process\.env\.REACT_APP_API_URL\s*\|\|\s*['"][^'"]+['"]/g, smartFallback);
+  let original = content;
+
+  // Replace old smartFallback variations
+  content = content.replace(/process\.env\.REACT_APP_API_URL\s*\|\|\s*\(typeof window !== 'undefined' && \(window\.location\.hostname === 'localhost' \|\| window\.location\.hostname === '127\.0\.0\.1'\) \? 'http:\/\/localhost:8000' : 'https:\/\/api\.kongu\.edu'\)/g, smartApiDefinition);
+  
+  // Replace process.env.REACT_APP_API_URL || "http://localhost:8000"
+  content = content.replace(/process\.env\.REACT_APP_API_URL\s*\|\|\s*['"]http:\/\/localhost:8000['"]/g, smartApiDefinition);
+
+  if (content !== original) {
     fs.writeFileSync(filePath, content, 'utf-8');
+    count++;
   }
 });
 
-console.log("Done updating smart API URL fallbacks across KEC.");
+console.log(`Updated ${count} files across KEC src.`);

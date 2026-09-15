@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Slider.css';
 
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const importAll = (r) => r.keys().map(r);
 const images = importAll(require.context('../../../assets/images/HomePage/Slider/', false, /\.(png|jpe?g|gif|svg)$/));
@@ -14,7 +14,7 @@ const Slider = () => {
   // Fetch banners from database
   useEffect(() => {
     const fetchBanners = async () => {
-      const api_url = process.env.REACT_APP_API_URL || '';
+      const api_url = API_URL;
       try {
         const res = await fetch(`${api_url}/kec/home-banners`);
         if (res.ok) {

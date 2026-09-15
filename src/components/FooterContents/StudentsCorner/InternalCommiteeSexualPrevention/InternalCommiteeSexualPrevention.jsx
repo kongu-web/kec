@@ -5,7 +5,7 @@ import Footer from "../../../HomePage/Footer/Footer";
 import defaultPdf from "../../../../assets/docs/Footer/InternalCompliantandAntiSexual/act_InternalComplaintsCommittee.pdf";
 import "../../../../App.css";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const InternalCommiteeSexualPrevention = () => {
   const [members, setMembers] = useState([]);

@@ -50,7 +50,7 @@ import II_card6 from "../../../assets/images/Placement/II_card6.webp";
 import staticCompaniesData from "./Data/companies_data.json";
 
 const mainCategories = ["IT Companies", "Core Companies"];
-const API_URL = process.env.REACT_APP_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const normalizeCategory = (cat) => {
   if (!cat) return "Core Companies";

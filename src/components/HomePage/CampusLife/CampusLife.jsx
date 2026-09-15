@@ -13,10 +13,7 @@ import learning from "../../../assets/images/HomePage/learning.webp";
 import hostel from "../../../assets/images/HomePage/hostel.webp";
 import transport from "../../../assets/images/bus.webp";
 
-const API_URL = process.env.REACT_APP_API_URL || 
-  (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
-    ? 'http://localhost:8000' 
-    : 'https://api.kongu.edu');
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const defaultItems = [
   {
