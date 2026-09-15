@@ -3,12 +3,9 @@
  * Centralizes all Linways API endpoints and fetch functions connecting to the backend.
  */
 
-const RAW_API_BASE = process.env.REACT_APP_API_URL || 
-  (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
-    ? 'http://localhost:8000' 
-    : 'https://api.kongu.edu');
+import { API_URL } from '../config/api';
 
-export const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
+export const API_BASE = API_URL.replace(/\/+$/, '');
 
 // Linways API Endpoints Registry
 export const LINWAYS_ENDPOINTS = {
