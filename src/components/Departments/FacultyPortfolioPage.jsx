@@ -496,29 +496,180 @@ const FacultyPortfolioPage = () => {
   }
 
   const teachingExp = calculatedTeachingExp;
-  const shortenDegree = (degStr) => {
-    if (!degStr || typeof degStr !== 'string') return "";
-    let d = degStr.trim();
-    d = d.replace(/Doctor of Philosophy/i, "Ph.D.")
-         .replace(/Master of Engineering/i, "M.E.")
-         .replace(/Bachelor of Engineering/i, "B.E.")
-         .replace(/Master of Technology/i, "M.Tech")
-         .replace(/Bachelor of Technology/i, "B.Tech")
-         .replace(/Master of Computer Applications/i, "MCA")
-         .replace(/Bachelor of Computer Applications/i, "BCA")
-         .replace(/Master of Science/i, "M.Sc")
-         .replace(/Bachelor of Science/i, "B.Sc")
-         .replace(/PH\.D\.\s+in\s+[^-\n,]+/i, "Ph.D.")
-         .replace(/PHD/i, "Ph.D.");
-    
-    const match = d.match(/(Ph\.D\.|M\.E\.|B\.E\.|M\.Tech|B\.Tech|M\.Sc|B\.Sc|MCA|BCA|M\.A\.|B\.A\.|M\.Com|B\.Com|M\.Phil|B\.Arch|M\.Arch)/i);
-    return match ? match[0] : d.split(/[\(-]/)[0].trim();
+
+  // Helper to classify, filter, and order qualifications: UG -> PG -> Ph.D. (if present)
+  // Rejects schools (SSLC, HSC, 10th, 12th) and unwanted details (Diplomas, NET, SET, etc.)
+  const parseAndOrderQualifications = (rows, facName) => {
+    if (!Array.isArray(rows)) return [];
+
+    const classified = [];
+
+    rows.forEach(q => {
+      if (!q || typeof q !== 'object') return;
+
+      const deg = (q["Academic Degree"] || q["Degree"] || q["Qualification"] || "").trim();
+      const spec = (q["Specialization"] || "").trim();
+      const cat = (q["Category"] || "").trim();
+      const fullText = `${deg} ${spec} ${cat}`.toLowerCase();
+
+      // 1. Filter out schools and unwanted items immediately
+      if (
+        /\b(sslc|hsc|10th|12th|matric|matriculation|higher\s*secondary|high\s*school|school|cbse|icse|puc|pre-university)\b/i.test(fullText) ||
+        /\b(diploma|polytechnic|iti|certificate|cert\b|foundation)\b/i.test(fullText) ||
+        /\b(net|slet|set|gate|csir)\b/i.test(deg.toLowerCase()) ||
+        /\b(net|slet|set|gate|csir)\b/i.test(cat.toLowerCase())
+      ) {
+        return; // Exclude schools and non-degree items
+      }
+
+      // Extract year if available for chronological sorting within same level
+      let year = 0;
+      const fromVal = q["From"] || q["Year"] || q["Year of Passing"] || q["From Date"] || "";
+      const yMatch = String(fromVal).match(/\b(19\d{2}|20\d{2})\b/);
+      if (yMatch) {
+        year = parseInt(yMatch[0], 10);
+      }
+
+      // 2. Check Ph.D. / Doctoral
+      if (/\b(ph\.?d|doctor\s*of\s*philosophy|doctorate|d\.?sc)\b/i.test(deg) || /\b(ph\.?d|doctor\s*of\s*philosophy)\b/i.test(fullText)) {
+        classified.push({
+          level: 'phd',
+          order: 3,
+          year,
+          degree: 'Ph.D.',
+          spec: spec || 'Doctor of Philosophy',
+          pillText: 'Doctoral',
+          pillClass: 'pill-navy',
+          raw: q
+        });
+        return;
+      }
+
+      // 3. Check PG (Post Graduate)
+      if (
+        /\b(m\.?e\.?|m\.?tech|m\.?sc|m\.?phil|m\.?s\.?|mca|mba|m\.?com|m\.?a\.?|m\.?arch|m\.?des|m\.?pharm|master|post\s*graduate|p\.?g\.?)\b/i.test(deg) &&
+        !/\b(b\.?e\.?|b\.?tech|b\.?sc|bca|b\.?com|b\.?a\.?|bachelor)\b/i.test(deg)
+      ) {
+        let shortDegree = 'M.E.';
+        const m = deg.match(/\b(M\.?E\.?|M\.?Tech|M\.?Sc|MCA|MBA|M\.?Phil|M\.?S\.?|M\.?Com|M\.?A\.?|M\.?Arch)\b/i);
+        if (m) {
+          const u = m[0].toUpperCase().replace(/\./g, '');
+          if (u === 'ME') shortDegree = 'M.E.';
+          else if (u === 'MTECH') shortDegree = 'M.Tech.';
+          else if (u === 'MSC') shortDegree = 'M.Sc.';
+          else if (u === 'MCA') shortDegree = 'MCA';
+          else if (u === 'MBA') shortDegree = 'MBA';
+          else if (u === 'MPHIL') shortDegree = 'M.Phil.';
+          else if (u === 'MS') shortDegree = 'M.S.';
+          else if (u === 'MCOM') shortDegree = 'M.Com.';
+          else if (u === 'MA') shortDegree = 'M.A.';
+          else if (u === 'MARCH') shortDegree = 'M.Arch.';
+          else shortDegree = m[0];
+        } else if (/master\s*of\s*technology/i.test(deg)) shortDegree = 'M.Tech.';
+        else if (/master\s*of\s*science/i.test(deg)) shortDegree = 'M.Sc.';
+        else if (/master\s*of\s*computer/i.test(deg)) shortDegree = 'MCA';
+        else if (/master\s*of\s*business/i.test(deg)) shortDegree = 'MBA';
+        else if (/master/i.test(deg)) shortDegree = 'PG';
+        else shortDegree = deg.split(/[(-]/)[0].trim();
+
+        classified.push({
+          level: 'pg',
+          order: 2,
+          year,
+          degree: shortDegree,
+          spec: spec || '',
+          pillText: 'Post Graduate',
+          pillClass: 'pill-cyan',
+          raw: q
+        });
+        return;
+      }
+
+      // 4. Check UG (Under Graduate)
+      if (
+        /\b(b\.?e\.?|b\.?tech|b\.?sc|bca|bba|b\.?com|b\.?a\.?|b\.?arch|b\.?pharm|b\.?ed|bachelor|under\s*graduate|u\.?g\.?)\b/i.test(deg)
+      ) {
+        let shortDegree = 'B.E.';
+        const m = deg.match(/\b(B\.?E\.?|B\.?Tech|B\.?Sc|BCA|BBA|B\.?Com|B\.?A\.?|B\.?Arch)\b/i);
+        if (m) {
+          const u = m[0].toUpperCase().replace(/\./g, '');
+          if (u === 'BE') shortDegree = 'B.E.';
+          else if (u === 'BTECH') shortDegree = 'B.Tech.';
+          else if (u === 'BSC') shortDegree = 'B.Sc.';
+          else if (u === 'BCA') shortDegree = 'BCA';
+          else if (u === 'BBA') shortDegree = 'BBA';
+          else if (u === 'BCOM') shortDegree = 'B.Com.';
+          else if (u === 'BA') shortDegree = 'B.A.';
+          else if (u === 'BARCH') shortDegree = 'B.Arch.';
+          else shortDegree = m[0];
+        } else if (/bachelor\s*of\s*technology/i.test(deg)) shortDegree = 'B.Tech.';
+        else if (/bachelor\s*of\s*science/i.test(deg)) shortDegree = 'B.Sc.';
+        else if (/bachelor\s*of\s*computer/i.test(deg)) shortDegree = 'BCA';
+        else if (/bachelor\s*of\s*commerce/i.test(deg)) shortDegree = 'B.Com.';
+        else if (/bachelor/i.test(deg)) shortDegree = 'UG';
+        else shortDegree = deg.split(/[(-]/)[0].trim();
+
+        classified.push({
+          level: 'ug',
+          order: 1,
+          year,
+          degree: shortDegree,
+          spec: spec || '',
+          pillText: 'Under Graduate',
+          pillClass: 'pill-lime',
+          raw: q
+        });
+        return;
+      }
+    });
+
+    // If faculty has "Dr." in name and Ph.D. was not explicitly present in rows, include Ph.D.
+    const hasDr = facName && /^(dr|doctor)\b/i.test(facName.trim());
+    const hasPhd = classified.some(c => c.level === 'phd');
+    if (hasDr && !hasPhd) {
+      classified.push({
+        level: 'phd',
+        order: 3,
+        year: 9999,
+        degree: 'Ph.D.',
+        spec: 'Doctor of Philosophy',
+        pillText: 'Doctoral',
+        pillClass: 'pill-navy',
+        raw: {
+          "Academic Degree": "Ph.D.",
+          "Specialization": "Doctor of Philosophy",
+          "Institution": "Recognized Research Institution"
+        }
+      });
+    }
+
+    // Deduplicate by level and degree
+    const uniqueList = [];
+    const seen = new Set();
+    classified.forEach(c => {
+      const key = `${c.level}_${c.degree}`.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueList.push(c);
+      }
+    });
+
+    // STRICT ORDER: UG (1) -> PG (2) -> Ph.D. (3 if present)
+    // Within same level: sort chronologically by year ascending
+    uniqueList.sort((a, b) => {
+      if (a.order !== b.order) {
+        return a.order - b.order;
+      }
+      return (a.year || 0) - (b.year || 0);
+    });
+    return uniqueList;
   };
 
   const qualRows = getSectionData("QUALIFICATION");
-  const rawQualList = qualRows.map(q => q["Academic Degree"] || q["Degree"] || q["Qualification"]).filter(Boolean);
-  const qualificationsList = Array.from(new Set(rawQualList.map(shortenDegree))).filter(Boolean);
-  const qualString = qualificationsList.length > 0 ? qualificationsList.join(" · ") : "Ph.D.";
+  const orderedQuals = parseAndOrderQualifications(qualRows, name);
+  const qualString = orderedQuals.length > 0 
+    ? orderedQuals.map(q => q.degree).join(", ") 
+    : (name && /^(dr|doctor)\b/i.test(name.trim()) ? "Ph.D." : "");
 
   // Helper functions for deduplication, event title extraction & subjects handled
   const extractEventTitle = (item) => {
@@ -927,33 +1078,25 @@ const FacultyPortfolioPage = () => {
                 </span>
 
                 <div className="education-timeline-list">
-                  {(() => {
-                    const filteredQuals = qualRows.filter(q => {
-                      const dStr = ((q["Academic Degree"] || q["Degree"] || "") + " " + (q["Specialization"] || "")).toLowerCase();
-                      return !/\b(sslc|hsc|10th|12th|school|matric|matriculation|higher secondary)\b/i.test(dStr);
-                    });
+                  {orderedQuals.length > 0 ? (
+                    orderedQuals.map((qObj, idx) => {
+                      const q = qObj.raw || {};
+                      const degree = qObj.degree;
+                      const spec = qObj.spec || "";
+                      const title = spec && spec.toLowerCase() !== degree.toLowerCase() && spec !== "Doctor of Philosophy"
+                        ? `${degree} — ${spec}`
+                        : degree;
 
-                    return filteredQuals.length > 0 ? (
-                      filteredQuals.map((q, idx) => {
-                        const degree = q["Academic Degree"] || q["Degree"] || "Degree";
-                        const spec = q["Specialization"] || "";
-                        const title = spec ? `${degree} — ${spec}` : degree;
-                      
-                      // Extract School / College / Institution / University name from Linways data
+                      // Extract College / Institute / University name (no schools)
                       const instKeys = [
                         "Name of the Institution",
                         "Name of Institution",
                         "Institution",
                         "College",
-                        "School",
-                        "Board",
                         "University",
                         "Name of College",
-                        "Name of School",
-                        "Board/University",
                         "Institute",
-                        "Name of the College",
-                        "Name of the School"
+                        "Name of the College"
                       ];
                       let inst = "";
                       for (const k of instKeys) {
@@ -966,44 +1109,24 @@ const FacultyPortfolioPage = () => {
                         inst = toTitleCase(q["Department"]);
                       }
 
-                      let pillText = "Under Graduate";
-                      let pillClass = "pill-lime";
-                      const degClean = (degree || "").trim();
-
-                      if (/\b(PH\.?D|DOCTOR|DOCTORATE)\b/i.test(degClean)) {
-                        pillText = "Doctoral";
-                        pillClass = "pill-navy";
-                      } else if (/\b(DIPLOMA|POLYTECHNIC)\b/i.test(degClean)) {
-                        pillText = "Diploma";
-                        pillClass = "pill-cyan";
-                      } else if (/\b(SSLC|HSC|10TH|12TH|SCHOOL|MATRIC|MATRICULATION|HIGHER SECONDARY)\b/i.test(degClean)) {
-                        pillText = "School";
-                        pillClass = "pill-lime";
-                      } else if (/\b(M\.?E\.?|M\.?TECH|M\.?SC|M\.?PHIL|MCA|MBA|M\.?S\.?|MASTERS?|POST\s*GRADUATE|P\.?G\.?)\b/i.test(degClean) && !/\b(B\.?E\.?|B\.?TECH|B\.?SC|BACHELOR)\b/i.test(degClean)) {
-                        pillText = "Post Graduate";
-                        pillClass = "pill-cyan";
-                      } else {
-                        pillText = "Under Graduate";
-                        pillClass = "pill-lime";
-                      }
-
-                      const nodeColors = ['#1e1b4b', '#0284c7', '#84cc16'];
-                      const icons = ['🎓', '📘', '📜'];
+                      // Visual styling by qualification level: UG -> PG -> Ph.D.
+                      const nodeColor = qObj.level === 'ug' ? '#84cc16' : qObj.level === 'pg' ? '#0284c7' : '#1e1b4b';
+                      const icon = qObj.level === 'ug' ? '📜' : qObj.level === 'pg' ? '📘' : '🎓';
 
                       return (
                         <div key={idx} className="timeline-row">
                           <div className="timeline-node-col">
-                            <div className="timeline-node-circle" style={{ background: nodeColors[idx % nodeColors.length] }}>
-                              {icons[idx % icons.length]}
+                            <div className="timeline-node-circle" style={{ background: nodeColor }}>
+                              {icon}
                             </div>
-                            {idx < filteredQuals.length - 1 && <div className="timeline-connector-line"></div>}
+                            {idx < orderedQuals.length - 1 && <div className="timeline-connector-line"></div>}
                           </div>
                           <div className="timeline-card-box">
                             <div>
                               <div className="timeline-card-title">{title}</div>
                               {inst && <div className="timeline-card-sub">{inst}</div>}
                             </div>
-                            <span className={`timeline-pill ${pillClass}`}>{pillText}</span>
+                            <span className={`timeline-pill ${qObj.pillClass}`}>{qObj.pillText}</span>
                           </div>
                         </div>
                       );
@@ -1012,8 +1135,7 @@ const FacultyPortfolioPage = () => {
                     <div style={{ fontSize: '13px', color: '#64748b', fontStyle: 'italic', padding: '10px 0' }}>
                       Qualifications recorded in Linways ExAT API
                     </div>
-                  );
-                })()}
+                  )}
                 </div>
               </div>
 

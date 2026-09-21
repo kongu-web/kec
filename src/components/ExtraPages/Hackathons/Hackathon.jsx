@@ -101,13 +101,24 @@ const Hackathon = () => {
                   <th>Dates</th>
                   <th>Description</th>
                   <th>Poster</th>
-                  <th>Link</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEvents.map((event, index) => (
                   <tr key={index}>
-                    <td>{event.name}</td>
+                    <td>
+                      {event.link ? (
+                        <a
+                          href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {event.name}
+                        </a>
+                      ) : (
+                        event.name
+                      )}
+                    </td>
                     <td>{event.department}</td>
                     <td>{event.venue}</td>
                     <td>{event.dates}</td>
@@ -121,19 +132,6 @@ const Hackathon = () => {
                           onClick={() => openModal(getMediaUrl(event.poster))}
                           style={{ cursor: "pointer" }}
                         />
-                      ) : (
-                        "N/A"
-                      )}
-                    </td>
-                    <td>
-                      {event.link ? (
-                        <a
-                          href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View
-                        </a>
                       ) : (
                         "N/A"
                       )}

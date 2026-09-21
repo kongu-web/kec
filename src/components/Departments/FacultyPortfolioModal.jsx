@@ -58,8 +58,40 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
   const image = faculty.image_url || faculty.image || null;
   const profileLink = faculty.profile_link || faculty.profileLink;
 
+  const toTitleCase = (str) => {
+    if (!str) return '';
+    return str
+      .toLowerCase()
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
   // Extract sections from report data if available
   const reportSections = reportData?.data || [];
+  
+  const getSectionData = (secName) => {
+    const keywords = Array.isArray(secName) ? secName : [secName];
+    const matchingSecs = reportSections.filter(s => {
+      const secTitle = (s.name || "").toUpperCase();
+      return keywords.some(k => secTitle.includes(k.toUpperCase()));
+    });
+    
+    const rows = [];
+    matchingSecs.forEach(sec => {
+      if (sec.data && Array.isArray(sec.data)) {
+        sec.data.forEach(item => {
+          if (item.data && Array.isArray(item.data)) {
+            rows.push(...item.data);
+          } else if (typeof item === 'object' && !item.headers) {
+            rows.push(item);
+          }
+        });
+      }
+    });
+    return rows;
+  };
+
   const getSection = (secName) => reportSections.find(s => s.name?.toUpperCase().includes(secName.toUpperCase())) || {};
 
   const personalDetails = getSection("PERSONAL DETAILS");
@@ -67,6 +99,188 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
   const publications = getSection("PUBLICATIONS");
   const projects = getSection("PROJECTS");
   const consultancy = getSection("CONSULTANCY");
+
+  // Helper to classify, filter, and order qualifications: UG -> PG -> Ph.D. (if present)
+  // Rejects schools (SSLC, HSC, 10th, 12th) and unwanted details (Diplomas, NET, SET, etc.)
+  const parseAndOrderQualifications = (rows, facName) => {
+    if (!Array.isArray(rows)) return [];
+
+    const classified = [];
+
+    rows.forEach(q => {
+      if (!q || typeof q !== 'object') return;
+
+      const deg = (q["Academic Degree"] || q["Degree"] || q["Qualification"] || "").trim();
+      const spec = (q["Specialization"] || "").trim();
+      const cat = (q["Category"] || "").trim();
+      const fullText = `${deg} ${spec} ${cat}`.toLowerCase();
+
+      // 1. Filter out schools and unwanted items immediately
+      if (
+        /\b(sslc|hsc|10th|12th|matric|matriculation|higher\s*secondary|high\s*school|school|cbse|icse|puc|pre-university)\b/i.test(fullText) ||
+        /\b(diploma|polytechnic|iti|certificate|cert\b|foundation)\b/i.test(fullText) ||
+        /\b(net|slet|set|gate|csir)\b/i.test(deg.toLowerCase()) ||
+        /\b(net|slet|set|gate|csir)\b/i.test(cat.toLowerCase())
+      ) {
+        return; // Exclude schools and non-degree items
+      }
+
+      // Extract year if available for chronological sorting within same level
+      let year = 0;
+      const fromVal = q["From"] || q["Year"] || q["Year of Passing"] || q["From Date"] || "";
+      const yMatch = String(fromVal).match(/\b(19\d{2}|20\d{2})\b/);
+      if (yMatch) {
+        year = parseInt(yMatch[0], 10);
+      }
+
+      // 2. Check Ph.D. / Doctoral
+      if (/\b(ph\.?d|doctor\s*of\s*philosophy|doctorate|d\.?sc)\b/i.test(deg) || /\b(ph\.?d|doctor\s*of\s*philosophy)\b/i.test(fullText)) {
+        classified.push({
+          level: 'phd',
+          order: 3,
+          year,
+          degree: 'Ph.D.',
+          spec: spec || 'Doctor of Philosophy',
+          pillText: 'Doctoral',
+          pillClass: 'doctoral-tag',
+          dotClass: 'doctoral-dot',
+          icon: '🎓',
+          raw: q
+        });
+        return;
+      }
+
+      // 3. Check PG (Post Graduate)
+      if (
+        /\b(m\.?e\.?|m\.?tech|m\.?sc|m\.?phil|m\.?s\.?|mca|mba|m\.?com|m\.?a\.?|m\.?arch|m\.?des|m\.?pharm|master|post\s*graduate|p\.?g\.?)\b/i.test(deg) &&
+        !/\b(b\.?e\.?|b\.?tech|b\.?sc|bca|b\.?com|b\.?a\.?|bachelor)\b/i.test(deg)
+      ) {
+        let shortDegree = 'M.E.';
+        const m = deg.match(/\b(M\.?E\.?|M\.?Tech|M\.?Sc|MCA|MBA|M\.?Phil|M\.?S\.?|M\.?Com|M\.?A\.?|M\.?Arch)\b/i);
+        if (m) {
+          const u = m[0].toUpperCase().replace(/\./g, '');
+          if (u === 'ME') shortDegree = 'M.E.';
+          else if (u === 'MTECH') shortDegree = 'M.Tech.';
+          else if (u === 'MSC') shortDegree = 'M.Sc.';
+          else if (u === 'MCA') shortDegree = 'MCA';
+          else if (u === 'MBA') shortDegree = 'MBA';
+          else if (u === 'MPHIL') shortDegree = 'M.Phil.';
+          else if (u === 'MS') shortDegree = 'M.S.';
+          else if (u === 'MCOM') shortDegree = 'M.Com.';
+          else if (u === 'MA') shortDegree = 'M.A.';
+          else if (u === 'MARCH') shortDegree = 'M.Arch.';
+          else shortDegree = m[0];
+        } else if (/master\s*of\s*technology/i.test(deg)) shortDegree = 'M.Tech.';
+        else if (/master\s*of\s*science/i.test(deg)) shortDegree = 'M.Sc.';
+        else if (/master\s*of\s*computer/i.test(deg)) shortDegree = 'MCA';
+        else if (/master\s*of\s*business/i.test(deg)) shortDegree = 'MBA';
+        else if (/master/i.test(deg)) shortDegree = 'PG';
+        else shortDegree = deg.split(/[(-]/)[0].trim();
+
+        classified.push({
+          level: 'pg',
+          order: 2,
+          year,
+          degree: shortDegree,
+          spec: spec || '',
+          pillText: 'Post Graduate',
+          pillClass: 'pg-tag',
+          dotClass: 'pg-dot',
+          icon: '📚',
+          raw: q
+        });
+        return;
+      }
+
+      // 4. Check UG (Under Graduate)
+      if (
+        /\b(b\.?e\.?|b\.?tech|b\.?sc|bca|bba|b\.?com|b\.?a\.?|b\.?arch|b\.?pharm|b\.?ed|bachelor|under\s*graduate|u\.?g\.?)\b/i.test(deg)
+      ) {
+        let shortDegree = 'B.E.';
+        const m = deg.match(/\b(B\.?E\.?|B\.?Tech|B\.?Sc|BCA|BBA|B\.?Com|B\.?A\.?|B\.?Arch)\b/i);
+        if (m) {
+          const u = m[0].toUpperCase().replace(/\./g, '');
+          if (u === 'BE') shortDegree = 'B.E.';
+          else if (u === 'BTECH') shortDegree = 'B.Tech.';
+          else if (u === 'BSC') shortDegree = 'B.Sc.';
+          else if (u === 'BCA') shortDegree = 'BCA';
+          else if (u === 'BBA') shortDegree = 'BBA';
+          else if (u === 'BCOM') shortDegree = 'B.Com.';
+          else if (u === 'BA') shortDegree = 'B.A.';
+          else if (u === 'BARCH') shortDegree = 'B.Arch.';
+          else shortDegree = m[0];
+        } else if (/bachelor\s*of\s*technology/i.test(deg)) shortDegree = 'B.Tech.';
+        else if (/bachelor\s*of\s*science/i.test(deg)) shortDegree = 'B.Sc.';
+        else if (/bachelor\s*of\s*computer/i.test(deg)) shortDegree = 'BCA';
+        else if (/bachelor\s*of\s*commerce/i.test(deg)) shortDegree = 'B.Com.';
+        else if (/bachelor/i.test(deg)) shortDegree = 'UG';
+        else shortDegree = deg.split(/[(-]/)[0].trim();
+
+        classified.push({
+          level: 'ug',
+          order: 1,
+          year,
+          degree: shortDegree,
+          spec: spec || '',
+          pillText: 'Under Graduate',
+          pillClass: 'ug-tag',
+          dotClass: 'ug-dot',
+          icon: '📜',
+          raw: q
+        });
+        return;
+      }
+    });
+
+    // If faculty has "Dr." in name and Ph.D. was not explicitly present in rows, include Ph.D.
+    const hasDr = facName && /^(dr|doctor)\b/i.test(facName.trim());
+    const hasPhd = classified.some(c => c.level === 'phd');
+    if (hasDr && !hasPhd) {
+      classified.push({
+        level: 'phd',
+        order: 3,
+        year: 9999,
+        degree: 'Ph.D.',
+        spec: 'Doctor of Philosophy',
+        pillText: 'Doctoral',
+        pillClass: 'doctoral-tag',
+        dotClass: 'doctoral-dot',
+        icon: '🎓',
+        raw: {
+          "Academic Degree": "Ph.D.",
+          "Specialization": "Doctor of Philosophy",
+          "Institution": "Recognized Research Institution"
+        }
+      });
+    }
+
+    // Deduplicate by level and degree
+    const uniqueList = [];
+    const seen = new Set();
+    classified.forEach(c => {
+      const key = `${c.level}_${c.degree}`.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueList.push(c);
+      }
+    });
+
+    // STRICT ORDER: UG (1) -> PG (2) -> Ph.D. (3 if present)
+    // Within same level: sort chronologically by year ascending
+    uniqueList.sort((a, b) => {
+      if (a.order !== b.order) {
+        return a.order - b.order;
+      }
+      return (a.year || 0) - (b.year || 0);
+    });
+    return uniqueList;
+  };
+
+  const qualRows = getSectionData("QUALIFICATION");
+  const orderedQuals = parseAndOrderQualifications(qualRows, name);
+  const qualString = orderedQuals.length > 0 
+    ? orderedQuals.map(q => q.degree).join(", ") 
+    : (name && /^(dr|doctor)\b/i.test(name.trim()) ? "Ph.D." : (faculty.qualification || ""));
 
   // Fallbacks / Samples
   const journalsCount = publications?.data?.length || 40;
@@ -107,7 +321,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             
             <div className="identity-group">
               <span className="identity-label">Qualification</span>
-              <p className="identity-val-bold">Ph.D. · M.E. (CSE) · MCA</p>
+              <p className="identity-val-bold">{qualString || "Ph.D."}</p>
             </div>
 
             <div className="identity-group">
@@ -291,38 +505,58 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
               <div className="journey-col">
                 <h4 className="journey-col-title">EDUCATION</h4>
                 
-                <div className="journey-timeline-item">
-                  <div className="dot-icon doctoral-dot">🎓</div>
-                  <div className="journey-card">
-                    <div className="journey-card-header">
-                      <h5>Ph.D. — Information Technology</h5>
-                      <span className="badge-tag doctoral-tag">Doctoral</span>
-                    </div>
-                    <p className="journey-inst">Anna University, Chennai</p>
-                  </div>
-                </div>
+                {orderedQuals && orderedQuals.length > 0 ? (
+                  orderedQuals.map((q, idx) => {
+                    const raw = q.raw || {};
+                    const instKeys = [
+                      "Name of the Institution",
+                      "Name of Institution",
+                      "Institution",
+                      "College",
+                      "University",
+                      "Name of College",
+                      "Institute",
+                      "Name of the College",
+                      "College / Institute / University"
+                    ];
+                    let inst = "";
+                    for (const k of instKeys) {
+                      if (raw[k] && typeof raw[k] === 'string' && raw[k].trim() && raw[k].trim().toUpperCase() !== "MER") {
+                        inst = toTitleCase(raw[k].trim());
+                        break;
+                      }
+                    }
+                    if (!inst) inst = "Recognized Institution";
 
-                <div className="journey-timeline-item">
-                  <div className="dot-icon pg-dot">🎓</div>
-                  <div className="journey-card">
-                    <div className="journey-card-header">
-                      <h5>M.E. — Computer Science & Engineering</h5>
-                      <span className="badge-tag pg-tag">Post Graduate</span>
-                    </div>
-                    <p className="journey-inst">Kongu Engineering College</p>
-                  </div>
-                </div>
+                    const specTitle = q.spec && q.spec.toLowerCase() !== q.degree.toLowerCase() && q.spec !== "Doctor of Philosophy"
+                      ? `${q.degree} — ${q.spec}`
+                      : q.degree;
 
-                <div className="journey-timeline-item">
-                  <div className="dot-icon ug-dot">🎓</div>
-                  <div className="journey-card">
-                    <div className="journey-card-header">
-                      <h5>MCA — Computer Applications</h5>
-                      <span className="badge-tag ug-tag">Under Graduate</span>
+                    return (
+                      <div key={idx} className="journey-timeline-item">
+                        <div className={`dot-icon ${q.dotClass}`}>{q.icon}</div>
+                        <div className="journey-card">
+                          <div className="journey-card-header">
+                            <h5>{specTitle}</h5>
+                            <span className={`badge-tag ${q.pillClass}`}>{q.pillText}</span>
+                          </div>
+                          <p className="journey-inst">{inst}</p>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="journey-timeline-item">
+                    <div className="dot-icon doctoral-dot">🎓</div>
+                    <div className="journey-card">
+                      <div className="journey-card-header">
+                        <h5>{qualString || "Faculty Qualification"}</h5>
+                        <span className="badge-tag doctoral-tag">Academic</span>
+                      </div>
+                      <p className="journey-inst">Anna University / Recognized Institution</p>
                     </div>
-                    <p className="journey-inst">Kongu Engineering College</p>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Right Column: Professional Experience */}
