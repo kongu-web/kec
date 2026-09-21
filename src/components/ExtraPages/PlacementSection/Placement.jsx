@@ -231,9 +231,10 @@ const Placement = () => {
   }, [displayCategories, activeCategory]);
 
   const getRecruitersBySector = (sector) => {
+    const cleanSector = (sector || "").trim();
     const visibleList = (companies || []).filter(c => !c.is_hidden);
     return getUniqueCompanies(
-      visibleList.filter(c => normalizeCategory(c.category) === sector)
+      visibleList.filter(c => normalizeCategory(c.category).trim() === cleanSector)
     );
   };
 
@@ -425,40 +426,46 @@ const Placement = () => {
 
           {/* Company Logos Grid */}
           <div className="company-grid-container">
-            {getRecruitersBySector(activeCategory).map((company, index) => {
-              const logoSrc = getLogo(company.logo);
-              return (
-                <div className="company-info-box" key={company.id || index}>
-                  <img
-                    src={logoSrc}
-                    alt={`Logo of ${company.name}`}
-                    onError={(e) => {
-                      let clean = company.logo || '';
-                      if (clean.startsWith("./")) clean = clean.replace("./", "");
-                      if (clean.startsWith("/")) clean = clean.replace("/", "");
-                      const backendHost = API_URL || 'http://localhost:8000';
-                      const fallback = `${backendHost}/companies-assets/${clean}`;
-                      if (e.target.src !== fallback) {
-                        e.target.src = fallback;
-                      } else {
-                        e.target.style.display = 'none';
-                        if (e.target.nextSibling) {
-                          e.target.nextSibling.style.display = 'flex';
+            {getRecruitersBySector(activeCategory).length === 0 ? (
+              <div style={{ gridColumn: '1 / -1', padding: '40px 20px', textAlign: 'center', color: '#64748b', fontSize: '0.95rem', fontWeight: 500 }}>
+                No recruiting companies currently listed under {activeCategory}.
+              </div>
+            ) : (
+              getRecruitersBySector(activeCategory).map((company, index) => {
+                const logoSrc = getLogo(company.logo);
+                return (
+                  <div className="company-info-box" key={company.id || index}>
+                    <img
+                      src={logoSrc}
+                      alt={`Logo of ${company.name}`}
+                      onError={(e) => {
+                        let clean = company.logo || '';
+                        if (clean.startsWith("./")) clean = clean.replace("./", "");
+                        if (clean.startsWith("/")) clean = clean.replace("/", "");
+                        const backendHost = API_URL || 'http://localhost:8000';
+                        const fallback = `${backendHost}/companies-assets/${clean}`;
+                        if (e.target.src !== fallback) {
+                          e.target.src = fallback;
+                        } else {
+                          e.target.style.display = 'none';
+                          if (e.target.nextSibling) {
+                            e.target.nextSibling.style.display = 'flex';
+                          }
                         }
-                      }
-                    }}
-                  />
-                  <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '1rem', textAlign: 'center', padding: '10px' }}>
-                    {company.name}
+                      }}
+                    />
+                    <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '0.85rem', textAlign: 'center', padding: '8px', wordBreak: 'break-word', overflowWrap: 'break-word', lineHeight: 1.25, boxSizing: 'border-box' }}>
+                      {company.name}
+                    </div>
+                    <div className="company-overlay">
+                      <h3>{company.name}</h3>
+                      {company.placed ? <p><strong>Placed:</strong> {company.placed}</p> : null}
+                      {company.departments ? <p><strong>Depts:</strong> {company.departments}</p> : null}
+                    </div>
                   </div>
-                  <div className="company-overlay">
-                    <h3>{company.name}</h3>
-                    {company.placed ? <p><strong>Placed:</strong> {company.placed}</p> : null}
-                    {company.departments ? <p><strong>Depts:</strong> {company.departments}</p> : null}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       </section>

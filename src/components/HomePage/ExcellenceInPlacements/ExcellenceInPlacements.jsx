@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./ExcellenceInPlacements.css";
 import { Link } from "react-router-dom";
-
-const API_URL = process.env.REACT_APP_API_URL || '';
+import API_URL from "../../../config/api";
 
 const StatCard = ({ value, label }) => (
   <div className="eip-stat-card">
@@ -13,33 +12,38 @@ const StatCard = ({ value, label }) => (
 
 function ExcellenceInPlacements() {
   const [data, setData] = useState({
-    year: "2024 - 2025",
-    offers_received: "1693",
-    average_salary: "5.5",
-    above_8lpa: "143",
-    highest_salary: "61.21",
-    companies_visited: "371",
-    placement_percentage: "94.3"
+    year: "2026 - 2027",
+    offers_received: "123",
+    average_salary: "13.00",
+    above_8lpa: "23",
+    highest_salary: "344.00",
+    companies_visited: "56",
+    placement_percentage: "45.00"
   });
 
   useEffect(() => {
     fetch(`${API_URL}/kec/placement-overall`)
       .then(res => {
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error("API error");
         return res.json();
       })
       .then(resultList => {
         if (Array.isArray(resultList) && resultList.length > 0) {
-          // The API returns rows ordered by year DESC, so the first one is the latest year
-          const latest = resultList[0];
+          // Sort rows strictly by starting year descending so the latest uploaded year is always displayed
+          const sorted = [...resultList].sort((a, b) => {
+            const aYear = parseInt(String(a.year).split('-')[0]) || 0;
+            const bYear = parseInt(String(b.year).split('-')[0]) || 0;
+            return bYear - aYear;
+          });
+          const latest = sorted[0];
           setData({
-            year: latest.year.replace('-', ' - '),
-            offers_received: String(latest.offers_received),
-            average_salary: String(latest.average_salary),
-            above_8lpa: String(latest.above_8lpa),
-            highest_salary: String(latest.highest_salary),
-            companies_visited: String(latest.companies_visited),
-            placement_percentage: String(latest.placement_percentage)
+            year: (latest.year || "").replace('-', ' - '),
+            offers_received: String(latest.offers_received ?? 0),
+            average_salary: Number(latest.average_salary ?? 0).toFixed(2),
+            above_8lpa: String(latest.above_8lpa ?? 0),
+            highest_salary: Number(latest.highest_salary ?? 0).toFixed(2),
+            companies_visited: String(latest.companies_visited ?? 0),
+            placement_percentage: Number(latest.placement_percentage ?? 0).toFixed(2)
           });
         }
       })
@@ -75,4 +79,3 @@ function ExcellenceInPlacements() {
 }
 
 export default ExcellenceInPlacements;
-

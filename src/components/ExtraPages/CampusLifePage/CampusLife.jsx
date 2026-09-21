@@ -32,6 +32,8 @@ import enthusia from '../../../assets/images/WebAlbum/images/swaram2026.webp';
 // Using placeholders for avatars if specific ones aren't available
 // import avatar1 from '../../../assets/images/principal.webp';
 
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+
 const CampusLife = () => {
     const [loading, setLoading] = useState(true);
     const [showVideo, setShowVideo] = useState(false);
@@ -43,11 +45,12 @@ const CampusLife = () => {
         
         const fetchFacilities = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || API_URL;
-                const resp = await fetch(`${API}/kec/facilities`);
+                const resp = await fetch(`${API_URL}/kec/facilities`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    setDbFacilities(data);
+                    if (Array.isArray(data)) {
+                        setDbFacilities(data);
+                    }
                 }
             } catch (err) {
                 console.error("Failed to fetch facilities", err);
@@ -57,11 +60,12 @@ const CampusLife = () => {
 
         const fetchGallery = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || API_URL;
-                const resp = await fetch(`${API}/kec/facilities/gallery`);
+                const resp = await fetch(`${API_URL}/kec/facilities/gallery`);
                 if (resp.ok) {
                     const data = await resp.json();
-                    setDbGallery(data);
+                    if (Array.isArray(data)) {
+                        setDbGallery(data);
+                    }
                 }
             } catch (err) {
                 console.error("Failed to fetch gallery images", err);
@@ -69,7 +73,7 @@ const CampusLife = () => {
         };
         fetchGallery();
 
-        const timer = setTimeout(() => setLoading(false), 1800);
+        const timer = setTimeout(() => setLoading(false), 1200);
         return () => clearTimeout(timer);
     }, []);
 
@@ -138,28 +142,7 @@ const CampusLife = () => {
     };
 
     const getMergedFacilities = () => {
-        // Map the static facilities, but override details if present in dbFacilities
-        const updatedStatic = facilities.map(sf => {
-            const dbMatch = dbFacilities.find(dbF => dbF.heading.toLowerCase() === sf.name.toLowerCase());
-            if (dbMatch) {
-                return {
-                    ...sf,
-                    desc: dbMatch.subheading,
-                    link: dbMatch.page_link
-                };
-            }
-            return sf;
-        });
-
-        const mainStatic = updatedStatic.slice(0, 5);
-        const remainingStatic = updatedStatic.slice(5);
-
-        // Find facilities in db that are NOT in the static list
-        const additionalDb = dbFacilities.filter(dbF => 
-            !facilities.some(sf => sf.name.toLowerCase() === dbF.heading.toLowerCase())
-        );
-
-        const dbMapped = additionalDb.map(dbF => {
+        const dbMapped = dbFacilities.map(dbF => {
             const details = getDbFacilityDetails(dbF.heading);
             return {
                 name: dbF.heading,
@@ -170,7 +153,7 @@ const CampusLife = () => {
             };
         });
 
-        return [...mainStatic, ...dbMapped, ...remainingStatic];
+        return [...facilities, ...dbMapped];
     };
 
     const mergedFacilities = getMergedFacilities();
@@ -216,8 +199,6 @@ const CampusLife = () => {
         { name: "Aravind Kumar", role: "Mech Engineering, 4th Year", text: "The sports facilities are world-class. I've represented the college at national level competitions thanks to their support.", rating: 5 },
         { name: "Priya Sharma", role: "MBA, 2nd Year", text: "The diversity on campus is beautiful. I've learned so much from peers from different backgrounds.", rating: 5 },
     ];
-
-    const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
     
     // Only display images uploaded from Admin Panel (no static hardcoded images)
     const mergedGallery = dbGallery.map(img => ({

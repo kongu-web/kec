@@ -795,6 +795,8 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 20px;
   padding: 20px 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Individual Logo Card */
@@ -845,10 +847,13 @@
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.3s ease;
   text-align: center;
-  padding: 15px;
+  padding: 10px;
   box-sizing: border-box;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .company-info-box:hover .company-overlay {
@@ -856,15 +861,30 @@
 }
 
 .company-overlay h3 {
-  font-size: 15px;
-  margin: 0 0 6px 0;
-  font-weight: 600;
+  font-size: 13px;
+  margin: 0 0 4px 0;
+  font-weight: 700;
+  line-height: 1.25;
+  width: 100%;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .company-overlay p {
-  font-size: 12px;
-  margin: 3px 0;
-  line-height: 1.4;
+  font-size: 11px;
+  margin: 2px 0;
+  line-height: 1.25;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
 }
 
 /* Responsive Grid Breakpoints */
