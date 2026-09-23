@@ -126,6 +126,8 @@
     border: 1px solid #ddd;
     text-align: left;
     font-size: 0.95rem;
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   
   .mainlibrary-table tr:nth-child(even) {

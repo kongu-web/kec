@@ -68,6 +68,7 @@ const Civil = () => {
   const [dropdowns, setDropdowns] = useState({
     vision: false,
     mission: false,
+    peo: false,
     po: false,
     pso: false,
   });
@@ -202,32 +203,26 @@ const Civil = () => {
                 </div>
               </div>
 
-              {/* Accordions */}
+              {/* Remaining Dropdowns */}
               {["peo", "po", "pso"].map((key) => (
                 <div
                   key={key}
-                  className={`accordion-container ${dropdowns[key] ? "active" : ""}`}
+                  className={`dropdown-section ${dropdowns[key] ? "active" : ""}`}
                 >
-                  <div
-                    className="accordion-header"
-                    onClick={() => toggleDropdown(key)}
-                  >
-                    <span>{key.toUpperCase()}</span>
-                    <span className="arrow">{dropdowns[key] ? "▲" : "▼"}</span>
+                  <button onClick={() => toggleDropdown(key)}>
+                    {key.toUpperCase()}
+                  </button>
+                  <div className="dropdown-content">
+                    <ul>
+                      {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
+                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
+                          <li key={index}>{point}</li>
+                        ))
+                      ) : (
+                        <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
+                      )}
+                    </ul>
                   </div>
-                  {dropdowns[key] && (
-                    <div className="accordion-content">
-                      <ul>
-                        {Array.isArray(autoData[key]) ? (
-                          autoData[key].map((item, index) => (
-                            <li key={index}>{item}</li>
-                          ))
-                        ) : (
-                          <li>{autoData[key] || "N/A"}</li>
-                        )}
-                      </ul>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

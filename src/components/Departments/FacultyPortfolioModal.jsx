@@ -1,10 +1,191 @@
 import React, { useState, useEffect } from 'react';
 import { fetchLinwaysStaffReport } from '../../utils/linwaysApi';
+import { getFormattedImageUrl } from '../../utils/imageHelper';
 import './FacultyPortfolioModal.css';
+
+const FULL_DEPT_NAMES = {
+  "CER": "Department of Civil Engineering",
+  "CSR": "Department of Computer Science and Engineering",
+  "MER": "Department of Mechanical Engineering",
+  "ECR": "Department of Electronics and Communication Engineering",
+  "EER": "Department of Electrical and Electronics Engineering",
+  "EIR": "Department of Electronics and Instrumentation Engineering",
+  "ITR": "Department of Information Technology",
+  "AI": "Department of Artificial Intelligence and Data Science",
+  "CDR": "Department of Computer Science and Design",
+  "CHR": "Department of Chemical Engineering",
+  "FTR": "Department of Food Technology",
+  "MTR": "Department of Mechatronics Engineering",
+  "AUR": "Department of Automobile Engineering",
+  "MBR": "Department of Management Studies (MBA)",
+  "MCA": "Department of Computer Applications (MCA)",
+  "BARCH": "Department of Architecture",
+  "EGR": "Department of English",
+  "MAR": "Department of Mathematics",
+  "PHR": "Department of Physics",
+  "CYR": "Department of Chemistry",
+  "CTUG": "Department of Computer Technology (UG)",
+  "CTPG": "Department of Computer Technology (PG)"
+};
+
+const getFullDepartmentName = (deptCode) => {
+  if (!deptCode) return "Kongu Engineering College";
+  const cleanCode = deptCode.trim().toUpperCase();
+  return FULL_DEPT_NAMES[cleanCode] || (cleanCode.length <= 5 ? `Department of ${cleanCode}` : cleanCode);
+};
+
+const toTitleCase = (str) => {
+  if (!str || typeof str !== 'string') return "";
+  const letters = str.replace(/[^a-zA-Z]/g, '');
+  if (!letters) return str;
+  const isAllCaps = letters === letters.toUpperCase();
+  if (!isAllCaps) return str;
+
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map(word => {
+      if (word.length <= 3 && ['ncc', 'ota', 'kec', 'dr', 'mr', 'mrs', 'phd', 'ieee', 'csi', 'iste'].includes(word.toLowerCase())) {
+        return word.toUpperCase();
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+};
+
+const cleanTitle = (s) => {
+  if (!s) return "";
+  const cleaned = s
+    .replace(/^(centre|center)\s+of\s+excellence\s+in\s+[^-\n]+-\s*/i, "")
+    .replace(/^(centre|center|central)\s+of\s+excellence\s*-\s*/i, "")
+    .replace(/^(centre|center|central)\s+/i, "")
+    .trim();
+  return toTitleCase(cleaned);
+};
+
+const formatDrName = (rawStr) => {
+  if (!rawStr) return "Faculty Member";
+  let str = rawStr.trim();
+  str = str.replace(/^DR\.\s*/i, "Dr. ");
+  str = str.replace(/^DR\s+/i, "Dr. ");
+  if (str.startsWith("DR.")) {
+    str = "Dr. " + str.slice(3);
+  }
+  if (str.startsWith("Dr. ")) {
+    const namePart = str.slice(4).trim();
+    if (namePart === namePart.toUpperCase()) {
+      const formattedRest = namePart.split(/(\s+|\.)/).map(part => {
+        if (!part || part === "." || part.trim() === "") return part;
+        if (part.length === 1) return part.toUpperCase();
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      }).join("");
+      return `Dr. ${formattedRest}`;
+    }
+  }
+  return str;
+};
+
+const formatDesignation = (desigStr) => {
+  if (!desigStr) return "Assistant Professor";
+  let s = String(desigStr).replace(/\s+/g, ' ').trim();
+  if (s === s.toUpperCase() && s.length > 4) {
+    s = s.toLowerCase().split(' ').map(w => {
+      if (w === 'hod') return 'HoD';
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+  return s.replace(/\bAnd\b/g, 'and').replace(/\bHod\b/g, 'HoD');
+};
+
+const formatMetricCount = (count) => {
+  const num = Number(count);
+  if (!num || isNaN(num) || num <= 0) return "-";
+  return num;
+};
+
+const parseExperienceMonths = (durationStr, startDateStr, endDateStr) => {
+  let dur = String(durationStr || '').trim().toLowerCase();
+  let totalMonths = 0;
+
+  if (dur) {
+    dur = dur.replace(/([a-zA-Z])(\d)/g, '$1 $2').replace(/(\d)([a-zA-Z])/g, '$1 $2');
+    const yearMatch = dur.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|y)\b/i);
+    const monthMatch = dur.match(/(\d+)\s*(?:months?|mos?|m)\b/i);
+
+    const y = yearMatch ? parseFloat(yearMatch[1]) : 0;
+    const m = monthMatch ? parseInt(monthMatch[1], 10) : 0;
+
+    if (!yearMatch && !monthMatch) {
+      const numVal = parseFloat(dur);
+      if (!isNaN(numVal)) {
+        totalMonths = Math.round(numVal * 12);
+      }
+    } else {
+      totalMonths = Math.round(y * 12 + m);
+    }
+  }
+
+  if (totalMonths === 0 && startDateStr && endDateStr) {
+    try {
+      const parseD = (s) => {
+        const parts = String(s).trim().split(/[-/]/);
+        if (parts.length === 3) {
+          if (parts[2].length === 4) return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+          if (parts[0].length === 4) return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        }
+        if (parts.length === 1 && /^\d{4}$/.test(parts[0])) {
+          return new Date(parseInt(parts[0], 10), 0, 1);
+        }
+        return null;
+      };
+
+      const sDate = parseD(startDateStr);
+      const eDate = parseD(endDateStr);
+      if (sDate && eDate && !isNaN(sDate.getTime()) && !isNaN(eDate.getTime())) {
+        const diffMonths = (eDate.getFullYear() - sDate.getFullYear()) * 12 + (eDate.getMonth() - sDate.getMonth());
+        if (diffMonths > 0) totalMonths = diffMonths;
+      }
+    } catch (err) {
+      // ignore date parse errors
+    }
+  }
+
+  return totalMonths;
+};
+
+const isValidLinwaysRow = (row) => {
+  if (!row || typeof row !== 'object') return false;
+  const values = Object.entries(row)
+    .filter(([k]) => !['id', 'created_at', 'updated_at', '_id'].includes(k.toLowerCase()))
+    .map(([, v]) => String(v || '').trim())
+    .filter(v => v.length > 0 && v !== '-' && v.toLowerCase() !== 'null' && v.toLowerCase() !== 'undefined');
+  return values.length > 0;
+};
+
+const filterAndPreserveRows = (rows) => {
+  if (!rows || !Array.isArray(rows) || !rows.length) return [];
+  const seen = new Set();
+  const result = [];
+  rows.forEach(r => {
+    if (!isValidLinwaysRow(r)) return;
+    const sig = Object.entries(r)
+      .filter(([k]) => !['id', 'created_at', 'updated_at', '_id'].includes(k.toLowerCase()))
+      .map(([k, v]) => `${k}:${String(v || '').trim().toLowerCase()}`)
+      .filter(pair => !pair.endsWith(':') && !pair.endsWith(':-'))
+      .sort()
+      .join('|');
+    
+    if (!sig || !seen.has(sig)) {
+      if (sig) seen.add(sig);
+      result.push(r);
+    }
+  });
+  return result;
+};
 
 const FacultyPortfolioModal = ({ faculty, onClose }) => {
   const [reportData, setReportData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   useEffect(() => {
     if (!faculty) return;
@@ -29,82 +210,127 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
 
   if (!faculty) return null;
 
-  const formatDrName = (rawStr) => {
-    if (!rawStr) return "Dr. Faculty Member";
-    let str = rawStr.trim();
-    str = str.replace(/^DR\.\s*/i, "Dr. ");
-    str = str.replace(/^DR\s+/i, "Dr. ");
-    if (str.startsWith("DR.")) {
-      str = "Dr. " + str.slice(3);
-    }
-    if (str.startsWith("Dr. ")) {
-      const namePart = str.slice(4).trim();
-      if (namePart === namePart.toUpperCase()) {
-        const formattedRest = namePart.split(/(\s+|\.)/).map(part => {
-          if (!part || part === "." || part.trim() === "") return part;
-          if (part.length === 1) return part.toUpperCase();
-          return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-        }).join("");
-        return `Dr. ${formattedRest}`;
-      }
-    }
-    return str;
-  };
-
-  const name = formatDrName(faculty.name);
-  const designation = faculty.designation || "Associate Professor";
-  const department = faculty.department || "Dept. of Information Technology";
-  const email = faculty.email || `${name.toLowerCase().replace(/[^a-z]/g, '')}@kongu.ac.in`;
-  const image = faculty.image_url || faculty.image || null;
-  const profileLink = faculty.profile_link || faculty.profileLink;
-
-  const toTitleCase = (str) => {
-    if (!str) return '';
-    return str
-      .toLowerCase()
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
-
-  // Extract sections from report data if available
+  // Section extractor that handles nested Linways blocks via flatMap
   const reportSections = reportData?.data || [];
   
   const getSectionData = (secName) => {
     const keywords = Array.isArray(secName) ? secName : [secName];
     const matchingSecs = reportSections.filter(s => {
-      const secTitle = (s.name || "").toUpperCase();
-      return keywords.some(k => secTitle.includes(k.toUpperCase()));
+      const sName = (s.name || "").toUpperCase();
+      return keywords.some(k => sName.includes(k.toUpperCase()));
     });
     
-    const rows = [];
-    matchingSecs.forEach(sec => {
-      if (sec.data && Array.isArray(sec.data)) {
-        sec.data.forEach(item => {
-          if (item.data && Array.isArray(item.data)) {
-            rows.push(...item.data);
-          } else if (typeof item === 'object' && !item.headers) {
-            rows.push(item);
-          }
-        });
-      }
-    });
-    return rows;
+    return matchingSecs.flatMap(sec =>
+      (sec.data || []).flatMap(block =>
+        Array.isArray(block?.data) ? block.data : (typeof block === 'object' && !block.headers ? [block] : [])
+      )
+    );
   };
 
-  const getSection = (secName) => reportSections.find(s => s.name?.toUpperCase().includes(secName.toUpperCase())) || {};
+  const personalRows = getSectionData("PERSONAL DETAILS");
+  const personal = personalRows[0] || {};
 
-  const personalDetails = getSection("PERSONAL DETAILS");
-  const qualifications = getSection("QUALIFICATIONS");
-  const publications = getSection("PUBLICATIONS");
-  const projects = getSection("PROJECTS");
-  const consultancy = getSection("CONSULTANCY");
+  const name = formatDrName(personal["Name"] || reportData?.staff_info?.name || faculty.name);
+  const rawDesig = personal["Designation"] || reportData?.staff_info?.designation || faculty.designation || "Assistant Professor";
+  const designation = formatDesignation(rawDesig);
+  const rawDepartment = personal["Department"] || reportData?.staff_info?.department || faculty.department || "";
+  const department = getFullDepartmentName(rawDepartment);
+  const email = personal["E-mail"] || personal["Email"] || reportData?.staff_info?.email || faculty.email || "";
+  const mobile = personal["Mobile"] || personal["Mobile Number"] || reportData?.staff_info?.phone || faculty.mobile || "";
+  const dateOfJoining = personal["Date of joining in KEC"] || personal["Date of Joining In KEC"] || reportData?.staff_info?.date_of_joining || faculty.doj || "";
+  const specializationStr = personal["Area of Specialisation"] || personal["Specialization"] || faculty.specialization || "";
+  const profileLink = reportData?.staff_info?.profile_link || faculty.profile_link || faculty.profileLink || null;
 
-  // Helper to classify, filter, and order qualifications: UG -> PG -> Ph.D. (if present)
-  // Rejects schools (SSLC, HSC, 10th, 12th) and unwanted details (Diplomas, NET, SET, etc.)
-  const parseAndOrderQualifications = (rows, facName) => {
+  const fallbackStaticImage = faculty.image ? getFormattedImageUrl(faculty.image) : null;
+  const rawImage = faculty.image_url || faculty.image || reportData?.staff_info?.image_url || null;
+  const image = getFormattedImageUrl(rawImage, fallbackStaticImage);
+
+  // Dynamic previous experience
+  const expRows = getSectionData(["PREVIOUS EXPERIENCE", "EXPERIENCE"]);
+
+  // Calculate industry experience dynamically
+  let calculatedIndExp =
+    personal["Industry Experience"] ||
+    personal["Industrial Experience"] ||
+    personal["Industry Exp"] ||
+    faculty.industryExperience ||
+    faculty.industry_experience ||
+    null;
+
+  if (!calculatedIndExp && expRows.length > 0) {
+    let indMonths = 0;
+    expRows.forEach((ex) => {
+      const orgType = String(ex["Type of Organization"] || ex["Organization Type"] || "").trim().toLowerCase();
+      const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || ex["Company"] || ex["Organization"] || "").trim().toLowerCase();
+      const des = String(ex["Position/Designation"] || ex["Designation"] || "").trim().toLowerCase();
+
+      const isExplicitIndustry = orgType.includes("industry") || orgType.includes("industrial") || orgType.includes("corporate") || orgType.includes("company") || orgType.includes("pvt");
+      const isExplicitAcademia = orgType.includes("academic") || orgType.includes("academia") || orgType.includes("teaching") || org.includes("college") || org.includes("university") || org.includes("school") || org.includes("polytechnic") || org.includes("institute");
+      const isIndustryKeywords = org.includes("ltd") || org.includes("pvt") || org.includes("inc") || org.includes("corp") || org.includes("tech") || org.includes("solutions") || org.includes("consultancy") || org.includes("services") || des.includes("engineer") || des.includes("developer") || des.includes("analyst") || des.includes("consultant");
+
+      const isIndustry = isExplicitIndustry || (!isExplicitAcademia && isIndustryKeywords);
+      if (isIndustry) {
+        const m = parseExperienceMonths(ex["Duration"] || ex["Experience"] || ex["No of Years"], ex["Start Date"] || ex["From Date"] || ex["From"], ex["End Date"] || ex["To Date"] || ex["To"]);
+        indMonths += m;
+      }
+    });
+
+    if (indMonths > 0) {
+      const years = Math.floor(indMonths / 12);
+      const months = indMonths % 12;
+      if (years > 0 && months > 0) {
+        calculatedIndExp = `${years} Years ${months} Months`;
+      } else if (years > 0) {
+        calculatedIndExp = `${years} Years`;
+      } else if (months > 0) {
+        calculatedIndExp = `${months} Months`;
+      }
+    }
+  }
+  const industryExp = calculatedIndExp || "Nil";
+
+  // Calculate teaching experience dynamically strictly from DOJ + previous academic rows
+  let calculatedTeachingExp = personal["Teaching Experience"] || null;
+  if (!calculatedTeachingExp) {
+    let kecYears = 0;
+    if (dateOfJoining) {
+      const yearMatch = String(dateOfJoining).match(/\b(19|20)\d{2}\b/);
+      if (yearMatch) {
+        const startYear = parseInt(yearMatch[0], 10);
+        const currentYear = new Date().getFullYear();
+        kecYears = Math.max(0, currentYear - startYear);
+      }
+    }
+
+    let prevAcadMonths = 0;
+    if (expRows.length > 0) {
+      expRows.forEach((ex) => {
+        const orgType = String(ex["Type of Organization"] || ex["Organization Type"] || "").trim().toLowerCase();
+        const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || "").trim().toLowerCase();
+        const isExplicitIndustry = orgType.includes("industry") || orgType.includes("industrial") || orgType.includes("corporate");
+        const isAcademic = orgType.includes("academic") || orgType.includes("teaching") || org.includes("college") || org.includes("university") || org.includes("school") || org.includes("institute") || !isExplicitIndustry;
+
+        if (isAcademic && !isExplicitIndustry) {
+          const m = parseExperienceMonths(ex["Duration"] || ex["Experience"] || ex["No of Years"], ex["Start Date"] || ex["From Date"] || ex["From"], ex["End Date"] || ex["To Date"] || ex["To"]);
+          prevAcadMonths += m;
+        }
+      });
+    }
+
+    const totalTeachingYears = kecYears + Math.floor(prevAcadMonths / 12);
+    if (totalTeachingYears > 0) {
+      calculatedTeachingExp = `${totalTeachingYears}+ Years${dateOfJoining ? ` (Since ${dateOfJoining})` : ''}`;
+    } else if (dateOfJoining) {
+      calculatedTeachingExp = `Since ${dateOfJoining}`;
+    } else {
+      calculatedTeachingExp = "-";
+    }
+  }
+  const teachingExp = calculatedTeachingExp;
+
+  // Helper to parse and order qualifications (UG -> PG -> Ph.D.) strictly from Linways records
+  const parseAndOrderQualifications = (rows) => {
     if (!Array.isArray(rows)) return [];
-
     const classified = [];
 
     rows.forEach(q => {
@@ -115,17 +341,16 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
       const cat = (q["Category"] || "").trim();
       const fullText = `${deg} ${spec} ${cat}`.toLowerCase();
 
-      // 1. Filter out schools and unwanted items immediately
+      // Filter out schools and non-degree items
       if (
         /\b(sslc|hsc|10th|12th|matric|matriculation|higher\s*secondary|high\s*school|school|cbse|icse|puc|pre-university)\b/i.test(fullText) ||
         /\b(diploma|polytechnic|iti|certificate|cert\b|foundation)\b/i.test(fullText) ||
         /\b(net|slet|set|gate|csir)\b/i.test(deg.toLowerCase()) ||
         /\b(net|slet|set|gate|csir)\b/i.test(cat.toLowerCase())
       ) {
-        return; // Exclude schools and non-degree items
+        return;
       }
 
-      // Extract year if available for chronological sorting within same level
       let year = 0;
       const fromVal = q["From"] || q["Year"] || q["Year of Passing"] || q["From Date"] || "";
       const yMatch = String(fromVal).match(/\b(19\d{2}|20\d{2})\b/);
@@ -133,7 +358,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
         year = parseInt(yMatch[0], 10);
       }
 
-      // 2. Check Ph.D. / Doctoral
+      // Doctoral / Ph.D.
       if (/\b(ph\.?d|doctor\s*of\s*philosophy|doctorate|d\.?sc)\b/i.test(deg) || /\b(ph\.?d|doctor\s*of\s*philosophy)\b/i.test(fullText)) {
         classified.push({
           level: 'phd',
@@ -150,7 +375,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
         return;
       }
 
-      // 3. Check PG (Post Graduate)
+      // PG (Post Graduate)
       if (
         /\b(m\.?e\.?|m\.?tech|m\.?sc|m\.?phil|m\.?s\.?|mca|mba|m\.?com|m\.?a\.?|m\.?arch|m\.?des|m\.?pharm|master|post\s*graduate|p\.?g\.?)\b/i.test(deg) &&
         !/\b(b\.?e\.?|b\.?tech|b\.?sc|bca|b\.?com|b\.?a\.?|bachelor)\b/i.test(deg)
@@ -192,7 +417,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
         return;
       }
 
-      // 4. Check UG (Under Graduate)
+      // UG (Under Graduate)
       if (
         /\b(b\.?e\.?|b\.?tech|b\.?sc|bca|bba|b\.?com|b\.?a\.?|b\.?arch|b\.?pharm|b\.?ed|bachelor|under\s*graduate|u\.?g\.?)\b/i.test(deg)
       ) {
@@ -232,29 +457,6 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
       }
     });
 
-    // If faculty has "Dr." in name and Ph.D. was not explicitly present in rows, include Ph.D.
-    const hasDr = facName && /^(dr|doctor)\b/i.test(facName.trim());
-    const hasPhd = classified.some(c => c.level === 'phd');
-    if (hasDr && !hasPhd) {
-      classified.push({
-        level: 'phd',
-        order: 3,
-        year: 9999,
-        degree: 'Ph.D.',
-        spec: 'Doctor of Philosophy',
-        pillText: 'Doctoral',
-        pillClass: 'doctoral-tag',
-        dotClass: 'doctoral-dot',
-        icon: '🎓',
-        raw: {
-          "Academic Degree": "Ph.D.",
-          "Specialization": "Doctor of Philosophy",
-          "Institution": "Recognized Research Institution"
-        }
-      });
-    }
-
-    // Deduplicate by level and degree
     const uniqueList = [];
     const seen = new Set();
     classified.forEach(c => {
@@ -265,8 +467,6 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
       }
     });
 
-    // STRICT ORDER: UG (1) -> PG (2) -> Ph.D. (3 if present)
-    // Within same level: sort chronologically by year ascending
     uniqueList.sort((a, b) => {
       if (a.order !== b.order) {
         return a.order - b.order;
@@ -276,18 +476,81 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
     return uniqueList;
   };
 
-  const qualRows = getSectionData("QUALIFICATION");
-  const orderedQuals = parseAndOrderQualifications(qualRows, name);
+  const qualRows = getSectionData(["QUALIFICATION", "QUALIFICATIONS"]);
+  const orderedQuals = parseAndOrderQualifications(qualRows);
   const qualString = orderedQuals.length > 0 
     ? orderedQuals.map(q => q.degree).join(", ") 
-    : (name && /^(dr|doctor)\b/i.test(name.trim()) ? "Ph.D." : (faculty.qualification || ""));
+    : (faculty.qualification || "-");
 
-  // Fallbacks / Samples
-  const journalsCount = publications?.data?.length || 40;
-  const confCount = 31;
-  const booksCount = 4;
-  const projectsCount = projects?.data?.length || 3;
+  // Dynamic sections extraction & filtering
+  const pubRows = filterAndPreserveRows(getSectionData(["PUBLICATIONS", "JOURNAL", "BOOK", "CHAPTER"]));
+  const confRows = filterAndPreserveRows(getSectionData(["CONFERENCE", "CONFERENCES", "PROCEEDING"]));
+  const patentRows = filterAndPreserveRows(getSectionData(["PATENT", "PATENTS"]));
+  const projectRows = filterAndPreserveRows(getSectionData(["PROJECTS", "PROJECT", "FUNDED"]));
+  const consultancyRows = filterAndPreserveRows(getSectionData(["CONSULTANCY", "CONSULTING"]));
+  const awardRows = filterAndPreserveRows(getSectionData(["AWARDS", "ACHIEVEMENT", "HONOUR", "HONOR"]));
+  const fdpRows = filterAndPreserveRows(getSectionData(["FACULTY DEVELOPMENT PROGRAM", "FDP", "STTP", "TRAINING"]));
+  const eventRows = filterAndPreserveRows(getSectionData(["EVENTS ORGANIZED", "EVENT", "WORKSHOP"]));
+  const membershipRows = filterAndPreserveRows(getSectionData(["MEMBERSHIP", "MEMBER", "SOCIETY"]));
+  const committeeRows = filterAndPreserveRows(getSectionData(["CONTRIBUTION THROUGH COMMITTEE", "INSTITUTE COMMITTEE", "COMMITTEE", "ADMINISTRATIVE"]));
+
+  // Metric counts
+  const journalsCount = pubRows.length;
+  const confCount = confRows.length;
+  const patentsCount = patentRows.length;
+  const projectsCount = projectRows.length;
+  const consultancyCount = consultancyRows.length;
   const totalPubs = journalsCount + confCount;
+  const totalResearchProjects = projectsCount + consultancyCount;
+  const totalEvents = eventRows.length + fdpRows.length;
+
+  // Dynamic Specializations
+  const specializations = specializationStr
+    ? specializationStr.split(/[,;\n•]/).map(s => s.trim()).filter(Boolean)
+    : [];
+
+  // Dynamic Subjects Handled
+  const allSubjectsHandled = (() => {
+    const subjectsSet = new Set();
+    reportSections.forEach(sec => {
+      const sName = (sec.name || "").toUpperCase();
+      if (sName.includes("SUBJECT") || sName.includes("COURSE") || sName.includes("CLASS") || sName.includes("TEACHING")) {
+        const items = sec.data || [];
+        items.forEach(item => {
+          const rows = (item.data && Array.isArray(item.data)) ? item.data : [item];
+          rows.forEach(r => {
+            if (typeof r === 'object') {
+              const val = r["Name of Subject"] || r["Subject Name"] || r["Subject"] || r["Course Name"] || r["Course"] || r["Title"] || r["Name of the Subject"] || r["Subject Title"];
+              if (val && typeof val === 'string' && val.trim().length > 2) {
+                subjectsSet.add(cleanTitle(val.trim()));
+              }
+            } else if (typeof r === 'string' && r.trim().length > 2) {
+              subjectsSet.add(cleanTitle(r.trim()));
+            }
+          });
+        });
+      }
+    });
+
+    const subjPersonal = personal["Subjects Handled"] || personal["Subjects"] || personal["Courses Handled"] || personal["Subject Handled"];
+    if (subjPersonal && typeof subjPersonal === 'string') {
+      subjPersonal.split(/[,;\n•]/).forEach(s => {
+        if (s.trim().length > 2) subjectsSet.add(cleanTitle(s.trim()));
+      });
+    }
+
+    if (faculty.subjectsHandled) {
+      if (Array.isArray(faculty.subjectsHandled)) {
+        faculty.subjectsHandled.forEach(s => subjectsSet.add(cleanTitle(String(s).trim())));
+      } else if (typeof faculty.subjectsHandled === 'string') {
+        faculty.subjectsHandled.split(/[,;\n•]/).forEach(s => {
+          if (s.trim().length > 2) subjectsSet.add(cleanTitle(s.trim()));
+        });
+      }
+    }
+
+    return Array.from(subjectsSet);
+  })();
 
   return (
     <div className="portfolio-modal-overlay" onClick={onClose}>
@@ -296,7 +559,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
         {/* Close Button */}
         <button className="portfolio-modal-close" onClick={onClose}>&times;</button>
 
-        {/* SECTION 1: HERO BANNER (FIGMA BLUE GRADIENT) */}
+        {/* SECTION 1: HERO BANNER */}
         <div className="portfolio-hero-banner">
           
           {/* Left Column: Photo & Name */}
@@ -321,25 +584,29 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             
             <div className="identity-group">
               <span className="identity-label">Qualification</span>
-              <p className="identity-val-bold">{qualString || "Ph.D."}</p>
+              <p className="identity-val-bold">{qualString}</p>
             </div>
 
             <div className="identity-group">
               <span className="identity-label">Teaching Experience</span>
-              <p className="identity-val-bold">20+ Years (Since 12-11-2003)</p>
+              <p className="identity-val-bold">{teachingExp}</p>
             </div>
 
             <div className="identity-group">
               <span className="identity-label">Industry Experience</span>
-              <p className="identity-val-bold">Nil</p>
+              <p className="identity-val-bold">{industryExp}</p>
             </div>
 
             <div className="identity-group">
               <span className="identity-label">Research Specializations</span>
               <div className="specialization-pills">
-                <span className="spec-pill">🔍 Wireless Sensor Networks</span>
-                <span className="spec-pill">🔍 Soft Computing</span>
-                <span className="spec-pill">🔍 Data Mining</span>
+                {specializations.length > 0 ? (
+                  specializations.map((spec, idx) => (
+                    <span key={idx} className="spec-pill">🔍 {spec}</span>
+                  ))
+                ) : (
+                  <span className="spec-pill">-</span>
+                )}
               </div>
             </div>
           </div>
@@ -349,29 +616,28 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
             <h4 className="hero-section-title">CONTACT & METRICS</h4>
             
             <div className="contact-list">
-              <div className="contact-item">✉️ {email}</div>
-              <div className="contact-item">📞 9788654804</div>
-              <div className="contact-item">☎️ 04294-226570 (Ext: 226454)</div>
-              <div className="contact-item">📍 KEC, Perundurai, Erode – 638 052</div>
+              <div className="contact-item">✉️ {email || "-"}</div>
+              {mobile && <div className="contact-item">📞 {mobile}</div>}
+              <div className="contact-item">📍 Kongu Engineering College, Perundurai, Erode – 638 060</div>
             </div>
 
             {/* Glass Metrics Grid */}
             <div className="metrics-grid">
               <div className="metric-pill">
-                <span className="metric-num">{journalsCount}</span>
+                <span className="metric-num">{formatMetricCount(journalsCount)}</span>
                 <span className="metric-lbl">Journals</span>
               </div>
               <div className="metric-pill">
-                <span className="metric-num">{confCount}</span>
-                <span className="metric-lbl">International Conferences</span>
+                <span className="metric-num">{formatMetricCount(confCount)}</span>
+                <span className="metric-lbl">Conferences</span>
               </div>
               <div className="metric-pill">
-                <span className="metric-num">{booksCount}</span>
-                <span className="metric-lbl">Books</span>
+                <span className="metric-num">{formatMetricCount(patentsCount)}</span>
+                <span className="metric-lbl">Patents</span>
               </div>
               <div className="metric-pill">
-                <span className="metric-num">{projectsCount}</span>
-                <span className="metric-lbl">Funded Research Projects</span>
+                <span className="metric-num">{formatMetricCount(projectsCount)}</span>
+                <span className="metric-lbl">Funded Projects</span>
               </div>
             </div>
             
@@ -394,53 +660,59 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
 
             <div className="snapshot-cards-grid">
               
-              {/* Card 1: Publications (Dark Navy) */}
+              {/* Card 1: Publications */}
               <div className="snapshot-card card-dark-navy">
                 <div className="card-navy-left">
-                  <span className="navy-big-num">{totalPubs}</span>
+                  <span className="navy-big-num">{formatMetricCount(totalPubs)}</span>
                   <span className="navy-lbl">Total Publications</span>
                 </div>
                 <div className="card-navy-right">
                   <div className="navy-stat-row">
-                    <span>Int'l Journals</span>
-                    <span className="stat-cyan-pill">{journalsCount}</span>
+                    <span>Journals</span>
+                    <span className="stat-cyan-pill">{formatMetricCount(journalsCount)}</span>
                   </div>
                   <div className="navy-stat-row">
-                    <span>International Conferences</span>
-                    <span className="stat-lime-pill">{confCount}</span>
+                    <span>Conferences</span>
+                    <span className="stat-lime-pill">{formatMetricCount(confCount)}</span>
                   </div>
                   <div className="progress-bar-bg">
-                    <div className="progress-bar-fill" style={{ width: '60%' }}></div>
+                    <div 
+                      className="progress-bar-fill" 
+                      style={{ width: totalPubs > 0 ? `${Math.min(100, Math.round((journalsCount / totalPubs) * 100))}%` : '0%' }}
+                    ></div>
                   </div>
-                  <span className="navy-subtext">SCI + Scopus indexed: 30+</span>
+                  <span className="navy-subtext">Verified Linways Records</span>
                 </div>
               </div>
 
               {/* Card 2: Teaching Exp */}
               <div className="snapshot-card">
                 <div className="card-icon-badge">💼</div>
-                <div className="card-big-num">20+</div>
-                <div className="card-lbl">Years Teaching Experience</div>
-                <span className="lime-badge-sm">Since 2003</span>
+                <div className="card-big-num">{teachingExp !== "-" ? teachingExp.split(" ")[0] : "-"}</div>
+                <div className="card-lbl">Teaching Experience</div>
+                <span className="lime-badge-sm">{dateOfJoining ? `Since ${dateOfJoining}` : 'Academic Service'}</span>
               </div>
 
               {/* Card 3: Research & Consultancy */}
               <div className="snapshot-card">
                 <div className="card-icon-badge lime-icon">🧪</div>
-                <div className="card-big-num lime-text">09</div>
-                <div className="card-lbl">Research & Consultancy Projects</div>
+                <div className="card-big-num lime-text">{formatMetricCount(totalResearchProjects)}</div>
+                <div className="card-lbl">Research & Consultancy</div>
                 <div className="pill-row-sm">
-                  <span className="blue-badge-sm">3 Funded</span>
-                  <span className="lime-badge-sm">6 Consultancy</span>
+                  <span className="blue-badge-sm">{formatMetricCount(projectsCount)} Funded</span>
+                  <span className="lime-badge-sm">{formatMetricCount(consultancyCount)} Consultancy</span>
                 </div>
               </div>
 
-              {/* Card 4: Books Published */}
+              {/* Card 4: Patents & Awards */}
               <div className="snapshot-card">
-                <div className="card-icon-badge">📖</div>
-                <div className="card-big-num">04</div>
-                <div className="card-lbl">Books Published</div>
-                <p className="card-desc-sm">Technical Publications & Academic Press</p>
+                <div className="card-icon-badge">🏆</div>
+                <div className="card-big-num">{formatMetricCount(patentRows.length + awardRows.length)}</div>
+                <div className="card-lbl">Patents & Awards</div>
+                <div className="pill-row-sm">
+                  <span className="blue-badge-sm">{formatMetricCount(patentRows.length)} Patents</span>
+                  <span className="lime-badge-sm">{formatMetricCount(awardRows.length)} Awards</span>
+                </div>
               </div>
 
               {/* Card 5: Professional Memberships */}
@@ -448,51 +720,62 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
                 <div className="card-icon-badge">🌐</div>
                 <div className="card-lbl-bold">Professional Memberships</div>
                 <div className="membership-badges">
-                  <span className="mem-badge mem-ieee">IEEE</span>
-                  <span className="mem-badge mem-iste">ISTE</span>
-                  <span className="mem-badge mem-csi">CSI</span>
-                  <span className="mem-badge mem-acm">ACM</span>
+                  {membershipRows.length > 0 ? (
+                    membershipRows.slice(0, 6).map((m, idx) => {
+                      const bName = m["Name of the Professional Body/Society"] || m["Professional Body"] || m["Society Name"] || m["Membership"] || `Member ${idx + 1}`;
+                      return (
+                        <span key={idx} className="mem-badge">{cleanTitle(bName)}</span>
+                      );
+                    })
+                  ) : (
+                    <span className="text-muted-sm">-</span>
+                  )}
                 </div>
               </div>
 
-              {/* Card 6: Administrative Roles */}
+              {/* Card 6: Administrative Roles / Committees */}
               <div className="snapshot-card">
                 <div className="card-icon-badge orange-icon">🥞</div>
-                <div className="card-lbl-bold">Administrative Roles</div>
-                <ul className="admin-roles-list">
-                  <li><span className="check-icon">✓</span> NBA Coordinator</li>
-                  <li><span className="check-icon">✓</span> Research Coordinator</li>
-                  <li><span className="check-icon">✓</span> Placement Coordinator</li>
-                </ul>
-                <span className="more-roles-text">+3 more roles</span>
+                <div className="card-lbl-bold">Administrative & Committee Roles</div>
+                {committeeRows.length > 0 ? (
+                  <ul className="admin-roles-list">
+                    {committeeRows.slice(0, 3).map((c, idx) => {
+                      const rTitle = c["Name of the Committee"] || c["Committee"] || c["Role/Position"] || c["Designation"] || c["Position"] || `Role #${idx + 1}`;
+                      return (
+                        <li key={idx}><span className="check-icon">✓</span> {cleanTitle(rTitle)}</li>
+                      );
+                    })}
+                    {committeeRows.length > 3 && (
+                      <span className="more-roles-text">+{committeeRows.length - 3} more roles</span>
+                    )}
+                  </ul>
+                ) : (
+                  <p className="text-muted-sm">-</p>
+                )}
               </div>
 
             </div>
           </div>
 
           {/* SECTION 3: COURSES HANDLED */}
-          <div className="portfolio-section">
-            <div className="courses-card-wrapper">
-              <div className="courses-header">
-                <div>
-                  <span className="section-subtitle">COURSES HANDLED</span>
-                  <h4 className="courses-title">UG & PG Teaching Portfolio</h4>
+          {allSubjectsHandled.length > 0 && (
+            <div className="portfolio-section">
+              <div className="courses-card-wrapper">
+                <div className="courses-header">
+                  <div>
+                    <span className="section-subtitle">COURSES HANDLED</span>
+                    <h4 className="courses-title">UG & PG Teaching Portfolio</h4>
+                  </div>
+                  <span className="mortarboard-icon">🎓</span>
                 </div>
-                <span className="mortarboard-icon">🎓</span>
-              </div>
-              <div className="courses-tag-cloud">
-                {[
-                  "Data Structures", "Computer Networks", "Database Management Systems",
-                  "Operating Systems", "Wireless Networks", "Data Mining",
-                  "Cloud Computing", "Internet of Things", "Artificial Intelligence",
-                  "Advanced Data Mining", "Machine Learning Techniques",
-                  "Wireless Sensor Networks", "Research Methodology", "Big Data Analytics"
-                ].map((course, idx) => (
-                  <span key={idx} className="course-pill-tag">{course}</span>
-                ))}
+                <div className="courses-tag-cloud">
+                  {allSubjectsHandled.map((course, idx) => (
+                    <span key={idx} className="course-pill-tag">{course}</span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* SECTION 4: ACADEMIC JOURNEY */}
           <div className="portfolio-section">
@@ -541,17 +824,18 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
                             <span className={`badge-tag ${q.pillClass}`}>{q.pillText}</span>
                           </div>
                           <p className="journey-inst">{inst}</p>
+                          {q.year > 0 && <p className="journey-dates">📅 Year: {q.year}</p>}
                         </div>
                       </div>
                     );
                   })
                 ) : (
                   <div className="journey-timeline-item">
-                    <div className="dot-icon doctoral-dot">🎓</div>
+                    <div className="dot-icon ug-dot">🎓</div>
                     <div className="journey-card">
                       <div className="journey-card-header">
                         <h5>{qualString || "Faculty Qualification"}</h5>
-                        <span className="badge-tag doctoral-tag">Academic</span>
+                        <span className="badge-tag ug-tag">Academic</span>
                       </div>
                       <p className="journey-inst">Anna University / Recognized Institution</p>
                     </div>
@@ -563,33 +847,59 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
               <div className="journey-col">
                 <h4 className="journey-col-title">PROFESSIONAL EXPERIENCE</h4>
 
+                {/* Current KEC Role */}
                 <div className="journey-timeline-item">
                   <div className="dot-icon exp-dot">💼</div>
                   <div className="journey-card">
                     <div className="journey-card-header">
-                      <h5>Associate Professor</h5>
-                      <span className="badge-tag exp-tag">20+ Years</span>
+                      <h5>{designation}</h5>
+                      <span className="badge-tag exp-tag">{teachingExp !== "-" ? teachingExp : "Present"}</span>
                     </div>
-                    <p className="journey-inst">Dept. of Information Technology</p>
+                    <p className="journey-inst">{department}</p>
                     <p className="journey-sub">Kongu Engineering College, Perundurai, Erode</p>
-                    <p className="journey-dates">📅 12 November 2003 — Present</p>
+                    {dateOfJoining && <p className="journey-dates">📅 {dateOfJoining} — Present</p>}
 
                     <div className="journey-stats-row">
                       <div className="stat-box">
-                        <span className="stat-box-num">{journalsCount}</span>
-                        <span className="stat-box-lbl">Journal Papers</span>
+                        <span className="stat-box-num">{formatMetricCount(journalsCount)}</span>
+                        <span className="stat-box-lbl">Journals</span>
                       </div>
                       <div className="stat-box">
-                        <span className="stat-box-num">{confCount}</span>
-                        <span className="stat-box-lbl">International Conferences</span>
+                        <span className="stat-box-num">{formatMetricCount(confCount)}</span>
+                        <span className="stat-box-lbl">Conferences</span>
                       </div>
                       <div className="stat-box">
-                        <span className="stat-box-num">06</span>
+                        <span className="stat-box-num">{formatMetricCount(consultancyCount)}</span>
                         <span className="stat-box-lbl">Consultancy</span>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Previous Experience from Linways */}
+                {expRows.map((ex, idx) => {
+                  const des = ex["Position/Designation"] || ex["Designation"] || "Faculty";
+                  const inst = ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || "Previous Organization";
+                  const duration = ex["Duration"] || ex["Experience"] || ex["No of Years"] || "";
+                  const sDate = ex["Start Date"] || ex["From Date"] || ex["From"] || "";
+                  const eDate = ex["End Date"] || ex["To Date"] || ex["To"] || "";
+
+                  return (
+                    <div key={idx} className="journey-timeline-item">
+                      <div className="dot-icon exp-dot">🏛️</div>
+                      <div className="journey-card">
+                        <div className="journey-card-header">
+                          <h5>{cleanTitle(des)}</h5>
+                          {duration && <span className="badge-tag exp-tag">{duration}</span>}
+                        </div>
+                        <p className="journey-inst">{cleanTitle(inst)}</p>
+                        {(sDate || eDate) && (
+                          <p className="journey-dates">📅 {sDate || 'Start'} — {eDate || 'End'}</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
             </div>
@@ -604,77 +914,71 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
               
               {/* Left Column: Funded Research Projects */}
               <div className="research-col-left">
-                <h4 className="research-col-title">FUNDED RESEARCH PROJECTS</h4>
+                <h4 className="research-col-title">FUNDED RESEARCH PROJECTS ({formatMetricCount(projectsCount)})</h4>
 
-                <div className="project-card">
-                  <div className="project-icon">🔬</div>
-                  <div className="project-info">
-                    <h5>QoS-Aware Energy Efficient Routing Protocol for Wireless Sensor Networks</h5>
-                    <p className="project-agency">DST-SERB · 2018–2021</p>
-                  </div>
-                  <span className="status-tag status-completed">Completed</span>
-                </div>
+                {projectRows.length > 0 ? (
+                  projectRows.map((p, idx) => {
+                    const title = p["Title of the Project"] || p["Project Title"] || p["Title"] || p["Name of the Project"] || `Research Project #${idx + 1}`;
+                    const agency = p["Funding Agency"] || p["Agency"] || p["Sponsored Agency"] || "Research Grant Agency";
+                    const amount = p["Grant Amount"] || p["Amount"] || p["Sanctioned Amount"] || "";
+                    const status = p["Status"] || p["Project Status"] || "Completed";
+                    const year = p["Year"] || p["Period"] || p["Sanctioned Year"] || "";
 
-                <div className="project-card">
-                  <div className="project-icon">🔬</div>
-                  <div className="project-info">
-                    <h5>IoT-Based Healthcare Monitoring System using AI/ML</h5>
-                    <p className="project-agency">AICTE · 2020–2022</p>
+                    return (
+                      <div key={idx} className="project-card">
+                        <div className="project-icon">🔬</div>
+                        <div className="project-info">
+                          <h5>{cleanTitle(title)}</h5>
+                          <p className="project-agency">
+                            {cleanTitle(agency)} {year ? `· ${year}` : ''} {amount ? `· ${amount}` : ''}
+                          </p>
+                        </div>
+                        <span className={`status-tag ${String(status).toLowerCase().includes('ongoing') ? 'status-ongoing' : 'status-completed'}`}>
+                          {status}
+                        </span>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="consultancy-card">
+                    <p className="text-muted-sm" style={{ padding: '16px', margin: 0 }}>No funded research project records available.</p>
                   </div>
-                  <span className="status-tag status-completed">Completed</span>
-                </div>
-
-                <div className="project-card">
-                  <div className="project-icon lime-icon">🔬</div>
-                  <div className="project-info">
-                    <h5>Deep Learning Framework for Medical Image Analysis</h5>
-                    <p className="project-agency">DST · 2022–2024</p>
-                  </div>
-                  <span className="status-tag status-ongoing">Ongoing</span>
-                </div>
+                )}
               </div>
 
               {/* Right Column: Consultancy & Programmes */}
               <div className="research-col-right">
-                <h4 className="research-col-title">CONSULTANCY</h4>
+                <h4 className="research-col-title">CONSULTANCY ({formatMetricCount(consultancyCount)})</h4>
                 
                 <div className="consultancy-card">
-                  <ul className="consultancy-list">
-                    <li>
-                      <span className="check-lime">✓</span>
-                      <div>
-                        <strong>Network Security Audit & Penetration Testing</strong>
-                        <p>Industry Partner · 2022</p>
-                      </div>
-                    </li>
-                    <li>
-                      <span className="check-lime">✓</span>
-                      <div>
-                        <strong>AI-based Predictive Analytics for Manufacturing</strong>
-                        <p>MSME Unit, Erode · 2021</p>
-                      </div>
-                    </li>
-                    <li>
-                      <span className="check-lime">✓</span>
-                      <div>
-                        <strong>IoT Infrastructure Design for Smart Campus</strong>
-                        <p>Educational Institution · 2020</p>
-                      </div>
-                    </li>
-                    <li>
-                      <span className="check-lime">✓</span>
-                      <div>
-                        <strong>Data Analytics & Reporting Dashboard</strong>
-                        <p>Healthcare Organization · 2019</p>
-                      </div>
-                    </li>
-                  </ul>
+                  {consultancyRows.length > 0 ? (
+                    <ul className="consultancy-list">
+                      {consultancyRows.map((c, idx) => {
+                        const workTitle = c["Title of the Work"] || c["Consultancy Work"] || c["Title"] || c["Project Title"] || c["Name of Work"] || `Consultancy Project #${idx + 1}`;
+                        const client = c["Name of the Client/Organization"] || c["Client"] || c["Organization"] || c["Industry Partner"] || "Industry Partner";
+                        const amount = c["Amount"] || c["Amount Received"] || c["Revenue"] || "";
+                        const year = c["Year"] || c["Period"] || "";
+
+                        return (
+                          <li key={idx}>
+                            <span className="check-lime">✓</span>
+                            <div>
+                              <strong>{cleanTitle(workTitle)}</strong>
+                              <p>{cleanTitle(client)} {year ? `· ${year}` : ''} {amount ? `· ${amount}` : ''}</p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-muted-sm" style={{ padding: '16px', margin: 0 }}>No consultancy records available.</p>
+                  )}
                 </div>
 
                 <div className="programmes-card">
                   <span className="prog-subtitle">PROGRAMMES ORGANISED</span>
-                  <div className="prog-big-num">02</div>
-                  <p className="prog-desc">Funded Programmes Organised for the academic community</p>
+                  <div className="prog-big-num">{formatMetricCount(totalEvents)}</div>
+                  <p className="prog-desc">FDPs, Workshops, Seminars & Technical Conferences Organised</p>
                 </div>
               </div>
 

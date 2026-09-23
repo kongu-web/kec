@@ -94,32 +94,32 @@ const CampusLife = () => {
     ];
 
     const getDbFacilityDetails = (heading) => {
-        const text = (heading || '').toLowerCase();
+        const text = (heading || '').toLowerCase().trim();
         let icon = <FaUniversity />;
         let color = "#303877";
 
-        if (text.includes('sport') || text.includes('physical') || text.includes('athletic') || text.includes('gym')) {
+        if (text.includes('transport') || text.includes('bus') || text.includes('cab') || text.includes('vehicle') || text.includes('van')) {
+            icon = <FaBus />;
+            color = "#e14fad";
+        } else if ((text.includes('sport') && !text.includes('transport')) || text.includes('physical') || text.includes('athletic') || text.includes('gym')) {
             icon = <FaBasketballBall />;
             color = "#f9d423";
         } else if (text.includes('library') || text.includes('book') || text.includes('read')) {
             icon = <FaBook />;
             color = "#4facfe";
-        } else if (text.includes('hostel') || text.includes('accomodation') || text.includes('bed') || text.includes('room')) {
+        } else if (text.includes('hostel') || text.includes('accomodation') || text.includes('accommodation') || text.includes('bed') || text.includes('room')) {
             icon = <FaBed />;
             color = "#43e97b";
-        } else if (text.includes('transport') || text.includes('bus') || text.includes('cab') || text.includes('vehicle')) {
-            icon = <FaBus />;
-            color = "#e14fad";
         } else if (text.includes('medical') || text.includes('dispensary') || text.includes('health') || text.includes('ambulance') || text.includes('pharmacy') || text.includes('doctor')) {
             icon = <FaHeartbeat />;
             color = "#ff6b6b";
-        } else if (text.includes('wifi') || text.includes('internet') || text.includes('net')) {
+        } else if (text.includes('wifi') || text.includes('internet') || text.includes('wi-fi') || text.includes('network')) {
             icon = <FaWifi />;
             color = "#667eea";
         } else if (text.includes('ambulance') || text.includes('emergency')) {
             icon = <FaAmbulance />;
             color = "#ff4757";
-        } else if (text.includes('food') || text.includes('canteen') || text.includes('mess') || text.includes('court') || text.includes('eat') || text.includes('cafe')) {
+        } else if (text.includes('food') || text.includes('canteen') || text.includes('mess') || text.includes('cafe') || text.includes('dining')) {
             icon = <FaUtensils />;
             color = "#f093fb";
         } else if (text.includes('water') || text.includes('ro ') || text.includes('purifier') || text.includes('drink')) {
@@ -131,7 +131,7 @@ const CampusLife = () => {
         } else if (text.includes('bank') || text.includes('atm') || text.includes('money') || text.includes('finance') || text.includes('kvb')) {
             icon = <FaLandmark />;
             color = "#1e90ff";
-        } else if (text.includes('post') || text.includes('mail') || text.includes('letter') || text.includes('office')) {
+        } else if (text.includes('post') || text.includes('mail') || text.includes('letter') || text.includes('postal')) {
             icon = <FaEnvelope />;
             color = "#ff6348";
         } else if (text.includes('power') || text.includes('electricity') || text.includes('backup') || text.includes('generator') || text.includes('volt') || text.includes('bolt') || text.includes('uninterrupted')) {

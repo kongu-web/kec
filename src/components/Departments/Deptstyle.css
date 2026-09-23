@@ -328,7 +328,8 @@ body {
 
 
 /* Dropdown Accordion - Modern Strip Style */
-.dropdown-section {
+.dropdown-section,
+.accordion-container {
   margin-bottom: 15px;
   border-radius: 8px;
   overflow: hidden;
@@ -338,7 +339,8 @@ body {
   transition: all 0.3s ease;
 }
 
-.dropdown-section button {
+.dropdown-section button,
+.accordion-container .accordion-header {
   background: #f4f7fb;
   /* Light grayish blue */
   color: #303877;
@@ -359,7 +361,8 @@ body {
   transition: all 0.3s ease;
 }
 
-.dropdown-section.active button {
+.dropdown-section.active button,
+.accordion-container.active .accordion-header {
   background: #1a3c87;
   /* Active Blue */
   color: #fff;
@@ -368,7 +371,8 @@ body {
   box-shadow: 0 4px 10px rgba(26, 60, 135, 0.2);
 }
 
-.dropdown-section button:hover {
+.dropdown-section button:hover,
+.accordion-container .accordion-header:hover {
   background-color: #e2e8f0;
   padding-left: 35px;
   /* Slide effect */
@@ -558,7 +562,8 @@ body {
 }
 
 /* Dropdown Content */
-.dropdown-content {
+.dropdown-content,
+.accordion-content {
   display: block;
   /* Always block, use max-height for toggle */
   max-height: 0;
@@ -573,7 +578,8 @@ body {
 }
 
 /* Show content when dropdown is active */
-.dropdown-section.active .dropdown-content {
+.dropdown-section.active .dropdown-content,
+.accordion-container.active .accordion-content {
   max-height: 5000px;
   /* Very large height to accommodate all PO/PEO/PSO items on all screen sizes */
   opacity: 1;

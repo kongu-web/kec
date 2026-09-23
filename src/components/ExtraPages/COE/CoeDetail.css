@@ -148,6 +148,46 @@
   padding: 10px;
 }
 
+.coed-placeholder-card {
+  background: linear-gradient(135deg, #003d5b 0%, #006699 50%, #009edb 100%);
+  border-radius: 24px;
+  padding: 36px 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: white;
+  text-align: center;
+}
+
+.coed-placeholder-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.coed-placeholder-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.coed-placeholder-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 .coed-img {
   width: 100%;
   height: auto;

@@ -475,14 +475,23 @@ const Coe = () => {
             {filteredCoes.map((coe, index) => (
               <div className="coe-card" key={coe.id} onClick={() => navigate(`/coe/${coe.id}`)}>
                 <div className="coe-card-image-wrap">
-                  <img 
-                    src={coe.image || "/assets/images/Laboratories/It/ssw_lab.webp"} 
-                    alt={coe.title} 
-                    className="coe-card-img" 
-                    onError={(e) => {
-                      e.currentTarget.src = "/assets/images/Laboratories/It/ssw_lab.webp";
-                    }}
-                  />
+                  {coe.image ? (
+                    <img 
+                      src={coe.image} 
+                      alt={coe.title} 
+                      className="coe-card-img" 
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        const ph = e.currentTarget.parentElement?.querySelector('.coe-card-placeholder');
+                        if (ph) ph.classList.remove('hidden-placeholder');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`coe-card-placeholder ${coe.image ? 'hidden-placeholder' : ''}`}>
+                    <div className="coe-placeholder-badge">{coe.category || "COE"}</div>
+                    <div className="coe-placeholder-icon">🏛️</div>
+                    <span className="coe-placeholder-sub">Centre of Excellence</span>
+                  </div>
                 </div>
                 <div className="coe-card-info">
                   <h3>{coe.title.split(" - ")[1] || coe.title}</h3>

@@ -4,10 +4,8 @@ import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
-import { API_BASE, LINWAYS_ENDPOINTS, fetchLinwaysStaffReport, fetchAllLinwaysStaffs } from '../../utils/linwaysApi';
+import { fetchLinwaysDepartmentStaffs, API_BASE } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
-
-const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
 const isStrictNameMatch = (rawA, rawB) => {
   if (!rawA || !rawB) return false;
@@ -145,14 +143,13 @@ const FacultyPortfolioPage = () => {
   const queryId = searchParams.get('id');
   
   const exactStaffId = queryId || (staffId && /^\d+$/.test(staffId) ? staffId : null);
-  const targetIdentifier = exactStaffId || facultyName || staffId;
 
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [reportData, setReportData] = useState(null);
   const [matchedFaculty, setMatchedFaculty] = useState(null);
-  const [expandedSection, setExpandedSection] = useState('journals');
   const [activeResearchTab, setActiveResearchTab] = useState('journals');
+  const [activeEventsTab, setActiveEventsTab] = useState('all');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -162,26 +159,35 @@ const FacultyPortfolioPage = () => {
     const minLoadTimer = new Promise(resolve => setTimeout(resolve, 3000));
 
     const resolveAndFetch = async () => {
-      // 1. Resolve matchedFaculty first using ID or Name Slug
-      let candidateList = [];
+      // 1. Fetch live department faculty (with DB-uploaded photos and designations)
+      let liveList = [];
       if (deptSlug) {
-        candidateList = getFacultyByDepartment(deptSlug);
+        const cleanSlug = (deptSlug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        liveList = await fetchLinwaysDepartmentStaffs(cleanSlug);
       }
+
+      // Also get static list for extra link/meta attributes
+      let staticList = [];
+      if (deptSlug) {
+        staticList = getFacultyByDepartment(deptSlug);
+      }
+
+      let candidateList = [...(liveList || []), ...(staticList || [])];
 
       let found = null;
-      // 1. Try Name Slug match first if facultyName is in URL (e.g. /faculty/ece/a-senthil-kumar)
-      if (facultyName) {
-        found = candidateList.find(f => isStrictNameMatch(f.name, facultyName));
-      }
-
-      // 2. Fallback to ID match if not found by name slug
-      if (!found && exactStaffId) {
+      // 1. Match by exactStaffId (query ?id=... or route param)
+      if (exactStaffId) {
         found = candidateList.find(f => String(f.id) === String(exactStaffId) || String(f.linways_staff_id) === String(exactStaffId));
       }
 
-      // 3. If still not found, search across all departments
+      // 2. Try Name Slug match if not found by ID or if facultyName is in URL
+      if (!found && facultyName) {
+        found = candidateList.find(f => isStrictNameMatch(f.name, facultyName));
+      }
+
+      // 3. If still not found, search across all departments statically
       if (!found && (facultyName || exactStaffId)) {
-        const allDepts = ["IT", "CSE", "CIVIL", "MECH", "ECE", "EEE", "EIE", "AIDS", "AIML", "AUTO", "CHEMICAL", "CHEMICAL", "CSD", "CTPG", "CTUG", "ENGLISH", "FOODTECH", "MATHS", "MBA", "MCA", "MTS", "PHYSICS"];
+        const allDepts = ["IT", "CSE", "CIVIL", "MECH", "ECE", "EEE", "EIE", "AIDS", "AIML", "AUTO", "CHEMICAL", "CSD", "CTPG", "CTUG", "ENGLISH", "FOODTECH", "MATHS", "MBA", "MCA", "MTS", "PHYSICS"];
         for (const d of allDepts) {
           const list = getFacultyByDepartment(d);
           if (facultyName) {
@@ -192,6 +198,21 @@ const FacultyPortfolioPage = () => {
           }
           if (found) break;
         }
+      }
+
+      // Merge live & static data for full richness (image_url, profile_link, designations)
+      if (found) {
+        const matchedStatic = staticList.find(s => isStrictNameMatch(s.name, found.name));
+        const matchedLive = liveList.find(l => isStrictNameMatch(l.name, found.name) || String(l.id) === String(found.id) || String(l.linways_staff_id) === String(found.id) || String(l.id) === String(found.linways_staff_id));
+        
+        found = {
+          ...matchedStatic,
+          ...found,
+          ...matchedLive,
+          image: matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null,
+          image_url: matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null,
+          profileLink: matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null
+        };
       }
 
       if (isMounted) {
@@ -708,24 +729,33 @@ const FacultyPortfolioPage = () => {
     return "Faculty Development Program";
   };
 
-  const dedupeEventRows = (rows, getTitleFn) => {
+  // Helper to validate if row has real non-empty content
+  const isValidLinwaysRow = (row) => {
+    if (!row || typeof row !== 'object') return false;
+    const values = Object.entries(row)
+      .filter(([k]) => !['id', 'created_at', 'updated_at', '_id'].includes(k.toLowerCase()))
+      .map(([, v]) => String(v || '').trim())
+      .filter(v => v.length > 0 && v !== '-' && v.toLowerCase() !== 'null' && v.toLowerCase() !== 'undefined');
+    return values.length > 0;
+  };
+
+  // Only remove 100% exact identical duplicates across data fields, preserving all unique real records
+  const filterAndPreserveRows = (rows) => {
     if (!rows || !Array.isArray(rows) || !rows.length) return [];
     const seen = new Set();
     const result = [];
     rows.forEach(r => {
-      if (!r || typeof r !== 'object') return;
-      const extractedTitle = (getTitleFn ? getTitleFn(r) : "") || r["Title of the Paper"] || r["Paper Title"] || r["Title of Patent"] || r["Title of Project"] || r["Title of Consultancy"] || r["Name of Event"] || r["Title of the program"] || r["Title of the Program"] || r["Title"] || r["Name"] || "";
-      const titleStr = String(extractedTitle).toLowerCase().trim();
-      const dateStr = String(r["Start Date"] || r["Period"] || r["Date"] || r["Year"] || "").toLowerCase().trim();
-
-      if (!titleStr) {
-        result.push(r);
-        return;
-      }
-
-      const key = `${titleStr}___${dateStr}`;
-      if (!seen.has(key)) {
-        seen.add(key);
+      if (!isValidLinwaysRow(r)) return;
+      // Build signature of all non-empty properties
+      const sig = Object.entries(r)
+        .filter(([k]) => !['id', 'created_at', 'updated_at', '_id'].includes(k.toLowerCase()))
+        .map(([k, v]) => `${k}:${String(v || '').trim().toLowerCase()}`)
+        .filter(pair => !pair.endsWith(':') && !pair.endsWith(':-'))
+        .sort()
+        .join('|');
+      
+      if (!sig || !seen.has(sig)) {
+        if (sig) seen.add(sig);
         result.push(r);
       }
     });
@@ -740,23 +770,40 @@ const FacultyPortfolioPage = () => {
   const rawConsultancyRows = getSectionData(["CONSULTANCY", "CONSULTING"]);
   const rawMembershipRows = getSectionData(["MEMBERSHIP", "MEMBER", "SOCIETY"]);
   const rawAwardRows = getSectionData(["AWARDS", "ACHIEVEMENT", "HONOUR", "HONOR"]);
-  const rawPositionRows = getSectionData(["ACADEMIC POSITION", "POSITION", "RESPONSIBILITY"]);
   const rawEventRows = getSectionData(["EVENTS ORGANIZED", "EVENT", "WORKSHOP"]);
   const rawFdpRows = getSectionData(["FACULTY DEVELOPMENT PROGRAM", "FDP", "STTP", "TRAINING"]);
   const rawPhdRows = getSectionData(["PHD", "GUIDESHIP", "RESEARCH GUIDESHIP", "GUIDE"]);
   const rawOutsideRows = getSectionData(["OUTSIDE WORLD INTERACTION", "OUTSIDE WORLD", "EXPERT VISIT"]);
+  const rawTeachingInnovations = getSectionData(["TEACHING INNOVATION", "TEACHING INNOVATIONS", "PEDAGOGICAL", "INNOVATIVE TEACHING"]);
+  const rawCommitteeRows = getSectionData(["CONTRIBUTION THROUGH COMMITTEE", "INSTITUTE COMMITTEE", "COMMITTEE"]);
+  const rawClubRows = getSectionData(["CLUB OR CELL", "CONTRIBUTION THROUGH CLUB", "CELL CONTRIBUTION", "STUDENTS DEVELOPMENT"]);
 
-  const pubRows = dedupeEventRows(rawPubRows, r => r["Title of the Paper"] || r["Paper Title"] || r["Title"]);
-  const confRows = dedupeEventRows(rawConfRows, r => r["Title of the Paper"] || r["Paper Title"] || r["Title"] || r["Title of Paper"]);
-  const patentRows = dedupeEventRows(rawPatentRows, r => r["Title of Patent"] || r["Title"] || r["Patent Title"] || r["Title of the Patent"]);
-  const projectRows = dedupeEventRows(rawProjectRows, r => r["Title of Project"] || r["Project Title"] || r["Title"]);
-  const consultancyRows = dedupeEventRows(rawConsultancyRows, r => r["Title of Consultancy"] || r["Nature of Consultancy"] || r["Title"] || r["Name of Industry/Organization"]);
-  const membershipRows = dedupeEventRows(rawMembershipRows, r => r["Name of the Professional Body/Society"] || r["Professional Body"] || r["Name of Professional Body"]);
-  const awardRows = dedupeEventRows(rawAwardRows, r => r["Name of Award/Achievement"] || r["Award Name"] || r["Title"]);
-  const eventRows = dedupeEventRows(rawEventRows, r => r["Name of Event"] || r["Title of Event"] || r["Type of Event"]);
-  const fdpRows = dedupeEventRows(rawFdpRows, extractEventTitle);
-  const phdRows = dedupeEventRows(rawPhdRows, r => r["Title of Thesis"] || r["Scholar Name"] || r["Name of Scholar"]);
-  const outsideRows = dedupeEventRows(rawOutsideRows, r => r["Title of the Program"] || r["Title"] || r["Role"]);
+  const pubRows = filterAndPreserveRows(rawPubRows);
+  const confRows = filterAndPreserveRows(rawConfRows);
+  const patentRows = filterAndPreserveRows(rawPatentRows);
+  const projectRows = filterAndPreserveRows(rawProjectRows);
+  const consultancyRows = filterAndPreserveRows(rawConsultancyRows);
+  const membershipRows = filterAndPreserveRows(rawMembershipRows);
+  const awardRows = filterAndPreserveRows(rawAwardRows);
+  const eventRows = filterAndPreserveRows(rawEventRows);
+  const fdpRows = filterAndPreserveRows(rawFdpRows);
+  const phdRows = filterAndPreserveRows(rawPhdRows);
+  const outsideRows = filterAndPreserveRows(rawOutsideRows);
+  const teachingInnovationRows = filterAndPreserveRows(rawTeachingInnovations);
+  const committeeRows = filterAndPreserveRows(rawCommitteeRows);
+  const clubRows = filterAndPreserveRows(rawClubRows);
+
+  // Unified Event Items for Tabbed Filtering
+  const allEventItems = [
+    ...eventRows.map(e => ({ ...e, _category: 'event' })),
+    ...fdpRows.map(f => ({ ...f, _category: 'fdp' }))
+  ];
+
+  const displayedEvents = activeEventsTab === 'events'
+    ? eventRows.map(e => ({ ...e, _category: 'event' }))
+    : activeEventsTab === 'fdp'
+    ? fdpRows.map(f => ({ ...f, _category: 'fdp' }))
+    : allEventItems;
 
   // Extract all subjects handled dynamically
   const allSubjectsHandled = (() => {
@@ -814,8 +861,9 @@ const FacultyPortfolioPage = () => {
     return resList.length > 0 ? resList : ["Core Engineering", "Applied Sciences", "Laboratory Practice"];
   })();
 
-  const fallbackStaticImage = matchedFaculty?.image ? getFormattedImageUrl(matchedFaculty.image) : null;
-  const rawImage = matchedFaculty?.image || reportData?.staff_info?.image_url || null;
+  const facultyImg = matchedFaculty?.image_url || matchedFaculty?.image || reportData?.staff_info?.image_url || null;
+  const fallbackStaticImage = facultyImg ? getFormattedImageUrl(facultyImg) : null;
+  const rawImage = facultyImg || null;
   const image = getFormattedImageUrl(rawImage, fallbackStaticImage);
 
   const hasSpecificNetworkLinks = matchedFaculty && (matchedFaculty.googleScholar || matchedFaculty.orcid || matchedFaculty.scopus || matchedFaculty.researchGate);
@@ -830,10 +878,6 @@ const FacultyPortfolioPage = () => {
     } else {
       navigate('/');
     }
-  };
-
-  const toggleAccordion = (secKey) => {
-    setExpandedSection(expandedSection === secKey ? '' : secKey);
   };
 
   const extractExpDetails = (ex) => {
@@ -905,6 +949,49 @@ const FacultyPortfolioPage = () => {
     };
   };
 
+  // Helper to format metric count: displays '-' when count is 0 or falsy instead of '00' or '0'
+  const formatMetricCount = (count) => {
+    const num = Number(count);
+    if (!num || isNaN(num) || num <= 0) return "-";
+    return num;
+  };
+
+  // Extract structured details for professional memberships card UI
+  const extractMembershipDetails = (m, idx) => {
+    if (!m || typeof m !== 'object') return null;
+    const orgName = m["Name of the Professional Body/Society"] || 
+                    m["Name of the Professional Society"] || 
+                    m["Professional Body"] || 
+                    m["Society Name"] || 
+                    m["Professional Body/Society"] ||
+                    m["Membership"] || 
+                    m["Organization"] ||
+                    `Professional Body #${idx + 1}`;
+    
+    const position = m["Position"] || m["Membership Type"] || m["Grade"] || m["Role"] || "Member";
+    const level = m["Level"] || m["Category"] || "";
+    const memId = m["Membership ID"] || m["Membership Number"] || m["Member ID"] || m["Membership No"] || "";
+    const startDate = m["Start Date"] || m["From Date"] || m["From"] || m["Year"] || "";
+    const endDate = m["End Date"] || m["To Date"] || m["To"] || "";
+
+    let validity = "";
+    if (startDate && endDate) {
+      validity = `${startDate} – ${endDate}`;
+    } else if (startDate) {
+      validity = `Active since ${startDate}`;
+    } else if (endDate) {
+      validity = `Until ${endDate}`;
+    }
+
+    return {
+      orgName: cleanTitle(orgName),
+      position: toTitleCase(position),
+      level: level ? toTitleCase(level) : "",
+      memId,
+      validity
+    };
+  };
+
   const scrollToSection = (secKey) => {
     if (secKey === 'phd') {
       const el = document.getElementById('phd-section');
@@ -912,9 +999,9 @@ const FacultyPortfolioPage = () => {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else {
-      setExpandedSection(secKey);
+      setActiveResearchTab(secKey);
       setTimeout(() => {
-        const el = document.getElementById(`section-accordion-${secKey}`) || document.getElementById('research-output-section');
+        const el = document.getElementById('research-output-section');
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -1031,28 +1118,28 @@ const FacultyPortfolioPage = () => {
             
             <div className="metrics-grid">
               <div className="metric-pill" onClick={() => scrollToSection('journals')} title="Click to view Journals" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{pubRows.length}</span>
+                <span className="metric-num">{formatMetricCount(pubRows.length)}</span>
                 <span className="metric-lbl">Journals</span>
               </div>
               <div className="metric-pill" onClick={() => scrollToSection('conf')} title="Click to view International Conferences" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{confRows.length}</span>
+                <span className="metric-num">{formatMetricCount(confRows.length)}</span>
                 <span className="metric-lbl">International Conferences</span>
               </div>
               <div className="metric-pill" onClick={() => scrollToSection('patents')} title="Click to view Patents" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{patentRows.length < 10 ? `0${patentRows.length}` : patentRows.length}</span>
+                <span className="metric-num">{formatMetricCount(patentRows.length)}</span>
                 <span className="metric-lbl">Patents</span>
               </div>
               <div className="metric-pill" onClick={() => scrollToSection('projects')} title="Click to view Funded Research Projects" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{projectRows.length}</span>
+                <span className="metric-num">{formatMetricCount(projectRows.length)}</span>
                 <span className="metric-lbl">Funded Research Projects</span>
               </div>
               <div className="metric-pill" onClick={() => scrollToSection('consultancy')} title="Click to view Consultancy" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{consultancyRows.length}</span>
+                <span className="metric-num">{formatMetricCount(consultancyRows.length)}</span>
                 <span className="metric-lbl">Consultancy</span>
               </div>
               {phdRows.length > 0 && (
                 <div className="metric-pill" onClick={() => scrollToSection('phd')} title="Click to view Ph.D. Guided" style={{ cursor: 'pointer' }}>
-                  <span className="metric-num">{phdRows.length}</span>
+                  <span className="metric-num">{formatMetricCount(phdRows.length)}</span>
                   <span className="metric-lbl">Ph.D. Guided</span>
                 </div>
               )}
@@ -1439,16 +1526,28 @@ const FacultyPortfolioPage = () => {
                   {activeResearchTab === 'consultancy' && consultancyRows.length > 0 && (
                     <div className="pub-scroll-container">
                       <div className="pub-list">
-                        {consultancyRows.map((cons, idx) => (
-                          <div key={idx} className="pub-item">
-                            <div className="pub-title" style={{ fontSize: '15px', fontWeight: 600, color: '#0f172a' }}>
-                              💼 Consultancy: {cleanTitle(cons["Nature of Consultancy"] || cons["Name of the Industry/Organization"])}
+                        {consultancyRows.map((cons, idx) => {
+                          const client = cons["Name of the Industry/Organization"] || cons["Client"] || cons["Industry"] || "Industry Client";
+                          const workType = cons["Type of Consultancy"] || cons["Nature of Consultancy"] || cons["Title of Consultancy"] || "Consultancy Project";
+                          const rawAmt = cons["Revenue Generated (amount in Rupees without GST)"] || cons["Revenue Generated"] || cons["Amount"] || "";
+                          const formattedAmt = rawAmt && !isNaN(Number(rawAmt)) ? `₹${Number(rawAmt).toLocaleString('en-IN')}` : (rawAmt ? `₹${rawAmt}` : "");
+                          const fromDate = cons["Date of Consultancy (From)"] || cons["Start Date"] || cons["From Date"] || "";
+                          const toDate = cons["Date of Consultancy (To)"] || cons["End Date"] || cons["To Date"] || "";
+                          const datePeriod = fromDate ? `${fromDate}${toDate ? ` — ${toDate}` : ''}` : (cons["Date"] || cons["Period"] || "");
+
+                          return (
+                            <div key={idx} className="pub-item">
+                              <div className="pub-title" style={{ fontSize: '15px', fontWeight: 600, color: '#0f172a' }}>
+                                💼 {idx + 1}. {cleanTitle(workType)} {client ? `— ${client}` : ''}
+                              </div>
+                              <div className="pub-authors" style={{ fontSize: '13px', color: '#64748b', marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                                <span>Client: <strong style={{ color: '#0284c7' }}>{client}</strong></span>
+                                {formattedAmt && <span>Revenue: <strong style={{ color: '#16a34a' }}>{formattedAmt}</strong></span>}
+                                {datePeriod && <span>📅 {datePeriod}</span>}
+                              </div>
                             </div>
-                            <div className="pub-authors" style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
-                              Industry Partner: <strong style={{ color: '#16a34a' }}>{cons["Name of the Industry/Organization"] || "Industry Partner"}</strong>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1458,11 +1557,173 @@ const FacultyPortfolioPage = () => {
             </div>
           )}
 
-          {/* 3. OUTSIDE WORLD INTERACTION & CONTRIBUTIONS */}
-          {outsideRows.length > 0 && (
-            <div id="outside-world-section" className="portfolio-section">
-              <h3 className="section-title">Outside World Interaction & Contributions</h3>
+          {/* 4. AWARDS & ACHIEVEMENTS */}
+          {awardRows.length > 0 && (
+            <div id="awards-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <h3 className="section-title">Awards & Achievements</h3>
+              <div className="awards-scroll-container" style={{ maxHeight: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '12px' }}>
+                {awardRows.map((award, idx) => {
+                  const icons = ['⭐', '🏆', '🧪', '📄', '🎓'];
+                  const awardName = toTitleCase(award["Name of Award/Achievement"] || award["Award Name"] || award["Title"] || "Academic Award");
+                  const agency = toTitleCase(award["Awarded by"] || award["Agency"] || "Kongu Engineering College");
+                  const dateStr = award["Date"] || award["Year"] || "Awarded";
 
+                  return (
+                    <div key={idx} className="award-item-ditto" style={{ justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                        <div className="award-icon-circle">{icons[idx % icons.length]}</div>
+                        <div>
+                          <div className="award-name" style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>{awardName}</div>
+                          <div className="award-agency" style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>{agency}</div>
+                        </div>
+                      </div>
+                      <span className="award-year-pill">{dateStr}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5. EVENTS ORGANIZED & FACULTY DEVELOPMENT PROGRAMS (ZERO HTML TABLES) */}
+          {allEventItems.length > 0 && (
+            <div id="events-fdp-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                <h3 className="section-title" style={{ marginBottom: 0 }}>
+                  Events Organized & Faculty Development Programs
+                </h3>
+
+                <div className="research-category-tabs" style={{ background: '#f1f5f9', padding: '3px', borderRadius: '10px' }}>
+                  <button
+                    className={`research-tab-btn ${activeEventsTab === 'all' ? 'active' : ''}`}
+                    onClick={() => setActiveEventsTab('all')}
+                    style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                  >
+                    <span>All</span>
+                    <span className="tab-count-pill">{allEventItems.length}</span>
+                  </button>
+
+                  {eventRows.length > 0 && (
+                    <button
+                      className={`research-tab-btn ${activeEventsTab === 'events' ? 'active' : ''}`}
+                      onClick={() => setActiveEventsTab('events')}
+                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                    >
+                      <span>📅 Events ({eventRows.length})</span>
+                    </button>
+                  )}
+
+                  {fdpRows.length > 0 && (
+                    <button
+                      className={`research-tab-btn ${activeEventsTab === 'fdp' ? 'active' : ''}`}
+                      onClick={() => setActiveEventsTab('fdp')}
+                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                    >
+                      <span>🎓 FDP ({fdpRows.length})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="event-portfolio-scroll-list" style={{ width: '100%', boxSizing: 'border-box' }}>
+                {displayedEvents.map((item, idx) => {
+                  const isFdp = item._category === 'fdp';
+                  const title = extractEventTitle(item) || item["Name of Event"] || item["Title of Event"] || (isFdp ? "Faculty Development Program" : "Academic Event");
+                  const role = item["Role played"] || item["Role"] || "";
+                  const eventType = item["Type of Event"] || item["Select Programme"] || item["Type"] || "";
+                  const sponsor = item["Collaboration/Sponsored by"] || item["Sponsored by"] || "";
+                  const org = item["Organized by"] || sponsor || "";
+                  const place = item["Place"] || item["Venue"] || "";
+                  const fromDate = item["Start Date"] || item["Period"] || item["Date"] || item["Year"] || "";
+                  const toDate = item["End Date"] || item["To Date"] || "";
+                  const dateStr = fromDate ? `${fromDate}${toDate && toDate !== fromDate ? ` — ${toDate}` : ''}` : (toDate || "");
+
+                  return (
+                    <div key={idx} className={`event-portfolio-card ${isFdp ? 'is-fdp' : ''}`} style={{ width: '100%', boxSizing: 'border-box' }}>
+                      <div className="event-card-left-group">
+                        <div className="event-card-icon-badge">
+                          {isFdp ? '🎓' : '📅'}
+                        </div>
+                        <div className="event-card-details">
+                          <div className="event-card-title-text">{title}</div>
+                          <div className="event-card-tags-row">
+                            {role && <span className="event-badge-role">Role: {role}</span>}
+                            {eventType && <span className="event-badge-tag">{eventType}</span>}
+                            {org && <span className="event-badge-tag">🏛️ {org}</span>}
+                            {place && <span className="event-badge-tag">📍 {place}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      {dateStr && (
+                        <div className="event-card-date-badge">
+                          📅 {dateStr}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 6. TEACHING INNOVATIONS & PEDAGOGIES (ZERO HTML TABLES) */}
+          {teachingInnovationRows.length > 0 && (
+            <div id="teaching-innovations-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <h3 className="section-title">Teaching Innovations & Pedagogies</h3>
+              <div className="innovations-grid-2col">
+                {teachingInnovationRows.map((item, idx) => {
+                  const courseCode = item["Course code"] || item["Course Code"] || "";
+                  const courseName = item["Course Name"] || item["Course"] || "";
+                  const innovation = item["Name of the Innovation (TLM)"] || item["Innovation"] || item["Methodology"] || item["Title"] || "Pedagogical Innovation";
+                  const platform = item["Name of Platform"] || item["Platform"] || item["LMS"] || "";
+                  const dateStr = item["Date"] || item["Year"] || "";
+                  const link = item["Website Link (Faculty Profile)"] || item["Website Link"] || item["Link"] || item["URL"] || "";
+
+                  return (
+                    <div key={idx} className="modern-innovation-card">
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            {courseCode && <span className="modern-role-badge" style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0' }}>📘 {courseCode}</span>}
+                            {platform && <span className="modern-platform-badge">💻 {platform}</span>}
+                          </div>
+                          {dateStr && <span className="modern-card-date-pill" style={{ padding: '2px 8px', fontSize: '11px' }}>📅 {dateStr}</span>}
+                        </div>
+
+                        {courseName && (
+                          <div style={{ fontSize: '14.5px', fontWeight: 600, color: '#0f172a', marginBottom: '6px' }}>
+                            {courseName}
+                          </div>
+                        )}
+
+                        <div style={{ fontSize: '13px', color: '#334155', lineHeight: '1.4' }}>
+                          💡 <strong>Methodology / TLM:</strong> {innovation}
+                        </div>
+                      </div>
+
+                      {link && (
+                        <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
+                          <a 
+                            href={link.startsWith('http') ? link : `https://${link}`} 
+                            target="_blank" 
+                            rel="noreferrer" 
+                            style={{ color: '#0284c7', fontSize: '12px', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            🔗 View Teaching Material / Resource ↗
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 7. OUTSIDE WORLD INTERACTION */}
+          {outsideRows.length > 0 && (
+            <div id="outside-world-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <h3 className="section-title">Outside World Interaction</h3>
               <div className="outside-cards-grid-2col">
                 {outsideRows.map((item, idx) => {
                   const icons = ['👥', '🏛️', '🎤', '📜', '💼', '🔨', '⭐', '🧪'];
@@ -1501,92 +1762,169 @@ const FacultyPortfolioPage = () => {
             </div>
           )}
 
-          {/* 4. SIDE-BY-SIDE 2-COLUMN GRID: AWARDS & ACHIEVEMENTS + EVENTS ORGANIZED & FDP */}
-          <div className="responsive-2col-grid" style={{ width: '100%', marginBottom: '24px' }}>
-            
-            {/* Left Column: Awards & Achievements */}
-            <div className="portfolio-section" style={{ width: '100%', marginBottom: 0, display: 'flex', flexDirection: 'column' }}>
-              <h3 className="section-title">
-                Awards & Achievements
-              </h3>
+          {/* 8. INSTITUTE COMMITTEE & CELL CONTRIBUTIONS */}
+          {(committeeRows.length > 0 || clubRows.length > 0) && (
+            <div id="committee-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <h3 className="section-title">Institute Committee & Cell Contributions</h3>
+              <div className="committee-grid-2col">
+                {committeeRows.map((comm, idx) => {
+                  const commName = comm["Name of Committee (Institute level Committee)"] || comm["Name of Committee"] || comm["Committee Name"] || "Institute Committee";
+                  const role = comm["Role"] || comm["Position"] || "Member";
+                  const startDate = comm["Start Date"] || comm["From Date"] || "";
+                  const endDate = comm["End Date"] || comm["To Date"] || "";
+                  const period = startDate ? `${startDate}${endDate ? ` — ${endDate}` : ' — Present'}` : "";
 
-              <div className="awards-scroll-container">
-                {awardRows.length > 0 ? (
-                  awardRows.map((award, idx) => {
-                    const icons = ['⭐', '🏆', '🧪', '📄', '🎓'];
-                    return (
-                      <div key={idx} className="award-item-ditto">
-                        <div className="award-icon-circle">{icons[idx % icons.length]}</div>
-                        <div style={{ flex: 1 }}>
-                          <div className="award-name">{toTitleCase(award["Name of Award/Achievement"] || award["Award Name"] || "")}</div>
-                          <div className="award-agency">{toTitleCase(award["Awarded by"] || "Kongu Engineering College")}</div>
+                  return (
+                    <div key={`comm-${idx}`} className="modern-committee-card">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                        <div style={{ fontSize: '20px', width: '36px', height: '36px', borderRadius: '8px', background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          🏛️
                         </div>
-                        <span className="award-year-pill">{award["Date"] || award["Year"] || "Awarded"}</span>
+                        <div>
+                          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f172a' }}>{commName}</div>
+                          <div style={{ marginTop: '3px' }}>
+                            <span className="modern-role-badge" style={{ background: '#fffbeb', color: '#b45309', borderColor: '#fde68a' }}>
+                              Role: {role}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                    );
-                  })
-                ) : (
-                  <div style={{ fontSize: '13px', color: '#64748b', fontStyle: 'italic', padding: '16px 0' }}>
-                    Awards & Recognition recorded in Linways ExAT API
-                  </div>
-                )}
+                      {period && (
+                        <span className="modern-card-date-pill">📅 {period}</span>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {clubRows.map((club, idx) => {
+                  const cName = club["Name of Club/Cell"] || club["Name of the Club"] || club["Club/Cell Name"] || "Student Club / Cell";
+                  const role = club["Role"] || club["Position"] || "Faculty Coordinator";
+                  const period = club["Period"] || club["Date"] || club["Year"] || "";
+
+                  return (
+                    <div key={`club-${idx}`} className="modern-committee-card" style={{ borderLeftColor: '#3b82f6' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                        <div style={{ fontSize: '20px', width: '36px', height: '36px', borderRadius: '8px', background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          👥
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f172a' }}>{cName}</div>
+                          <div style={{ marginTop: '3px' }}>
+                            <span className="modern-role-badge">
+                              Role: {role}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      {period && (
+                        <span className="modern-card-date-pill">📅 {period}</span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
+          )}
 
-            {/* Right Column: Events Organized & Faculty Development Programs */}
-            {(eventRows.length > 0 || fdpRows.length > 0) && (
-              <div id="events-fdp-section" className="portfolio-section" style={{ width: '100%', marginBottom: 0, display: 'flex', flexDirection: 'column' }}>
-                <h3 className="section-title">Events Organized & Faculty Development Programs</h3>
+          {/* 10. PH.D. SCHOLARS GUIDED (FULL WIDTH) */}
+          {phdRows.length > 0 && (
+            <div id="phd-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <h3 className="section-title" style={{ margin: 0 }}>Ph.D. Scholars Guided</h3>
+                <span className="section-badge-count">{phdRows.length} Scholars</span>
+              </div>
+              <div className="phd-guided-card-banner fullwidth">
+                <div className="phd-card-left">
+                  <div className="phd-icon-circle">🎓</div>
+                  <div>
+                    <div className="phd-big-number">{phdRows.length}</div>
+                    <div className="phd-title-text">Ph.D. Research Scholars Guided</div>
+                    <div className="phd-sub-text">Anna University Recognized Research Supervisor</div>
+                  </div>
+                </div>
+                <div className="phd-illustration">🎓</div>
+              </div>
+            </div>
+          )}
 
-                <div className="events-table-card">
-                  <table className="events-clean-table">
-                    <thead>
-                      <tr>
-                        <th style={{ textAlign: 'left' }}>EVENT / PROGRAM TITLE</th>
-                        <th style={{ textAlign: 'right', paddingRight: '20px' }}>DATE</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {eventRows.map((evt, idx) => {
-                        const title = extractEventTitle(evt) || evt["Name of Event"] || evt["Title of Event"] || "Event";
-                        const dateStr = evt["Start Date"] || evt["Period"] || evt["Date"] || "Recorded";
-                        return (
-                          <tr key={`evt-${idx}`}>
-                            <td className="events-title-cell">
-                              <span className="events-icon-box">📅</span>
-                              <span className="events-title-text">{title}</span>
-                            </td>
-                            <td className="events-date-cell">
-                              <span className="events-date-pill">📅 {dateStr}</span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-
-                      {fdpRows.map((fdp, idx) => {
-                        const title = extractEventTitle(fdp);
-                        const dateStr = fdp["Start Date"] || fdp["Period"] || fdp["Date"] || "Recorded";
-                        return (
-                          <tr key={`fdp-${idx}`}>
-                            <td className="events-title-cell">
-                              <span className="events-icon-box">📅</span>
-                              <span className="events-title-text">{title}</span>
-                            </td>
-                            <td className="events-date-cell">
-                              <span className="events-date-pill">📅 {dateStr}</span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+          {/* 11. SUBJECTS HANDLED / COURSES TAUGHT - FULL WIDTH */}
+          {allSubjectsHandled.length > 0 && (
+            <div className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <h3 className="section-title" style={{ margin: 0 }}>Subjects Handled / Courses Taught</h3>
+                <span className="section-badge-count">{allSubjectsHandled.length} Courses</span>
+              </div>
+              <div className="subjects-fullwidth-container">
+                <div className="subjects-fullwidth-header">
+                  <span className="subjects-banner-subtitle">Core Engineering, Electives & Laboratory Courses</span>
+                </div>
+                <div className="subjects-fullwidth-chips">
+                  {allSubjectsHandled.map((sub, i) => (
+                    <span key={i} className="subject-fullwidth-chip">
+                      <span className="subject-chip-icon">📗</span>
+                      <span className="subject-chip-text">{sub}</span>
+                    </span>
+                  ))}
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-          </div>
+          {/* 12. PROFESSIONAL MEMBERSHIPS - FULL WIDTH REDESIGNED CARDS */}
+          {membershipRows.length > 0 && (
+            <div className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <h3 className="section-title" style={{ margin: 0 }}>Professional Memberships</h3>
+                <span className="section-badge-count">{membershipRows.length} {membershipRows.length === 1 ? 'Society' : 'Societies'}</span>
+              </div>
+              <div className="membership-cards-grid">
+                {membershipRows.map((m, idx) => {
+                  const details = extractMembershipDetails(m, idx);
+                  if (!details) return null;
+                  return (
+                    <div key={idx} className="membership-card-item">
+                      <div className="membership-card-header">
+                        <div className="membership-icon-wrapper">
+                          🌐
+                        </div>
+                        <div className="membership-title-block">
+                          <h4 className="membership-org-name">{details.orgName}</h4>
+                          <div className="membership-tags-row">
+                            {details.position && (
+                              <span className="membership-position-badge">
+                                🏅 {details.position}
+                              </span>
+                            )}
+                            {details.level && (
+                              <span className="membership-level-badge">
+                                🌍 {details.level}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      {(details.validity || details.memId) && (
+                        <div className="membership-card-footer">
+                          {details.validity && (
+                            <span className="membership-meta-item">
+                              📅 {details.validity}
+                            </span>
+                          )}
+                          {details.memId && (
+                            <span className="membership-meta-item">
+                              🆔 ID: {details.memId}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-          {/* 5. FACULTY NETWORK & DOCUMENTS */}
+          {/* 10. FACULTY NETWORK & DOCUMENTS */}
           {(hasSpecificNetworkLinks || finalProfileLink) && (
             <div className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
               <h3 className="section-title">Faculty Network & Documents</h3>
@@ -1643,67 +1981,6 @@ const FacultyPortfolioPage = () => {
               </div>
             </div>
           )}
-
-          {/* 6. BOTTOM 3-COLUMN GRID: PHD SCHOLARS, SUBJECTS HANDLED & MEMBERSHIPS IN A SINGLE ROW */}
-          <div className="responsive-3col-grid" style={{ marginTop: '24px', marginBottom: '24px' }}>
-            
-            {/* Column 1: Ph.D. Scholars Guided */}
-            {phdRows.length > 0 && (
-              <div id="phd-section" className="portfolio-section" style={{ width: '100%', marginBottom: 0 }}>
-                <h3 className="section-title">Ph.D. Scholars Guided</h3>
-                <div className="phd-guided-card-banner">
-                  <div className="phd-card-left">
-                    <div className="phd-icon-circle">🎓</div>
-                    <div>
-                      <div className="phd-big-number">{phdRows.length}</div>
-                      <div className="phd-title-text">Ph.D. Scholars Guided</div>
-                      <div className="phd-sub-text">Anna University Supervisor</div>
-                    </div>
-                  </div>
-                  <div className="phd-illustration">🎓</div>
-                </div>
-              </div>
-            )}
-
-            {/* Column 2: Subjects Handled / Courses Taught */}
-            <div className="portfolio-section" style={{ width: '100%', marginBottom: 0 }}>
-              <h3 className="section-title">Subjects Handled / Courses Taught</h3>
-              <div className="subjects-card-banner">
-                <div className="subjects-content-area">
-                  <div className="subjects-header-lbl">Core Engineering & Elective Courses</div>
-                  <div className="subjects-pills-list">
-                    {allSubjectsHandled.map((sub, i) => (
-                      <span key={i} className="subject-green-pill">
-                        📗 {sub}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="subjects-illustration">📚</div>
-              </div>
-            </div>
-
-            {/* Column 3: Professional Memberships */}
-            {membershipRows.length > 0 && (
-              <div className="portfolio-section" style={{ width: '100%', marginBottom: 0 }}>
-                <h3 className="section-title">Professional Memberships</h3>
-                <div className="memberships-card-banner">
-                  <div className="subjects-header-lbl">Professional Bodies & Societies</div>
-                  <div className="membership-badges" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
-                    {membershipRows.map((m, idx) => {
-                      const orgName = m["Name of the Professional Body/Society"] || m["Name of the Professional Society"] || m["Professional Body"] || m["Society Name"] || m["Membership"] || `Member #${idx + 1}`;
-                      return (
-                        <span key={idx} className="mem-badge mem-ieee" style={{ background: '#0284c7', color: '#ffffff', padding: '5px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 500 }}>
-                          🌐 {orgName}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-          </div>
 
         </div>
 

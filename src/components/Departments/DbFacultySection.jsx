@@ -131,61 +131,9 @@ const DbFacultySection = ({ deptName }) => {
             };
           });
 
-          // Map live data to official static list, prioritizing Admin Panel DB edits and appending new DB faculty additions
-          let finalFacultyList = [];
-          if (staticFac && staticFac.length > 0) {
-            const usedLiveIds = new Set();
-            const matchedStaticList = staticFac.map(staticItem => {
-              const normS = (staticItem.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "");
+          merged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
-              let liveMatch = merged.find(m => {
-                const mId = m.id || m.linways_staff_id || m.name;
-                if (usedLiveIds.has(mId)) return false;
-                return isStrictNameMatch(m.name, staticItem.name);
-              });
-
-              if (liveMatch) {
-                const mId = liveMatch.id || liveMatch.linways_staff_id || liveMatch.name;
-                usedLiveIds.add(mId);
-
-                const finalImg = staticItem.image || liveMatch.image_url || liveMatch.image;
-                
-                // Prioritize specific static designation over generic designation from Linways
-                let finalDesig = staticItem.designation;
-                if (!finalDesig || finalDesig === "Faculty Member" || finalDesig === "Academics") {
-                  finalDesig = liveMatch.designation || "Assistant Professor";
-                }
-                
-                const finalName = staticItem.name || liveMatch.name;
-
-                return {
-                  ...liveMatch,
-                  name: finalName,
-                  designation: finalDesig,
-                  image: getFormattedImageUrl(finalImg),
-                  sort_order: staticItem.sort_order ?? liveMatch.sort_order ?? 999
-                };
-              }
-
-              return {
-                ...staticItem,
-                image: getFormattedImageUrl(staticItem.image),
-                profileLink: `/faculty/${cleanSlug}/${staticItem.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-                staticProfileLink: staticItem.profileLink || null,
-                sort_order: staticItem.sort_order ?? 999
-              };
-            });
-
-            // Include any newly added faculty created via Admin Panel in DB
-            const newAdminFaculty = merged.filter(m => m.source === 'database' && !usedLiveIds.has(m.id || m.name));
-            finalFacultyList = [...matchedStaticList, ...newAdminFaculty];
-          } else {
-            finalFacultyList = merged;
-          }
-
-          finalFacultyList.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
-
-          setFacultyList(finalFacultyList);
+          setFacultyList(merged);
           setLoading(false);
           return;
         }

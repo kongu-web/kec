@@ -94,16 +94,24 @@ const CoeDetail = () => {
           <div className="coed-layout">
             {/* Left Column: Image and quick info */}
             <div className="coed-sidebar">
-              <div className="coed-image-card">
-                <img 
-                  src={coe.image || "/assets/images/Laboratories/It/ssw_lab.webp"} 
-                  alt={coe.title} 
-                  className="coed-img" 
-                  onError={(e) => {
-                    e.currentTarget.src = "/assets/images/Laboratories/It/ssw_lab.webp";
-                  }}
-                />
-              </div>
+              {coe.image ? (
+                <div className="coed-image-card">
+                  <img 
+                    src={coe.image} 
+                    alt={coe.title} 
+                    className="coed-img" 
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="coed-placeholder-card">
+                  <div className="coed-placeholder-icon">🏛️</div>
+                  <div className="coed-placeholder-badge">{coe.category} Department</div>
+                  <div className="coed-placeholder-sub">Centre of Excellence</div>
+                </div>
+              )}
               <div className="coed-meta-card">
                 <h4>Department</h4>
                 <p>{coe.title.split(" - ")[0]}</p>

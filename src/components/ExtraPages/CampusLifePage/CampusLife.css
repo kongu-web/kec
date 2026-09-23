@@ -382,12 +382,16 @@
     color: var(--primary-color);
     font-weight: 700;
     font-family: 'Outfit', sans-serif;
+    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .facility-card p {
     font-size: 0.9rem;
     color: var(--text-light);
     line-height: 1.6;
+    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 /* --- Gallery Grid --- */
