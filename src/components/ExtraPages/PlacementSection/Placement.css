@@ -43,6 +43,129 @@
   margin-top: 15px;
 }
 
+/* HERO STATUS BADGE WITH ANIMATED MOVING BORDER */
+.hero-status-container {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-status-moving-border {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  background: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  transform: translateZ(0);
+  isolation: isolate;
+}
+
+.hero-status-moving-border:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.7), 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.hero-status-moving-border:active {
+  transform: translateY(-1px) scale(1);
+}
+
+/* Continuous rotating moving beam along the border */
+.moving-border-spin {
+  position: absolute;
+  top: -200%;
+  left: -200%;
+  width: 500%;
+  height: 500%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 65deg,
+    rgba(16, 185, 129, 0.3) 100deg,
+    #10b981 130deg,
+    #34d399 155deg,
+    #a7f3d0 172deg,
+    #ffffff 180deg,
+    #a7f3d0 188deg,
+    #34d399 205deg,
+    #10b981 230deg,
+    rgba(16, 185, 129, 0.3) 260deg,
+    transparent 295deg,
+    transparent 360deg
+  );
+  animation: borderRotate 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes borderRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Inner content container covering center, revealing moving border */
+.hero-status-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 32px;
+  background: #091728;
+  border-radius: 12px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  transition: background 0.3s ease;
+}
+
+.hero-status-moving-border:hover .hero-status-inner {
+  background: #0c2036;
+}
+
+.status-badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #34d399;
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.7));
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.hero-status-moving-border:hover .status-badge-icon {
+  color: #a7f3d0;
+  transform: scale(1.18) translateY(-1px);
+}
+
+.status-badge-text {
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .hero-status-container {
+    margin-top: 20px;
+  }
+  .hero-status-inner {
+    padding: 10px 22px;
+    font-size: 0.95rem;
+    gap: 9px;
+  }
+}
+
 /* CONTENT */
 .placement-content {
   display: grid;
@@ -257,7 +380,7 @@
 }
 
 .placement-team {
-  padding: 80px 20px;
+  padding: 50px 20px 10px 20px;
   background-color: #f8fbff;
 }
 
@@ -265,20 +388,20 @@
   font-size: 2rem;
   font-weight: 700;
   color: #1a3c87;
-  margin-bottom: 60px;
+  margin-bottom: 30px;
   text-align: center;
   position: relative;
 }
 
 .team-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
-  max-width: 1250px;
-  margin: 0 auto;
+  display: flex;
   justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
-
 
 /* Team Card - Gallery Frame Design */
 .team-card {
@@ -287,16 +410,16 @@
   padding: 0;
   text-align: left;
   box-shadow: none;
-  transition: background 0.3s ease;
+  transition: transform 0.3s ease;
   border: none;
   position: relative;
   overflow: visible;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  flex: 0 1 230px;
   max-width: 240px;
-  /* Reduced Size Requirement */
-  margin: 0 auto;
+  margin: 0;
 }
 
 /* Remove previous decorative elements */
@@ -391,7 +514,7 @@
 /* Small Laptop */
 @media (max-width: 1100px) {
   .team-grid {
-    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
     max-width: 950px;
   }
 }
@@ -408,7 +531,7 @@
   }
 
   .team-grid {
-    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
     max-width: 800px;
   }
 }
@@ -425,17 +548,22 @@
   }
 
   .team-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
+    gap: 16px;
+  }
+
+  .team-card {
+    flex: 0 1 200px;
   }
 }
 
 /* Mobile Portrait */
 @media (max-width: 480px) {
   .team-grid {
-    grid-template-columns: 1fr;
-    max-width: 260px;
-    /* Center single card */
+    gap: 20px;
+  }
+
+  .team-card {
+    flex: 0 1 240px;
   }
 
   .team-title {
@@ -2010,5 +2138,368 @@
   }
   .overall-stat-value {
     font-size: 26px;
+  }
+}
+
+/* ========================================================
+   PLACEMENT & TRAINING CONTACT SECTION
+======================================================== */
+.placement-contact-details-section {
+  padding: 20px 20px 70px 20px;
+  background: linear-gradient(180deg, #f8fbff 0%, #f1f5f9 100%);
+  position: relative;
+}
+
+.contact-section-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.contact-badge-pill {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0284c7;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  padding: 6px 18px;
+  border-radius: 50px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.contact-main-heading {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #1a3c87;
+  margin-bottom: 12px;
+}
+
+.contact-sub-heading {
+  font-size: 1.05rem;
+  color: #64748b;
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* Two Columns: Placement Cell & Training Cell Officers */
+.placement-officers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto 50px auto;
+}
+
+.officers-card {
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.officers-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+}
+
+.officers-card-header {
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.officers-card-header.placement-header {
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+}
+
+.officers-card-header.training-header {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+.header-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-icon-box.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.header-icon-box.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.officers-card-header h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 3px 0;
+}
+
+.officers-card-header span {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.officers-list {
+  padding: 18px 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.officer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  transition: all 0.2s ease;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.officer-item:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.officer-name-role h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 3px 0;
+}
+
+.officer-designation {
+  font-size: 0.82rem;
+  color: #64748b;
+  display: block;
+}
+
+.officer-contacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.contact-chip.mobile {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.contact-chip.mobile:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.contact-chip.phone {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.contact-chip.phone:hover {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
+}
+
+.chip-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* ========================================================
+   COMMUNICATION ADDRESS CARDS (3RD IMAGE STYLE)
+======================================================== */
+.comm-address-box {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eef2f6;
+  padding: 45px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.comm-address-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.comm-address-title {
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin: 0;
+}
+
+.comm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.comm-info-card {
+  background: #fbfcfe;
+  border: 1px solid #edf2f7;
+  border-radius: 16px;
+  padding: 24px 22px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: all 0.3s ease;
+}
+
+.comm-info-card:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+  transform: translateY(-3px);
+}
+
+.comm-card-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comm-card-icon-box.location-box {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.comm-card-icon-box.phone-box {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.comm-card-icon-box.email-box {
+  background: #fdf2f8;
+  color: #db2777;
+}
+
+.comm-card-content {
+  flex: 1;
+}
+
+.comm-card-content h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+}
+
+.comm-card-subtitle {
+  display: block;
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.comm-card-content p {
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.comm-detail-row {
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.comm-detail-row .dept-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1e3a8a;
+  margin-bottom: 2px;
+}
+
+.comm-detail-row a {
+  color: #1d4ed8;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.comm-detail-row a:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.email-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 992px) {
+  .placement-officers-grid {
+    grid-template-columns: 1fr;
+  }
+  .comm-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .comm-address-box {
+    padding: 30px 20px;
+  }
+  .contact-main-heading {
+    font-size: 1.7rem;
+  }
+  .officer-item {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import "./Placement.css";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -132,14 +133,14 @@ const getLogo = (jsonPath) => {
 export const teamData = [
   {
     id: 1,
-    name: "Mr. P. Dhakshinamoorthy ",
+    name: "Mr. P. Dhakshinamoorthy",
     role: "Placement Officer",
     mobile: "9790004095",
     img: team1,
   },
   {
     id: 2,
-    name: "Mr. S. Kavin ",
+    name: "Mr. S. Kavin",
     role: "Deputy Placement Officer",
     mobile: "9600777618",
     img: team2,
@@ -157,13 +158,6 @@ export const teamData = [
     role: "Assistant Placement Officer",
     mobile: "7373675915",
     img: team4,
-  },
-  {
-    id: 5,
-    name: "Mr. D. Suresh",
-    role: "Assistant Placement Officer",
-    mobile: "9942203678",
-    img: team5,
   },
 ];
 
@@ -254,6 +248,36 @@ const Placement = () => {
             corporate demands, ensuring every student is industry-ready and
             poised for success.
           </p>
+          <div className="hero-status-container">
+            <Link
+              to="/placement-details"
+              state={{ tab: "Status" }}
+              className="hero-status-moving-border"
+              title="View Placement Status 2026-2027"
+            >
+              <span className="moving-border-spin"></span>
+              <div className="hero-status-inner">
+                <span className="status-badge-icon">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                </span>
+                <span className="status-badge-text">
+                  Placement Status 2026-2027
+                </span>
+              </div>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -350,6 +374,239 @@ const Placement = () => {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* PLACEMENT & TRAINING CONTACT DETAILS */}
+      <section className="placement-contact-details-section">
+        <div className="container">
+          <div className="contact-section-header">
+            <h2 className="contact-main-heading">
+              Placement &amp; Training Cell Contacts
+            </h2>
+            <p className="contact-sub-heading">
+              Connect directly with our dedicated placement and training officers for recruitment, internships, and partnerships
+            </p>
+          </div>
+
+          <div className="placement-officers-grid">
+            {/* Placement Cell Column */}
+            <div className="officers-card">
+              <div className="officers-card-header placement-header">
+                <div className="header-icon-box blue">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3>Placement Cell</h3>
+                  <span>Corporate Relations &amp; Placements</span>
+                </div>
+              </div>
+
+              <div className="officers-list">
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. P. Dhakshinamoorthy</h4>
+                    <span className="officer-designation">Placement Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9790004095" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9790004095
+                    </a>
+                    <a href="tel:04294226644" className="contact-chip phone">
+                      <span className="chip-label">Phone:</span> 04294 – 226644
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. S. Kavin</h4>
+                    <span className="officer-designation">Deputy Placement Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9600777618" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9600777618
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. P. Sukumar</h4>
+                    <span className="officer-designation">Deputy Placement Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9629455327" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9629455327
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. P. Dineshkumar</h4>
+                    <span className="officer-designation">Assistant Placement Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:7373675915" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 7373675915
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. G. Srivaths Karthic</h4>
+                    <span className="officer-designation">Assistant Placement Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9442751513" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9442751513
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Training Cell Column */}
+            <div className="officers-card">
+              <div className="officers-card-header training-header">
+                <div className="header-icon-box green">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3>Training Cell</h3>
+                  <span>Technical &amp; Soft Skill Development</span>
+                </div>
+              </div>
+
+              <div className="officers-list">
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Dr. N. Shanthi</h4>
+                    <span className="officer-designation">Training Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9842013355" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9842013355
+                    </a>
+                    <a href="tel:04294226262" className="contact-chip phone">
+                      <span className="chip-label">Phone:</span> 04294 – 226262
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. D. Vijay Anand</h4>
+                    <span className="officer-designation">Assistant Training Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9942013143" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9942013143
+                    </a>
+                  </div>
+                </div>
+
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. B. Bizu</h4>
+                    <span className="officer-designation">Assistant Training Officer</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9865165228" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 9865165228
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* COMMUNICATION ADDRESS CARDS (3RD IMAGE STYLE) */}
+          <div className="comm-address-box">
+            <div className="comm-address-header">
+              <h2 className="comm-address-title">Communication Address</h2>
+            </div>
+
+            <div className="comm-cards-grid">
+              {/* Card 1: Office Location */}
+              <div className="comm-info-card">
+                <div className="comm-card-icon-box location-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                </div>
+                <div className="comm-card-content">
+                  <h4>Office Location</h4>
+                  <span className="comm-card-subtitle">Placement &amp; Training Cell</span>
+                  <p>
+                    Kongu Engineering College,<br />
+                    Perundurai, Erode – 638 060,<br />
+                    Tamil Nadu, India.
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 2: Phone & Fax */}
+              <div className="comm-info-card">
+                <div className="comm-card-icon-box phone-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </div>
+                <div className="comm-card-content">
+                  <h4>Phone &amp; Fax</h4>
+                  <span className="comm-card-subtitle">Contact Numbers</span>
+                  <div className="comm-detail-row">
+                    <span className="dept-tag">Placement Cell</span>
+                    <div className="detail-line"><strong>Phone:</strong> <a href="tel:04294226564">04294 - 226 564</a></div>
+                    <div className="detail-line"><strong>Fax:</strong> 04294 – 220087</div>
+                  </div>
+                  <div className="comm-detail-row" style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #e2e8f0' }}>
+                    <span className="dept-tag">Training Cell</span>
+                    <div className="detail-line"><strong>Phone:</strong> <a href="tel:04294226262">04294 - 226 262</a></div>
+                    <div className="detail-line"><strong>Fax:</strong> 04294 – 220087</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: Email Support */}
+              <div className="comm-info-card">
+                <div className="comm-card-icon-box email-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  </svg>
+                </div>
+                <div className="comm-card-content">
+                  <h4>Email Support</h4>
+                  <span className="comm-card-subtitle">Official Enquiries</span>
+                  <div className="comm-detail-row">
+                    <span className="dept-tag">Placement Cell</span>
+                    <div className="email-links">
+                      <a href="mailto:placement@kongu.edu">placement@kongu.edu</a>
+                      <a href="mailto:placement@kongu.ac.in">placement@kongu.ac.in</a>
+                    </div>
+                  </div>
+                  <div className="comm-detail-row" style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #e2e8f0' }}>
+                    <span className="dept-tag">Training Cell</span>
+                    <div className="email-links">
+                      <a href="mailto:training@kongu.edu">training@kongu.edu</a>
+                      <a href="mailto:training@kongu.ac.in">training@kongu.ac.in</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

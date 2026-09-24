@@ -80,25 +80,69 @@ const PlacementStatus = () => {
     fetchYearData();
   }, [year, dbSummaries]);
 
+  const getAsOnText = (yr) => {
+    if (!yr) return "September,2026";
+    const startYear = yr.split("-")[0];
+    return `September,${startYear}`;
+  };
+
   const renderSummary = () => {
     if (data?.summary) {
-      const hasOffers = data.summary.offers !== null && data.summary.offers !== undefined && data.summary.offers !== "";
-      const hasPlaced = data.summary.placed !== null && data.summary.placed !== undefined && data.summary.placed !== "";
-      const hasCompanies = data.summary.companies !== null && data.summary.companies !== undefined && data.summary.companies !== "";
-
-      if (!hasOffers && !hasPlaced && !hasCompanies) return null;
+      const offersVal = data.summary.offers !== null && data.summary.offers !== undefined && data.summary.offers !== "" ? data.summary.offers : "-";
+      const placedVal = data.summary.placed !== null && data.summary.placed !== undefined && data.summary.placed !== "" ? data.summary.placed : "-";
+      const companiesVal = data.summary.companies !== null && data.summary.companies !== undefined && data.summary.companies !== "" ? data.summary.companies : "-";
 
       return (
-        <div className="status-summary">
-          {hasOffers ? (
-            <p><strong>Total Offers:</strong> {data.summary.offers}</p>
-          ) : null}
-          {hasPlaced ? (
-            <p><strong>Students Placed:</strong> {data.summary.placed}</p>
-          ) : null}
-          {hasCompanies ? (
-            <p><strong>Companies Visited:</strong> {data.summary.companies}</p>
-          ) : null}
+        <div className="status-metric-cards-grid">
+          {/* Card 1: Total Offers */}
+          <div className="status-metric-card">
+            <div className="metric-icon-circle blue-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+            </div>
+            <div className="metric-info">
+              <span className="metric-label">Total Offers</span>
+              <div className="metric-number color-blue">{offersVal}</div>
+            </div>
+          </div>
+
+          {/* Card 2: Students Placed */}
+          <div className="status-metric-card">
+            <div className="metric-icon-circle green-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div className="metric-info">
+              <span className="metric-label">Students Placed</span>
+              <div className="metric-number color-green">{placedVal}</div>
+            </div>
+          </div>
+
+          {/* Card 3: Companies Visited */}
+          <div className="status-metric-card">
+            <div className="metric-icon-circle indigo-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 21h18"/>
+                <path d="M9 8h1"/>
+                <path d="M9 12h1"/>
+                <path d="M9 16h1"/>
+                <path d="M14 8h1"/>
+                <path d="M14 12h1"/>
+                <path d="M14 16h1"/>
+                <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/>
+              </svg>
+            </div>
+            <div className="metric-info">
+              <span className="metric-label">Companies Visited</span>
+              <div className="metric-number color-indigo">{companiesVal}</div>
+            </div>
+          </div>
         </div>
       );
     }
@@ -108,22 +152,24 @@ const PlacementStatus = () => {
   const renderCompaniesTable = () => {
     if (data?.companies && data.companies.length > 0) {
       return (
-        <table className="status-table">
-          <thead>
-            <tr>
-              <th>Company Name</th>
-              <th>No. of Offers</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.companies.map((company, index) => (
-              <tr key={index}>
-                <td>{company.name}</td>
-                <td>{company.offers}</td>
+        <div className="status-table-container">
+          <table className="status-table">
+            <thead>
+              <tr>
+                <th>Company Name</th>
+                <th>No. of Offers</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.companies.map((company, index) => (
+                <tr key={index}>
+                  <td className="company-cell">{company.name}</td>
+                  <td className="offers-cell">{company.offers}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       );
     }
     return null;
@@ -131,25 +177,25 @@ const PlacementStatus = () => {
 
   return (
     <div className="placement-status-wrapper">
-      <div className="status-header">
-        <div className="status-title-group">
-          <h2 className="status-main-heading">
-            <span className="heading-vertical-bar"></span>
-            Placement Statistics {year ? year.replace('-', ' - ') : '2025 - 2026'}
-          </h2>
-          <p className="status-subtitle">
-            A comprehensive overview of our placement performance
-          </p>
-        </div>
+      <div className="status-top-bar">
+        <h2 className="status-main-heading">
+          Placement Status (As on {getAsOnText(year)}*)
+        </h2>
 
         {availableYears.length > 0 && (
-          <select value={year} onChange={(e) => setYear(e.target.value)}>
-            {availableYears.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <div className="year-select-moving-border">
+            <span className="year-border-spin"></span>
+            <div className="year-select-inner">
+              <select value={year} onChange={(e) => setYear(e.target.value)}>
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+              <span className="select-dropdown-arrow">▼</span>
+            </div>
+          </div>
         )}
       </div>
 

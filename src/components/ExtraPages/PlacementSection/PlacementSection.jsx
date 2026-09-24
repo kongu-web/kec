@@ -95,7 +95,7 @@ const PlacementSection = () => {
       <Navbar />
       <div className="placement-section-container">
         <nav className="placement-navbar">
-          {["Home", "Status", "Contact"].map((tab) => (
+          {["Home", "Status"].map((tab) => (
             <button
               key={tab}
               className={`placement-tab ${activeTab === tab ? "active" : ""}`}
@@ -222,129 +222,6 @@ const PlacementSection = () => {
         {activeTab === "Status" && (
           <div className="placement-status">
             <PlacementStatus />
-          </div>
-        )}
-        {activeTab === "Contact" && (
-          <div className="placement-contact">
-            <div className="placement-contact-section fade-in">
-              <h2 className="placement-contact-title">Contact Us</h2>
-
-              <div className="placement-contact-wrapper">
-                <div className="placement-contact-card">
-                  <h3>Placement Cell</h3>
-                  <p>
-                    <strong>Mr.P.Dhakshinamoorthy</strong>
-                    <br />
-                    Placement Officer
-                    <br />
-                    Mobile: <a href="tel:9790004095">9790004095</a>
-                    <br />
-                    Phone: <a href="tel:04294226644">04294 – 226644</a>
-                  </p>
-                  <p>
-                    <strong>Mr.S.Kavin</strong>
-                    <br />
-                    Deputy Placement Officer
-                    <br />
-                    Mobile: <a href="tel:9600777618">9600777618</a>
-                  </p>
-                  <p>
-                    <strong>Mr.P.Sukumar</strong>
-                    <br />
-                    Deputy Placement Officer
-                    <br />
-                    Mobile: <a href="tel:9629455327">9629455327</a>
-                  </p>
-                  <p>
-                    <strong>Mr.P.Dineshkumar</strong>
-                    <br />
-                    Assistant Placement Officer
-                    <br />
-                    Mobile: <a href="tel:7373675915">7373675915</a>
-                  </p>
-                  <p>
-                    <strong>Mr.G.Srivaths Karthic</strong>
-                    <br />
-                    Assistant Placement Officer
-                    <br />
-                    Mobile: <a href="tel:7373675915">9442751513</a>
-                  </p>
-                  <p>
-                    <strong>Communication Address:</strong>
-                    <br />
-                    Placement Cell,
-                    <br />
-                    Kongu Engineering College,
-                    <br />
-                    Perundurai, Erode – 638 060,
-                    <br />
-                    Tamil Nadu, India.
-                    <br />
-                    Ph: <a href="tel:04294226564">04294 - 226 564</a>
-                    <br />
-                    Fax: 04294 – 220087
-                    <br />
-                    Email: <br />{" "}
-                    <a href="mailto:placement@kongu.edu">placement@kongu.edu</a>
-                    <br />{" "}
-                    <a href="mailto:placement@kongu.ac.in">
-                      placement@kongu.ac.in
-                    </a>
-                  </p>
-                </div>
-
-                <div className="placement-contact-card">
-                  <h3>Training Cell</h3>
-                  <p>
-                    <strong>Dr.N.Shanthi</strong>
-                    <br />
-                    Training Officer
-                    <br />
-                    Mobile: <a href="tel:9842013355">9842013355</a>
-                    <br />
-                    Phone: <a href="tel:04294226262">04294 – 226262</a>
-                  </p>
-                  <p>
-                    <strong>Mr.D.Vijay Anand</strong>
-                    <br />
-                    Assistant Training Officer
-                    <br />
-                    Mobile: <a href="tel:9942013143">9942013143</a>
-                  </p>
-                  <p>
-                    <strong>Mr.B.Bizu</strong>
-                    <br />
-                    Assistant Training Officer
-                    <br />
-                    Mobile: <a href="tel:9865165228">9865165228</a>
-                  </p>
-                  <p>
-                    <strong>Communication Address:</strong>
-                    <br />
-                    Training Cell,
-                    <br />
-                    Kongu Engineering College,
-                    <br />
-                    Perundurai, Erode – 638 060,
-                    <br />
-                    Tamil Nadu, India.
-                    <br />
-                    Ph: <a href="tel:04294226262">04294 - 226 262</a>
-                    <br />
-                    Fax: 04294 – 220087
-                    <br />
-                    Email: <br />
-                    <a href="mailto:training@kongu.edu">
-                      training@kongu.edu
-                    </a>{" "}
-                    <br />{" "}
-                    <a href="mailto:training@kongu.ac.in">
-                      training@kongu.ac.in
-                    </a>
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </div>
