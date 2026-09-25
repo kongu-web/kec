@@ -326,7 +326,7 @@ const CampusLife = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="py-12 text-center text-slate-400 font-medium bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 my-6">
+                    <div className="gallery-empty-state" data-aos="fade-up">
                         No campus gallery images uploaded yet.
                     </div>
                 )}

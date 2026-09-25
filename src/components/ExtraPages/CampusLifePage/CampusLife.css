@@ -415,6 +415,21 @@
     color: rgba(255, 255, 255, 0.7);
 }
 
+.gallery-empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: #ffffff !important;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    margin: 24px auto;
+    max-width: 900px;
+    backdrop-filter: blur(8px);
+}
+
 .gallery-grid {
     padding: 10px;
     display: grid;
