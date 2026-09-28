@@ -38,11 +38,12 @@
   animation: fadeInUp 1s ease forwards;
 }
 
-/* .aboutkec-content h2 {
-  font-size: 1.7rem;
+.aboutkec-content h2,
+.aboutkec-content .page-title {
+  font-size: 1.8rem;
   margin-bottom: 20px;
-  font-weight: 650;
-  color: #009EDB;
+  font-weight: 700;
+  color: #303877;
   text-align: center;
   animation: fadeInText 0.6s ease forwards;
 }
@@ -52,7 +53,7 @@
   font-size: 1.4rem;
   color: #319143;
   animation: fadeInText 0.6s ease forwards;
-} */
+}
 
 .aboutkec-content p {
   margin-bottom: 15px;
