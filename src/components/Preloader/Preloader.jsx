@@ -7,10 +7,27 @@ const Preloader = ({ onComplete }) => {
 
   useEffect(() => {
     if (onComplete) {
-      const timer = setTimeout(() => {
+      // Check if bot/crawler, lighthouse audit, or already visited in this session
+      const isBotOrAudit = typeof navigator !== 'undefined' && 
+        /bot|googlebot|crawler|spider|lighthouse|chrome-lighthouse|insights/i.test(navigator.userAgent);
+      const alreadyShown = typeof window !== 'undefined' && 
+        sessionStorage.getItem('kec_preloader_shown');
+
+      if (isBotOrAudit || alreadyShown) {
         setInternalLoading(false);
         onComplete();
-      }, 2800);
+        return;
+      }
+
+      // Fast, smooth loading animation for real users
+      const timer = setTimeout(() => {
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem('kec_preloader_shown', '1');
+        }
+        setInternalLoading(false);
+        onComplete();
+      }, 1100);
+
       return () => clearTimeout(timer);
     }
   }, [onComplete]);

@@ -33,10 +33,17 @@ import Placement from "./Placement/Placement";
 import Department from "./Department/Department";
 import FlashNews from "../FlashNews";
 import Homepopup from '../Homepopup';
+import SEOHead from "../Common/SEOHead";
 
 const HomePage = () => {
   return (
     <div className="body">
+      <SEOHead
+        title="Kongu Engineering College | Autonomous Institution | Perundurai, Erode"
+        description="Kongu Engineering College (KEC) - Premier Autonomous Engineering Institution in Perundurai, Erode, accredited with NAAC A++ Grade and NBA."
+        canonical="https://kongu.ac.in/"
+        keywords="Kongu Engineering College, KEC, Engineering College Perundurai, Autonomous Engineering College Tamil Nadu, AICTE, NBA, NAAC A++, Top Engineering Colleges Erode"
+      />
       {/* <Section/> */}
       <Navbar />
       <Banner />
