@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import "./Navbar.css";
 import logo from "../../../assets/images/kec11.webp";
-import badge41 from "../../../assets/images/41years2.webp";
+import badge42 from "../../../assets/images/42years.png";
 import nif from "../../../assets/images/nirf.webp";
 import naac from "../../../assets/images/naac.webp";
 import tneaBadge from "../../../assets/images/tneacode.webp";
@@ -884,7 +884,7 @@ const Navbar = () => {
 
             {/* BADGES */}
             <div className="nav-badges">
-              <img src={badge41} alt="41 Years" />
+              <img src={badge42} alt="42 Years" />
               {/* <img src={nif} alt="NIRF" /> */}
               <img src={naac} alt="NAAC" className="naac-badge" />
             </div>
@@ -1366,14 +1366,20 @@ const Navbar = () => {
         {/* ================= SUB-HEADER ADMISSION TICKER BAR ================= */}
         <div className="sub-header-ticker-bar">
           <div className="ticker-left-badge">
-            « <span className="grad-icon-lg">🎓</span>
+            <span className="ticker-arrow-green">«</span>
+            <div className="ticker-cap-circle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </div>
           </div>
           <div className="ticker-center-text">
             <a
               href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: "#ffffff", textDecoration: "none", cursor: "pointer" }}
+              className="ticker-admission-link"
               title="Open TNEA Category Index Page"
             >
               BE/BTech Admission 2026-27

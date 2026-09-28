@@ -989,74 +989,105 @@
 
 /* ================= SUB-HEADER ADMISSION TICKER BAR ================= */
 .sub-header-ticker-bar {
-  background: #0d47a1;
+  background: #092c53;
   color: #ffffff;
-  height: 42px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 24px;
+  padding: 0 16px;
   position: relative;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
 .ticker-left-badge {
   position: absolute;
-  left: 20px;
+  left: 0;
+  height: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #4ade80;
-  font-size: 18px;
-  font-weight: 700;
+  padding-left: 20px;
+  padding-right: 28px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.2px, transparent 1.2px);
+  background-size: 6px 6px;
 }
 
-.grad-icon-lg {
-  font-size: 22px;
+.ticker-arrow-green {
+  color: #84cc16;
+  font-size: 15px;
+  font-weight: 800;
   line-height: 1;
-  display: inline-block;
-  transform: translateY(-1px);
+}
+
+.ticker-cap-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .ticker-center-text {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
-.ticker-center-text span {
-  font-size: 15px;
+.ticker-admission-link {
+  color: #ffffff !important;
+  text-decoration: none;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.ticker-admission-link:hover {
+  color: #e2e8f0 !important;
+  text-decoration: underline;
 }
 
 .tnea-category-badge {
-  background: #84cc16;
+  background: #558b2f;
   color: #ffffff;
-  padding: 4px 14px;
+  padding: 2px 10px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
   text-decoration: none;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 
 .tnea-category-badge:hover {
-  background: #65a30d;
-  transform: translateY(-1px);
+  background: #689f38;
 }
 
 .ticker-right-arrows {
   position: absolute;
-  right: 20px;
-  color: #4ade80;
-  font-size: 16px;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  padding-left: 28px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.2px, transparent 1.2px);
+  background-size: 6px 6px;
+  color: #84cc16;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
 }
 
 /* Single line display for tablet/mobile view */
