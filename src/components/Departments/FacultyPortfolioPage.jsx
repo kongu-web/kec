@@ -4,7 +4,7 @@ import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
-import { fetchLinwaysDepartmentStaffs, API_BASE } from '../../utils/linwaysApi';
+import { fetchLinwaysDepartmentStaffs, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
 
 const isStrictNameMatch = (rawA, rawB) => {
@@ -227,9 +227,8 @@ const FacultyPortfolioPage = () => {
 
       if (linwaysIdToFetch && /^\d+$/.test(String(linwaysIdToFetch))) {
         try {
-          const res = await fetch(`${API_BASE}/kec/linways/staff/${linwaysIdToFetch}/report`);
-          if (res.ok) {
-            const data = await res.json();
+          const data = await fetchLinwaysStaffReport(linwaysIdToFetch);
+          if (data) {
             const reportName = data?.staff_info?.name || data?.staff_name || "";
             if (!reportName || isStrictNameMatch(reportName, searchName)) {
               fetchedReport = data;
@@ -243,10 +242,8 @@ const FacultyPortfolioPage = () => {
       // If report is still null, search Linways staff list by name strictly
       if (!fetchedReport && searchName) {
         try {
-          const listRes = await fetch(`${API_BASE}/kec/linways/staffs`);
-          if (listRes.ok) {
-            const listData = await listRes.json();
-            const allStaffs = listData.data || [];
+          const allStaffs = await fetchAllLinwaysStaffs();
+          if (allStaffs && allStaffs.length > 0) {
             const normDept = (deptSlug || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
             let candidateStaffs = allStaffs;
@@ -261,9 +258,8 @@ const FacultyPortfolioPage = () => {
             const foundStaff = candidateStaffs.find(s => isStrictNameMatch(s.name, searchName));
 
             if (foundStaff && foundStaff.id) {
-              const reportRes = await fetch(`${API_BASE}/kec/linways/staff/${foundStaff.id}/report`);
-              if (reportRes.ok) {
-                const data = await reportRes.json();
+              const data = await fetchLinwaysStaffReport(foundStaff.id);
+              if (data) {
                 const reportName = data?.staff_info?.name || data?.staff_name || "";
                 if (!reportName || isStrictNameMatch(reportName, searchName)) {
                   fetchedReport = data;

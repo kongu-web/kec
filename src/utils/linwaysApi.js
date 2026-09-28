@@ -16,20 +16,42 @@ export const LINWAYS_ENDPOINTS = {
   REPORTS: `${API_BASE}/kec/linways/reports`,
 };
 
+// Fallback API Base (production server with live Linways integration)
+const FALLBACK_API_BASE = 'https://api.kongu.edu';
+
+/**
+ * Robust fetch wrapper that attempts the primary API_BASE first,
+ * and if unreachable (e.g. local backend on :8000 is not running),
+ * gracefully falls back to the live production API.
+ */
+const fetchWithFallback = async (endpointPath) => {
+  try {
+    const res = await fetch(`${API_BASE}${endpointPath}`);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    if (API_BASE !== FALLBACK_API_BASE) {
+      try {
+        const fallbackRes = await fetch(`${FALLBACK_API_BASE}${endpointPath}`);
+        if (fallbackRes.ok) {
+          return await fallbackRes.json();
+        }
+      } catch (fallbackErr) {
+        console.warn(`Linways fallback failed for ${endpointPath}:`, fallbackErr);
+      }
+    }
+    console.warn(`Linways fetch error for ${endpointPath}:`, err.message);
+  }
+  return null;
+};
+
 /**
  * Fetch all Linways staff members list
  */
 export const fetchAllLinwaysStaffs = async () => {
-  try {
-    const res = await fetch(LINWAYS_ENDPOINTS.ALL_STAFFS);
-    if (res.ok) {
-      const data = await res.json();
-      return data?.data || data || [];
-    }
-  } catch (err) {
-    console.error("Error fetching Linways staffs:", err);
-  }
-  return [];
+  const data = await fetchWithFallback('/kec/linways/staffs');
+  return data?.data || data || [];
 };
 
 /**
@@ -37,15 +59,7 @@ export const fetchAllLinwaysStaffs = async () => {
  */
 export const fetchLinwaysStaffReport = async (staffId) => {
   if (!staffId) return null;
-  try {
-    const res = await fetch(LINWAYS_ENDPOINTS.STAFF_REPORT(staffId));
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (err) {
-    console.error(`Error fetching Linways staff report for ID ${staffId}:`, err);
-  }
-  return null;
+  return await fetchWithFallback(`/kec/linways/staff/${staffId}/report`);
 };
 
 /**
@@ -53,14 +67,7 @@ export const fetchLinwaysStaffReport = async (staffId) => {
  */
 export const fetchLinwaysDepartmentStaffs = async (deptSlug) => {
   if (!deptSlug) return [];
-  try {
-    const res = await fetch(LINWAYS_ENDPOINTS.DEPARTMENT_STAFFS(deptSlug));
-    if (res.ok) {
-      const data = await res.json();
-      return data?.data || data || [];
-    }
-  } catch (err) {
-    console.error(`Error fetching Linways department staffs for ${deptSlug}:`, err);
-  }
-  return [];
+  const data = await fetchWithFallback(`/kec/linways/departments/${deptSlug}`);
+  return data?.data || data || [];
 };
+
