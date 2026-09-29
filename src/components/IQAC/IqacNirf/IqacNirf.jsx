@@ -40,7 +40,7 @@ const IqacNirf = () => {
 
     const certificates = React.useMemo(() => {
         return dbData
-            .filter(doc => doc.category === 'certificates')
+            .filter(doc => (doc.category || '').toLowerCase().trim() === 'certificates')
             .map(doc => ({
                 displayName: doc.title,
                 file: getFileUrl(doc.file_path)
@@ -49,7 +49,7 @@ const IqacNirf = () => {
 
     const reports = React.useMemo(() => {
         return dbData
-            .filter(doc => doc.category === 'reports')
+            .filter(doc => (doc.category || '').toLowerCase().trim() === 'reports')
             .map(doc => ({
                 displayName: doc.title,
                 file: getFileUrl(doc.file_path)
