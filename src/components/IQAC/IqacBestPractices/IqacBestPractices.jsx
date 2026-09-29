@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacBestPractices.css';
 
@@ -30,11 +29,8 @@ const IqacBestPractices = () => {
         return fp;
     };
 
-    // Newly uploaded files appear first, then static files below
-    const allFiles = [
-        ...uploaded.map(d => ({ name: d.title, path: d.file_path })),
-        ...iqacData.bestPractices
-    ];
+    // Only manually uploaded files
+    const allFiles = uploaded.map(d => ({ name: d.title, path: d.file_path }));
 
     return (
         <div className="iqac-wrapper">
@@ -55,23 +51,27 @@ const IqacBestPractices = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Best Practice Documents</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {allFiles.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={getUrl(file.path)}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{(file.name || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
-                            </div>
+                            {allFiles.length > 0 ? (
+                                <div className="file-grid">
+                                    {allFiles.map((file, idx) => (
+                                        <a
+                                            key={idx}
+                                            href={getUrl(file.path)}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{(file.name || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No best practice documents uploaded yet.</p>
+                            )}
                         </div>
                     </div>
                 </div>

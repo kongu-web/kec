@@ -7,19 +7,12 @@ import './IqacISO.css';
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
-const staticCertificates = [
-    { title: "Cycle 3 Certificate 30.05.2026.pdf", file_path: "/files/iqac/ISO/Cycle 3 Certificate 30.05.2026.pdf", created_date: "30.05.2026" },
-    { title: "Cycle 2 Certificate 10.03.2023.pdf", file_path: "/files/iqac/ISO/Cycle 2 Certificate 10.03.2023.pdf", created_date: "10.03.2023" },
-    { title: "Cycle 1 Certificate 05.03.2020.pdf", file_path: "/files/iqac/ISO/Cycle 1 Certificate 05.03.2020.pdf", created_date: "05.03.2020" }
-];
-
 const IqacISO = () => {
     const [dbData, setDbData] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-        fetch(`${api_url}/kec/iso`)
+        fetch(`${API_URL}/kec/iso`)
             .then(res => {
                 if (!res.ok) throw new Error("Failed to fetch ISO documents");
                 return res.json();
@@ -38,7 +31,7 @@ const IqacISO = () => {
     }, []);
 
     // Filter active documents, excluding ISO 9001 downloads categories
-    const visibleDocs = useMemo(() => {
+    const certificates = useMemo(() => {
         const iso9001Cats = ['quality_plans', 'roles_responsibilities', 'copo_attainment', 'download_pdf', 'download_doc', 'download_files'];
         return dbData
             .filter(doc => doc.is_active !== false)
@@ -51,16 +44,9 @@ const IqacISO = () => {
             });
     }, [dbData]);
 
-    // Combine DB certificates with static default certificates
-    const certificates = useMemo(() => {
-        const dbTitles = new Set(visibleDocs.map(d => (d.title || '').toLowerCase().trim()));
-        const remainingStatic = staticCertificates.filter(st => !dbTitles.has(st.title.toLowerCase().trim()));
-        return [...visibleDocs, ...remainingStatic];
-    }, [visibleDocs]);
-
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path && doc.file_path.startsWith('/uploads/');
-        const downloadUrl = isDynamic ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}` : doc.file_path;
+        const downloadUrl = isDynamic ? `${API_URL}${doc.file_path}` : doc.file_path;
         const isPdf = (doc.file_path || '').toLowerCase().endsWith('.pdf');
 
         return (

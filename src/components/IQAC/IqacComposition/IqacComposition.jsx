@@ -4,7 +4,6 @@ import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacComposition.css';
 
@@ -122,25 +121,22 @@ const IqacComposition = () => {
     const [dynamicMembers, setDynamicMembers] = useState([]);
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-        fetch(`${api_url}/kec/iqac`)
+        fetch(`${API_URL}/kec/iqac`)
             .then(res => {
                 if (!res.ok) throw new Error("Failed to fetch documents");
                 return res.json();
             })
             .then(data => {
-                if (Array.isArray(data) && data.length > 0) {
+                if (Array.isArray(data)) {
                     setFormationFiles(data);
-                } else {
-                    setFormationFiles(iqacData.composition.map(item => ({ title: item.name.replace('.pdf', ''), file_path: item.path })));
                 }
             })
             .catch(err => {
                 console.error("Error fetching IQAC formation documents", err);
-                setFormationFiles(iqacData.composition.map(item => ({ title: item.name.replace('.pdf', ''), file_path: item.path })));
+                setFormationFiles([]);
             });
 
-        fetch(`${api_url}/kec/iqac/composition`)
+        fetch(`${API_URL}/kec/iqac/composition`)
             .then(res => res.json())
             .then(data => {
                 if (Array.isArray(data) && data.length > 0) {
@@ -238,35 +234,39 @@ const IqacComposition = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Formation of IQAC</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {[...formationFiles]
-                                    .sort((a, b) => {
-                                        const yearA = parseInt(a.title) || 0;
-                                        const yearB = parseInt(b.title) || 0;
-                                        if (yearA && yearB) return yearB - yearA;
-                                        return (b.title || '').localeCompare(a.title || '');
-                                    })
-                                    .map((doc, idx) => {
-                                    const downloadUrl = doc.file_path.startsWith('http')
-                                        ? doc.file_path
-                                        : `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`;
-                                    return (
-                                        <a
-                                            key={idx}
-                                            href={downloadUrl}
-                                            className="file-card"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <div className="file-icon-wrapper">
-                                                <i className="fa-regular fa-file-pdf"></i>
-                                            </div>
-                                            <span className="file-name">{doc.title}</span>
-                                            <i className="fa-solid fa-download download-icon"></i>
-                                        </a>
-                                    );
-                                })}
-                            </div>
+                            {formationFiles.length > 0 ? (
+                                <div className="file-grid">
+                                    {[...formationFiles]
+                                        .sort((a, b) => {
+                                            const yearA = parseInt(a.title) || 0;
+                                            const yearB = parseInt(b.title) || 0;
+                                            if (yearA && yearB) return yearB - yearA;
+                                            return (b.title || '').localeCompare(a.title || '');
+                                        })
+                                        .map((doc, idx) => {
+                                        const downloadUrl = doc.file_path.startsWith('http')
+                                            ? doc.file_path
+                                            : `${API_URL}${doc.file_path}`;
+                                        return (
+                                            <a
+                                                key={idx}
+                                                href={downloadUrl}
+                                                className="file-card"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <div className="file-icon-wrapper">
+                                                    <i className="fa-regular fa-file-pdf"></i>
+                                                </div>
+                                                <span className="file-name">{doc.title}</span>
+                                                <i className="fa-solid fa-download download-icon"></i>
+                                            </a>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No formation documents uploaded yet.</p>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -12,8 +12,7 @@ const IqacNirf = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-        fetch(`${api_url}/kec/nirf`)
+        fetch(`${API_URL}/kec/nirf`)
             .then(res => {
                 if (!res.ok) throw new Error("Failed to fetch NIRF documents");
                 return res.json();
@@ -31,14 +30,20 @@ const IqacNirf = () => {
             });
     }, []);
 
+    const getFileUrl = (path) => {
+        if (!path) return '#';
+        if (path.startsWith('http://') || path.startsWith('https://')) return path;
+        if (path.startsWith('/uploads/')) return `${API_URL}${path}`;
+        if (path.startsWith('uploads/')) return `${API_URL}/${path}`;
+        return path;
+    };
+
     const certificates = React.useMemo(() => {
         return dbData
             .filter(doc => doc.category === 'certificates')
             .map(doc => ({
                 displayName: doc.title,
-                file: doc.file_path.startsWith('/uploads/')
-                    ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
-                    : doc.file_path
+                file: getFileUrl(doc.file_path)
             }));
     }, [dbData]);
 
@@ -47,9 +52,7 @@ const IqacNirf = () => {
             .filter(doc => doc.category === 'reports')
             .map(doc => ({
                 displayName: doc.title,
-                file: doc.file_path.startsWith('/uploads/')
-                    ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
-                    : doc.file_path
+                file: getFileUrl(doc.file_path)
             }));
     }, [dbData]);
 

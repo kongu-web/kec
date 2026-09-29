@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacAnnualReport.css';
 
@@ -30,11 +29,8 @@ const IqacAnnualReport = () => {
         return fp;
     };
 
-    // Newly uploaded files first, static files always remain below
-    const allFiles = [
-        ...uploaded.map(d => ({ name: d.title, path: d.file_path })),
-        ...iqacData.annualReport
-    ];
+    // Only manually uploaded files
+    const allFiles = uploaded.map(d => ({ name: d.title, path: d.file_path }));
 
     const cleanTitle = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
 
@@ -60,23 +56,27 @@ const IqacAnnualReport = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Report Archives</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {allFiles.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={getUrl(file.path)}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{cleanTitle(file.name)}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
-                            </div>
+                            {allFiles.length > 0 ? (
+                                <div className="file-grid">
+                                    {allFiles.map((file, idx) => (
+                                        <a
+                                            key={idx}
+                                            href={getUrl(file.path)}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{cleanTitle(file.name)}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No annual reports uploaded yet.</p>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -11,8 +11,7 @@ const IqacNaac = () => {
     const [dbData, setDbData] = useState([]);
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-        fetch(`${api_url}/kec/naac`)
+        fetch(`${API_URL}/kec/naac`)
             .then(res => {
                 if (!res.ok) throw new Error("Failed to fetch NAAC documents");
                 return res.json();
@@ -27,71 +26,28 @@ const IqacNaac = () => {
             });
     }, []);
 
-    const staticCertificates = [
-        { title: "Certificate-Cycle-2 2022", file_path: "/files/iqac/naac/NAAC Certificate/Certificate-Cycle-2 2022.pdf" },
-        { title: "Certificate Cycle-1 2016", file_path: "/files/iqac/naac/NAAC Certificate/Certificate Cycle-1 2016.pdf" }
-    ];
+    const certificates = useMemo(() => {
+        return dbData.filter(doc => doc.category?.toLowerCase().trim() === 'certificates');
+    }, [dbData]);
 
-    const staticSsr = [
-        { title: "Cycle 2", file_path: "/files/iqac/naac/NAAC SSR/Cycle 2.pdf" }
-    ];
+    const ssr = useMemo(() => {
+        return dbData.filter(doc => doc.category?.toLowerCase().trim() === 'ssr');
+    }, [dbData]);
 
-    const staticAqar = [
-        { title: "2023-2024", file_path: "/files/iqac/naac/AQAR/2023-2024.pdf" },
-        { title: "2022-2023", file_path: "/files/iqac/naac/AQAR/2022-2023.pdf" },
-        { title: "2021-2022", file_path: "/files/iqac/naac/AQAR/2021-2022.pdf" },
-        { title: "2020-2021", file_path: "/files/iqac/naac/AQAR/2020-2021.pdf" },
-        { title: "2019-2020", file_path: "/files/iqac/naac/AQAR/2019-2020.pdf" },
-        { title: "2018-2019", file_path: "/files/iqac/naac/AQAR/2018-2019.pdf" },
-        { title: "2017-2018", file_path: "/files/iqac/naac/AQAR/2017-2018.pdf" },
-        { title: "2016-2017", file_path: "/files/iqac/naac/AQAR/2016-2017.pdf" },
-        { title: "2015-2016", file_path: "/files/iqac/naac/AQAR/2015-2016.pdf" }
-    ];
-
-    const getDocSignature = (doc) => {
-        if (!doc) return '';
-        const title = (doc.title || '').toLowerCase().replace(/aqar/gi, '').replace(/[\s\-_]/g, '');
-        const filename = (doc.file_path || '').split('/').pop().toLowerCase().replace(/aqar/gi, '').replace(/[\s\-_]/g, '');
-        const combined = title + ' ' + filename;
-
-        const yearMatch = combined.match(/20\d{2}[-_\s]?(?:20)?\d{2}/);
-        if (yearMatch) return yearMatch[0].replace(/[\s\-_]/g, '');
-
-        const cycleMatch = combined.match(/cycle\d+/);
-        if (cycleMatch) return cycleMatch[0];
-
-        return title || filename.replace(/\.[^/.]+$/, '');
-    };
-
-    const deduplicateDocs = (list) => {
-        return list.filter((doc, index, self) => {
-            const sig = getDocSignature(doc);
-            return index === self.findIndex(t => getDocSignature(t) === sig);
+    const aqar = useMemo(() => {
+        return dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar').sort((a, b) => {
+            const yearA = (a.title || a.file_path || '').match(/20\d{2}/);
+            const yearB = (b.title || b.file_path || '').match(/20\d{2}/);
+            const numA = yearA ? parseInt(yearA[0]) : 0;
+            const numB = yearB ? parseInt(yearB[0]) : 0;
+            return numB - numA;
         });
-    };
-
-    const dbCertificates = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'certificates');
-    const rawCertificates = dbCertificates.length > 0 ? dbCertificates : staticCertificates;
-    const certificates = deduplicateDocs(rawCertificates);
-
-    const dbSsr = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'ssr');
-    const rawSsr = dbSsr.length > 0 ? dbSsr : staticSsr;
-    const ssr = deduplicateDocs(rawSsr);
-
-    const dbAqar = dbData.filter(doc => doc.category?.toLowerCase().trim() === 'aqar');
-    const rawAqar = dbAqar.length > 0 ? dbAqar : staticAqar;
-    const aqar = deduplicateDocs(rawAqar).sort((a, b) => {
-        const yearA = (a.title || a.file_path || '').match(/20\d{2}/);
-        const yearB = (b.title || b.file_path || '').match(/20\d{2}/);
-        const numA = yearA ? parseInt(yearA[0]) : 0;
-        const numB = yearB ? parseInt(yearB[0]) : 0;
-        return numB - numA;
-    });
+    }, [dbData]);
 
     const renderFileCard = (doc, index) => {
         const isDynamic = doc.file_path.startsWith('/uploads/');
         const downloadUrl = isDynamic
-            ? `${process.env.REACT_APP_API_URL || ''}${doc.file_path}`
+            ? `${API_URL}${doc.file_path}`
             : doc.file_path;
         const cleanTitle = (doc.title || '').replace(/\s+AQAR$/i, '');
         return (
@@ -131,27 +87,39 @@ const IqacNaac = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NAAC Certificate</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {certificates.map((file, index) => renderFileCard(file, index))}
-                            </div>
+                            {certificates.length > 0 ? (
+                                <div className="file-grid">
+                                    {certificates.map((file, index) => renderFileCard(file, index))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No NAAC certificates uploaded yet.</p>
+                            )}
                         </div>
                     </div>
 
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">SSR</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {ssr.map((file, index) => renderFileCard(file, index))}
-                            </div>
+                            {ssr.length > 0 ? (
+                                <div className="file-grid">
+                                    {ssr.map((file, index) => renderFileCard(file, index))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No SSR documents uploaded yet.</p>
+                            )}
                         </div>
                     </div>
 
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">AQAR</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {aqar.map((file, index) => renderFileCard(file, index))}
-                            </div>
+                            {aqar.length > 0 ? (
+                                <div className="file-grid">
+                                    {aqar.map((file, index) => renderFileCard(file, index))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No AQAR documents uploaded yet.</p>
+                            )}
                         </div>
                     </div>
 

@@ -4,7 +4,6 @@ import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
-import { recentCirculars as staticRecent, archivedCirculars as staticArchived } from '../circularsData';
 import '../IQAC.css';
 import './IqacCirculars.css';
 
@@ -41,16 +40,9 @@ const IqacCirculars = () => {
     const uploadedRecent = uploaded.filter(d => d.category === 'recent');
     const uploadedArchived = uploaded.filter(d => d.category === 'archived');
 
-    // Merge: Newly uploaded files appear first, then static fallback files below
-    const mergedRecent = [
-        ...uploadedRecent.map(d => ({ name: d.title, path: d.file_path, date: d.date })),
-        ...staticRecent
-    ];
-
-    const mergedArchived = [
-        ...uploadedArchived.map(d => ({ name: d.title, path: d.file_path, date: d.date })),
-        ...staticArchived
-    ];
+    // Only manually uploaded files
+    const mergedRecent = uploadedRecent.map(d => ({ name: d.title, path: d.file_path, date: d.date }));
+    const mergedArchived = uploadedArchived.map(d => ({ name: d.title, path: d.file_path, date: d.date }));
 
     return (
         <div className="iqac-wrapper">
@@ -64,42 +56,9 @@ const IqacCirculars = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Recent Circulars</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {mergedRecent.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={getUrl(file.path)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="file-card"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <div className="file-info" style={{ flexGrow: 1, minWidth: 0 }}>
-                                            <div className="file-name" style={{ marginBottom: '2px' }}>{file.name}</div>
-                                            {file.date && <div className="text-muted small">{file.date}</div>}
-                                        </div>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="iqac-card">
-                        <div
-                            className="iqac-card-title d-flex justify-content-between align-items-center"
-                            style={{ cursor: 'pointer' }}
-                            onClick={toggleArchive}
-                        >
-                            <span>Archived Circulars</span>
-                            <FontAwesomeIcon icon={isArchiveOpen ? faChevronUp : faChevronDown} />
-                        </div>
-                        {isArchiveOpen && (
-                            <div className="iqac-card-body">
+                            {mergedRecent.length > 0 ? (
                                 <div className="file-grid">
-                                    {mergedArchived.map((file, idx) => (
+                                    {mergedRecent.map((file, idx) => (
                                         <a
                                             key={idx}
                                             href={getUrl(file.path)}
@@ -118,6 +77,47 @@ const IqacCirculars = () => {
                                         </a>
                                     ))}
                                 </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No recent circulars uploaded yet.</p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="iqac-card">
+                        <div
+                            className="iqac-card-title d-flex justify-content-between align-items-center"
+                            style={{ cursor: 'pointer' }}
+                            onClick={toggleArchive}
+                        >
+                            <span>Archived Circulars</span>
+                            <FontAwesomeIcon icon={isArchiveOpen ? faChevronUp : faChevronDown} />
+                        </div>
+                        {isArchiveOpen && (
+                            <div className="iqac-card-body">
+                                {mergedArchived.length > 0 ? (
+                                    <div className="file-grid">
+                                        {mergedArchived.map((file, idx) => (
+                                            <a
+                                                key={idx}
+                                                href={getUrl(file.path)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="file-card"
+                                            >
+                                                <div className="file-icon-wrapper">
+                                                    <i className="fa-regular fa-file-pdf"></i>
+                                                </div>
+                                                <div className="file-info" style={{ flexGrow: 1, minWidth: 0 }}>
+                                                    <div className="file-name" style={{ marginBottom: '2px' }}>{file.name}</div>
+                                                    {file.date && <div className="text-muted small">{file.date}</div>}
+                                                </div>
+                                                <i className="fa-solid fa-download download-icon"></i>
+                                            </a>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="iqac-text text-muted">No archived circulars uploaded yet.</p>
+                                )}
                             </div>
                         )}
                     </div>
