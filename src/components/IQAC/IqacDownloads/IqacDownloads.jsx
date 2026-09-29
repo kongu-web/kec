@@ -136,6 +136,7 @@ const IqacDownloads = () => {
     const [error, setError] = useState('');
     const [showArchived, setShowArchived] = useState(false);
     const [activeFolder, setActiveFolder] = useState(null);
+    const [showControlledCopy, setShowControlledCopy] = useState(false);
     const [isoDbDocs, setIsoDbDocs] = useState([]);
     const [eomsDbDocs, setEomsDbDocs] = useState([]);
     const [logPage, setLogPage] = useState(1);
@@ -251,8 +252,21 @@ const IqacDownloads = () => {
                     <div className="user-controls-bar" style={{ display: 'flex', alignItems: 'center', paddingBottom: '20px' }}>
                         {/* Back Button (Left Aligned) */}
                         {activeFolder && (
-                            <button className="back-btn-iqac" onClick={() => setActiveFolder(null)}>
-                                <FontAwesomeIcon icon={faArrowLeft} />Back to Folders
+                            <button
+                                className="back-btn-iqac"
+                                onClick={() => {
+                                    if (showControlledCopy) {
+                                        setShowControlledCopy(false);
+                                    } else {
+                                        setActiveFolder(null);
+                                    }
+                                }}
+                            >
+                                <FontAwesomeIcon icon={faArrowLeft} />
+                                {showControlledCopy
+                                    ? `Back to ${activeFolder === 'iso9001' ? 'ISO 9001' : 'EOMS 21001'}`
+                                    : 'Back to Folders'
+                                }
                             </button>
                         )}
 
@@ -280,7 +294,7 @@ const IqacDownloads = () => {
                     {/* Folder Selection View */}
                     {!activeFolder && (
                         <div className="folder-selection-container">
-                            <div className="folder-card iso-card" onClick={() => setActiveFolder('iso9001')}>
+                            <div className="folder-card iso-card" onClick={() => { setActiveFolder('iso9001'); setShowControlledCopy(false); }}>
                                 <div className="card-bg-decoration"></div>
                                 <div className="folder-content-wrapper">
                                     <div className="icon-container">
@@ -298,7 +312,7 @@ const IqacDownloads = () => {
                                 </div>
                             </div>
 
-                            <div className="folder-card eoms-card" onClick={() => setActiveFolder('eoms21001')}>
+                            <div className="folder-card eoms-card" onClick={() => { setActiveFolder('eoms21001'); setShowControlledCopy(false); }}>
                                 <div className="card-bg-decoration"></div>
                                 <div className="folder-content-wrapper">
                                     <div className="icon-container">
@@ -398,6 +412,7 @@ const IqacDownloads = () => {
                                      });
                                     const dynQualityPlans = visibleIsoDocs.filter(d => (d.category || 'quality_plans') === 'quality_plans');
                                     const dynRoles = visibleIsoDocs.filter(d => (d.category || '') === 'roles_responsibilities');
+                                    const dynControlledCopy = visibleIsoDocs.filter(d => (d.category || '') === 'controlled_copy');
                                     const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');
                                     const dynPdf = visibleIsoDocs.filter(d => (d.category || '') === 'download_pdf' || d.category === 'download_files');
                                     const dynDoc = visibleIsoDocs.filter(d => (d.category || '') === 'download_doc');
@@ -405,8 +420,42 @@ const IqacDownloads = () => {
 
                                     return (
                                         <>
-                                            {/* Quality Plan */}
-                                            <div className="download-card quality-plan">
+                                            {showControlledCopy ? (
+                                                <div className="controlled-copy-page-wrapper">
+                                                    <div className="controlled-copy-heading-row">
+                                                        <span className="controlled-copy-accent-bar"></span>
+                                                        <h3 className="controlled-copy-title-text">Controlled Copy Files</h3>
+                                                    </div>
+                                                    <div className="controlled-copy-white-box">
+                                                        {dynControlledCopy.length > 0 ? (
+                                                            <div className="controlled-copy-files-flex">
+                                                                {dynControlledCopy.map((file, idx) => {
+                                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                    return (
+                                                                        <a
+                                                                            key={idx}
+                                                                            href={url}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className="controlled-copy-single-file"
+                                                                        >
+                                                                            <FontAwesomeIcon icon={faFilePdf} className="controlled-pdf-icon" />
+                                                                            <span>{file.title}</span>
+                                                                        </a>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        ) : (
+                                                            <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem', fontStyle: 'italic' }}>
+                                                                No Controlled Copy files uploaded yet.
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    {/* Quality Plan */}
+                                                    <div className="download-card quality-plan">
                                                 <h4>Quality Plan</h4>
                                                 {dynQualityPlans.length > 0 ? (
                                                     <ul>
@@ -454,6 +503,30 @@ const IqacDownloads = () => {
                                                 ) : (
                                                     <div style={{ padding: '0.75rem 0', color: '#94a3b8', fontSize: '0.8rem' }}>No Roles & Responsibilities uploaded yet.</div>
                                                 )}
+                                            </div>
+
+                                            {/* Controlled Copy Card */}
+                                            <div className="download-card controlled-copy">
+                                                <h4>Controlled Copy</h4>
+                                                <ul>
+                                                    <li>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowControlledCopy(true)}
+                                                            className="controlled-copy-card-btn"
+                                                        >
+                                                            <div className="icon-box">
+                                                                <FontAwesomeIcon icon={faFilePdf} />
+                                                            </div>
+                                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                                                <span>Controlled Copy</span>
+                                                                <small style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                                                                    {dynControlledCopy.length} {dynControlledCopy.length === 1 ? 'File' : 'Files'} Available
+                                                                </small>
+                                                            </div>
+                                                        </button>
+                                                    </li>
+                                                </ul>
                                             </div>
 
                                             {/* CO-PO Attainment */}
@@ -579,6 +652,7 @@ const IqacDownloads = () => {
                                                                         const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
                                                                         const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
                                                                             : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                            : file.category === 'controlled_copy' ? 'Controlled Copy'
                                                                             : file.category === 'copo_attainment' ? 'CO-PO Attainment'
                                                                             : file.category === 'download_doc' ? 'DOC File' : 'PDF File';
                                                                         const isPdf = (file.file_path || '').toLowerCase().endsWith('.pdf');
@@ -644,6 +718,8 @@ const IqacDownloads = () => {
                                                     </div>
                                                 );
                                             })()}
+                                                </>
+                                            )}
                                         </>
                                     );
                                 })()
@@ -665,6 +741,7 @@ const IqacDownloads = () => {
 
                                 const dynQualityPlans = visibleEomsDocs.filter(d => (d.category || '') === 'quality_plans');
                                 const dynRoles = visibleEomsDocs.filter(d => (d.category || '') === 'roles_responsibilities');
+                                const dynControlledCopy = visibleEomsDocs.filter(d => (d.category || '') === 'controlled_copy');
                                 const dynMdiPdf = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdi_pdf');
                                 const dynMdiDoc = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdi_doc');
                                 const dynMdfPdf = visibleEomsDocs.filter(d => (d.category || '') === 'eoms_mdf_pdf');
@@ -673,8 +750,43 @@ const IqacDownloads = () => {
                                 const dynExcel = visibleEomsDocs.filter(d => (d.category || '') === 'excel_format');
 
                                 return (
-                                    <>                                        {/* 1. Quality Plan */}
-                                        <div className="download-card quality-plan">
+                                    <>
+                                        {showControlledCopy ? (
+                                            <div className="controlled-copy-page-wrapper">
+                                                <div className="controlled-copy-heading-row">
+                                                    <span className="controlled-copy-accent-bar"></span>
+                                                    <h3 className="controlled-copy-title-text">Controlled Copy Files</h3>
+                                                </div>
+                                                <div className="controlled-copy-white-box">
+                                                    {dynControlledCopy.length > 0 ? (
+                                                        <div className="controlled-copy-files-flex">
+                                                            {dynControlledCopy.map((file, idx) => {
+                                                                const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                return (
+                                                                    <a
+                                                                        key={idx}
+                                                                        href={url}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="controlled-copy-single-file"
+                                                                    >
+                                                                        <FontAwesomeIcon icon={faFilePdf} className="controlled-pdf-icon" />
+                                                                        <span>{file.title}</span>
+                                                                    </a>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    ) : (
+                                                        <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.9rem', fontStyle: 'italic' }}>
+                                                            No Controlled Copy files uploaded yet.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                {/* 1. Quality Plan */}
+                                                <div className="download-card quality-plan">
                                             <h4>Quality Plan</h4>
                                             <ul>
                                                 {dynQualityPlans.length > 0 ? (
@@ -740,6 +852,30 @@ const IqacDownloads = () => {
                                                         </a>
                                                     </li>
                                                 )}
+                                            </ul>
+                                        </div>
+
+                                        {/* Controlled Copy Card */}
+                                        <div className="download-card controlled-copy">
+                                            <h4>Controlled Copy</h4>
+                                            <ul>
+                                                <li>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowControlledCopy(true)}
+                                                        className="controlled-copy-card-btn"
+                                                    >
+                                                        <div className="icon-box">
+                                                            <FontAwesomeIcon icon={faFilePdf} />
+                                                        </div>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                                            <span>Controlled Copy</span>
+                                                            <small style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                                                                {dynControlledCopy.length} {dynControlledCopy.length === 1 ? 'File' : 'Files'} Available
+                                                            </small>
+                                                        </div>
+                                                    </button>
+                                                </li>
                                             </ul>
                                         </div>
 
@@ -935,6 +1071,7 @@ const IqacDownloads = () => {
                                                                     const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
                                                                     const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
                                                                         : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
+                                                                        : file.category === 'controlled_copy' ? 'Controlled Copy'
                                                                         : file.category === 'eoms_mdi_pdf' ? 'MDI (PDF)'
                                                                         : file.category === 'eoms_mdi_doc' ? 'MDI (Word)'
                                                                         : file.category === 'eoms_mdf_pdf' ? 'MDF (PDF)'
@@ -1005,6 +1142,8 @@ const IqacDownloads = () => {
                                                 </div>
                                             );
                                         })()}
+                                                </>
+                                            )}
                                     </>
                                 );
                             })()}
