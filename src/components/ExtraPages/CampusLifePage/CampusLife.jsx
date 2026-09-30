@@ -401,8 +401,8 @@ const CampusLife = () => {
                                     <span>{testi.role}</span>
                                 </div>
                             </div>
-                            <div className="testi-stars">
-                                {[...Array(testi.rating)].map((_, i) => <FaStar key={i} />)}
+                            <div className="testi-stars" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '6px' }}>
+                                {[...Array(testi.rating)].map((_, i) => <FaStar key={i} style={{ display: 'inline-block', flexShrink: 0 }} />)}
                             </div>
                             <p>"{testi.text}"</p>
                         </div>
