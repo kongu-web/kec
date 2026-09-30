@@ -566,11 +566,11 @@ const Navbar = () => {
                 onMouseLeave={() => handleMouseLeave('ratings')}
               >
                 {dbRatings.some(r => (r.rating_type || '').toLowerCase() === 'nirf_ariia') && (
-                  <li className={`nestedDropdown${activeDropdowns.nirfAriia ? " active" : ""}`}
+                  <li className={`nestedDropdown link${activeDropdowns.nirfAriia ? " active" : ""}`}
                     onMouseEnter={() => handleMouseEnter('nirfAriia')}
                     onMouseLeave={() => handleMouseLeave('nirfAriia')}
                     onClick={(e) => handleDropdownClick('nirfAriia', e)}>
-                    <span className="nested-tab-trigger">NIRF/ARIIA</span>
+                    <span className="nested-tab-trigger">NIRF/ARIIA ▸</span>
                     {activeDropdowns.nirfAriia && (
                       <ul 
                         className="nestedDropdownMenu" 
@@ -590,11 +590,11 @@ const Navbar = () => {
                   </li>
                 )}
                 {dbRatings.some(r => (r.rating_type || '').toLowerCase() === 'iic_rating') && (
-                  <li className={`nestedDropdown${activeDropdowns.iicRatings ? " active" : ""}`}
+                  <li className={`nestedDropdown link${activeDropdowns.iicRatings ? " active" : ""}`}
                     onMouseEnter={() => handleMouseEnter('iicRatings')}
                     onMouseLeave={() => handleMouseLeave('iicRatings')}
                     onClick={(e) => handleDropdownClick('iicRatings', e)}>
-                    <span className="nested-tab-trigger">IIC Ratings</span>
+                    <span className="nested-tab-trigger">IIC Ratings ▸</span>
                     {activeDropdowns.iicRatings && (
                       <ul 
                         className="nestedDropdownMenu" 
