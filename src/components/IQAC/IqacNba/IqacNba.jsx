@@ -19,7 +19,7 @@ const IqacNba = () => {
             })
             .then(data => {
                 if (Array.isArray(data)) {
-                    setDbData(data);
+                    setDbData(data.filter(item => item.file_path && item.file_path.startsWith('/uploads/')));
                 }
             })
             .catch(err => {
@@ -30,7 +30,7 @@ const IqacNba = () => {
             .then(res => res.json())
             .then(data => {
                 if (Array.isArray(data)) {
-                    setDcsData(data);
+                    setDcsData(data.filter(item => item.file_path && item.file_path.startsWith('/uploads/')));
                 }
             })
             .catch(err => {
