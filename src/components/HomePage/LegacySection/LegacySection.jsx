@@ -53,8 +53,61 @@ const localAssets = {
   'nirf.webp': nirf
 };
 
+const defaultCards = [
+  {
+    id: 1,
+    title: "AAAA Grade",
+    subtext: "Career 360, June 2026",
+    tag: null,
+    card_class: "light",
+    icon: "award.webp",
+    logo: null,
+    order_num: 1
+  },
+  {
+    id: 2,
+    title: "Band 101–150",
+    subtext: "National Ranking in India",
+    tag: null,
+    card_class: "dark",
+    icon: "GraduationCap.webp",
+    logo: "nirf.webp",
+    order_num: 2
+  },
+  {
+    id: 3,
+    title: "126th",
+    subtext: "Position in All India Rank",
+    tag: "Education World, May 2025",
+    card_class: "blue",
+    icon: "Group.webp",
+    logo: null,
+    order_num: 3
+  },
+  {
+    id: 4,
+    title: "53rd Position",
+    subtext: "IIRF, January 2025",
+    tag: null,
+    card_class: "light",
+    icon: "career-growth.webp",
+    logo: null,
+    order_num: 4
+  },
+  {
+    id: 5,
+    title: "55th in India",
+    subtext: "HANSA Research Survey, June 2026",
+    tag: "INCLUDING IITS & NITS",
+    card_class: "wide",
+    icon: "⭐",
+    logo: null,
+    order_num: 5
+  }
+];
+
 export default function LegacySection() {
-  const [cards, setCards] = useState([]);
+  const [cards, setCards] = useState(defaultCards);
   const [sectionCards, setSectionCards] = useState([]);
 
   useEffect(() => {
@@ -64,12 +117,16 @@ export default function LegacySection() {
         return res.json();
       })
       .then(data => {
-        if (Array.isArray(data)) {
-          setCards(data);
+        if (Array.isArray(data) && data.length > 0) {
+          const sorted = [...data].sort((a, b) => (Number(a.order_num) || 0) - (Number(b.order_num) || 0));
+          setCards(sorted);
+        } else {
+          setCards(defaultCards);
         }
       })
       .catch(err => {
         console.error("Failed to fetch legacy cards:", err);
+        setCards(defaultCards);
       });
   }, []);
 
@@ -96,10 +153,10 @@ export default function LegacySection() {
     if (!iconVal) return null;
     if (iconVal.startsWith('/') || iconVal.startsWith('http')) {
       const url = iconVal.startsWith('http') ? iconVal : `${API_URL}${iconVal}`;
-      return <img src={url} alt="Icon" />;
+      return <img src={url} alt="Icon" loading="lazy" decoding="async" />;
     }
     if (localAssets[iconVal]) {
-      return <img src={localAssets[iconVal]} alt="Icon" />;
+      return <img src={localAssets[iconVal]} alt="Icon" loading="lazy" decoding="async" />;
     }
     return <div className="emoji-icon">{iconVal}</div>;
   };
@@ -108,10 +165,10 @@ export default function LegacySection() {
     if (!logoVal) return null;
     if (logoVal.startsWith('/') || logoVal.startsWith('http')) {
       const url = logoVal.startsWith('http') ? logoVal : `${API_URL}${logoVal}`;
-      return <img src={url} alt="Logo" />;
+      return <img src={url} alt="Logo" loading="lazy" decoding="async" />;
     }
     if (localAssets[logoVal]) {
-      return <img src={localAssets[logoVal]} alt="Logo" />;
+      return <img src={localAssets[logoVal]} alt="Logo" loading="lazy" decoding="async" />;
     }
     return null;
   };
@@ -157,7 +214,11 @@ export default function LegacySection() {
     const isEmoji = card.icon && !card.icon.includes('.');
     
     if (isEmoji) {
-      return <div className="star">{card.icon}</div>;
+      return (
+        <div className="star">
+          {card.icon === '⭐' || card.icon === 'star' ? <FaStar style={{ color: '#eab308' }} /> : card.icon}
+        </div>
+      );
     }
     
     const wrapClass = isFirstAwardCard ? "icon-circle" : "cap";
@@ -171,8 +232,6 @@ export default function LegacySection() {
   return (
     <section className="legacy-section">
       <div className="legacy-left">
-        <span className="legacy-pill">Legacy @ KEC</span>
-
         <h1>
           Excellence in Every Aspect <br />
           <span>Learning Beyond Limits</span>
