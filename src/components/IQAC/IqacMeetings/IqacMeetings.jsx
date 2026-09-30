@@ -17,7 +17,11 @@ const IqacMeetings = () => {
         fetch(`${API}/kec/iqac/mom`)
             .then(r => r.json())
             .then(data => {
-                setMeetings(Array.isArray(data) ? data : []);
+                if (Array.isArray(data)) {
+                    setMeetings(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
+                } else {
+                    setMeetings([]);
+                }
             })
             .catch(() => setMeetings([]))
             .finally(() => setLoading(false));
