@@ -152,11 +152,12 @@ const Navbar = () => {
       closeTimerRef.current = null;
     }
     if (!isNestedKey(dropdownName)) {
-      // Immediately close any other top-level menu so only this hovered menu stays visible
+      // Top-level menu: open only this parent, close all other menus and submenus
       setActiveDropdowns({ [dropdownName]: true });
     } else {
       const parentKey = getParentForNested(dropdownName);
-      setActiveDropdowns(prev => ({ ...prev, [parentKey]: true, [dropdownName]: true }));
+      // Only keep the parent and THIS specific nested submenu open (close all other sibling submenus!)
+      setActiveDropdowns({ [parentKey]: true, [dropdownName]: true });
     }
   };
 
@@ -167,15 +168,14 @@ const Navbar = () => {
     }
     closeTimerRef.current = setTimeout(() => {
       setActiveDropdowns(prev => {
-        const next = { ...prev };
-        delete next[dropdownName];
         if (!isNestedKey(dropdownName)) {
-          if (dropdownName === 'yearPlan') delete next.previousYearPlan;
-          if (dropdownName === 'iicActivities') delete next.overallReport;
-          if (dropdownName === 'emdcActivities') delete next.previousEmdcActivity;
-          if (dropdownName === 'ratings') { delete next.nirfAriia; delete next.iicRatings; }
+          // If leaving the parent dropdown, close everything
+          return {};
+        } else {
+          // If leaving a nested dropdown item, keep only the parent open
+          const parentKey = getParentForNested(dropdownName);
+          return parentKey ? { [parentKey]: true } : {};
         }
-        return next;
       });
     }, 150);
   };
@@ -191,15 +191,12 @@ const Navbar = () => {
     setActiveDropdowns(prev => {
       const isCurrentlyOpen = !!prev[dropdownName];
       if (isCurrentlyOpen) {
-        const next = { ...prev };
-        delete next[dropdownName];
         if (!isNestedKey(dropdownName)) {
-          if (dropdownName === 'yearPlan') delete next.previousYearPlan;
-          if (dropdownName === 'iicActivities') delete next.overallReport;
-          if (dropdownName === 'emdcActivities') delete next.previousEmdcActivity;
-          if (dropdownName === 'ratings') { delete next.nirfAriia; delete next.iicRatings; }
+          return {};
+        } else {
+          const parentKey = getParentForNested(dropdownName);
+          return { [parentKey]: true };
         }
-        return next;
       } else {
         if (!isNestedKey(dropdownName)) {
           return { [dropdownName]: true };
