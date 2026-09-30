@@ -204,6 +204,7 @@ function FelicitationSection() {
       try {
         let data = event.data;
         if (typeof data === 'string') {
+          if (!data.includes('infoDelivery') && !data.includes('onStateChange')) return;
           data = JSON.parse(data);
         }
         if (data) {
@@ -275,7 +276,7 @@ function FelicitationSection() {
       <div className="video-card">
         {!showVideo ? (
           <div className="video-poster" onClick={() => { setShowVideo(true); setPlayVideo(true); }}>
-            <img src={activeVideo.thumb} alt={activeVideo.title} />
+            <img src={activeVideo.thumb} alt={activeVideo.title} loading="eager" decoding="async" />
             <button className="play-btn">▶</button>
 
             <div className="video-overlay">
@@ -287,7 +288,7 @@ function FelicitationSection() {
           <div className="video-frame">
             {!playVideo ? (
               <div className="video-poster" onClick={() => setPlayVideo(true)}>
-                <img src={activeVideo.thumb} alt={activeVideo.title} />
+                <img src={activeVideo.thumb} alt={activeVideo.title} loading="eager" decoding="async" />
 
                 <div className="video-overlay">
                   <h3>{activeVideo.title}</h3>
@@ -330,7 +331,12 @@ function FelicitationSection() {
               className={`thumb-card ${activeIndex === i ? "active-thumb" : ""}`}
               onClick={() => handleThumbnailClick(i)}
             >
-              <img src={item.thumb} alt={item.title} />
+              <img 
+                src={item.thumb} 
+                alt={item.title} 
+                loading={i < 4 ? "eager" : "lazy"} 
+                decoding="async" 
+              />
 
               <div className="thumb-overlay">
                 <button className="thumb-play">▶</button>

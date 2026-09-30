@@ -115,8 +115,11 @@
   position: relative;
   cursor: pointer;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   background: #fff;
+  content-visibility: auto;
+  contain-intrinsic-size: 300px 200px;
+  will-change: transform;
 }
 
 .thumb-card:hover {
