@@ -73,8 +73,10 @@ blockquote {
   position: relative;
 }
 
-/* Sizes */
-.wide {
+/* Sizes & Full Width for last odd card */
+.wide,
+.wide-last,
+.legacy-card:last-child:nth-child(odd) {
   grid-column: span 2;
 }
 
@@ -206,15 +208,25 @@ blockquote {
   font-weight: 600;
 }
 
-/* Special Elements */
+/* Floating Prominent Top-Right NIRF Badge */
+.nirf-badge-top-right,
 .nirf {
   position: absolute;
-  right: -15px;
-  top: -55px;
-  width: 80px;
-  height: 80px;
+  right: -25px;
+  top: -38px;
+  width: 105px;
+  height: 105px;
+  z-index: 10;
+  filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.18));
+  animation: softBounce 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
 
-  animation: softBounce 2.2s ease-in-out infinite;
+.nirf-badge-top-right img,
+.nirf img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 @keyframes softBounce {

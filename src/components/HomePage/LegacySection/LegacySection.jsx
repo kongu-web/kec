@@ -175,7 +175,21 @@ export default function LegacySection() {
 
   const renderTitleText = (title) => {
     if (!title) return '';
-    const words = title.split(' ');
+    // Fix typos like 55rd -> 55th, 126rd -> 126th
+    const cleanedTitle = title.replace(/\b(\d+)(st|nd|rd|th)\b/gi, (match, num) => {
+      const n = parseInt(num, 10);
+      const lastTwo = n % 100;
+      const lastOne = n % 10;
+      let correctSuffix = 'th';
+      if (lastTwo < 11 || lastTwo > 13) {
+        if (lastOne === 1) correctSuffix = 'st';
+        else if (lastOne === 2) correctSuffix = 'nd';
+        else if (lastOne === 3) correctSuffix = 'rd';
+      }
+      return `${num}${correctSuffix}`;
+    });
+
+    const words = cleanedTitle.split(' ');
     const renderedWords = words.map((word, index) => {
       const ordMatch = word.match(/^(\d+)(st|nd|rd|th)(.*)$/i);
       let content = word;
@@ -249,34 +263,36 @@ export default function LegacySection() {
       </div>
 
       <div className="legacy-right">
-        {cards.map((card) => (
-          <div key={card.id} className={`legacy-card ${card.card_class}`}>
-            {renderIconWrapper(card)}
-            {renderTitle(card)}
+        {/* Floating Prominent Top-Right NIRF Badge */}
+        <div className="nirf-badge-top-right">
+          {renderLogo("nirf.webp")}
+        </div>
 
-            {card.card_class === 'dark' ? (
-              <small>{card.subtext}</small>
-            ) : (
-              <p>{card.subtext}</p>
-            )}
+        {cards.map((card, idx) => {
+          const isLastOdd = (cards.length % 2 !== 0) && (idx === cards.length - 1);
+          return (
+            <div key={card.id || idx} className={`legacy-card ${card.card_class || ''} ${isLastOdd ? 'wide-last' : ''}`}>
+              {renderIconWrapper(card)}
+              {renderTitle(card)}
 
-            {card.tag && (
-              <span className={card.card_class === 'wide' ? 'green-tag' : 'tag'}>
-                {card.tag}
-              </span>
-            )}
+              {card.card_class === 'dark' ? (
+                <small>{card.subtext}</small>
+              ) : (
+                <p>{card.subtext}</p>
+              )}
 
-            {card.logo && (
-              <div className="nirf">
-                {renderLogo(card.logo)}
-              </div>
-            )}
+              {card.tag && (
+                <span className={card.card_class === 'wide' || isLastOdd ? 'green-tag' : 'tag'}>
+                  {card.tag}
+                </span>
+              )}
 
-            {card.card_class === 'light' && card.icon === 'career-growth.webp' && (
-              <div className="progress"></div>
-            )}
-          </div>
-        ))}
+              {card.card_class === 'light' && card.icon === 'career-growth.webp' && (
+                <div className="progress"></div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="legacy-buttons">
