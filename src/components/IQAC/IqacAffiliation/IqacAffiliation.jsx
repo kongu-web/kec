@@ -40,7 +40,7 @@ const IqacAffiliation = () => {
     }, []);
 
     const renderAicteTable = (categoryKey, subTabLabel) => {
-        const rows = dbData.filter(doc => doc.category === categoryKey);
+        const rows = dbData.filter(doc => doc.category === categoryKey).sort((a, b) => (a.id || 0) - (b.id || 0));
         let counter = 0;
 
         return (
@@ -130,7 +130,7 @@ const IqacAffiliation = () => {
         }
 
         if (activeMainTab === 'autonomous') {
-            const dbAutonomous = dbData.filter(doc => doc.category === 'autonomous');
+            const dbAutonomous = dbData.filter(doc => doc.category === 'autonomous').sort((a, b) => (a.id || 0) - (b.id || 0));
             return (
                 <div className="tab-content outer-tab-content active fade-in">
                     <h4 className="heading">Autonomous</h4>
@@ -158,8 +158,8 @@ const IqacAffiliation = () => {
                 </div>
             );
         } else if (activeMainTab === 'au') {
-            const dbAu = dbData.filter(doc => doc.category === 'au');
-            const dbAuPermanent = dbData.filter(doc => doc.category === 'au_permanent');
+            const dbAu = dbData.filter(doc => doc.category === 'au').sort((a, b) => (a.id || 0) - (b.id || 0));
+            const dbAuPermanent = dbData.filter(doc => doc.category === 'au_permanent').sort((a, b) => (a.id || 0) - (b.id || 0));
             let auCounter = 0;
             let auPermCounter = 0;
 
