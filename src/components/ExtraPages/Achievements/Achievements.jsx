@@ -5,8 +5,7 @@ import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Spinner from "../../Spinner";
 import Slider from "./Slider/Slider";
-
-const API_URL = process.env.REACT_APP_API_URL || '';
+import API_URL from "../../../config/api";
 
 // Load faculty achievement images
 const importAll = (r) =>
