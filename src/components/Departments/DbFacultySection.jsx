@@ -108,56 +108,58 @@ const DbFacultySection = ({ deptName }) => {
         const liveStaffs = await fetchLinwaysDepartmentStaffs(cleanSlug);
         if (liveStaffs && liveStaffs.length > 0) {
 
-          // Merge Linways with static data to ensure images, designations & links are present
-          const merged = liveStaffs.map(item => {
-            const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
+          // Merge Linways with DB/static data to ensure images, designations & links are present
+          const merged = liveStaffs
+            .filter(item => !item.is_hidden)
+            .map(item => {
+              const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
 
-            const rawImg = matchedStatic?.image || item.image_url || null;
-            const formattedImg = getFormattedImageUrl(rawImg);
-            const staffId = item.linways_staff_id || item.id;
+              const rawImg = item.image_url || item.image || matchedStatic?.image || null;
+              const formattedImg = getFormattedImageUrl(rawImg);
+              const staffId = item.linways_staff_id || item.id;
 
-            // Clean name: Prefer matchedStatic name or strip employee numbers (e.g. Kec1841)
-            let cleanDisplayName = matchedStatic?.name || item.name;
-            if (cleanDisplayName) {
-              cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
-            } else {
-              cleanDisplayName = "Faculty Member";
-            }
-
-            const slugifiedName = cleanDisplayName
-              ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-              : staffId;
-            const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
-
-            // Determine best designation: prioritize static data / position over generic fallback "Faculty Member"
-            let finalDesignation = item.designation;
-            if (!finalDesignation || finalDesignation === "Faculty Member" || finalDesignation === "Academics") {
-              if (matchedStatic && matchedStatic.designation && matchedStatic.designation !== "Faculty Member") {
-                finalDesignation = matchedStatic.designation;
-              } else if (item.position || item.designation_name || item.role) {
-                finalDesignation = item.position || item.designation_name || item.role;
+              // Clean name: Prefer item name or matchedStatic name, strip employee numbers (e.g. Kec1841)
+              let cleanDisplayName = item.name || matchedStatic?.name;
+              if (cleanDisplayName) {
+                cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
               } else {
-                finalDesignation = finalDesignation || "Assistant Professor";
+                cleanDisplayName = "Faculty Member";
               }
-            }
 
-            // Format designation string cleanly (e.g. (SLG) -> (Sl.G), (SRG) -> (Sr.G))
-            finalDesignation = (finalDesignation || "Assistant Professor")
-              .replace(/\(SLG\)/gi, "(Sl.G)")
-              .replace(/\(SRG\)/gi, "(Sr.G)")
-              .replace(/\(SL\.G\)/gi, "(Sl.G)")
-              .replace(/\(SR\.G\)/gi, "(Sr.G)");
+              const slugifiedName = cleanDisplayName
+                ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+                : staffId;
+              const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
-            return {
-              ...item,
-              name: cleanDisplayName,
-              designation: finalDesignation,
-              image: formattedImg,
-              profileLink: link,
-              staticProfileLink: matchedStatic?.profileLink || item.profile_link || null,
-              sort_order: matchedStatic?.sort_order ?? item.sort_order ?? 999
-            };
-          });
+              // Determine best designation: prioritize DB/item designation over generic fallback "Faculty Member"
+              let finalDesignation = item.designation;
+              if (!finalDesignation || finalDesignation === "Faculty Member" || finalDesignation === "Academics") {
+                if (matchedStatic && matchedStatic.designation && matchedStatic.designation !== "Faculty Member") {
+                  finalDesignation = matchedStatic.designation;
+                } else if (item.position || item.designation_name || item.role) {
+                  finalDesignation = item.position || item.designation_name || item.role;
+                } else {
+                  finalDesignation = finalDesignation || "Assistant Professor";
+                }
+              }
+
+              // Format designation string cleanly (e.g. (SLG) -> (Sl.G), (SRG) -> (Sr.G))
+              finalDesignation = (finalDesignation || "Assistant Professor")
+                .replace(/\(SLG\)/gi, "(Sl.G)")
+                .replace(/\(SRG\)/gi, "(Sr.G)")
+                .replace(/\(SL\.G\)/gi, "(Sl.G)")
+                .replace(/\(SR\.G\)/gi, "(Sr.G)");
+
+              return {
+                ...item,
+                name: cleanDisplayName,
+                designation: finalDesignation,
+                image: formattedImg,
+                profileLink: link,
+                staticProfileLink: item.profile_link || matchedStatic?.profileLink || null,
+                sort_order: item.sort_order ?? matchedStatic?.sort_order ?? 999
+              };
+            });
 
           // Filter out faculty members without a valid image
           const validMerged = merged.filter(item => isValidFacultyImage(item.image));

@@ -62,12 +62,65 @@ export const fetchLinwaysStaffReport = async (staffId) => {
   return await fetchWithFallback(`/kec/linways/staff/${staffId}/report`);
 };
 
-/**
- * Fetch Linways staff members for a specific department
- */
-export const fetchLinwaysDepartmentStaffs = async (deptSlug) => {
-  if (!deptSlug) return [];
-  const data = await fetchWithFallback(`/kec/linways/departments/${deptSlug}`);
-  return data?.data || data || [];
+// Cache of resolved department IDs
+let cachedDeptMap = null;
+
+const resolveDepartmentId = async (deptSlugOrName) => {
+  if (!deptSlugOrName) return null;
+  if (typeof deptSlugOrName === 'number' || /^\d+$/.test(String(deptSlugOrName))) {
+    return String(deptSlugOrName);
+  }
+
+  const normalizeStr = (s) => (s || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
+  const targetNorm = normalizeStr(String(deptSlugOrName));
+
+  if (!cachedDeptMap) {
+    try {
+      const depts = await fetchWithFallback('/kec/departments');
+      if (Array.isArray(depts) && depts.length > 0) {
+        cachedDeptMap = depts;
+      }
+    } catch (e) {
+      console.warn("Could not load departments list:", e);
+    }
+  }
+
+  if (cachedDeptMap && Array.isArray(cachedDeptMap)) {
+    const matched = cachedDeptMap.find(d => {
+      const cleanDbName = (d.name || "")
+        .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
+        .trim();
+      const normDb = normalizeStr(cleanDbName);
+      const normFullDb = normalizeStr(d.name);
+      return normDb === targetNorm || normFullDb.includes(targetNorm) || targetNorm.includes(normDb) || (normDb && targetNorm.includes(normDb));
+    });
+    if (matched && matched.id) {
+      return String(matched.id);
+    }
+  }
+
+  return deptSlugOrName;
 };
+
+/**
+ * Fetch Linways staff members for a specific department (resolves numeric ID for complete DB merge)
+ */
+export const fetchLinwaysDepartmentStaffs = async (deptSlugOrId) => {
+  if (!deptSlugOrId) return [];
+
+  const resolvedIdOrSlug = await resolveDepartmentId(deptSlugOrId);
+  const data = await fetchWithFallback(`/kec/linways/departments/${resolvedIdOrSlug}`);
+  if (data && (Array.isArray(data.data) || Array.isArray(data))) {
+    return data.data || data;
+  }
+
+  // Fallback with original slug if resolved was different and failed
+  if (resolvedIdOrSlug !== deptSlugOrId) {
+    const fallbackData = await fetchWithFallback(`/kec/linways/departments/${deptSlugOrId}`);
+    return fallbackData?.data || fallbackData || [];
+  }
+
+  return [];
+};
+
 
