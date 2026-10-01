@@ -160,77 +160,27 @@ const Achievements = () => {
           <>
             <h2 className="achievements-section-heading">Explore the Achievements of Our Faculty</h2>
             <div className="kec-achievements-grid">
-              {dbFaculty.length > 0 ? (
-                dbFaculty.map((item, idx) => {
-                  const resolvedSrc = item.file_path.startsWith('http') ? item.file_path : `${API_URL}${item.file_path}`;
-                  const isImage = item.file_type === 'image' || /\.(png|jpe?g|webp|svg|gif)$/i.test(item.file_path);
-                  const isCsv = item.file_type === 'csv' || /\.csv$/i.test(item.file_path);
-                  const { line1, line2 } = splitLines(item.title);
+              {/* Dynamic DB Faculty Achievements (Uploaded by Admin appear first) */}
+              {dbFaculty.map((item, idx) => {
+                const resolvedSrc = item.file_path.startsWith('http') ? item.file_path : `${API_URL}${item.file_path}`;
+                const isImage = item.file_type === 'image' || /\.(png|jpe?g|webp|svg|gif)$/i.test(item.file_path);
+                const isCsv = item.file_type === 'csv' || /\.csv$/i.test(item.file_path);
+                const { line1, line2 } = splitLines(item.title);
 
-                  if (isImage) {
-                    return (
-                      <div
-                        className="kec-achievement-card image-card"
-                        key={idx}
-                        onClick={() => handleCardClick({ src: resolvedSrc, name: item.title })}
-                      >
-                        <img
-                          src={resolvedSrc}
-                          alt={item.title}
-                          className="achievement-img"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = "/assets/images/kecicon.png";
-                          }}
-                        />
-                        <p className="achievement-caption">
-                          {line1}
-                          {line2 && (
-                            <>
-                              <br />
-                              {line2}
-                            </>
-                          )}
-                        </p>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      className="kec-achievement-card document-card"
-                      key={idx}
-                      onClick={() => window.open(resolvedSrc, '_blank', 'noopener,noreferrer')}
-                    >
-                      <div className="document-card-box">
-                        <div className="file-icon">
-                          {isCsv ? '📊' : '📄'}
-                        </div>
-                      </div>
-                      <div className="document-info">
-                        <h4 className="document-title">{item.title}</h4>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                facultyImages.map((img, idx) => {
-                  const name = img.name;
-                  const { line1, line2 } = splitLines(name);
+                if (isImage) {
                   return (
                     <div
                       className="kec-achievement-card image-card"
-                      key={idx}
-                      onClick={() => handleCardClick(img)}
+                      key={`db-${item.id || idx}`}
+                      onClick={() => handleCardClick({ src: resolvedSrc, name: item.title })}
                     >
                       <img
-                        src={img.src}
-                        alt={name}
+                        src={resolvedSrc}
+                        alt={item.title}
                         className="achievement-img"
                         onError={(e) => {
                           e.target.onerror = null;
-                          const fileName = encodeURIComponent(img.name);
-                          e.target.src = `/assets/images/Achievements/Faculties/${fileName}`;
+                          e.target.src = "/assets/images/kecicon.png";
                         }}
                       />
                       <p className="achievement-caption">
@@ -244,8 +194,58 @@ const Achievements = () => {
                       </p>
                     </div>
                   );
-                })
-              )}
+                }
+
+                return (
+                  <div
+                    className="kec-achievement-card document-card"
+                    key={`db-${item.id || idx}`}
+                    onClick={() => window.open(resolvedSrc, '_blank', 'noopener,noreferrer')}
+                  >
+                    <div className="document-card-box">
+                      <div className="file-icon">
+                        {isCsv ? '📊' : '📄'}
+                      </div>
+                    </div>
+                    <div className="document-info">
+                      <h4 className="document-title">{item.title}</h4>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Static Faculty Achievements */}
+              {facultyImages.map((img, idx) => {
+                const name = img.name;
+                const { line1, line2 } = splitLines(name);
+                return (
+                  <div
+                    className="kec-achievement-card image-card"
+                    key={`static-${idx}`}
+                    onClick={() => handleCardClick(img)}
+                  >
+                    <img
+                      src={img.src}
+                      alt={name}
+                      className="achievement-img"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        const fileName = encodeURIComponent(img.name);
+                        e.target.src = `/assets/images/Achievements/Faculties/${fileName}`;
+                      }}
+                    />
+                    <p className="achievement-caption">
+                      {line1}
+                      {line2 && (
+                        <>
+                          <br />
+                          {line2}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </>
         )}
