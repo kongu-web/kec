@@ -330,12 +330,6 @@ const Ece = () => {
           {activeSection === "Faculty" && (
             <div>
               <h2>Faculty Members</h2>
-              {facultyData.length > 0 && (
-                <h3>
-                  <strong>Total Faculty Members: {facultyData.length}</strong>
-                </h3>
-              )}
-
               <DbFacultySection deptName="ECE" />
             </div>
           )}

@@ -55,19 +55,47 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
   return staticList.find(s => isStrictNameMatch(s.name, linwaysName)) || null;
 };
 
+const isValidFacultyImage = (url) => {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim().toLowerCase();
+  if (
+    trimmed === "" ||
+    trimmed === "null" ||
+    trimmed === "undefined" ||
+    trimmed === "n/a" ||
+    trimmed.includes("placeholder") ||
+    trimmed.includes("default") ||
+    trimmed.includes("profile-picture") ||
+    trimmed.includes("avatar")
+  ) {
+    return false;
+  }
+  return true;
+};
+
 /**
  * DbFacultySection
- * Option 1 Auto-Merge Strategy:
- * 1. Fetches Linways staff members + Database static faculty (with photos, designations, and links).
- * 2. Merges them so NO IMAGES OR DESIGNATIONS ARE MISSING.
- * 3. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`)!
+ * Strategy:
+ * 1. Fetches Linways staff members + Database static faculty.
+ * 2. Filters out any faculty members WITHOUT images (no placeholder/avatar cards).
+ * 3. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
+ * 4. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
  */
 const DbFacultySection = ({ deptName }) => {
   const [facultyList, setFacultyList] = useState([]);
+  const [failedImageKeys, setFailedImageKeys] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   const cleanSlug = (deptName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  const handleImageError = (uniqueKey) => {
+    setFailedImageKeys(prev => {
+      const updated = new Set(prev);
+      updated.add(uniqueKey);
+      return updated;
+    });
+  };
 
   useEffect(() => {
     if (!deptName) return;
@@ -131,9 +159,11 @@ const DbFacultySection = ({ deptName }) => {
             };
           });
 
-          merged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+          // Filter out faculty members without a valid image
+          const validMerged = merged.filter(item => isValidFacultyImage(item.image));
+          validMerged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
-          setFacultyList(merged);
+          setFacultyList(validMerged);
           setLoading(false);
           return;
         }
@@ -142,13 +172,16 @@ const DbFacultySection = ({ deptName }) => {
       }
 
       // Fallback to static data
-      const formattedStatic = staticFac.map(f => ({
-        ...f,
-        image: getFormattedImageUrl(f.image),
-        profileLink: `/faculty/${f.id}`,
-        staticProfileLink: f.profileLink || f.profile_link || null,
-        sort_order: f.sort_order ?? 999
-      }));
+      const formattedStatic = staticFac
+        .map(f => ({
+          ...f,
+          image: getFormattedImageUrl(f.image),
+          profileLink: `/faculty/${f.id}`,
+          staticProfileLink: f.profileLink || f.profile_link || null,
+          sort_order: f.sort_order ?? 999
+        }))
+        .filter(f => isValidFacultyImage(f.image));
+
       formattedStatic.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
       setFacultyList(formattedStatic);
       setLoading(false);
@@ -157,73 +190,71 @@ const DbFacultySection = ({ deptName }) => {
     fetchAndMergeFaculty();
   }, [deptName, cleanSlug]);
 
-  if (loading || facultyList.length === 0) return null;
+  const visibleFacultyList = facultyList.filter(fac => {
+    const uniqueKey = fac.linways_staff_id || fac.id || fac.name;
+    return isValidFacultyImage(fac.image) && !failedImageKeys.has(uniqueKey);
+  });
+
+  if (loading) return null;
 
   return (
-    <div className="auto-faculty-container" style={{ marginTop: "0" }}>
-      {facultyList.map((fac, index) => {
-        const imageUrl = fac.image;
-        const staffId = fac.linways_staff_id || null;
-        const slugifiedName = fac.name
-          ? fac.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-          : "faculty";
+    <div className="db-faculty-wrapper" style={{ width: "100%", marginTop: "4px" }}>
+      {visibleFacultyList.length > 0 && (
+        <p 
+          className="total-faculty-count" 
+          style={{ 
+            color: "#16a34a", 
+            fontSize: "1.15rem", 
+            fontWeight: "700", 
+            margin: "8px 0 22px 0",
+            letterSpacing: "0.2px"
+          }}
+        >
+          Total Faculty Members: {visibleFacultyList.length}
+        </p>
+      )}
 
-        const internalLink = staffId
-          ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`
-          : `/faculty/${cleanSlug}/${slugifiedName}`;
+      {visibleFacultyList.length === 0 ? (
+        <p style={{ color: "#64748b", margin: "16px 0" }}>No faculty member details available.</p>
+      ) : (
+        <div className="auto-faculty-container" style={{ marginTop: "0" }}>
+          {visibleFacultyList.map((fac, index) => {
+            const uniqueKey = fac.linways_staff_id || fac.id || fac.name;
+            const imageUrl = fac.image;
+            const staffId = fac.linways_staff_id || null;
+            const slugifiedName = fac.name
+              ? fac.name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+              : "faculty";
 
-        return (
-          <div
-            key={fac.id || index}
-            className="civil-faculty-card"
-            onClick={() => navigate(internalLink)}
-            style={{ cursor: "pointer" }}
-            title={`Click to view ${fac.name}'s portfolio`}
-          >
-            <div className="faculty-photo">
-              {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  alt={fac.name}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.style.display = 'none';
-                    if (e.target.nextElementSibling) {
-                      e.target.nextElementSibling.style.display = 'flex';
-                    }
-                  }}
-                />
-              ) : null}
+            const internalLink = staffId
+              ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`
+              : `/faculty/${cleanSlug}/${slugifiedName}`;
+
+            return (
               <div
-                className="faculty-avatar-fallback"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  display: imageUrl ? "none" : "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)",
-                  color: "#3730a3",
-                  fontSize: "2.2rem",
-                  fontWeight: "700",
-                }}
+                key={fac.id || uniqueKey || index}
+                className="civil-faculty-card"
+                onClick={() => navigate(internalLink)}
+                style={{ cursor: "pointer" }}
+                title={`Click to view ${fac.name}'s portfolio`}
               >
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4338ca" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '4px', opacity: 0.85 }}>
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span style={{ fontSize: '0.9rem', color: '#4338ca', letterSpacing: '0.5px' }}>{fac.name ? fac.name.replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").trim() : "Faculty"}</span>
+                <div className="faculty-photo">
+                  <img
+                    src={imageUrl}
+                    alt={fac.name}
+                    loading="lazy"
+                    onError={() => handleImageError(uniqueKey)}
+                  />
+                </div>
+                <div className="faculty-info">
+                  <h4>{fac.name}</h4>
+                  <p>{fac.designation}</p>
+                </div>
               </div>
-            </div>
-            <div className="faculty-info">
-              <h4>{fac.name}</h4>
-              <p>{fac.designation}</p>
-            </div>
-          </div>
-        );
-      })}
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
