@@ -25,27 +25,41 @@ export const isStrictNameMatch = (rawA, rawB) => {
   const tokensA = strA.split(/\s+/).filter(Boolean);
   const tokensB = strB.split(/\s+/).filter(Boolean);
 
-  const mainA = tokensA.filter(t => t.length >= 3);
-  const mainB = tokensB.filter(t => t.length >= 3);
+  const mainA = tokensA.filter(t => t.length >= 2);
+  const mainB = tokensB.filter(t => t.length >= 2);
 
   const initA = tokensA.filter(t => t.length === 1);
   const initB = tokensB.filter(t => t.length === 1);
 
-  const mainMatch = mainA.length > 0 && mainB.length > 0 && mainA.every(mA => mainB.some(mB => mB === mA || (mB.length >= 5 && mA.length >= 5 && (mB.includes(mA) || mA.includes(mB)))));
-
-  if (!mainMatch) return false;
-
-  if (initA.length > 0) {
-    const missingInB = initA.some(iA => !initB.includes(iA) && !tokensB.includes(iA));
-    if (missingInB) return false;
+  // Check initial symmetry
+  if (initA.length > 0 && initB.length > 0) {
+    const initSetA = new Set(initA);
+    const initSetB = new Set(initB);
+    for (const iA of initSetA) {
+      if (!initSetB.has(iA)) return false;
+    }
+    for (const iB of initSetB) {
+      if (!initSetA.has(iB)) return false;
+    }
   }
 
-  if (initB.length > 0) {
-    const missingInA = initB.some(iB => !initA.includes(iB) && !tokensA.includes(iB));
-    if (missingInA) return false;
+  // Check main token matching: sorted tokens must match
+  const joinedA = mainA.slice().sort().join('');
+  const joinedB = mainB.slice().sort().join('');
+  if (joinedA && joinedA === joinedB) return true;
+
+  // Also check combined words (e.g. 'senthil kumar' vs 'senthilkumar')
+  const combinedA = mainA.join('');
+  const combinedB = mainB.join('');
+  if (combinedA && combinedA === combinedB) return true;
+
+  // Both sides must match all main words symmetrically
+  if (mainA.length === mainB.length && mainA.length > 0) {
+    const allMatch = mainA.every(mA => mainB.includes(mA)) && mainB.every(mB => mainA.includes(mB));
+    if (allMatch) return true;
   }
 
-  return true;
+  return false;
 };
 
 /**
