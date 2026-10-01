@@ -1602,8 +1602,11 @@ const FacultyPortfolioPage = () => {
           {/* 6. TEACHING INNOVATIONS & PEDAGOGIES (ZERO HTML TABLES) */}
           {teachingInnovationRows.length > 0 && (
             <div id="teaching-innovations-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
-              <h3 className="section-title">Teaching Innovations & Pedagogies</h3>
-              <div className="innovations-grid-2col">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', width: '100%' }}>
+                <h3 className="section-title" style={{ margin: 0 }}>Teaching Innovations & Pedagogies</h3>
+                <span className="section-badge-count">{teachingInnovationRows.length} {teachingInnovationRows.length === 1 ? 'Innovation' : 'Innovations'}</span>
+              </div>
+              <div className="innovations-grid-3col-scroll">
                 {teachingInnovationRows.map((item, idx) => {
                   const courseCode = item["Course code"] || item["Course Code"] || "";
                   const courseName = item["Course Name"] || item["Course"] || "";
