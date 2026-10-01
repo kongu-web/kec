@@ -989,21 +989,48 @@ const FacultyPortfolioPage = () => {
   };
 
   const scrollToSection = (secKey) => {
-    if (secKey === 'phd') {
-      const el = document.getElementById('phd-section');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    } else {
+    if (['journals', 'conf', 'patents', 'projects', 'consultancy'].includes(secKey)) {
       setActiveResearchTab(secKey);
       setTimeout(() => {
         const el = document.getElementById('research-output-section');
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 50);
+    } else if (secKey === 'fdp') {
+      setActiveEventsTab('fdp');
+      setTimeout(() => {
+        const el = document.getElementById('events-fdp-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    } else if (secKey === 'events') {
+      setActiveEventsTab('events');
+      setTimeout(() => {
+        const el = document.getElementById('events-fdp-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    } else {
+      const el = document.getElementById(`${secKey}-section`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
+
+  // Dynamic Metrics List: strictly keeps counts > 0 so zero / nil is never displayed
+  const dynamicMetricsList = [
+    { key: 'journals', label: 'Publications', count: pubRows.length, title: 'Click to view Publications & Journals' },
+    { key: 'conf', label: 'Conferences', count: confRows.length, title: 'Click to view Conferences' },
+    { key: 'patents', label: 'Patents', count: patentRows.length, title: 'Click to view Patents' },
+    { key: 'projects', label: 'Funded Projects', count: projectRows.length, title: 'Click to view Funded Research Projects' },
+    { key: 'consultancy', label: 'Consultancy', count: consultancyRows.length, title: 'Click to view Consultancy' },
+    { key: 'phd', label: 'Ph.D. Guided', count: phdRows.length, title: 'Click to view Ph.D. Scholars Guided' },
+    { key: 'fdp', label: 'FDP & STTP', count: fdpRows.length, title: 'Click to view Faculty Development Programs' },
+    { key: 'events', label: 'Events Organized', count: eventRows.length, title: 'Click to view Events Organized' },
+    { key: 'awards', label: 'Awards & Honors', count: awardRows.length, title: 'Click to view Awards & Achievements' },
+    { key: 'memberships', label: 'Memberships', count: membershipRows.length, title: 'Click to view Professional Memberships' },
+    { key: 'teaching-innovations', label: 'Innovations (TLM)', count: teachingInnovationRows.length, title: 'Click to view Teaching Innovations' },
+    { key: 'outside-world', label: 'Outreach', count: outsideRows.length, title: 'Click to view Outside World Interaction' },
+    { key: 'committee', label: 'Committees', count: (committeeRows.length + clubRows.length), title: 'Click to view Committee & Club Contributions' },
+  ].filter(m => m.count > 0);
 
   if (loading) {
     return <Spinner />;
@@ -1108,39 +1135,27 @@ const FacultyPortfolioPage = () => {
 
           </div>
 
-          {/* Right Column: Research Metrics Grid */}
-          <div className="hero-contact-col">
-            <h4 className="hero-section-title">RESEARCH METRICS</h4>
-            
-            <div className="metrics-grid">
-              <div className="metric-pill" onClick={() => scrollToSection('journals')} title="Click to view Journals" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{formatMetricCount(pubRows.length)}</span>
-                <span className="metric-lbl">Journals</span>
+          {/* Right Column: Key Metrics & Achievements Grid */}
+          {dynamicMetricsList.length > 0 && (
+            <div className="hero-contact-col">
+              <h4 className="hero-section-title">KEY METRICS & ACHIEVEMENTS</h4>
+              
+              <div className="metrics-grid">
+                {dynamicMetricsList.map((m) => (
+                  <div 
+                    key={m.key} 
+                    className="metric-pill" 
+                    onClick={() => scrollToSection(m.key)} 
+                    title={m.title} 
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <span className="metric-num">{m.count}</span>
+                    <span className="metric-lbl">{m.label}</span>
+                  </div>
+                ))}
               </div>
-              <div className="metric-pill" onClick={() => scrollToSection('conf')} title="Click to view International Conferences" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{formatMetricCount(confRows.length)}</span>
-                <span className="metric-lbl">International Conferences</span>
-              </div>
-              <div className="metric-pill" onClick={() => scrollToSection('patents')} title="Click to view Patents" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{formatMetricCount(patentRows.length)}</span>
-                <span className="metric-lbl">Patents</span>
-              </div>
-              <div className="metric-pill" onClick={() => scrollToSection('projects')} title="Click to view Funded Research Projects" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{formatMetricCount(projectRows.length)}</span>
-                <span className="metric-lbl">Funded Research Projects</span>
-              </div>
-              <div className="metric-pill" onClick={() => scrollToSection('consultancy')} title="Click to view Consultancy" style={{ cursor: 'pointer' }}>
-                <span className="metric-num">{formatMetricCount(consultancyRows.length)}</span>
-                <span className="metric-lbl">Consultancy</span>
-              </div>
-              {phdRows.length > 0 && (
-                <div className="metric-pill" onClick={() => scrollToSection('phd')} title="Click to view Ph.D. Guided" style={{ cursor: 'pointer' }}>
-                  <span className="metric-num">{formatMetricCount(phdRows.length)}</span>
-                  <span className="metric-lbl">Ph.D. Guided</span>
-                </div>
-              )}
             </div>
-          </div>
+          )}
         </div>
 
         {/* PORTFOLIO BODY */}
@@ -1556,8 +1571,11 @@ const FacultyPortfolioPage = () => {
           {/* 4. AWARDS & ACHIEVEMENTS */}
           {awardRows.length > 0 && (
             <div id="awards-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
-              <h3 className="section-title">Awards & Achievements</h3>
-              <div className="awards-scroll-container" style={{ maxHeight: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', width: '100%' }}>
+                <h3 className="section-title" style={{ margin: 0 }}>Awards & Achievements</h3>
+                <span className="section-badge-count">{awardRows.length} {awardRows.length === 1 ? 'Award' : 'Awards'}</span>
+              </div>
+              <div className="awards-grid-3col">
                 {awardRows.map((award, idx) => {
                   const icons = ['⭐', '🏆', '🧪', '📄', '🎓'];
                   const awardName = toTitleCase(award["Name of Award/Achievement"] || award["Award Name"] || award["Title"] || "Academic Award");
@@ -1565,96 +1583,15 @@ const FacultyPortfolioPage = () => {
                   const dateStr = award["Date"] || award["Year"] || "Awarded";
 
                   return (
-                    <div key={idx} className="award-item-ditto" style={{ justifyContent: 'space-between' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                    <div key={idx} className="award-item-ditto">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
                         <div className="award-icon-circle">{icons[idx % icons.length]}</div>
-                        <div>
-                          <div className="award-name" style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>{awardName}</div>
-                          <div className="award-agency" style={{ fontSize: '12.5px', color: '#64748b', marginTop: '2px' }}>{agency}</div>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div className="award-name" style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f172a', lineHeight: 1.35, wordBreak: 'break-word' }}>{awardName}</div>
+                          <div className="award-agency" style={{ fontSize: '12px', color: '#64748b', marginTop: '2px', wordBreak: 'break-word' }}>{agency}</div>
                         </div>
                       </div>
                       <span className="award-year-pill">{dateStr}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* 5. EVENTS ORGANIZED & FACULTY DEVELOPMENT PROGRAMS (ZERO HTML TABLES) */}
-          {allEventItems.length > 0 && (
-            <div id="events-fdp-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-                <h3 className="section-title" style={{ marginBottom: 0 }}>
-                  Events Organized & Faculty Development Programs
-                </h3>
-
-                <div className="research-category-tabs" style={{ background: '#f1f5f9', padding: '3px', borderRadius: '10px' }}>
-                  <button
-                    className={`research-tab-btn ${activeEventsTab === 'all' ? 'active' : ''}`}
-                    onClick={() => setActiveEventsTab('all')}
-                    style={{ padding: '6px 14px', fontSize: '12.5px' }}
-                  >
-                    <span>All</span>
-                    <span className="tab-count-pill">{allEventItems.length}</span>
-                  </button>
-
-                  {eventRows.length > 0 && (
-                    <button
-                      className={`research-tab-btn ${activeEventsTab === 'events' ? 'active' : ''}`}
-                      onClick={() => setActiveEventsTab('events')}
-                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
-                    >
-                      <span>📅 Events ({eventRows.length})</span>
-                    </button>
-                  )}
-
-                  {fdpRows.length > 0 && (
-                    <button
-                      className={`research-tab-btn ${activeEventsTab === 'fdp' ? 'active' : ''}`}
-                      onClick={() => setActiveEventsTab('fdp')}
-                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
-                    >
-                      <span>🎓 FDP ({fdpRows.length})</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="event-portfolio-scroll-list" style={{ width: '100%', boxSizing: 'border-box' }}>
-                {displayedEvents.map((item, idx) => {
-                  const isFdp = item._category === 'fdp';
-                  const title = extractEventTitle(item) || item["Name of Event"] || item["Title of Event"] || (isFdp ? "Faculty Development Program" : "Academic Event");
-                  const role = item["Role played"] || item["Role"] || "";
-                  const eventType = item["Type of Event"] || item["Select Programme"] || item["Type"] || "";
-                  const sponsor = item["Collaboration/Sponsored by"] || item["Sponsored by"] || "";
-                  const org = item["Organized by"] || sponsor || "";
-                  const place = item["Place"] || item["Venue"] || "";
-                  const fromDate = item["Start Date"] || item["Period"] || item["Date"] || item["Year"] || "";
-                  const toDate = item["End Date"] || item["To Date"] || "";
-                  const dateStr = fromDate ? `${fromDate}${toDate && toDate !== fromDate ? ` — ${toDate}` : ''}` : (toDate || "");
-
-                  return (
-                    <div key={idx} className={`event-portfolio-card ${isFdp ? 'is-fdp' : ''}`} style={{ width: '100%', boxSizing: 'border-box' }}>
-                      <div className="event-card-left-group">
-                        <div className="event-card-icon-badge">
-                          {isFdp ? '🎓' : '📅'}
-                        </div>
-                        <div className="event-card-details">
-                          <div className="event-card-title-text">{title}</div>
-                          <div className="event-card-tags-row">
-                            {role && <span className="event-badge-role">Role: {role}</span>}
-                            {eventType && <span className="event-badge-tag">{eventType}</span>}
-                            {org && <span className="event-badge-tag">🏛️ {org}</span>}
-                            {place && <span className="event-badge-tag">📍 {place}</span>}
-                          </div>
-                        </div>
-                      </div>
-                      {dateStr && (
-                        <div className="event-card-date-badge">
-                          📅 {dateStr}
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -1868,7 +1805,7 @@ const FacultyPortfolioPage = () => {
 
           {/* 12. PROFESSIONAL MEMBERSHIPS - FULL WIDTH REDESIGNED CARDS */}
           {membershipRows.length > 0 && (
-            <div className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+            <div id="memberships-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <h3 className="section-title" style={{ margin: 0 }}>Professional Memberships</h3>
                 <span className="section-badge-count">{membershipRows.length} {membershipRows.length === 1 ? 'Society' : 'Societies'}</span>
@@ -1911,6 +1848,87 @@ const FacultyPortfolioPage = () => {
                               🆔 ID: {details.memId}
                             </span>
                           )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5. EVENTS ORGANIZED & FACULTY DEVELOPMENT PROGRAMS (BOTTOM SECTION) */}
+          {allEventItems.length > 0 && (
+            <div id="events-fdp-section" className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', width: '100%' }}>
+                <h3 className="section-title" style={{ marginBottom: 0 }}>
+                  Events Organized & Faculty Development Programs
+                </h3>
+
+                <div className="research-category-tabs" style={{ background: '#f1f5f9', padding: '3px', borderRadius: '10px' }}>
+                  <button
+                    className={`research-tab-btn ${activeEventsTab === 'all' ? 'active' : ''}`}
+                    onClick={() => setActiveEventsTab('all')}
+                    style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                  >
+                    <span>All</span>
+                    <span className="tab-count-pill">{allEventItems.length}</span>
+                  </button>
+
+                  {eventRows.length > 0 && (
+                    <button
+                      className={`research-tab-btn ${activeEventsTab === 'events' ? 'active' : ''}`}
+                      onClick={() => setActiveEventsTab('events')}
+                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                    >
+                      <span>📅 Events ({eventRows.length})</span>
+                    </button>
+                  )}
+
+                  {fdpRows.length > 0 && (
+                    <button
+                      className={`research-tab-btn ${activeEventsTab === 'fdp' ? 'active' : ''}`}
+                      onClick={() => setActiveEventsTab('fdp')}
+                      style={{ padding: '6px 14px', fontSize: '12.5px' }}
+                    >
+                      <span>🎓 FDP ({fdpRows.length})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="event-portfolio-scroll-list" style={{ width: '100%', boxSizing: 'border-box' }}>
+                {displayedEvents.map((item, idx) => {
+                  const isFdp = item._category === 'fdp';
+                  const title = extractEventTitle(item) || item["Name of Event"] || item["Title of Event"] || (isFdp ? "Faculty Development Program" : "Academic Event");
+                  const role = item["Role played"] || item["Role"] || "";
+                  const eventType = item["Type of Event"] || item["Select Programme"] || item["Type"] || "";
+                  const sponsor = item["Collaboration/Sponsored by"] || item["Sponsored by"] || "";
+                  const org = item["Organized by"] || sponsor || "";
+                  const place = item["Place"] || item["Venue"] || "";
+                  const fromDate = item["Start Date"] || item["Period"] || item["Date"] || item["Year"] || "";
+                  const toDate = item["End Date"] || item["To Date"] || "";
+                  const dateStr = fromDate ? `${fromDate}${toDate && toDate !== fromDate ? ` — ${toDate}` : ''}` : (toDate || "");
+
+                  return (
+                    <div key={idx} className={`event-portfolio-card ${isFdp ? 'is-fdp' : ''}`} style={{ width: '100%', boxSizing: 'border-box' }}>
+                      <div className="event-card-left-group">
+                        <div className="event-card-icon-badge">
+                          {isFdp ? '🎓' : '📅'}
+                        </div>
+                        <div className="event-card-details">
+                          <div className="event-card-title-text">{title}</div>
+                          <div className="event-card-tags-row">
+                            {role && <span className="event-badge-role">Role: {role}</span>}
+                            {eventType && <span className="event-badge-tag">{eventType}</span>}
+                            {org && <span className="event-badge-tag">🏛️ {org}</span>}
+                            {place && <span className="event-badge-tag">📍 {place}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      {dateStr && (
+                        <div className="event-card-date-badge">
+                          📅 {dateStr}
                         </div>
                       )}
                     </div>

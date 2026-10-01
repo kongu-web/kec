@@ -623,22 +623,30 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
 
             {/* Glass Metrics Grid */}
             <div className="metrics-grid">
-              <div className="metric-pill">
-                <span className="metric-num">{formatMetricCount(journalsCount)}</span>
-                <span className="metric-lbl">Journals</span>
-              </div>
-              <div className="metric-pill">
-                <span className="metric-num">{formatMetricCount(confCount)}</span>
-                <span className="metric-lbl">Conferences</span>
-              </div>
-              <div className="metric-pill">
-                <span className="metric-num">{formatMetricCount(patentsCount)}</span>
-                <span className="metric-lbl">Patents</span>
-              </div>
-              <div className="metric-pill">
-                <span className="metric-num">{formatMetricCount(projectsCount)}</span>
-                <span className="metric-lbl">Funded Projects</span>
-              </div>
+              {Number(journalsCount) > 0 && (
+                <div className="metric-pill">
+                  <span className="metric-num">{journalsCount}</span>
+                  <span className="metric-lbl">Publications</span>
+                </div>
+              )}
+              {Number(confCount) > 0 && (
+                <div className="metric-pill">
+                  <span className="metric-num">{confCount}</span>
+                  <span className="metric-lbl">Conferences</span>
+                </div>
+              )}
+              {Number(patentsCount) > 0 && (
+                <div className="metric-pill">
+                  <span className="metric-num">{patentsCount}</span>
+                  <span className="metric-lbl">Patents</span>
+                </div>
+              )}
+              {Number(projectsCount) > 0 && (
+                <div className="metric-pill">
+                  <span className="metric-num">{projectsCount}</span>
+                  <span className="metric-lbl">Funded Projects</span>
+                </div>
+              )}
             </div>
             
             {profileLink && (
