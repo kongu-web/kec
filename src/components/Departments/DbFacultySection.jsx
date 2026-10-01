@@ -143,12 +143,12 @@ const DbFacultySection = ({ deptName }) => {
                 }
               }
 
-              // Format designation string cleanly (e.g. (SLG) -> (Sl.G), (SRG) -> (Sr.G))
+              // Format designation string cleanly as (SLG) and (SRG)
               finalDesignation = (finalDesignation || "Assistant Professor")
-                .replace(/\(SLG\)/gi, "(Sl.G)")
-                .replace(/\(SRG\)/gi, "(Sr.G)")
-                .replace(/\(SL\.G\)/gi, "(Sl.G)")
-                .replace(/\(SR\.G\)/gi, "(Sr.G)");
+                .replace(/\(Sl\.?G\)/gi, "(SLG)")
+                .replace(/\(Sr\.?G\)/gi, "(SRG)")
+                .replace(/\(SL\.?G\)/gi, "(SLG)")
+                .replace(/\(SR\.?G\)/gi, "(SRG)");
 
               return {
                 ...item,
