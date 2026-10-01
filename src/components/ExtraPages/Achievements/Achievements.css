@@ -306,12 +306,14 @@
   }
 
   .achievements-section-heading {
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: #003d5b;
-    margin: 2.5rem 0 1.5rem;
+    font-family: 'Dancing Script', 'Playfair Display', Georgia, cursive, serif;
+    font-size: 2.3rem;
+    font-weight: 600;
+    font-style: italic;
+    color: #2c3e50;
+    margin: 2rem 0 1.5rem;
     text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
+
   

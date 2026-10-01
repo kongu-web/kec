@@ -25,7 +25,7 @@ try {
     require.context(
       "../../../assets/images/Achievements/Faculties",
       false,
-      /\.(png|jpe?g|jpg|JPG|svg)$/
+      /\.(png|jpe?g|jpg|JPG|webp|svg)$/i
     )
   );
 } catch (e) {
@@ -57,7 +57,6 @@ const Achievements = () => {
   const [category, setCategory] = useState("faculty"); // 'faculty' | 'student'
   const [dbFaculty, setDbFaculty] = useState([]);
   const [dbStudent, setDbStudent] = useState([]);
-  const [useFallback, setUseFallback] = useState(true);
 
   useEffect(() => {
     fetch(`${API_URL}/kec/achievements`)
@@ -67,11 +66,22 @@ const Achievements = () => {
       })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
-          const fac = data.filter(x => x.category === 'faculty');
-          const std = data.filter(x => x.category === 'student');
+          const fac = data
+            .filter(x => x.category === 'faculty')
+            .sort((a, b) => b.id - a.id);
+
+          const std = data
+            .filter(x => x.category === 'student')
+            .sort((a, b) => {
+              const aMatch = String(a.title).match(/\b(19|20)\d{2}\b/);
+              const bMatch = String(b.title).match(/\b(19|20)\d{2}\b/);
+              const aYear = aMatch ? parseInt(aMatch[0]) : (a.order_num || a.id);
+              const bYear = bMatch ? parseInt(bMatch[0]) : (b.order_num || b.id);
+              return bYear - aYear;
+            });
+
           setDbFaculty(fac);
           setDbStudent(std);
-          setUseFallback(false);
         }
       })
       .catch(err => {
@@ -85,6 +95,7 @@ const Achievements = () => {
   const splitLines = (name) => {
     if (!name) return { line1: "", line2: "" };
     const words = name.split(" ");
+    if (words.length <= 4) return { line1: name, line2: "" };
     const mid = Math.ceil(words.length / 2);
     return {
       line1: words.slice(0, mid).join(" "),
@@ -150,7 +161,60 @@ const Achievements = () => {
           <>
             <h2 className="achievements-section-heading">Explore the Achievements of Our Faculty</h2>
             <div className="kec-achievements-grid">
-              {useFallback ? (
+              {dbFaculty.length > 0 ? (
+                dbFaculty.map((item, idx) => {
+                  const resolvedSrc = item.file_path.startsWith('http') ? item.file_path : `${API_URL}${item.file_path}`;
+                  const isImage = item.file_type === 'image' || /\.(png|jpe?g|webp|svg|gif)$/i.test(item.file_path);
+                  const isCsv = item.file_type === 'csv' || /\.csv$/i.test(item.file_path);
+                  const { line1, line2 } = splitLines(item.title);
+
+                  if (isImage) {
+                    return (
+                      <div
+                        className="kec-achievement-card image-card"
+                        key={idx}
+                        onClick={() => handleCardClick({ src: resolvedSrc, name: item.title })}
+                      >
+                        <img
+                          src={resolvedSrc}
+                          alt={item.title}
+                          className="achievement-img"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "/assets/images/kecicon.png";
+                          }}
+                        />
+                        <p className="achievement-caption">
+                          {line1}
+                          {line2 && (
+                            <>
+                              <br />
+                              {line2}
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      className="kec-achievement-card document-card"
+                      key={idx}
+                      onClick={() => window.open(resolvedSrc, '_blank', 'noopener,noreferrer')}
+                    >
+                      <div className="document-card-box">
+                        <div className="file-icon">
+                          {isCsv ? '📊' : '📄'}
+                        </div>
+                      </div>
+                      <div className="document-info">
+                        <h4 className="document-title">{item.title}</h4>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
                 facultyImages.map((img, idx) => {
                   const name = img.name;
                   const { line1, line2 } = splitLines(name);
@@ -165,7 +229,6 @@ const Achievements = () => {
                         alt={name}
                         className="achievement-img"
                         onError={(e) => {
-                          console.log("Image load error for:", img.rawName);
                           e.target.onerror = null;
                           const fileName = encodeURIComponent(img.name);
                           e.target.src = `/assets/images/Achievements/Faculties/${fileName}`;
@@ -173,31 +236,13 @@ const Achievements = () => {
                       />
                       <p className="achievement-caption">
                         {line1}
-                        <br />
-                        {line2}
+                        {line2 && (
+                          <>
+                            <br />
+                            {line2}
+                          </>
+                        )}
                       </p>
-                    </div>
-                  );
-                })
-              ) : (
-                dbFaculty.map((pdf, idx) => {
-                  const name = pdf.title;
-                  const resolvedSrc = pdf.file_path.startsWith('http') ? pdf.file_path : `${API_URL}${pdf.file_path}`;
-                  const isCsv = pdf.file_type === 'csv';
-                  return (
-                    <div
-                      className="kec-achievement-card document-card"
-                      key={idx}
-                      onClick={() => window.open(resolvedSrc, '_blank', 'noopener,noreferrer')}
-                    >
-                      <div className="document-card-box">
-                        <div className="file-icon">
-                          {isCsv ? '📊' : '📄'}
-                        </div>
-                      </div>
-                      <div className="document-info">
-                        <h4 className="document-title">{name}</h4>
-                      </div>
                     </div>
                   );
                 })
@@ -210,53 +255,47 @@ const Achievements = () => {
         {category === "student" && (
           <>
             <h2 className="achievements-section-heading">Explore the Achievements of Our Students</h2>
-            {useFallback ? (
-              <>
-                <Slider />
-                <div className="achievements-pdf-list">
-                  {studentPDFs.map((pdf, idx) => {
-                    const name = pdf.name;
-                    const resolvedSrc = pdf.src;
-                    return (
-                      <div key={idx} className="achievement-pdf-item">
-                        <a
-                          href={resolvedSrc}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                        >
-                          📄 {name}
-                        </a>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="kec-achievements-grid">
-                {dbStudent.map((pdf, idx) => {
+            {/* Banner Slider */}
+            <Slider />
+
+            {/* Academic Year PDF List */}
+            <div className="achievements-pdf-list">
+              {dbStudent.length > 0 ? (
+                dbStudent.map((pdf, idx) => {
                   const name = pdf.title;
                   const resolvedSrc = pdf.file_path.startsWith('http') ? pdf.file_path : `${API_URL}${pdf.file_path}`;
-                  const isCsv = pdf.file_type === 'csv';
                   return (
-                    <div
-                      className="kec-achievement-card document-card"
-                      key={idx}
-                      onClick={() => window.open(resolvedSrc, '_blank', 'noopener,noreferrer')}
-                    >
-                      <div className="document-card-box">
-                        <div className="file-icon">
-                          {isCsv ? '📊' : '📄'}
-                        </div>
-                      </div>
-                      <div className="document-info">
-                        <h4 className="document-title">{name}</h4>
-                      </div>
+                    <div key={idx} className="achievement-pdf-item">
+                      <a
+                        href={resolvedSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                      >
+                        📄 {name}
+                      </a>
                     </div>
                   );
-                })}
-              </div>
-            )}
+                })
+              ) : (
+                studentPDFs.map((pdf, idx) => {
+                  const name = pdf.name;
+                  const resolvedSrc = pdf.src;
+                  return (
+                    <div key={idx} className="achievement-pdf-item">
+                      <a
+                        href={resolvedSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                      >
+                        📄 {name}
+                      </a>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </>
         )}
 
