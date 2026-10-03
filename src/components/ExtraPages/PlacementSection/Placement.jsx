@@ -10,7 +10,6 @@ import team1 from "../../../assets/images/Placement/Dhakshinamoorthy.P.webp";
 import team2 from "../../../assets/images/Placement/Kavin.S.webp";
 import team3 from "../../../assets/images/Placement/Sukumar.P.webp";
 import team4 from "../../../assets/images/Placement/Dineshkumar.P.webp";
-import team5 from "../../../assets/images/Placement/G.Srivaths Karthic.webp";
 
 import stat1 from "../../../assets/images/Placement/Frame 260.webp";
 import stat2 from "../../../assets/images/Placement/Frame 257.webp";
@@ -51,7 +50,6 @@ import II_card6 from "../../../assets/images/Placement/II_card6.webp";
 
 import staticCompaniesData from "./Data/companies_data.json";
 
-const mainCategories = ["IT Companies", "Core Companies"];
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const normalizeCategory = (cat) => {
