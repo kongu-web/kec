@@ -5,6 +5,7 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 
 import heroImg from "../../../assets/images/Placement/placement-hero.webp";
+import teamDean from "../../../assets/images/Placement/chandramohan .webp";
 import team1 from "../../../assets/images/Placement/Dhakshinamoorthy.P.webp";
 import team2 from "../../../assets/images/Placement/Kavin.S.webp";
 import team3 from "../../../assets/images/Placement/Sukumar.P.webp";
@@ -133,27 +134,34 @@ const getLogo = (jsonPath) => {
 export const teamData = [
   {
     id: 1,
+    name: "Mr. C. Chandramohan",
+    role: "Dean",
+    mobile: "96778 51471",
+    img: teamDean,
+  },
+  {
+    id: 2,
     name: "Mr. P. Dhakshinamoorthy",
     role: "Placement Officer",
     mobile: "9790004095",
     img: team1,
   },
   {
-    id: 2,
+    id: 3,
     name: "Mr. S. Kavin",
     role: "Deputy Placement Officer",
     mobile: "9600777618",
     img: team2,
   },
   {
-    id: 3,
+    id: 4,
     name: "Mr. P. Sukumar",
     role: "Deputy Placement Officer",
     mobile: "9629455327",
     img: team3,
   },
   {
-    id: 4,
+    id: 5,
     name: "Mr. P. Dineshkumar",
     role: "Assistant Placement Officer",
     mobile: "7373675915",
@@ -406,6 +414,18 @@ const Placement = () => {
               </div>
 
               <div className="officers-list">
+                <div className="officer-item">
+                  <div className="officer-name-role">
+                    <h4>Mr. C. Chandramohan</h4>
+                    <span className="officer-designation">Dean</span>
+                  </div>
+                  <div className="officer-contacts">
+                    <a href="tel:9677851471" className="contact-chip mobile">
+                      <span className="chip-label">Mobile:</span> 96778 51471
+                    </a>
+                  </div>
+                </div>
+
                 <div className="officer-item">
                   <div className="officer-name-role">
                     <h4>Mr. P. Dhakshinamoorthy</h4>
