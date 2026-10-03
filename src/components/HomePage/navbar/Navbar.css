@@ -17,7 +17,7 @@
 .top-utility-bar {
   display: flex;
   width: 100%;
-  height: 39px;
+  height: 34px;
   font-size: 14px;
   font-weight: 500;
 }
@@ -35,9 +35,9 @@
   position: relative;
   white-space: nowrap;
 
-  /* DYNAMIC EXPANDED GREEN WIDTH */
-  flex: 1;
-  min-width: 0;
+  /* 50/50 SPLIT (Centered - matching RND frontend) */
+  flex: 0 0 50%;
+  width: 50%;
   box-sizing: border-box;
 }
 
@@ -45,12 +45,12 @@
 .utility-left::after {
   content: "";
   position: absolute;
-  right: -32px;
+  right: -25px;
   top: 0;
   width: 0;
   height: 0;
-  border-top: 39px solid #91c04a;
-  border-right: 32px solid transparent;
+  border-top: 34px solid #91c04a;
+  border-right: 25px solid transparent;
   z-index: 2;
 }
 
@@ -86,13 +86,14 @@
 .utility-right {
   background-color: #009edb;
   color: #fff;
-  flex: 0 0 auto;
+  flex: 0 0 50%;
+  width: 50%;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(8px, 1.2vw, 20px);
-  padding: 0 24px 0 44px;
+  gap: clamp(8px, 1.2vw, 24px);
+  padding: 0 24px 0 36px;
   font-weight: 500;
   min-width: 0;
 }
@@ -725,14 +726,15 @@
 /* COMPACT DESKTOP & LAPTOPS (1025px - 1366px) */
 @media (min-width: 1025px) and (max-width: 1366px) {
   .utility-left {
-    flex: 1;
-    min-width: 0;
+    flex: 0 0 50%;
+    width: 50%;
     max-width: none;
   }
   .utility-right {
-    flex: 0 0 auto;
+    flex: 0 0 50%;
+    width: 50%;
     gap: clamp(6px, 1vw, 14px);
-    padding: 0 16px 0 40px;
+    padding: 0 16px 0 28px;
   }
   .utility-right a {
     font-size: 12.5px;
