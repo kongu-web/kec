@@ -734,11 +734,6 @@ const Placement = () => {
                     <div className="company-logo-fallback" style={{ display: 'none', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#003d5b', fontSize: '0.85rem', textAlign: 'center', padding: '8px', wordBreak: 'break-word', overflowWrap: 'break-word', lineHeight: 1.25, boxSizing: 'border-box' }}>
                       {company.name}
                     </div>
-                    <div className="company-overlay">
-                      <h3>{company.name}</h3>
-                      {company.placed ? <p><strong>Placed:</strong> {company.placed}</p> : null}
-                      {company.departments ? <p><strong>Depts:</strong> {company.departments}</p> : null}
-                    </div>
                   </div>
                 );
               })
