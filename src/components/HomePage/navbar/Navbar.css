@@ -35,9 +35,9 @@
   position: relative;
   white-space: nowrap;
 
-  /* 40% GREEN WIDTH */
-  flex: 0 0 40%;
-  width: 40%;
+  /* DYNAMIC EXPANDED GREEN WIDTH */
+  flex: 1;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -86,14 +86,13 @@
 .utility-right {
   background-color: #009edb;
   color: #fff;
-  flex: 0 0 60%;
-  width: 60%;
+  flex: 0 0 auto;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(8px, 1.4vw, 24px);
-  padding: 0 24px 0 36px;
+  gap: clamp(8px, 1.2vw, 20px);
+  padding: 0 24px 0 44px;
   font-weight: 500;
   min-width: 0;
 }
@@ -726,15 +725,14 @@
 /* COMPACT DESKTOP & LAPTOPS (1025px - 1366px) */
 @media (min-width: 1025px) and (max-width: 1366px) {
   .utility-left {
-    flex: 0 0 40%;
-    width: 40%;
+    flex: 1;
+    min-width: 0;
     max-width: none;
   }
   .utility-right {
-    flex: 0 0 60%;
-    width: 60%;
-    gap: clamp(6px, 1.1vw, 16px);
-    padding: 0 16px 0 24px;
+    flex: 0 0 auto;
+    gap: clamp(6px, 1vw, 14px);
+    padding: 0 16px 0 40px;
   }
   .utility-right a {
     font-size: 12.5px;
