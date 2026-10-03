@@ -859,14 +859,17 @@
 
 /* Our Esteemed Recruiters Redesign */
 .recruiters-section {
-  padding: 100px 20px;
+  padding: 80px 24px;
   background: #f9fbff;
   text-align: center;
 }
 
 .recruiters-container {
-  max-width: 1280px;
+  max-width: 1560px;
+  width: 100%;
   margin: auto;
+  padding: 0 10px;
+  box-sizing: border-box;
 }
 
 .section-title {
@@ -917,9 +920,9 @@
 /* Company Logos Grid Container */
 .company-grid-container {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 24px;
-  padding: 24px 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px;
+  padding: 28px 0;
   width: 100%;
   box-sizing: border-box;
 }
@@ -927,32 +930,34 @@
 /* Individual Logo Card */
 .company-info-box {
   width: 100%;
-  height: 155px;
+  height: 175px;
   background: #fff;
-  border-radius: 16px;
+  border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
   border: 1.5px solid #eef2f6;
-  padding: 18px;
+  padding: 22px;
   box-sizing: border-box;
 }
 
 .company-info-box img {
   max-width: 90%;
-  max-height: 85%;
+  max-height: 90%;
+  width: auto;
+  height: auto;
   object-fit: contain;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Hover Animations - Clean Logo Zoom & Elevation without overlay */
 .company-info-box:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+  transform: translateY(-8px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
   border-color: #cbd5e1;
 }
 
@@ -965,20 +970,31 @@
 }
 
 /* Responsive Grid Breakpoints */
-@media (max-width: 1400px) {
+@media (max-width: 1500px) {
   .company-grid-container {
-    grid-template-columns: repeat(6, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 22px;
   }
   .company-info-box {
-    height: 145px;
-    padding: 16px;
+    height: 165px;
+    padding: 18px;
   }
 }
 
 @media (max-width: 1200px) {
   .company-grid-container {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .company-info-box {
+    height: 155px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 992px) {
+  .company-grid-container {
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
   }
   .company-info-box {
@@ -987,18 +1003,10 @@
   }
 }
 
-@media (max-width: 992px) {
-  .company-grid-container {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-  }
-  .company-info-box {
-    height: 130px;
-    padding: 12px;
-  }
-}
-
 @media (max-width: 768px) {
+  .recruiters-section {
+    padding: 60px 16px;
+  }
   .dept-nav.main-nav {
     max-width: 360px;
     padding: 6px;
@@ -1008,23 +1016,23 @@
     padding: 8px 16px;
   }
   .company-grid-container {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 14px;
   }
   .company-info-box {
-    height: 115px;
-    padding: 10px;
+    height: 125px;
+    padding: 12px;
   }
 }
 
 @media (max-width: 480px) {
   .company-grid-container {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
   .company-info-box {
-    height: 105px;
-    padding: 8px;
+    height: 110px;
+    padding: 10px;
   }
 }
 
