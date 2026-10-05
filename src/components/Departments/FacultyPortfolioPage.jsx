@@ -5,6 +5,7 @@ import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
 import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
+import './FacultyPortfolioModal.css';
 
 const isStrictNameMatch = (rawA, rawB) => {
   if (!rawA || !rawB) return false;
