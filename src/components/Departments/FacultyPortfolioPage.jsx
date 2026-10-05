@@ -3,9 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
-import { getFormattedImageUrl } from '../../utils/imageHelper';
-import { fetchLinwaysDepartmentStaffs, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
-import './FacultyPortfolioModal.css';
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
 
 const isStrictNameMatch = (rawA, rawB) => {
   if (!rawA || !rawB) return false;
@@ -172,11 +170,21 @@ const FacultyPortfolioPage = () => {
     const minLoadTimer = new Promise(resolve => setTimeout(resolve, 3000));
 
     const resolveAndFetch = async () => {
-      // 1. Fetch live department faculty (with DB-uploaded photos and designations)
+      // 1. Fetch admin department faculty (with DB-uploaded photos and designations) & live Linways staff
+      let adminList = [];
       let liveList = [];
       if (deptSlug) {
         const cleanSlug = (deptSlug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        liveList = await fetchLinwaysDepartmentStaffs(cleanSlug);
+        try {
+          const [admRes, liveRes] = await Promise.all([
+            fetchAdminDepartmentFaculty(cleanSlug),
+            fetchLinwaysDepartmentStaffs(cleanSlug)
+          ]);
+          adminList = admRes || [];
+          liveList = liveRes || [];
+        } catch (e) {
+          console.error("Error fetching department faculty lists:", e);
+        }
       }
 
       // Also get static list for extra link/meta attributes
@@ -185,7 +193,7 @@ const FacultyPortfolioPage = () => {
         staticList = getFacultyByDepartment(deptSlug);
       }
 
-      let candidateList = [...(liveList || []), ...(staticList || [])];
+      let candidateList = [...(adminList || []), ...(liveList || []), ...(staticList || [])];
 
       let found = null;
       // 1. Match by exactStaffId (query ?id=... or route param)
@@ -213,18 +221,26 @@ const FacultyPortfolioPage = () => {
         }
       }
 
-      // Merge live & static data for full richness (image_url, profile_link, designations)
+      // Merge admin, live & static data for full richness (image_url, profile_link, designations)
       if (found) {
         const matchedStatic = staticList.find(s => isStrictNameMatch(s.name, found.name));
         const matchedLive = liveList.find(l => isStrictNameMatch(l.name, found.name) || String(l.id) === String(found.id) || String(l.linways_staff_id) === String(found.id) || String(l.id) === String(found.linways_staff_id));
-        
+        const matchedAdmin = adminList.find(a => isStrictNameMatch(a.name, found.name) || (a.id && String(a.id) === String(found.id)) || (a.linways_staff_id && String(a.linways_staff_id) === String(found.id)));
+
+        const chosenImg = matchedAdmin?.image_url || matchedAdmin?.image || matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null;
+        const chosenLink = matchedAdmin?.profile_link || matchedAdmin?.profileLink || matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null;
+        const chosenDesignation = matchedAdmin?.designation || matchedLive?.designation || matchedStatic?.designation || found.designation;
+
         found = {
           ...matchedStatic,
           ...found,
           ...matchedLive,
-          image: matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null,
-          image_url: matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null,
-          profileLink: matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null
+          ...matchedAdmin,
+          designation: chosenDesignation,
+          image: chosenImg,
+          image_url: chosenImg,
+          profileLink: chosenLink,
+          profile_link: chosenLink
         };
       }
 

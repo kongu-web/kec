@@ -123,4 +123,29 @@ export const fetchLinwaysDepartmentStaffs = async (deptSlugOrId) => {
   return [];
 };
 
+/**
+ * Fetch Admin Panel managed department faculty list (contains updated photos, designations, profile links)
+ */
+export const fetchAdminDepartmentFaculty = async (deptSlugOrId) => {
+  if (!deptSlugOrId) return [];
+
+  const resolvedIdOrSlug = await resolveDepartmentId(deptSlugOrId);
+  const data = await fetchWithFallback(`/kec/departments/faculty/${resolvedIdOrSlug}`);
+  if (Array.isArray(data)) {
+    return data;
+  }
+  if (data?.data && Array.isArray(data.data)) {
+    return data.data;
+  }
+
+  if (resolvedIdOrSlug !== deptSlugOrId) {
+    const fallbackData = await fetchWithFallback(`/kec/departments/faculty/${deptSlugOrId}`);
+    if (Array.isArray(fallbackData)) return fallbackData;
+    if (fallbackData?.data && Array.isArray(fallbackData.data)) return fallbackData.data;
+  }
+
+  return [];
+};
+
+
 

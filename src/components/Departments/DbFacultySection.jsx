@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getFacultyByDepartment } from "../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../utils/imageHelper";
-import { fetchLinwaysDepartmentStaffs } from "../../utils/linwaysApi";
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty } from "../../utils/linwaysApi";
 
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
@@ -90,10 +90,11 @@ const isValidFacultyImage = (url) => {
 /**
  * DbFacultySection
  * Strategy:
- * 1. Fetches Linways staff members + Database static faculty.
- * 2. Filters out any faculty members WITHOUT images (no placeholder/avatar cards).
- * 3. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
- * 4. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
+ * 1. Fetches Admin Panel updated faculty + Linways staff members + Database static faculty.
+ * 2. Prioritizes Admin Panel uploaded photos, designations, and profiles.
+ * 3. Filters out any faculty members WITHOUT images (no placeholder/avatar cards).
+ * 4. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
+ * 5. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
  */
 const DbFacultySection = ({ deptName }) => {
   const [facultyList, setFacultyList] = useState([]);
@@ -119,64 +120,122 @@ const DbFacultySection = ({ deptName }) => {
       const staticFac = getFacultyByDepartment(deptName);
 
       try {
-        const liveStaffs = await fetchLinwaysDepartmentStaffs(cleanSlug);
-        if (liveStaffs && liveStaffs.length > 0) {
+        const [adminFaculty, liveStaffs] = await Promise.all([
+          fetchAdminDepartmentFaculty(cleanSlug),
+          fetchLinwaysDepartmentStaffs(cleanSlug)
+        ]);
 
-          // Merge Linways with DB/static data to ensure images, designations & links are present
-          const merged = liveStaffs
-            .filter(item => !item.is_hidden)
-            .map(item => {
-              const matchedStatic = findMatchingStaticFaculty(item.name, staticFac);
+        const hasAdmin = Array.isArray(adminFaculty) && adminFaculty.length > 0;
+        const hasLive = Array.isArray(liveStaffs) && liveStaffs.length > 0;
 
-              const rawImg = item.image_url || item.image || matchedStatic?.image || null;
-              const formattedImg = getFormattedImageUrl(rawImg);
-              const staffId = item.linways_staff_id || item.id;
+        if (hasAdmin || hasLive) {
+          const mergedList = [];
+          const processedNames = new Set();
 
-              // Clean name: Prefer item name or matchedStatic name, strip employee numbers (e.g. Kec1841)
-              let cleanDisplayName = item.name || matchedStatic?.name;
-              if (cleanDisplayName) {
-                cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
-              } else {
-                cleanDisplayName = "Faculty Member";
-              }
+          const findAdminMatch = (name) => (adminFaculty || []).find(af => isStrictNameMatch(af.name, name));
+          const findLiveMatch = (name) => (liveStaffs || []).find(lf => isStrictNameMatch(lf.name, name));
+          const findStaticMatch = (name) => (staticFac || []).find(sf => isStrictNameMatch(sf.name, name));
 
-              const slugifiedName = cleanDisplayName
-                ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-                : staffId;
-              const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+          // 1. Process Admin faculty first (they carry admin-updated images, designations, links, sort_order)
+          (adminFaculty || []).forEach(af => {
+            if (af.is_active === false) return;
+            const liveMatch = findLiveMatch(af.name);
+            const staticMatch = findStaticMatch(af.name);
 
-              // Determine best designation: prioritize DB/item designation over generic fallback "Faculty Member"
-              let finalDesignation = item.designation;
-              if (!finalDesignation || finalDesignation === "Faculty Member" || finalDesignation === "Academics") {
-                if (matchedStatic && matchedStatic.designation && matchedStatic.designation !== "Faculty Member") {
-                  finalDesignation = matchedStatic.designation;
-                } else if (item.position || item.designation_name || item.role) {
-                  finalDesignation = item.position || item.designation_name || item.role;
-                } else {
-                  finalDesignation = finalDesignation || "Assistant Professor";
-                }
-              }
+            const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
+            const formattedImg = getFormattedImageUrl(rawImg);
+            const staffId = liveMatch?.linways_staff_id || liveMatch?.id || af.id;
 
-              // Format designation string cleanly as (SLG) and (SRG)
-              finalDesignation = (finalDesignation || "Assistant Professor")
-                .replace(/\(Sl\.?G\)/gi, "(SLG)")
-                .replace(/\(Sr\.?G\)/gi, "(SRG)")
-                .replace(/\(SL\.?G\)/gi, "(SLG)")
-                .replace(/\(SR\.?G\)/gi, "(SRG)");
+            let cleanDisplayName = af.name || liveMatch?.name || staticMatch?.name || "Faculty Member";
+            cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
 
-              return {
-                ...item,
-                name: cleanDisplayName,
-                designation: finalDesignation,
-                image: formattedImg,
-                profileLink: link,
-                staticProfileLink: item.profile_link || matchedStatic?.profileLink || null,
-                sort_order: item.sort_order ?? matchedStatic?.sort_order ?? 999
-              };
+            const slugifiedName = cleanDisplayName
+              ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+              : staffId;
+            const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+
+            let finalDesignation = af.designation || liveMatch?.designation || staticMatch?.designation || "Assistant Professor";
+            finalDesignation = finalDesignation
+              .replace(/\(Sl\.?G\)/gi, "(SLG)")
+              .replace(/\(Sr\.?G\)/gi, "(SRG)");
+
+            processedNames.add(cleanName(af.name));
+            if (liveMatch?.name) processedNames.add(cleanName(liveMatch.name));
+            if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
+
+            mergedList.push({
+              id: af.id,
+              linways_staff_id: staffId,
+              name: cleanDisplayName,
+              designation: finalDesignation,
+              image: formattedImg,
+              profileLink: link,
+              staticProfileLink: af.profile_link || liveMatch?.profile_link || staticMatch?.profileLink || null,
+              sort_order: af.sort_order ?? liveMatch?.sort_order ?? staticMatch?.sort_order ?? 999
             });
+          });
+
+          // 2. Process any Live Linways staff not yet processed
+          (liveStaffs || []).forEach(lf => {
+            if (lf.is_hidden) return;
+            const cName = cleanName(lf.name);
+            if (processedNames.has(cName)) return;
+
+            const staticMatch = findStaticMatch(lf.name);
+            const rawImg = lf.image_url || lf.image || staticMatch?.image || null;
+            const formattedImg = getFormattedImageUrl(rawImg);
+            const staffId = lf.linways_staff_id || lf.id;
+
+            let cleanDisplayName = lf.name || staticMatch?.name || "Faculty Member";
+            cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
+
+            const slugifiedName = cleanDisplayName
+              ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+              : staffId;
+            const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+
+            let finalDesignation = lf.designation || staticMatch?.designation || "Assistant Professor";
+            finalDesignation = finalDesignation
+              .replace(/\(Sl\.?G\)/gi, "(SLG)")
+              .replace(/\(Sr\.?G\)/gi, "(SRG)");
+
+            processedNames.add(cName);
+            if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
+
+            mergedList.push({
+              id: lf.id,
+              linways_staff_id: staffId,
+              name: cleanDisplayName,
+              designation: finalDesignation,
+              image: formattedImg,
+              profileLink: link,
+              staticProfileLink: lf.profile_link || staticMatch?.profileLink || null,
+              sort_order: lf.sort_order ?? staticMatch?.sort_order ?? 999
+            });
+          });
+
+          // 3. Process any Static faculty not yet in the list
+          (staticFac || []).forEach(sf => {
+            const cName = cleanName(sf.name);
+            if (processedNames.has(cName)) return;
+
+            const formattedImg = getFormattedImageUrl(sf.image);
+            processedNames.add(cName);
+
+            mergedList.push({
+              id: sf.id || sf.name,
+              linways_staff_id: sf.id,
+              name: sf.name,
+              designation: sf.designation || "Assistant Professor",
+              image: formattedImg,
+              profileLink: `/faculty/${sf.id}`,
+              staticProfileLink: sf.profileLink || sf.profile_link || null,
+              sort_order: sf.sort_order ?? 999
+            });
+          });
 
           // Filter out faculty members without a valid image
-          const validMerged = merged.filter(item => isValidFacultyImage(item.image));
+          const validMerged = mergedList.filter(item => isValidFacultyImage(item.image));
           validMerged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
           setFacultyList(validMerged);
@@ -184,7 +243,7 @@ const DbFacultySection = ({ deptName }) => {
           return;
         }
       } catch (err) {
-        console.log("Linways fetch error, using static fallback:", err);
+        console.log("Faculty fetch error, using static fallback:", err);
       }
 
       // Fallback to static data
