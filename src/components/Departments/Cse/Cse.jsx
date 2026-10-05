@@ -10,6 +10,9 @@ import staticData from "./cse.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/cse.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/cse_home.webp";
+import facultyDetailsPdf from "../../../assets/docs/department pdfs/CSE-Faculty Details (1).pdf";
+import studentDetailsPdf from "../../../assets/docs/department pdfs/CSE-Student Details (1).pdf";
+import placementDetailsPdf from "../../../assets/docs/department pdfs/CSE-Placement Details (1).pdf";
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
@@ -17,6 +20,9 @@ const NAV_ITEMS = [
   "Home",
   "Highlights",
   "Laboratories",
+  "Faculty Details",
+  "Student Details",
+  "Placement Details",
   "Faculty",
   "Library",
   // "Patents",
@@ -95,6 +101,22 @@ const Cse = () => {
     }
   }, [activeSection]);
 
+  const handleNavClick = (item) => {
+    if (item === "Faculty Details") {
+      window.open(facultyDetailsPdf, "_blank");
+      return;
+    }
+    if (item === "Student Details") {
+      window.open(studentDetailsPdf, "_blank");
+      return;
+    }
+    if (item === "Placement Details") {
+      window.open(placementDetailsPdf, "_blank");
+      return;
+    }
+    setActiveSection(item);
+  };
+
   return (
     <div>
       <div className="navbar-section-wrapper">
@@ -105,16 +127,19 @@ const Cse = () => {
       <div className="auto-container">
         <div className="auto-banner-container">
           <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
-          <div className="overlay"></div>
-          <h1 className="auto-header">{autoData["dept-name"]}</h1>
+          <h1 className="auto-header">
+            {autoData["dept-name"]
+              ? autoData["dept-name"].replace(/^(B\.?E\.?|B\.?Tech|M\.?E\.?|M\.?Tech)\s*[-–:]\s*/i, "")
+              : "Computer Science and Engineering"}
+          </h1>
         </div>
 
-        <nav className="auto-navbar">
+        <nav className="auto-navbar compact-navbar">
           {NAV_ITEMS.filter(item => !(autoData.disabled_tabs || []).includes(item)).map((item) => (
             <button
               key={item}
               className={activeSection === item ? "active" : ""}
-              onClick={() => setActiveSection(item)}
+              onClick={() => handleNavClick(item)}
             >
               {item}
             </button>

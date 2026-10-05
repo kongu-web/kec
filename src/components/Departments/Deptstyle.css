@@ -215,6 +215,30 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
+/* Compact Navigation Bar for EEE, CSE, IT */
+.auto-navbar.compact-navbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px 16px;
+}
+
+.auto-navbar.compact-navbar button {
+  font-size: 0.84rem;
+  padding: 6px 13px;
+  border-radius: 20px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.auto-navbar.compact-navbar button:hover,
+.auto-navbar.compact-navbar button.active {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
 /* Dynamic Content Section */
 .auto-content {
   background: transparent;
