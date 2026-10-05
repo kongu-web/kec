@@ -166,6 +166,7 @@ const DbFacultySection = ({ deptName }) => {
             if (af.is_active === false) return;
             const liveMatch = findLiveMatch(af.name);
             const staticMatch = findStaticMatch(af.name);
+            const staticIdx = staticFac ? staticFac.findIndex(sf => isStrictNameMatch(sf.name, af.name)) : -1;
 
             const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
@@ -186,6 +187,8 @@ const DbFacultySection = ({ deptName }) => {
             if (liveMatch?.name) processedNames.add(cleanName(liveMatch.name));
             if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
 
+            const canonicalOrder = staticIdx >= 0 ? staticIdx + 1 : (af.sort_order ?? idx + 1);
+
             mergedList.push({
               id: af.id,
               linways_staff_id: staffId,
@@ -194,17 +197,18 @@ const DbFacultySection = ({ deptName }) => {
               image: formattedImg,
               profileLink: link,
               staticProfileLink: af.profile_link || liveMatch?.profile_link || staticMatch?.profileLink || null,
-              sort_order: af.sort_order ?? staticMatch?.sort_order ?? idx + 1
+              sort_order: canonicalOrder
             });
           });
 
           // 2. Process any Live Linways staff not yet processed
-          (liveStaffs || []).forEach(lf => {
+          (liveStaffs || []).forEach((lf, idx) => {
             if (lf.is_hidden) return;
             const cName = cleanName(lf.name);
             if (processedNames.has(cName)) return;
 
             const staticMatch = findStaticMatch(lf.name);
+            const staticIdx = staticFac ? staticFac.findIndex(sf => isStrictNameMatch(sf.name, lf.name)) : -1;
             const rawImg = lf.image_url || lf.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = lf.linways_staff_id || lf.id;
@@ -223,6 +227,8 @@ const DbFacultySection = ({ deptName }) => {
             processedNames.add(cName);
             if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
 
+            const canonicalOrder = staticIdx >= 0 ? staticIdx + 1 : (lf.sort_order ?? 999);
+
             mergedList.push({
               id: lf.id,
               linways_staff_id: staffId,
@@ -231,7 +237,7 @@ const DbFacultySection = ({ deptName }) => {
               image: formattedImg,
               profileLink: link,
               staticProfileLink: lf.profile_link || staticMatch?.profileLink || null,
-              sort_order: lf.sort_order ?? staticMatch?.sort_order ?? 999
+              sort_order: canonicalOrder
             });
           });
 
@@ -255,14 +261,9 @@ const DbFacultySection = ({ deptName }) => {
             });
           });
 
-          // Filter out faculty members without a valid image and sort hierarchically
+          // Filter out faculty members without a valid image and sort by canonical roster order
           const validMerged = mergedList.filter(item => isValidFacultyImage(item.image));
-          validMerged.sort((a, b) => {
-            const rankA = getDesignationRank(a.designation);
-            const rankB = getDesignationRank(b.designation);
-            if (rankA !== rankB) return rankA - rankB;
-            return (a.sort_order ?? 999) - (b.sort_order ?? 999);
-          });
+          validMerged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
 
           setFacultyList(validMerged);
           setLoading(false);
@@ -284,12 +285,7 @@ const DbFacultySection = ({ deptName }) => {
         }))
         .filter(f => isValidFacultyImage(f.image));
 
-      formattedStatic.sort((a, b) => {
-        const rankA = getDesignationRank(a.designation);
-        const rankB = getDesignationRank(b.designation);
-        if (rankA !== rankB) return rankA - rankB;
-        return (a.sort_order ?? 999) - (b.sort_order ?? 999);
-      });
+      formattedStatic.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
       setFacultyList(formattedStatic);
       setLoading(false);
     };
