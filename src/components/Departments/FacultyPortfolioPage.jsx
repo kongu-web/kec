@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment } from '../../utils/facultyHelper';
+import { getFormattedImageUrl } from '../../utils/imageHelper';
 import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
 
 const isStrictNameMatch = (rawA, rawB) => {

@@ -69,6 +69,30 @@ const findMatchingStaticFaculty = (linwaysName, staticList) => {
   return staticList.find(s => isStrictNameMatch(s.name, linwaysName)) || null;
 };
 
+const getDesignationRank = (desig) => {
+  const d = (desig || '').toLowerCase();
+  if (d.includes('head') || d.includes('hod')) return 1;
+  if (d.includes('senior professor') || d.includes('sr. professor') || d.includes('sr professor')) return 2;
+  if (d.includes('professor of practice')) return 3;
+  if (d.includes('professor') && !d.includes('assistant') && !d.includes('associate')) return 4;
+  if (d.includes('associate professor') || d.includes('assoc. professor') || d.includes('assoc professor')) return 5;
+  if (d.includes('slg') || d.includes('sl.g') || d.includes('selection grade')) return 6;
+  if (d.includes('srg') || d.includes('sr.g') || d.includes('senior grade')) return 7;
+  if (d.includes('assistant professor') || d.includes('asst. professor') || d.includes('asst professor')) return 8;
+  return 9;
+};
+
+const formatDesignation = (desig) => {
+  if (!desig) return "Assistant Professor";
+  return desig
+    .replace(/\[SLG\]/gi, " (SLG)")
+    .replace(/\[SRG\]/gi, " (SRG)")
+    .replace(/\(Sl\.?G\)/gi, " (SLG)")
+    .replace(/\(Sr\.?G\)/gi, " (SRG)")
+    .replace(/\s+/g, " ")
+    .trim();
+};
+
 const isValidFacultyImage = (url) => {
   if (!url || typeof url !== "string") return false;
   const trimmed = url.trim().toLowerCase();
@@ -92,9 +116,11 @@ const isValidFacultyImage = (url) => {
  * Strategy:
  * 1. Fetches Admin Panel updated faculty + Linways staff members + Database static faculty.
  * 2. Prioritizes Admin Panel uploaded photos, designations, and profiles.
- * 3. Filters out any faculty members WITHOUT images (no placeholder/avatar cards).
- * 4. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
- * 5. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
+ * 3. Formats and normalizes designations (SLG, SRG, Associate, Professor).
+ * 4. Sorts hierarchically by designation rank (HOD -> Senior Prof -> Prof -> Associate Prof -> Assistant Prof SLG/SRG/Regular).
+ * 5. Filters out any faculty members WITHOUT images.
+ * 6. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
+ * 7. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
  */
 const DbFacultySection = ({ deptName }) => {
   const [facultyList, setFacultyList] = useState([]);
@@ -132,12 +158,11 @@ const DbFacultySection = ({ deptName }) => {
           const mergedList = [];
           const processedNames = new Set();
 
-          const findAdminMatch = (name) => (adminFaculty || []).find(af => isStrictNameMatch(af.name, name));
           const findLiveMatch = (name) => (liveStaffs || []).find(lf => isStrictNameMatch(lf.name, name));
           const findStaticMatch = (name) => (staticFac || []).find(sf => isStrictNameMatch(sf.name, name));
 
           // 1. Process Admin faculty first (they carry admin-updated images, designations, links, sort_order)
-          (adminFaculty || []).forEach(af => {
+          (adminFaculty || []).forEach((af, idx) => {
             if (af.is_active === false) return;
             const liveMatch = findLiveMatch(af.name);
             const staticMatch = findStaticMatch(af.name);
@@ -155,9 +180,7 @@ const DbFacultySection = ({ deptName }) => {
             const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
             let finalDesignation = af.designation || liveMatch?.designation || staticMatch?.designation || "Assistant Professor";
-            finalDesignation = finalDesignation
-              .replace(/\(Sl\.?G\)/gi, "(SLG)")
-              .replace(/\(Sr\.?G\)/gi, "(SRG)");
+            finalDesignation = formatDesignation(finalDesignation);
 
             processedNames.add(cleanName(af.name));
             if (liveMatch?.name) processedNames.add(cleanName(liveMatch.name));
@@ -171,7 +194,7 @@ const DbFacultySection = ({ deptName }) => {
               image: formattedImg,
               profileLink: link,
               staticProfileLink: af.profile_link || liveMatch?.profile_link || staticMatch?.profileLink || null,
-              sort_order: af.sort_order ?? liveMatch?.sort_order ?? staticMatch?.sort_order ?? 999
+              sort_order: af.sort_order ?? staticMatch?.sort_order ?? idx + 1
             });
           });
 
@@ -195,9 +218,7 @@ const DbFacultySection = ({ deptName }) => {
             const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
 
             let finalDesignation = lf.designation || staticMatch?.designation || "Assistant Professor";
-            finalDesignation = finalDesignation
-              .replace(/\(Sl\.?G\)/gi, "(SLG)")
-              .replace(/\(Sr\.?G\)/gi, "(SRG)");
+            finalDesignation = formatDesignation(finalDesignation);
 
             processedNames.add(cName);
             if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
@@ -215,7 +236,7 @@ const DbFacultySection = ({ deptName }) => {
           });
 
           // 3. Process any Static faculty not yet in the list
-          (staticFac || []).forEach(sf => {
+          (staticFac || []).forEach((sf, sIdx) => {
             const cName = cleanName(sf.name);
             if (processedNames.has(cName)) return;
 
@@ -226,17 +247,22 @@ const DbFacultySection = ({ deptName }) => {
               id: sf.id || sf.name,
               linways_staff_id: sf.id,
               name: sf.name,
-              designation: sf.designation || "Assistant Professor",
+              designation: formatDesignation(sf.designation || "Assistant Professor"),
               image: formattedImg,
               profileLink: `/faculty/${sf.id}`,
               staticProfileLink: sf.profileLink || sf.profile_link || null,
-              sort_order: sf.sort_order ?? 999
+              sort_order: sf.sort_order ?? sIdx + 1
             });
           });
 
-          // Filter out faculty members without a valid image
+          // Filter out faculty members without a valid image and sort hierarchically
           const validMerged = mergedList.filter(item => isValidFacultyImage(item.image));
-          validMerged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+          validMerged.sort((a, b) => {
+            const rankA = getDesignationRank(a.designation);
+            const rankB = getDesignationRank(b.designation);
+            if (rankA !== rankB) return rankA - rankB;
+            return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+          });
 
           setFacultyList(validMerged);
           setLoading(false);
@@ -248,16 +274,22 @@ const DbFacultySection = ({ deptName }) => {
 
       // Fallback to static data
       const formattedStatic = staticFac
-        .map(f => ({
+        .map((f, sIdx) => ({
           ...f,
+          designation: formatDesignation(f.designation),
           image: getFormattedImageUrl(f.image),
           profileLink: `/faculty/${f.id}`,
           staticProfileLink: f.profileLink || f.profile_link || null,
-          sort_order: f.sort_order ?? 999
+          sort_order: f.sort_order ?? sIdx + 1
         }))
         .filter(f => isValidFacultyImage(f.image));
 
-      formattedStatic.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+      formattedStatic.sort((a, b) => {
+        const rankA = getDesignationRank(a.designation);
+        const rankB = getDesignationRank(b.designation);
+        if (rankA !== rankB) return rankA - rankB;
+        return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+      });
       setFacultyList(formattedStatic);
       setLoading(false);
     };
