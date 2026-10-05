@@ -62,6 +62,104 @@ export const fetchLinwaysStaffReport = async (staffId) => {
   return await fetchWithFallback(`/kec/linways/staff/${staffId}/report`);
 };
 
+const DEPT_SLUG_TO_ID = {
+  "cse": "28",
+  "computerscience": "28",
+  "computerscienceandengineering": "28",
+  "becomputerscienceandengineering": "28",
+  "cs": "28",
+  
+  "ece": "29",
+  "electronicsandcommunication": "29",
+  "electronicsandcommunicationengineering": "29",
+  "beelectronicsandcommunicationengineering": "29",
+  "ec": "29",
+
+  "eee": "30",
+  "electricalandelectronics": "30",
+  "electricalandelectronicsengineering": "30",
+  "beelectricalandelectronicsengineering": "30",
+  "ee": "30",
+
+  "eie": "31",
+  "electronicsandinstrumentation": "31",
+  "electronicsandinstrumentationengineering": "31",
+  "beelectronicsandinstrumentationengineering": "31",
+  "ei": "31",
+
+  "it": "33",
+  "informationtechnology": "33",
+  "btechinformationtechnology": "33",
+
+  "civil": "26",
+  "civilengineering": "26",
+  "becivilengineering": "26",
+
+  "mech": "34",
+  "mechanical": "34",
+  "mechanicalengineering": "34",
+  "bemechanicalengineering": "34",
+
+  "aids": "22",
+  "artificialintelligenceanddatascience": "22",
+  "btechartificialintelligenceanddatascience": "22",
+  "ai": "22",
+
+  "aiml": "23",
+  "artificialintelligenceandmachinelearning": "23",
+  "btechartificialintelligenceandmachinelearning": "23",
+
+  "auto": "24",
+  "automobile": "24",
+  "automobileengineering": "24",
+  "beautomobileengineering": "24",
+
+  "chem": "25",
+  "chemical": "25",
+  "chemicalengineering": "25",
+  "btechchemicalengineering": "25",
+
+  "csd": "27",
+  "computerscienceanddesign": "27",
+  "becomputerscienceanddesign": "27",
+
+  "foodtech": "32",
+  "foodtechnology": "32",
+  "btechfoodtechnology": "32",
+  "ft": "32",
+
+  "mts": "35",
+  "mechatronics": "35",
+  "mechatronicsengineering": "35",
+  "bemechatronicsengineering": "35",
+
+  "ctug": "37",
+  "ct-ug": "37",
+  "computertechnologyug": "37",
+  "bsccsdiss": "37",
+
+  "ctpg": "40",
+  "ct-pg": "40",
+  "computertechnologypg": "40",
+  "mscsoftwaresystems": "40",
+  "mscsoftwaresystems5years": "40",
+
+  "mba": "38",
+  "masterofbusinessadministration": "38",
+  "mbamasterofbusinessadministration": "38",
+
+  "mca": "39",
+  "masterofcomputerapplications": "39",
+  "mcamasterofcomputerapplications": "39",
+
+  "maths": "18",
+  "mathematics": "18",
+
+  "physics": "19",
+  "chemistry": "20",
+  "english": "21"
+};
+
 // Cache of resolved department IDs
 let cachedDeptMap = null;
 
@@ -73,6 +171,10 @@ const resolveDepartmentId = async (deptSlugOrName) => {
 
   const normalizeStr = (s) => (s || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
   const targetNorm = normalizeStr(String(deptSlugOrName));
+
+  if (DEPT_SLUG_TO_ID[targetNorm]) {
+    return DEPT_SLUG_TO_ID[targetNorm];
+  }
 
   if (!cachedDeptMap) {
     try {
@@ -92,7 +194,7 @@ const resolveDepartmentId = async (deptSlugOrName) => {
         .trim();
       const normDb = normalizeStr(cleanDbName);
       const normFullDb = normalizeStr(d.name);
-      return normDb === targetNorm || normFullDb.includes(targetNorm) || targetNorm.includes(normDb) || (normDb && targetNorm.includes(normDb));
+      return normDb === targetNorm || normFullDb === targetNorm;
     });
     if (matched && matched.id) {
       return String(matched.id);
