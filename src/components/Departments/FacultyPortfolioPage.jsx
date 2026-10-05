@@ -713,11 +713,61 @@ const FacultyPortfolioPage = () => {
     return uniqueList;
   };
 
+  const orderQualificationString = (qualStr, facName = "") => {
+    if (!qualStr || typeof qualStr !== "string") {
+      if (facName && /^(dr|doctor)\b/i.test(facName.trim())) return "Ph.D.";
+      return "";
+    }
+    const tokens = qualStr.split(/[,/|•+;]/).map(t => t.trim()).filter(Boolean);
+    
+    const getDegLevel = (deg) => {
+      const d = deg.toLowerCase();
+      if (/\b(ph\.?d|doctorate|doctor\s*of\s*philosophy|d\.?sc)\b/i.test(d)) return 3;
+      if (/\b(m\.?e\.?|m\.?tech|m\.?sc|mca|mba|m\.?phil|m\.?s\.?|m\.?com|m\.?a\.?|m\.?arch|m\.?des|m\.?pharm|master|post\s*graduate|p\.?g\.?)\b/i.test(d) && !/\b(b\.?e\.?|b\.?tech|b\.?sc|bca|b\.?com|b\.?a\.?|bachelor)\b/i.test(d)) return 2;
+      if (/\b(b\.?e\.?|b\.?tech|b\.?sc|bca|bba|b\.?com|b\.?a\.?|b\.?arch|b\.?pharm|b\.?ed|bachelor|under\s*graduate|u\.?g\.?)\b/i.test(d)) return 1;
+      return 2;
+    };
+
+    const normalizedTokens = tokens.map(t => {
+      let clean = t;
+      if (/\bph\.?d\b/i.test(clean)) clean = "Ph.D.";
+      else if (/\bb\.?tech\b/i.test(clean)) clean = "B.Tech.";
+      else if (/\bb\.?e\.?\b/i.test(clean) && !/btech|biotech/i.test(clean)) clean = "B.E.";
+      else if (/\bb\.?sc\b/i.test(clean)) clean = "B.Sc.";
+      else if (/\bm\.?tech\b/i.test(clean)) clean = "M.Tech.";
+      else if (/\bm\.?e\.?\b/i.test(clean) && !/mtech/i.test(clean)) clean = "M.E.";
+      else if (/\bm\.?sc\b/i.test(clean)) clean = "M.Sc.";
+      else if (/\bmca\b/i.test(clean)) clean = "MCA";
+      else if (/\bmba\b/i.test(clean)) clean = "MBA";
+      return { token: clean, level: getDegLevel(clean) };
+    });
+
+    if (facName && /^(dr|doctor)\b/i.test(facName.trim())) {
+      if (!normalizedTokens.some(t => t.level === 3)) {
+        normalizedTokens.push({ token: "Ph.D.", level: 3 });
+      }
+    }
+
+    const seen = new Set();
+    const unique = [];
+    normalizedTokens.forEach(t => {
+      const k = t.token.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        unique.push(t);
+      }
+    });
+
+    unique.sort((a, b) => a.level - b.level);
+    return unique.map(t => t.token).join(", ");
+  };
+
   const qualRows = getSectionData("QUALIFICATION");
   const orderedQuals = parseAndOrderQualifications(qualRows, name);
+  const rawFallbackQual = personal["Qualification"] || personal["Academic Qualification"] || matchedFaculty?.qualification || "";
   const qualString = orderedQuals.length > 0 
     ? orderedQuals.map(q => q.degree).join(", ") 
-    : (name && /^(dr|doctor)\b/i.test(name.trim()) ? "Ph.D." : "");
+    : orderQualificationString(rawFallbackQual, name);
 
   // Helper functions for deduplication, event title extraction & subjects handled
   const extractEventTitle = (item) => {
