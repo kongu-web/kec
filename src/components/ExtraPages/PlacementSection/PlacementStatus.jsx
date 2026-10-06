@@ -80,10 +80,19 @@ const PlacementStatus = () => {
     fetchYearData();
   }, [year, dbSummaries]);
 
-  const getAsOnText = (yr) => {
-    if (!yr) return "September,2026";
-    const startYear = yr.split("-")[0];
-    return `September,${startYear}`;
+  const getPlacementHeading = (yr) => {
+    if (!yr) return "Placement Status";
+
+    const isLatestYear = availableYears.length > 0 && yr === availableYears[0];
+    if (!isLatestYear) {
+      return "Placement Status";
+    }
+
+    const now = new Date();
+    const currentMonth = now.toLocaleString("en-US", { month: "long" });
+    const currentYear = now.getFullYear();
+
+    return `Placement Status (As on ${currentMonth}, ${currentYear}*)`;
   };
 
   const renderSummary = () => {
@@ -179,7 +188,7 @@ const PlacementStatus = () => {
     <div className="placement-status-wrapper">
       <div className="status-top-bar">
         <h2 className="status-main-heading">
-          Placement Status (As on {getAsOnText(year)}*)
+          {getPlacementHeading(year)}
         </h2>
 
         {availableYears.length > 0 && (
