@@ -1205,7 +1205,7 @@ const Navbar = () => {
               Explore
               {activeDropdown === 6 && (
                 <div
-                  className="card-dropdown"
+                  className="card-dropdown two-col"
                   onMouseEnter={() => handleMouseEnter(6)}
                   onMouseLeave={handleMouseLeave}
                 >
