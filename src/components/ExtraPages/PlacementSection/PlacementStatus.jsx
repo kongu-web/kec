@@ -83,16 +83,20 @@ const PlacementStatus = () => {
   const getPlacementHeading = (yr) => {
     if (!yr) return "Placement Status";
 
-    const isLatestYear = availableYears.length > 0 && yr === availableYears[0];
-    if (!isLatestYear) {
-      return "Placement Status";
+    const now = new Date();
+    const currentYear = now.getFullYear(); // e.g. 2026
+    const currentMonth = now.toLocaleString("en-US", { month: "long" }); // e.g. "October"
+
+    // Only show "As on <Month>, <Year>*" if the selected dropdown year contains the actual current year (e.g. 2026 / 2025-2026 / 2026-2027)
+    const yrStr = String(yr).trim();
+    const isCurrentYear = yrStr.includes(String(currentYear));
+
+    if (isCurrentYear) {
+      return `Placement Status (As on ${currentMonth}, ${currentYear}*)`;
     }
 
-    const now = new Date();
-    const currentMonth = now.toLocaleString("en-US", { month: "long" });
-    const currentYear = now.getFullYear();
-
-    return `Placement Status (As on ${currentMonth}, ${currentYear}*)`;
+    // For all old/past years (e.g. 2018-2019, 2023-2024), do not show "As on"
+    return "Placement Status";
   };
 
   const renderSummary = () => {
