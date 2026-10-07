@@ -177,8 +177,28 @@ const Placement = () => {
     training_programs: null,
   });
   const [placementStatData, setPlacementStatData] = useState(null);
+  const [latestPlacementYear, setLatestPlacementYear] = useState("2026-2027");
 
   useEffect(() => {
+    fetch(`${API_URL}/kec/placement-summary`)
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          const dbYears = data
+            .map((s) => s.year)
+            .filter(Boolean)
+            .sort((a, b) => {
+              const aStart = parseInt(String(a).split("-")[0], 10) || 0;
+              const bStart = parseInt(String(b).split("-")[0], 10) || 0;
+              return bStart - aStart; // latest year first
+            });
+          if (dbYears.length > 0) {
+            setLatestPlacementYear(dbYears[0]);
+          }
+        }
+      })
+      .catch(() => {});
+
     fetch(`${API_URL}/kec/tpc`)
       .then(res => res.json())
       .then(data => setTpcStats(data))
@@ -259,7 +279,7 @@ const Placement = () => {
               to="/placement-details"
               state={{ tab: "Status" }}
               className="hero-status-moving-border"
-              title="View Placement Status 2026-2027"
+              title={`View Placement Status ${latestPlacementYear}`}
             >
               <span className="moving-border-spin"></span>
               <div className="hero-status-inner">
@@ -279,7 +299,7 @@ const Placement = () => {
                   </svg>
                 </span>
                 <span className="status-badge-text">
-                  Placement Status 2026-2027
+                  Placement Status {latestPlacementYear}
                 </span>
               </div>
             </Link>
