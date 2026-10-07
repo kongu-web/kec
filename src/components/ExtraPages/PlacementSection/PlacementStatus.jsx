@@ -189,6 +189,15 @@ const PlacementStatus = () => {
     return null;
   };
 
+  const formatOffers = (val) => {
+    if (val === null || val === undefined) return "-";
+    const str = String(val).trim();
+    if (str === "" || str === "0" || str === "-" || str === "null" || Number(str) === 0) {
+      return "-";
+    }
+    return val;
+  };
+
   const renderCompaniesTable = () => {
     if (data?.companies && data.companies.length > 0) {
       return (
@@ -204,7 +213,7 @@ const PlacementStatus = () => {
               {data.companies.map((company, index) => (
                 <tr key={index}>
                   <td className="company-cell">{company.name}</td>
-                  <td className="offers-cell">{company.offers}</td>
+                  <td className="offers-cell">{formatOffers(company.offers)}</td>
                 </tr>
               ))}
             </tbody>
