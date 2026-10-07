@@ -263,7 +263,13 @@ const DbFacultySection = ({ deptName }) => {
 
           // Filter out faculty members without a valid image and sort by canonical roster order
           const validMerged = mergedList.filter(item => isValidFacultyImage(item.image));
-          validMerged.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+          validMerged.sort((a, b) => {
+            const isAPoovirtha = /poov[i|r]*tha/i.test(a.name || "");
+            const isBPoovirtha = /poov[i|r]*tha/i.test(b.name || "");
+            if (isAPoovirtha && !isBPoovirtha) return 1;
+            if (!isAPoovirtha && isBPoovirtha) return -1;
+            return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+          });
 
           setFacultyList(validMerged);
           setLoading(false);
@@ -285,7 +291,13 @@ const DbFacultySection = ({ deptName }) => {
         }))
         .filter(f => isValidFacultyImage(f.image));
 
-      formattedStatic.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+      formattedStatic.sort((a, b) => {
+        const isAPoovirtha = /poov[i|r]*tha/i.test(a.name || "");
+        const isBPoovirtha = /poov[i|r]*tha/i.test(b.name || "");
+        if (isAPoovirtha && !isBPoovirtha) return 1;
+        if (!isAPoovirtha && isBPoovirtha) return -1;
+        return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+      });
       setFacultyList(formattedStatic);
       setLoading(false);
     };
