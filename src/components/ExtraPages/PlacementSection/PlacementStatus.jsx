@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./PlacementStatus.css";
 
 const API_URL = process.env.REACT_APP_API_URL || '';
@@ -10,6 +10,33 @@ const PlacementStatus = () => {
   const [dbSummaries, setDbSummaries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Close dropdown on click outside or escape key
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isDropdownOpen]);
 
   useEffect(() => {
     const loadYears = async () => {
@@ -196,18 +223,44 @@ const PlacementStatus = () => {
         </h2>
 
         {availableYears.length > 0 && (
-          <div className="year-select-moving-border">
-            <span className="year-border-spin"></span>
-            <div className="year-select-inner">
-              <select value={year} onChange={(e) => setYear(e.target.value)}>
-                {availableYears.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <span className="select-dropdown-arrow">▼</span>
+          <div className="custom-year-dropdown-container" ref={dropdownRef}>
+            <div
+              className="year-select-moving-border"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsDropdownOpen(!isDropdownOpen);
+                }
+              }}
+              title="Select Academic Year"
+            >
+              <span className="year-border-spin"></span>
+              <div className="year-select-inner">
+                <span className="selected-year-text">{year}</span>
+                <span className={`select-dropdown-arrow ${isDropdownOpen ? "open" : ""}`}>▼</span>
+              </div>
             </div>
+
+            {isDropdownOpen && (
+              <div className="custom-year-dropdown-menu">
+                {availableYears.map((y) => (
+                  <div
+                    key={y}
+                    className={`custom-year-dropdown-item ${y === year ? "active" : ""}`}
+                    onClick={() => {
+                      setYear(y);
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    <span>{y}</span>
+                    {y === year && <span className="dropdown-item-check">✓</span>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
