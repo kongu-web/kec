@@ -19,7 +19,7 @@ const IqacNba = () => {
             })
             .then(data => {
                 if (Array.isArray(data)) {
-                    setDbData(data.filter(item => item.file_path && item.file_path.startsWith('/uploads/')));
+                    setDbData(data.filter(item => item && item.file_path && String(item.file_path).trim().length > 0));
                 }
             })
             .catch(err => {
@@ -30,7 +30,7 @@ const IqacNba = () => {
             .then(res => res.json())
             .then(data => {
                 if (Array.isArray(data)) {
-                    setDcsData(data.filter(item => item.file_path && item.file_path.startsWith('/uploads/')));
+                    setDcsData(data.filter(item => item && item.file_path && String(item.file_path).trim().length > 0));
                 }
             })
             .catch(err => {
@@ -61,18 +61,16 @@ const IqacNba = () => {
 
         // Append dynamic dbData to groups
         dbData.forEach(item => {
+            if (!item.programme) return;
             if (!groups[item.programme]) {
                 groups[item.programme] = [];
             }
-            // Check to avoid duplicate letters if they match by letter text
-            const alreadyExists = groups[item.programme].some(l => l.letter === item.letter);
-            if (!alreadyExists) {
-                groups[item.programme].push({
-                    letter: item.letter,
-                    period: item.period,
-                    pdf: item.file_path
-                });
-            }
+            groups[item.programme].push({
+                id: item.id,
+                letter: item.letter,
+                period: item.period,
+                pdf: item.file_path
+            });
         });
 
         const ordered = [];
@@ -116,10 +114,11 @@ const IqacNba = () => {
                             ) : (
                                 <div className="row">
                                     {dcsData.map((doc, idx) => {
-                                        const isDynamic = doc.file_path && doc.file_path.startsWith('/uploads/');
-                                        const downloadUrl = isDynamic
-                                            ? `${API_URL}${doc.file_path}`
-                                            : doc.file_path;
+                                        const downloadUrl = !doc.file_path ? '#' : (
+                                            doc.file_path.startsWith('http://') || doc.file_path.startsWith('https://')
+                                                ? doc.file_path
+                                                : (doc.file_path.startsWith('/') ? `${API_URL}${doc.file_path}` : `${API_URL}/${doc.file_path}`)
+                                        );
                                         return (
                                             <div key={idx} className="col-md-4 col-sm-6 mb-3">
                                                 <a
@@ -162,10 +161,11 @@ const IqacNba = () => {
                                         {accreditationData.map((item, index) => (
                                             <React.Fragment key={index}>
                                                 {item.letters.map((letterItem, lIndex) => {
-                                                    const isDynamic = letterItem.pdf.startsWith('/uploads/');
-                                                    const downloadUrl = isDynamic
-                                                        ? `${API_URL}${letterItem.pdf}`
-                                                        : letterItem.pdf;
+                                                    const downloadUrl = !letterItem.pdf ? '#' : (
+                                                        letterItem.pdf.startsWith('http://') || letterItem.pdf.startsWith('https://')
+                                                            ? letterItem.pdf
+                                                            : (letterItem.pdf.startsWith('/') ? `${API_URL}${letterItem.pdf}` : `${API_URL}/${letterItem.pdf}`)
+                                                    );
                                                     return (
                                                         <tr key={`${index}-${lIndex}`}>
                                                             {lIndex === 0 && (
