@@ -11,16 +11,68 @@ import AdmissionForm from "../AdmissionForm/AdmissionForm";
 import brochurePdf from "../../assets/docs/KEC admission.pdf";
 import admissionHero from "../../assets/images/AdmissionForm/admissionhero.webp";
 
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+
 const AdmissionPage = () => {
   const [activeTab, setActiveTab] = useState("ug");
   const [openFaq, setOpenFaq] = useState(null);
+  const [activeBrochure, setActiveBrochure] = useState(null);
+  const [admissionStats, setAdmissionStats] = useState([]);
 
   // ✅ STATE TO CONTROL THE FORM POPUP
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    // Fetch dynamic admission brochure from API
+    const fetchBrochure = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/admission/brochures?include_hidden=false`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data && json.data.length > 0) {
+            // Sort to guarantee the latest academic year is always picked
+            const sorted = [...json.data].sort((a, b) => {
+              const yearA = parseInt((a.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
+              const yearB = parseInt((b.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
+              return yearB - yearA;
+            });
+            setActiveBrochure(sorted[0]);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic brochure, using local fallback", err);
+      }
+    };
+
+    // Fetch dynamic admission stats from API
+    const fetchAdmissionStats = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/admission/datas?include_hidden=false`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data && Array.isArray(json.data)) {
+            setAdmissionStats(json.data);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic admission stats", err);
+      }
+    };
+
+    fetchBrochure();
+    fetchAdmissionStats();
   }, []);
+
+  const formatYear = (yr) => {
+    if (!yr) return "2026-27";
+    const match = yr.match(/^(\d{4})-(\d{4})$/);
+    if (match) {
+      return `${match[1]}-${match[2].slice(-2)}`;
+    }
+    return yr;
+  };
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -95,10 +147,13 @@ const AdmissionPage = () => {
         style={{ "--hero-bg": `url(${admissionHero})` }}
       >
         <div className="hero-content">
-          <h1>Admission Enquiry 2026-27</h1>
+          <h1>
+            <span className="hero-title-main">Admission Enquiry</span>
+            <span className="hero-title-year">{formatYear(activeBrochure?.academic_year)}</span>
+          </h1>
           <p>
-            NAAC A++ Accredited | Affiliated to Anna University | <br></br>AICTE
-            Approved
+            NAAC A++ Accredited | Affiliated to Anna University | <br />
+            AICTE Approved
           </p>
           <div className="hero-btns">
             <button
@@ -128,10 +183,17 @@ const AdmissionPage = () => {
             <button
               className="btn-outline"
               onClick={() => {
-                const link = document.createElement("a");
-                link.href = brochurePdf;
-                link.download = "KEC_Admission_Brochure.pdf";
-                link.click();
+                if (activeBrochure?.file_path) {
+                  const pdfUrl = activeBrochure.file_path.startsWith("http")
+                    ? activeBrochure.file_path
+                    : `${API_URL}${activeBrochure.file_path}`;
+                  window.open(pdfUrl, "_blank", "noopener,noreferrer");
+                } else {
+                  const link = document.createElement("a");
+                  link.href = brochurePdf;
+                  link.download = "KEC_Admission_Brochure.pdf";
+                  link.click();
+                }
               }}
             >
               Download Brochure
@@ -142,28 +204,48 @@ const AdmissionPage = () => {
 
       {/* 2. STATS STRIP */}
       <div className="stats-strip">
-        <div className="stat-box">
-          <h2>41 Years</h2>
-          <span>Of Excellence</span>
-        </div>
-        <div className="stat-box">
-          <h2>1693</h2>
-          <span>
-            Academic Year 2024 - 2025 <br></br>Offers Made
-          </span>
-        </div>
-        <div className="stat-box">
-          <h2>61.21 LPA</h2>
-          <span>
-            Academic Year 2024 - 2025 <br></br>Highest Salary
-          </span>
-        </div>
-        <div className="stat-box">
-          <h2>371</h2>
-          <span>
-            Academic Year 2024 - 2025 <br></br>Companies Visited
-          </span>
-        </div>
+        {admissionStats && admissionStats.length > 0 ? (
+          admissionStats.map((stat, idx) => (
+            <div className="stat-box" key={stat.id || idx}>
+              <h2>{stat.metric_value}</h2>
+              <span>
+                {stat.academic_year ? (
+                  <>
+                    {stat.academic_year} <br />
+                    {stat.metric_title}
+                  </>
+                ) : (
+                  stat.metric_title
+                )}
+              </span>
+            </div>
+          ))
+        ) : (
+          <>
+            <div className="stat-box">
+              <h2>41 Years</h2>
+              <span>Of Excellence</span>
+            </div>
+            <div className="stat-box">
+              <h2>1693</h2>
+              <span>
+                Academic Year 2024 - 2025 <br />Offers Made
+              </span>
+            </div>
+            <div className="stat-box">
+              <h2>61.21 LPA</h2>
+              <span>
+                Academic Year 2024 - 2025 <br />Highest Salary
+              </span>
+            </div>
+            <div className="stat-box">
+              <h2>371</h2>
+              <span>
+                Academic Year 2024 - 2025 <br />Companies Visited
+              </span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* 3. PROGRAM EXPLORER */}

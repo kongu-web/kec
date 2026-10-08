@@ -775,9 +775,7 @@ const Navbar = () => {
             <div className="marquee">
               <div className="marquee-track">
                 <a
-                  href="https://kongu.ac.in/admission"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/admission"
                   style={{ color: '#ffffff', textDecoration: 'none', fontWeight: 600 }}
                 >
                   📣 Admission Enquiry 2026
@@ -1184,7 +1182,7 @@ const Navbar = () => {
             <li
               className={`${location.pathname === "/admission" ? "active" : ""} admission-blink`}
               onMouseEnter={() => handleMouseEnter(null)}
-              onClick={() => window.open("https://kongu.ac.in/admission", "_blank")}
+              onClick={() => navigate("/admission")}
             >
               Admission
             </li>
