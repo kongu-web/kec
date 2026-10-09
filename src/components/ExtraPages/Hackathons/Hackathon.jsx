@@ -101,83 +101,155 @@ const Hackathon = () => {
                   <th>Dates</th>
                   <th>Description</th>
                   <th>Poster</th>
+                  <th>Link</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredEvents.map((event, index) => (
-                  <tr key={index}>
-                    <td>
-                      {event.link ? (
-                        <a
-                          href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {event.name}
-                        </a>
-                      ) : (
-                        event.name
-                      )}
-                    </td>
-                    <td>{event.department}</td>
-                    <td>{event.venue}</td>
-                    <td>{event.dates}</td>
-                    <td>{event.description}</td>
-                    <td>
-                      {event.poster ? (
-                        <img
-                          src={getMediaUrl(event.poster)}
-                          alt="poster"
-                          className="event-poster"
-                          onClick={() => openModal(getMediaUrl(event.poster))}
-                          style={{ cursor: "pointer" }}
-                        />
-                      ) : (
-                        "N/A"
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {filteredEvents.map((event, index) => {
+                  const targetUrl = event.pdf_path 
+                    ? getMediaUrl(event.pdf_path) 
+                    : (event.link ? (event.link.startsWith('http') ? event.link : `https://${event.link}`) : null);
+
+                  return (
+                    <tr key={index}>
+                      <td>
+                        {targetUrl ? (
+                          <a
+                            href={targetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {event.name}
+                          </a>
+                        ) : (
+                          event.name
+                        )}
+                      </td>
+                      <td>{event.department || 'College Level'}</td>
+                      <td>{event.venue || 'KEC Campus'}</td>
+                      <td>{event.dates || 'TBA'}</td>
+                      <td>{event.description || '—'}</td>
+                      <td>
+                        {event.poster ? (
+                          <img
+                            src={getMediaUrl(event.poster)}
+                            alt="poster"
+                            className="event-poster"
+                            onClick={() => openModal(getMediaUrl(event.poster))}
+                            style={{ cursor: "pointer" }}
+                          />
+                        ) : (
+                          "N/A"
+                        )}
+                      </td>
+                      <td>
+                        {event.pdf_path ? (
+                          <a
+                            href={getMediaUrl(event.pdf_path)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '6px 12px',
+                              backgroundColor: '#ecfdf5',
+                              color: '#047857',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              textDecoration: 'none',
+                              border: '1px solid #a7f3d0'
+                            }}
+                          >
+                            📄 PDF
+                          </a>
+                        ) : event.link ? (
+                          <a
+                            href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '6px 12px',
+                              backgroundColor: '#eff6ff',
+                              color: '#1d4ed8',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              textDecoration: 'none',
+                              border: '1px solid #bfdbfe'
+                            }}
+                          >
+                            🔗 Link
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         ) : (
           <div className="hackathon-cards-wrapper">
-            {filteredEvents.map((event, index) => (
-              <div className="hackathon-card" key={index}>
-                <h3>{event.name}</h3>
-                <p>
-                  <strong>Department:</strong> {event.department}
-                </p>
-                <p>
-                  <strong>Venue:</strong> {event.venue}
-                </p>
-                <p>
-                  <strong>Date:</strong> {event.dates}
-                </p>
-                <p>
-                  <strong>Description:</strong> {event.description}
-                </p>
-                {event.poster && (
-                  <img
-                    src={getMediaUrl(event.poster)}
-                    alt="poster"
-                    className="event-poster"
-                    onClick={() => openModal(getMediaUrl(event.poster))}
-                    style={{ cursor: "pointer" }}
-                  />
-                )}
-                {event.link && (
-                  <a
-                    href={event.link.startsWith('http') ? event.link : `https://${event.link}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View Details
-                  </a>
-                )}
-              </div>
-            ))}
+            {filteredEvents.map((event, index) => {
+              const targetUrl = event.pdf_path 
+                ? getMediaUrl(event.pdf_path) 
+                : (event.link ? (event.link.startsWith('http') ? event.link : `https://${event.link}`) : null);
+
+              return (
+                <div className="hackathon-card" key={index}>
+                  <h3>{event.name}</h3>
+                  <p>
+                    <strong>Department:</strong> {event.department || 'College Level'}
+                  </p>
+                  <p>
+                    <strong>Venue:</strong> {event.venue || 'KEC Campus'}
+                  </p>
+                  <p>
+                    <strong>Date:</strong> {event.dates || 'TBA'}
+                  </p>
+                  <p>
+                    <strong>Description:</strong> {event.description || '—'}
+                  </p>
+                  {event.poster && (
+                    <img
+                      src={getMediaUrl(event.poster)}
+                      alt="poster"
+                      className="event-poster"
+                      onClick={() => openModal(getMediaUrl(event.poster))}
+                      style={{ cursor: "pointer" }}
+                    />
+                  )}
+                  {targetUrl && (
+                    <a
+                      href={targetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-block',
+                        marginTop: '10px',
+                        padding: '8px 16px',
+                        backgroundColor: event.pdf_path ? '#059669' : '#004080',
+                        color: '#fff',
+                        borderRadius: '6px',
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        textAlign: 'center',
+                        textDecoration: 'none'
+                      }}
+                    >
+                      {event.pdf_path ? 'PDF' : 'Link'}
+                    </a>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 

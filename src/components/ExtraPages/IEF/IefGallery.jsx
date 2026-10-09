@@ -3,15 +3,13 @@ import './IEF.css';
 import Navbar2 from './navbar';
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
-const API = process.env.REACT_APP_API_URL || API_URL;
+import API_URL from '../../../config/api';
 
 const getDocumentUrl = (path) => {
   if (!path) return '#';
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${API}${cleanPath}`;
+  return `${API_URL}${cleanPath}`;
 };
 
 const IefGallery = () => {
@@ -21,7 +19,7 @@ const IefGallery = () => {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    fetch(`${API}/kec/ief/gallery`)
+    fetch(`${API_URL}/kec/ief/gallery?_t=${Date.now()}`, { cache: 'no-store' })
       .then(res => {
         if (!res.ok) throw new Error("Failed to fetch gallery");
         return res.json();
@@ -77,7 +75,7 @@ const IefGallery = () => {
       <Navbar />
       <Navbar2 />
       
-      <div className="ief-page" style={{ minHeight: '80vh', paddingBottom: '60px' }}>
+      <div className="ief-page ief-subpage-wrapper" style={{ paddingBottom: '60px' }}>
         {/* Dynamic Background Glows */}
         <div className="tech-glow glow-1"></div>
         <div className="tech-glow glow-2"></div>

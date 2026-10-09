@@ -92,7 +92,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(8px, 1.2vw, 24px);
+  gap: clamp(12px, 1.5vw, 26px);
   padding: 0 24px 0 36px;
   font-weight: 500;
   min-width: 0;
@@ -102,7 +102,7 @@
   color: #fff;
   text-decoration: none;
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 
 /* UTILITY SEARCH TRIGGER */
@@ -792,11 +792,11 @@
   .utility-right {
     flex: 0 0 50%;
     width: 50%;
-    gap: clamp(6px, 1vw, 14px);
+    gap: clamp(8px, 1.2vw, 16px);
     padding: 0 16px 0 28px;
   }
   .utility-right a {
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
   .main-navbar {
     padding: 10px 16px;

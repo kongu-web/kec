@@ -8,11 +8,26 @@ import attendance from "../../../assets/images/attendance.webp";
 import idcard from "../../../assets/images/idcard.webp";
 import helmet from "../../../assets/images/helmet.webp";
 import mobile from "../../../assets/images/mobile.webp";
-import Section from "../../HomePage/Section/Section";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import Spinner from "../../Spinner";
-const rules = [
+
+const API_BASE = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? 'http://localhost:8000'
+  : 'https://api.kongu.edu';
+
+const staticImageMap = {
+  "General Information": ruleImg,
+  "Rules of Conduct and Discipline": codeofConduct,
+  "Prohibition of Ragging": antiragging,
+  "Dress Code": dresscode,
+  "Students Attendance and Leave": attendance,
+  "Identity Card": idcard,
+  "Helmet": helmet,
+  "Mobile Phones": mobile,
+};
+
+const defaultStaticRules = [
   {
     title: "General Information",
     content: [
@@ -91,23 +106,65 @@ const rules = [
 
 const CollegeRules = () => {
   const [loading, setLoading] = useState(true);
+  const [rules, setRules] = useState(defaultStaticRules);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    let isMounted = true;
+    const fetchRules = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/kec/college-rules`);
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && Array.isArray(data) && data.length > 0) {
+            const formatted = data.map((item) => {
+              let imageSrc = staticImageMap[item.title] || ruleImg;
+              if (item.image_path) {
+                if (item.image_path.startsWith('/uploads')) {
+                  imageSrc = `${API_BASE}${item.image_path}`;
+                } else if (item.image_path.startsWith('http')) {
+                  imageSrc = item.image_path;
+                }
+              }
+              return {
+                title: item.title,
+                content: Array.isArray(item.points) ? item.points : [],
+                img: imageSrc,
+              };
+            });
+            setRules(formatted);
+          }
+        }
+      } catch (err) {
+        // Fallback to static rules
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchRules();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return loading ? (
     <Spinner />
   ) : (
     <>
-      {/* <Section/> */}
       <Navbar />
       <div className="college-rules-container">
         {rules.map((rule, index) => (
           <div key={index} className="rule-card animate-fade-slide">
             <div className="rule-image">
-              <img src={rule.img} alt={`${rule.title} Illustration`} />
+              <img 
+                src={rule.img} 
+                alt={`${rule.title} Illustration`}
+                onError={(e) => {
+                  if (staticImageMap[rule.title]) {
+                    e.target.src = staticImageMap[rule.title];
+                  }
+                }} 
+              />
             </div>
             <div className="rule-text">
               <h2 className="page-sub_title">{rule.title}</h2>
