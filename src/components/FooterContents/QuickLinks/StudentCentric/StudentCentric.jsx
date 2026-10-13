@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './StudentCentric.css';
-import Navbar from "../../../HomePage/navbar/Navbar";
-import Footer from "../../../HomePage/Footer/Footer";
+import StudentWelfareLayout from '../../../StudentWelfare/StudentWelfareLayout';
 import { clubsData } from "../../../Common/CellClubTemplate/clubsData";
-import { FaCode, FaPalette, FaMusic, FaUsers, FaLaptopCode, FaBook, FaGlobe, FaChevronRight, FaLightbulb, FaTools, FaHeart, FaTrophy, FaSearch } from 'react-icons/fa';
+import {
+    FaCode, FaPalette, FaMusic, FaUsers, FaLaptopCode, FaBook, FaGlobe, FaChevronRight,
+    FaLightbulb, FaTools, FaHeart, FaTrophy, FaSearch
+} from 'react-icons/fa';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
@@ -127,17 +129,10 @@ const StudentCentric = () => {
     };
 
     return (
-        <div className="student-centric-page">
-            <Navbar />
-
-            {/* Hero Banner */}
-            <section className="sc-hero">
-                <div data-aos="fade-up">
-                    <h1>Student Centric Activities</h1>
-                    <p>Discover a vibrant ecosystem of 27+ clubs and cells designed to nurture your passion, sharpen your skills, and build a community beyond academics.</p>
-                </div>
-            </section>
-
+        <StudentWelfareLayout
+            title="Clubs, Cells &amp; Societies"
+            subtitle="Discover a vibrant ecosystem of 27+ clubs, societies, and cells designed to nurture your passion, sharpen your skills, and build a community beyond academics."
+        >
             <div className="sc-container">
                 {/* Search Bar */}
                 <div className="sc-search-wrapper" data-aos="fade-up">
@@ -191,16 +186,14 @@ const StudentCentric = () => {
                     ))}
                 </div>
 
-                {/* Information Message if empty - should not happen with current data */}
+                {/* Information Message if empty */}
                 {filteredClubs.length === 0 && (
-                    <div className="sc-empty" style={{ textAlign: 'center', padding: '100px 0' }}>
+                    <div className="sc-empty" style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
                         <p>No clubs found in this category.</p>
                     </div>
                 )}
             </div>
-
-            <Footer />
-        </div>
+        </StudentWelfareLayout>
     );
 };
 

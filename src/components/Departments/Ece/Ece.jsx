@@ -8,6 +8,7 @@ import "../Deptstyle.css";
 import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./ece.json";
 import Slider from "./Slider";
+import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/ece.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/ece_home.webp";
 
@@ -268,15 +269,11 @@ const Ece = () => {
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
 
-                    {/* Render Image */}
-                    {autoData.labs[selectedLab].image && (
-                      <img
-                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
-                        alt={autoData.labs[selectedLab].topic}
-                        className="lab-image"
-                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                      />
-                    )}
+                    {/* Render Image or Slideshow */}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
+                    />
 
                     {/* Render Lab Details */}
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (

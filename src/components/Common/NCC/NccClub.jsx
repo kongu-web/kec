@@ -35,7 +35,7 @@ const NccClub = () => {
     useEffect(() => {
         const fetchDynamicEvents = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || API_URL;
+                const API = API_URL;
                 const resp = await fetch(`${API}/kec/student-centric?club_id=ncc`);
                 if (resp.ok) {
                     const data = await resp.json();

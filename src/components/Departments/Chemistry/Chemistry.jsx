@@ -1,5 +1,3 @@
-import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -8,6 +6,7 @@ import "../Deptstyle.css";
 import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./chemistry.json";
 import Slider from "./Slider";
+import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/chemistry.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/Depthomeimg.webp";
 
@@ -61,29 +60,8 @@ const Chemistry = () => {
       })
       .catch((err) => console.error("Error fetching department details:", err));
   }, []);
-  const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
-
-  const [dropdowns, setDropdowns] = useState({
-    vision: false,
-    mission: false,
-    po: false,
-    pso: false,
-  });
-
-  // Toggle dropdown function
-  const toggleDropdown = (section) => {
-    setDropdowns((prevState) => ({
-      ...prevState,
-      [section]: !prevState[section],
-    }));
-  };
-
-  useEffect(() => {
-    const data = getFacultyByDepartment("Chemistry");
-    setFacultyData(data);
-  }, []);
 
   // Redirect to R&D sections
   useEffect(() => {
@@ -93,7 +71,7 @@ const Chemistry = () => {
     if (activeSection === "R&D (Activities)" && autoData.rnd?.activities) {
       window.location.href = autoData.rnd.activities;
     }
-  }, [activeSection]);
+  }, [activeSection, autoData.rnd?.academic, autoData.rnd?.activities]);
 
   return (
     <div>
@@ -236,13 +214,10 @@ const Chemistry = () => {
                 {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    {autoData.labs[selectedLab].image && (
-                      <img
-                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
-                        alt={autoData.labs[selectedLab].topic}
-                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                      />
-                    )}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
+                    />
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (
                       autoData.labs[selectedLab].detail.map((item, index) => {
                         if (item.startsWith("* ")) {

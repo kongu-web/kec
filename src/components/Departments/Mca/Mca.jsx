@@ -8,6 +8,7 @@ import "../Deptstyle.css";
 import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./mca.json";
 import Slider from "./Slider";
+import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/mca.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/mca_home.webp";
 
@@ -266,13 +267,10 @@ const Mca = () => {
                 {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    {autoData.labs[selectedLab].image && (
-                      <img
-                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
-                        alt={autoData.labs[selectedLab].topic}
-                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                      />
-                    )}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
+                    />
                     <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                   </div>
                 )}

@@ -8,6 +8,7 @@ import "../Deptstyle.css";
 import DeptHighlightsSection from "../DeptHighlightsSection";
 import staticData from "./eee.json";
 import Slider from "./Slider";
+import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/eee.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/eee_home.webp";
 import facultyDetailsPdf from "../../../assets/docs/department pdfs/EEE-Faculty Details.pdf";
@@ -290,13 +291,10 @@ const Eee = () => {
                 {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    {autoData.labs[selectedLab].image && (
-                      <img
-                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
-                        alt={autoData.labs[selectedLab].topic}
-                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                      />
-                    )}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
+                    />
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (
                       autoData.labs[selectedLab].detail.map((item, index) => {
                         if (item.startsWith("* ")) {

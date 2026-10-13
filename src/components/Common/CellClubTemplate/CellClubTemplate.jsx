@@ -62,7 +62,7 @@ const CellClubTemplate = ({
         if (!id) return;
         const fetchDynamicData = async () => {
             try {
-                const API = process.env.REACT_APP_API_URL || API_URL;
+                const API = API_URL;
                 const [eventsResp, galleryResp] = await Promise.all([
                     fetch(`${API}/kec/student-centric?club_id=${id}`),
                     fetch(`${API}/kec/student-centric/gallery?club_id=${id}`)

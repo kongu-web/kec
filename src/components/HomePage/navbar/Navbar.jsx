@@ -111,8 +111,13 @@ const searchPages = [
   { name: "Online Payment", path: "/onlinepayment" },
   { name: "Contact Us", path: "/contact" },
   { name: "Campus Life", path: "/campus-life" },
-  { name: "Facilities", path: "/facilities" },
+  { name: "Facilities", path: "/campus-life/our-facilities" },
   { name: "Student Centric Activities / Clubs", path: "/student-centric-activities" },
+  { name: "Dean Office (Student Welfare & Affairs)", path: "/student-welfare/dean-office" },
+  { name: "Our Team (Student Welfare Directorate)", path: "/student-welfare/our-team" },
+  { name: "Welfare Wing (Counselling, Grievance, Insurance)", path: "/student-welfare/welfare-wing" },
+  { name: "Student Facilities (Foodcourt, Dispensary, ATM, Xerox)", path: "/campus-life/our-facilities" },
+  { name: "Physical Well-being (Sports, Gym, Athletics)", path: "/facilities/physicaldept" },
   { name: "NCC", path: "/clubs/ncc" },
   { name: "NSS", path: "/clubs/nss" },
   { name: "IQAC / Accreditation", path: "/iqac" },
@@ -687,7 +692,7 @@ const Navbar = () => {
       "/health",
       "/welfare",
     ],
-    others: ["/facilities", "/ief"],
+    others: ["/facilities", "/ief", "/student-welfare", "/student-centric-activities", "/clubs"],
   };
 
   const isMenuActive = (routes) =>
@@ -1276,9 +1281,9 @@ const Navbar = () => {
                     SCC (Student Counselling Cell - Portal)
                   </span>
 
-                  <span onClick={() => navigate("/student-centric-activities")}>
-                    <HostelIcon className="submenu-icon" />
-                    Student Centric Activities
+                  <span onClick={() => navigate("/student-welfare/dean-office")}>
+                    <WelfareIcon className="submenu-icon" />
+                    Student Welfare and Development
                   </span>
 
                   <span onClick={() => navigate("/coe")}>
@@ -1660,7 +1665,7 @@ const Navbar = () => {
 
                     <li onClick={() => window.open("https://cpf-frontend.onrender.com/", "_blank")}>SCC (Student Counselling Cell - Portal)</li>
 
-                    <li onClick={() => navigate("/student-centric-activities")}>Student Centric Activities</li>
+                    <li onClick={() => { navigate("/student-welfare/dean-office"); setMobileMenu(false); }}>Student Welfare and Development</li>
                     <li onClick={() => { navigate("/coe"); setMobileMenu(false); }}>Centre of Excellence</li>
                     <li onClick={() => navigate("/clubs/ncc")}>NCC</li>
                     <li onClick={() => navigate("/clubs/nss")}>NSS</li>

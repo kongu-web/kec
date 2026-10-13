@@ -6,6 +6,7 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
 import DeptHighlightsSection from "../DeptHighlightsSection";
+import LabImageSlider from "../LabImageSlider";
 import staticData from "./mechanical.json";
 import Slider from "./Slider";
 import Deptimg from "../../../assets/images/Department Banner/mech.webp";
@@ -266,15 +267,11 @@ const Mech = () => {
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
 
-                    {/* Render Image */}
-                    {autoData.labs[selectedLab].image && (
-                      <img
-                        src={getFormattedImageUrl(autoData.labs[selectedLab].image, Deptimg)}
-                        alt={autoData.labs[selectedLab].topic}
-                        className="lab-image"
-                        onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                      />
-                    )}
+                    {/* Render Lab Image or Slideshow */}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
+                    />
 
                     {/* Render Lab Details */}
                     {Array.isArray(autoData.labs[selectedLab].detail) ? (

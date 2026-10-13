@@ -10,6 +10,7 @@ import Deptimg from "../../assets/images/Department Banner/auto.webp";
 import Depthomeimg from "../../assets/images/Department Banner/auto_home.webp";
 
 import DeptHighlightsSection from "./DeptHighlightsSection";
+import LabImageSlider from "./LabImageSlider";
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
@@ -302,13 +303,11 @@ const DynamicDepartmentPage = () => {
                   {selectedLab !== null && content.labs[selectedLab] && (
                     <div className="lab-detail">
                       <h3>{content.labs[selectedLab].topic || content.labs[selectedLab].name}</h3>
-                      {content.labs[selectedLab].image && (
-                        <img
-                          src={getFormattedImageUrl(content.labs[selectedLab].image, Deptimg)}
-                          alt={content.labs[selectedLab].topic || content.labs[selectedLab].name}
-                          onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-                        />
-                      )}
+                      {/* Render Lab Image or Slideshow */}
+                      <LabImageSlider
+                        lab={content.labs[selectedLab]}
+                        fallbackImage={Deptimg}
+                      />
                       <p dangerouslySetInnerHTML={{ __html: content.labs[selectedLab].detail || content.labs[selectedLab].description }}></p>
                     </div>
                   )}

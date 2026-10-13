@@ -80,6 +80,13 @@ import NirfPage from './components/FooterContents/QuickLinks/NirfPage/NirfPage.j
 import Ariia from './components/FooterContents/QuickLinks/Ariia/Ariia.jsx';
 import StrategicPlan from './components/FooterContents/QuickLinks/StrategicPlan/StrategicPlan.jsx';
 import StudentCentric from './components/FooterContents/QuickLinks/StudentCentric/StudentCentric.jsx';
+import StudentWelfareHub from './components/StudentWelfare/StudentWelfareHub.jsx';
+import DeanOffice from './components/StudentWelfare/DeanOffice.jsx';
+import OurTeam from './components/StudentWelfare/OurTeam.jsx';
+import WelfareWing from './components/StudentWelfare/WelfareWing.jsx';
+import Facilities from './components/StudentWelfare/Facilities.jsx';
+import PhysicalWellbeing from './components/StudentWelfare/PhysicalWellbeing.jsx';
+import './components/StudentWelfare/StudentWelfare.css';
 import PageUnderDevelopement from './components/PageUnderDevelopement.jsx';
 import KonguCRS from './components/FooterContents/QuickLinks/KonguCRS/KonguCRS.jsx';
 import WebAlbum from './components/FooterContents/WebAlbum/WebAlbum.jsx';
@@ -251,6 +258,7 @@ const App = () => {
 
           {/* Extra Pages */}
           <Route path="/campus-life" element={<CampusLife />} />
+          <Route path="/campus-life/our-facilities" element={<CampusLife />} />
           <Route path="/facilities" element={<Facilites />} />
           <Route path="/ief" element={<IEF />} />
           <Route path="/ief/gallery" element={<IefGallery />} />
@@ -287,6 +295,14 @@ const App = () => {
             path="/student-centric-activities"
             element={<StudentCentric />}
           />
+          {/* Student Welfare & Development Activities (5 Modules) */}
+          <Route path="/student-welfare" element={<Navigate to="/student-welfare/dean-office" replace />} />
+          <Route path="/student-welfare/dean-office" element={<DeanOffice />} />
+          <Route path="/student-welfare/our-team" element={<OurTeam />} />
+          <Route path="/student-welfare/clubs" element={<StudentCentric />} />
+          <Route path="/student-welfare/welfare-wing" element={<WelfareWing />} />
+          <Route path="/student-welfare/facilities" element={<Navigate to="/campus-life/our-facilities" replace />} />
+          <Route path="/student-welfare/physical-wellbeing" element={<Navigate to="/facilities/physicaldept" replace />} />
           <Route path="/kongucrs" element={<KonguCRS />} />
           <Route path="/webalbum" element={<WebAlbum />} />
           <Route path="/audit-report" element={<AuditReport />} />

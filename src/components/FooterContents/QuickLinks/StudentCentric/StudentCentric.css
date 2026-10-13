@@ -3,32 +3,10 @@
     min-height: 100vh;
 }
 
-.sc-hero {
-    background: linear-gradient(rgba(30, 58, 138, 0.9), rgba(30, 58, 138, 0.9)), url('../../../../assets/images/kecglobe.webp');
-    background-size: cover;
-    background-position: center;
-    padding: 120px 20px 80px;
-    text-align: center;
-    color: white;
-}
-
-.sc-hero h1 {
-    font-size: 3.5rem;
-    font-weight: 800;
-    margin-bottom: 20px;
-}
-
-.sc-hero p {
-    font-size: 1.2rem;
-    max-width: 800px;
-    margin: 0 auto;
-    opacity: 0.9;
-}
-
 .sc-container {
-    max-width: 1400px;
-    margin: -40px auto 80px;
-    padding: 0 5%;
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    padding: 0 15px;
     position: relative;
     z-index: 10;
 }
@@ -43,25 +21,32 @@
 .sc-search-box {
     display: flex;
     align-items: center;
-    background: white;
+    background: #ffffff;
     padding: 12px 25px;
     border-radius: 30px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
     width: 100%;
-    max-width: 500px;
+    max-width: 520px;
+    transition: all 0.3s ease;
+}
+
+.sc-search-box:focus-within {
+    border-color: #009edb;
+    box-shadow: 0 6px 25px rgba(0, 158, 219, 0.15);
 }
 
 .sc-search-icon {
     color: #64748b;
     margin-right: 15px;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
 }
 
 .sc-search-input {
     border: none;
     outline: none;
     width: 100%;
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: #1e293b;
     background: transparent;
 }
@@ -75,44 +60,51 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 50px;
-    background: white;
-    padding: 15px;
+    gap: 10px;
+    margin-bottom: 40px;
+    background: #ffffff;
+    padding: 12px 20px;
     border-radius: 50px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e2e8f0;
 }
 
 .sc-filter-btn {
-    padding: 10px 25px;
+    padding: 8px 20px;
     border-radius: 30px;
     border: none;
     background: transparent;
     color: #64748b;
     font-weight: 600;
+    font-size: 13.5px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
+}
+
+.sc-filter-btn:hover {
+    color: #303877;
+    background: #f1f5f9;
 }
 
 .sc-filter-btn.active {
-    background: #1e3a8a;
-    color: white;
-    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);
+    background: #303877;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(48, 56, 119, 0.25);
 }
 
 /* Grid System */
 .sc-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 30px;
+    gap: 25px;
 }
 
 .sc-club-card {
-    background: white;
-    border-radius: 24px;
-    padding: 35px;
-    box-shadow: 0 4px 25px rgba(0,0,0,0.03);
-    border: 1px solid #f1f5f9;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e2e8f0;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -120,47 +112,47 @@
     overflow: hidden;
     word-break: break-word;
     overflow-wrap: break-word;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     text-decoration: none;
     color: inherit;
 }
 
 .sc-club-card:hover {
-    transform: translateY(-12px);
-    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
-    border-color: #3b82f633;
+    transform: translateY(-8px);
+    box-shadow: 0 16px 35px rgba(0, 158, 219, 0.12);
+    border-color: rgba(0, 158, 219, 0.35);
 }
 
 .sc-card-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.8rem;
-    margin-bottom: 25px;
-    color: white;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+    color: #ffffff;
     flex-shrink: 0;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
 }
 
 .sc-club-card h3 {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: #1e293b;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     line-height: 1.35;
     word-break: break-word;
     overflow-wrap: break-word;
 }
 
 .sc-card-category {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 700;
-    color: #3b82f6;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
     display: block;
     word-break: break-word;
     overflow-wrap: break-word;
@@ -168,9 +160,9 @@
 
 .sc-club-card p {
     color: #64748b;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     line-height: 1.6;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
     flex-grow: 1;
     word-break: break-word;
     overflow-wrap: break-word;
@@ -179,20 +171,45 @@
 .sc-card-footer {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 600;
-    color: #1e3a8a;
-    font-size: 0.9rem;
+    color: #009edb;
+    font-size: 0.88rem;
     transition: gap 0.3s ease;
+    padding-top: 15px;
+    border-top: 1px dashed #f1f5f9;
 }
 
 .sc-club-card:hover .sc-card-footer {
-    gap: 15px;
+    gap: 12px;
+    color: #303877;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .sc-hero h1 { font-size: 2.5rem; }
-    .sc-container { margin-top: -30px; }
-    .sc-filters { border-radius: 20px; }
+    .sc-container {
+        margin-top: 0;
+        padding: 0 12px;
+    }
+    .sc-filters {
+        border-radius: 20px;
+        gap: 8px;
+        padding: 10px;
+    }
+    .sc-filter-btn {
+        padding: 6px 14px;
+        font-size: 12.5px;
+    }
+    .sc-search-box {
+        padding: 10px 18px;
+        max-width: 100%;
+    }
+    .sc-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    .sc-club-card {
+        padding: 22px;
+        border-radius: 16px;
+    }
 }

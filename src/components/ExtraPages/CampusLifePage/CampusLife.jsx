@@ -3,7 +3,7 @@ import './CampusLife.css';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import Spinner from '../../Spinner';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
@@ -39,10 +39,57 @@ const CampusLife = () => {
     const [showVideo, setShowVideo] = useState(false);
     const [dbFacilities, setDbFacilities] = useState([]);
     const [dbGallery, setDbGallery] = useState([]);
+    const location = useLocation();
+
+    const scrollToFacilitiesSection = (smooth = true) => {
+        const doScroll = () => {
+            const el = document.getElementById('facilities');
+            if (el) {
+                const headerEl = el.querySelector('.cl-section-header') || el;
+                const navbarHeight = 125;
+                const rect = headerEl.getBoundingClientRect();
+                const targetY = rect.top + window.pageYOffset - navbarHeight;
+                window.scrollTo({
+                    top: Math.max(0, targetY),
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+            }
+        };
+
+        doScroll();
+        setTimeout(doScroll, 80);
+        setTimeout(doScroll, 250);
+        setTimeout(doScroll, 600);
+    };
+
+    useEffect(() => {
+        const isFacilitiesTarget =
+            location.pathname.includes('our-facilities') ||
+            location.hash === '#facilities';
+
+        if (!loading) {
+            if (isFacilitiesTarget) {
+                scrollToFacilitiesSection();
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+        }
+    }, [loading, location.pathname, location.hash]);
 
     useEffect(() => {
         AOS.init({ duration: 1000, once: true });
-        
+
+        const handleHashScroll = () => {
+            if (
+                window.location.hash === '#facilities' ||
+                window.location.pathname.includes('our-facilities')
+            ) {
+                scrollToFacilitiesSection();
+            }
+        };
+
+        window.addEventListener('hashchange', handleHashScroll);
+
         const fetchFacilities = async () => {
             try {
                 const resp = await fetch(`${API_URL}/kec/facilities`);
@@ -74,7 +121,10 @@ const CampusLife = () => {
         fetchGallery();
 
         const timer = setTimeout(() => setLoading(false), 1200);
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('hashchange', handleHashScroll);
+        };
     }, []);
 
     const facilities = [
@@ -282,7 +332,7 @@ const CampusLife = () => {
             </section>
 
             {/* Facilities Section */}
-            <section className="cl-section-container">
+            <section className="cl-section-container" id="facilities">
                 <div className="cl-section-header" data-aos="fade-up">
                     <h2>Our Facilities</h2>
                     <p>Everything you need for a complete college experience</p>
