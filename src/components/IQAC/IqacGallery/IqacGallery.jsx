@@ -1,23 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
-import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacGallery.css';
 import { Modal } from 'react-bootstrap';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const API = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+    ? 'http://localhost:8000'
+    : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
-const API = process.env.REACT_APP_API_URL || API_URL;
+const DEFAULT_CATEGORIES = [
+    'Internal Audit',
+    'External Audit',
+    'OBE Activity',
+    'Induction Programme',
+    'IQAC Meetings'
+];
+
 
 const IqacGallery = () => {
     const [showModal, setShowModal] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
     const [dbImages, setDbImages] = useState([]);
+    const [selectedYear, setSelectedYear] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('');
 
     useEffect(() => {
-        fetch(`${API}/kec/iqac/gallery`)
+        fetch(`${API}/kec/iqac/gallery?visible_only=true`)
             .then(r => r.json())
             .then(data => {
                 if (Array.isArray(data)) {
@@ -68,12 +78,67 @@ const IqacGallery = () => {
         return fp;
     };
 
-    // Only show dynamic admin uploaded images from DB
-    const uploadedImages = dbImages
-        .filter(img => img.file_path && img.file_path.startsWith('/uploads/'))
-        .map(img => ({ src: img.file_path, alt: img.alt }));
+    // Extract ONLY the academic years that admin has selected and posted (visible only)
+    const availableYears = useMemo(() => {
+        const fromDb = dbImages
+            .filter(img => img.file_path && img.file_path.startsWith('/uploads/') && img.is_visible !== false)
+            .map(img => img.year)
+            .filter(Boolean);
+        return Array.from(new Set(fromDb)).sort().reverse();
+    }, [dbImages]);
 
-    const mergedImages = uploadedImages;
+    // Automatically set selectedYear to the year admin selected/posted
+    useEffect(() => {
+        if (availableYears.length > 0) {
+            if (!selectedYear || !availableYears.includes(selectedYear)) {
+                setSelectedYear(availableYears[0]);
+            }
+        }
+    }, [availableYears, selectedYear]);
+
+    // Extract ONLY the categories that admin has selected and posted for the chosen year (visible only)
+    const availableCategories = useMemo(() => {
+        const yearImages = dbImages
+            .filter(img => img.file_path && img.file_path.startsWith('/uploads/') && img.is_visible !== false)
+            .filter(img => !selectedYear || img.year === selectedYear);
+        const cats = yearImages
+            .map(img => (!img.category || img.category.toLowerCase() === 'current') ? 'Internal Audit' : img.category)
+            .filter(Boolean);
+        const unique = Array.from(new Set(cats));
+        unique.sort((a, b) => {
+            const idxA = DEFAULT_CATEGORIES.indexOf(a);
+            const idxB = DEFAULT_CATEGORIES.indexOf(b);
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            if (idxA !== -1) return -1;
+            if (idxB !== -1) return 1;
+            return a.localeCompare(b);
+        });
+        return unique.length > 0 ? unique : DEFAULT_CATEGORIES;
+    }, [dbImages, selectedYear]);
+
+    // Automatically set selectedCategory to the first available category
+    useEffect(() => {
+        if (availableCategories.length > 0) {
+            if (!selectedCategory || !availableCategories.includes(selectedCategory)) {
+                setSelectedCategory(availableCategories[0]);
+            }
+        }
+    }, [availableCategories, selectedCategory]);
+
+    // Filter uploaded images strictly by the selected year and category (visible only)
+    const filteredImages = useMemo(() => {
+        return dbImages
+            .filter(img => img.file_path && img.file_path.startsWith('/uploads/') && img.is_visible !== false)
+            .map(img => ({
+                ...img,
+                category: (!img.category || img.category.toLowerCase() === 'current') ? 'Internal Audit' : img.category
+            }))
+            .filter(img => {
+                const matchYear = !selectedYear || img.year === selectedYear;
+                const matchCat = !selectedCategory || (img.category || '').toLowerCase() === selectedCategory.toLowerCase();
+                return matchYear && matchCat;
+            });
+    }, [dbImages, selectedYear, selectedCategory]);
 
     return (
         <div className="iqac-wrapper">
@@ -81,15 +146,49 @@ const IqacGallery = () => {
             <div className="iqac-container container-fluid p-0">
                 <IqacNavbar />
                 <div className="iqac-content">
-                    <h1 className="iqac-section-title">Gallery</h1>
+                    <h1 className="iqac-section-title">IQAC Gallery</h1>
 
-                    {/* Single combined images list */}
-                    {mergedImages.length > 0 ? (
+                    {/* Filter Bar: Academic Year and Category */}
+                    <div className="iqac-gallery-filter-bar">
+                        {/* Year Selector - only shows year(s) that admin selected and posted */}
+                        {availableYears.length > 0 && (
+                            <div className="iqac-gallery-year-control">
+                                <label className="iqac-filter-label" htmlFor="iqac-year-select">Academic Year:</label>
+                                <select
+                                    id="iqac-year-select"
+                                    value={selectedYear}
+                                    onChange={(e) => setSelectedYear(e.target.value)}
+                                    className="iqac-year-select"
+                                >
+                                    {availableYears.map(yr => (
+                                        <option key={yr} value={yr}>{yr}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+
+                        {/* Category Tabs - only shows categories posted by admin; no 'All Categories' */}
+                        <div className="iqac-gallery-category-tabs">
+                            {availableCategories.map(cat => (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setSelectedCategory(cat)}
+                                    className={`iqac-cat-tab ${selectedCategory === cat ? 'active' : ''}`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Gallery Grid */}
+                    {filteredImages.length > 0 ? (
                         <div className="iqac-gallery-grid">
-                            {mergedImages.map((img, idx) => (
-                                <div key={idx} className="iqac-gallery-item" onClick={() => openImage(img)}>
+                            {filteredImages.map((img, idx) => (
+                                <div key={img.id || idx} className="iqac-gallery-item" onClick={() => openImage(img)}>
                                     <div className="iqac-gallery-image-wrapper">
-                                        <img src={getUrl(img.src)} alt={img.alt || 'Gallery Image'} loading="lazy" />
+                                        <img src={getUrl(img.file_path)} alt={img.alt || 'Gallery Image'} loading="lazy" />
                                     </div>
                                     <div className="iqac-gallery-title-bar">
                                         <p title={img.alt || 'Gallery Image'}>{img.alt || 'Gallery Image'}</p>
@@ -98,11 +197,14 @@ const IqacGallery = () => {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-muted mt-3">No images available at the moment.</p>
+                        <div className="iqac-gallery-empty">
+                            <p className="text-muted">No images available for the selected Academic Year and Category.</p>
+                        </div>
                     )}
                 </div>
             </div>
 
+            {/* Lightbox Modal */}
             <Modal show={showModal} onHide={handleClose} size="lg" centered contentClassName="bg-transparent border-0">
                 <div style={{ position: 'relative', background: '#0f172a', borderRadius: '20px', overflow: 'hidden', padding: '12px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)' }}>
                     <button
@@ -135,7 +237,7 @@ const IqacGallery = () => {
                     {selectedImage && (
                         <>
                             <img
-                                src={getUrl(selectedImage.src)}
+                                src={getUrl(selectedImage.file_path || selectedImage.src)}
                                 alt={selectedImage.alt || "Full View"}
                                 style={{
                                     width: '100%',
@@ -150,6 +252,13 @@ const IqacGallery = () => {
                                 <h5 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '700', color: '#f8fafc', letterSpacing: '0.2px' }}>
                                     {selectedImage.alt || 'Gallery Image'}
                                 </h5>
+                                {selectedImage.year && (
+                                    <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'center' }}>
+                                        <span style={{ fontSize: '11px', padding: '3px 10px', background: 'rgba(255,255,255,0.1)', color: '#cbd5e1', borderRadius: '999px', fontWeight: 600 }}>
+                                            {selectedImage.year}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
                         </>
                     )}

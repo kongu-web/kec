@@ -135,7 +135,7 @@
   background-position: center !important;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   padding: 0 5%;
 }
 
@@ -157,16 +157,31 @@
 .ncc-premium-theme .hero-content {
   max-width: 1400px;
   width: 95%;
-  text-align: left;
+  text-align: center;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ncc-premium-theme .hero-flex-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .ncc-premium-theme .hero-title-group {
-  max-width: 850px;
+  max-width: 950px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
-  padding-top: 85px;
+  gap: 15px;
+  align-items: center;
+  padding-top: 0;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .ncc-premium-theme .cell-club-hero h1 {
@@ -174,10 +189,19 @@
   text-transform: uppercase;
   font-weight: 900;
   line-height: 1.1;
-  margin: 0;
+  margin: 0 auto;
   color: white;
   background: none;
   -webkit-text-fill-color: white;
+  text-align: center;
+  width: 100%;
+}
+
+.ncc-premium-theme .hero-actions-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
 }
 
 .ncc-premium-theme .back-to-all-btn:hover {

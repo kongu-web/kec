@@ -59,6 +59,29 @@ const ClubDetail = () => {
                 }
             }
 
+            let staticStudentCoords = [];
+            if (foundClub) {
+                if (Array.isArray(foundClub.student_coordinators)) {
+                    staticStudentCoords = foundClub.student_coordinators;
+                } else if (typeof foundClub.student_coordinators === 'string') {
+                    try { staticStudentCoords = JSON.parse(foundClub.student_coordinators || '[]'); } catch (e) {}
+                }
+            }
+
+            let finalStudentCoords = staticStudentCoords;
+            if (dynamicClub && dynamicClub.student_coordinators !== null && dynamicClub.student_coordinators !== undefined) {
+                try {
+                    const parsed = typeof dynamicClub.student_coordinators === 'string'
+                        ? JSON.parse(dynamicClub.student_coordinators)
+                        : dynamicClub.student_coordinators;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        finalStudentCoords = parsed;
+                    }
+                } catch (e) {
+                    // keep staticStudentCoords
+                }
+            }
+
             let parsedObjectives = [];
             if (dynamicClub?.objectives) {
                 parsedObjectives = typeof dynamicClub.objectives === 'string'
@@ -77,7 +100,8 @@ const ClubDetail = () => {
                 category: dynamicClub?.category || baseClub.category,
                 about: dynamicClub?.about || baseClub.about || `Activities and events for ${dynamicClub?.name || baseClub.name}`,
                 objectives: parsedObjectives,
-                coordinators: finalCoords
+                coordinators: finalCoords,
+                student_coordinators: finalStudentCoords
             });
             setLoading(false);
         };

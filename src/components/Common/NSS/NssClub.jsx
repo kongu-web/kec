@@ -139,7 +139,7 @@ const NssClub = () => {
                 <div className="hero-content">
                     <div className="hero-flex-layout">
                         <div className="hero-title-group">
-                            <h1 data-aos="fade-right">{name}</h1>
+                            <h1 data-aos="fade-up">{name}</h1>
                             <div className="hero-actions-group" data-aos="fade-up" data-aos-delay="200">
                                 <Link to="/student-centric-activities" className="back-to-all-btn">
                                     Back to All Clubs & Cells

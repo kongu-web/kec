@@ -63,6 +63,119 @@
     text-overflow: ellipsis;
 }
 
+.iqac-gallery-item-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+}
+
+.iqac-badge-category {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #e0f2fe;
+    color: #0369a1;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.iqac-badge-year {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* ================= FILTER BAR ================= */
+.iqac-gallery-filter-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-top: 18px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.iqac-gallery-year-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.iqac-filter-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #003d5b;
+    margin: 0;
+}
+
+.iqac-year-select {
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #003d5b;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.iqac-year-select:focus {
+    border-color: #009edb;
+    box-shadow: 0 0 0 3px rgba(0, 158, 219, 0.15);
+}
+
+.iqac-gallery-category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+}
+
+.iqac-cat-tab {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.iqac-cat-tab:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.iqac-cat-tab.active {
+    background: #003d5b;
+    color: #ffffff;
+    border-color: #003d5b;
+    box-shadow: 0 4px 10px rgba(0, 61, 91, 0.2);
+}
+
+.iqac-gallery-empty {
+    text-align: center;
+    padding: 40px 20px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    margin-top: 20px;
+}
+
 /* Archive Section Styles */
 .archived-section {
     margin-top: 40px;

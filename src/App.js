@@ -88,6 +88,7 @@ import Facilities from './components/StudentWelfare/Facilities.jsx';
 import PhysicalWellbeing from './components/StudentWelfare/PhysicalWellbeing.jsx';
 import './components/StudentWelfare/StudentWelfare.css';
 import PageUnderDevelopement from './components/PageUnderDevelopement.jsx';
+import FacultyMembersPage from './components/FacultyMembers/FacultyMembersPage.jsx';
 import KonguCRS from './components/FooterContents/QuickLinks/KonguCRS/KonguCRS.jsx';
 import WebAlbum from './components/FooterContents/WebAlbum/WebAlbum.jsx';
 import AuditReport from './components/FooterContents/QuickLinks/AuditReport/AuditReport.jsx';
@@ -370,6 +371,7 @@ const App = () => {
 
           {/* Page Under Developement */}
           <Route path="/PUD" element={<PageUnderDevelopement />} />
+          <Route path="/faculty-members" element={<FacultyMembersPage />} />
 
           <Route path="/admission" element={<Admission />} />
         </Routes>

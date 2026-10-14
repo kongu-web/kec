@@ -3,11 +3,32 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-color: #f4f4f4;
+    min-height: 65vh;
+    padding: 60px 20px;
+    background-color: #f8fafc;
     font-family: Arial, sans-serif;
-    animation: fadeIn 2s ease-in-out;
-  }
+    animation: fadeIn 1.2s ease-in-out;
+}
+
+.pud-back-home-btn {
+    margin-top: 25px;
+    background: #009edb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 158, 219, 0.25);
+    transition: all 0.25s ease;
+}
+
+.pud-back-home-btn:hover {
+    background: #0084b8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 158, 219, 0.35);
+}
   
   /* Styling for the content */
   .content {

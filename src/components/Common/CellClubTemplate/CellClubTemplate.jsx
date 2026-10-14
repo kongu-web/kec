@@ -3,7 +3,7 @@ import './CellClubTemplate.css';
 import { Link } from 'react-router-dom';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
-import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, FaUsers, FaChevronRight, FaBullseye, FaCheckCircle, FaCamera, FaImages, FaTimes, FaExpand } from 'react-icons/fa';
+import { FaPhoneAlt, FaEnvelope, FaExternalLinkAlt, FaCalendarAlt, FaHistory, FaUsers, FaChevronRight, FaBullseye, FaCheckCircle, FaCamera, FaImages, FaTimes, FaExpand, FaGraduationCap } from 'react-icons/fa';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
@@ -18,6 +18,7 @@ const CellClubTemplate = ({
     id,
     name = "Cell / Club Name",
     coordinators = [],
+    student_coordinators = [],
     about = "Aim and objectives will be described here.",
     objectives = [],
     activitiesSummary = { "2025-26": 0, "2024-25": 0, "2023-24": 0 },
@@ -164,7 +165,7 @@ const CellClubTemplate = ({
                 <div className="hero-content">
                     <div className="hero-flex-layout">
                         <div className="hero-title-group">
-                            <h1 data-aos="fade-right">{name}</h1>
+                            <h1 data-aos="fade-up">{name}</h1>
                             <div className="hero-actions-group" data-aos="fade-up" data-aos-delay="200">
                                 <Link to="/student-centric-activities" className="back-to-all-btn">
                                     <FaChevronRight className="rotate-180" /> Back to All Clubs & Cells
@@ -203,11 +204,10 @@ const CellClubTemplate = ({
                 <section className="cc-section bg-light" id="coordinators">
                     <div className="cc-section-header" data-aos="fade-up">
                         <h2>Our Coordinators</h2>
-                        <p>Leadership team driving the vision of {name}</p>
                     </div>
                     <div className="cc-coordinators-grid">
                         {coordinators.map((coord, index) => (
-                            <div className="coordinator-profile-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
+                            <div className="coordinator-profile-card faculty-coord-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
                                 <div className="profile-img-container">
                                     {coord.image ? (
                                         <img 
@@ -215,23 +215,79 @@ const CellClubTemplate = ({
                                             alt={coord.name} 
                                         />
                                     ) : (
-                                        <div className="default-avatar"><FaUsers /></div>
+                                        <div className="default-avatar faculty-avatar"><FaUsers /></div>
                                     )}
                                 </div>
                                 <div className="profile-details">
                                     <h4>{coord.name}</h4>
-                                    <span className="profile-designation">{coord.designation}</span>
-                                    <p className="profile-dept">{coord.dept}</p>
-                                    <div className="profile-contacts">
-                                        {coord.email && (
-                                            <a href={`mailto:${coord.email}`} title={coord.email} className="contact-link">
-                                                <FaEnvelope />
-                                            </a>
+                                    <span className="profile-designation" style={{ color: '#0284c7', fontWeight: '700' }}>{coord.designation || 'Coordinator'}</span>
+                                    <div className="profile-dept-contact-row">
+                                        {coord.dept && <p className="profile-dept">{coord.dept}</p>}
+                                        {(coord.phone || coord.email) && (
+                                            <div className="profile-contacts">
+                                                {coord.phone && (
+                                                    <a href={`tel:${coord.phone}`} title={`Call ${coord.phone}`} className="contact-link">
+                                                        <FaPhoneAlt className="contact-icon" />
+                                                        <span className="contact-text">{coord.phone}</span>
+                                                    </a>
+                                                )}
+                                                {coord.email && (
+                                                    <a href={`mailto:${coord.email}`} title={`Email ${coord.email}`} className="contact-link">
+                                                        <FaEnvelope className="contact-icon" />
+                                                        <span className="contact-text">{coord.email}</span>
+                                                    </a>
+                                                )}
+                                            </div>
                                         )}
-                                        {coord.phone && (
-                                            <a href={`tel:${coord.phone}`} title={coord.phone} className="contact-link">
-                                                <FaPhoneAlt />
-                                            </a>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Association Members */}
+            {student_coordinators && student_coordinators.length > 0 && (
+                <section className="cc-section bg-light" id="association-members" style={{ paddingTop: '10px' }}>
+                    <div className="cc-section-header" data-aos="fade-up">
+                        <h2>Association Members</h2>
+                    </div>
+                    <div className="cc-coordinators-grid">
+                        {student_coordinators.map((coord, index) => (
+                            <div className="coordinator-profile-card student-coord-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
+                                <div className="profile-img-container student-avatar-container">
+                                    {coord.image ? (
+                                        <img 
+                                            src={coord.image.startsWith('http') || coord.image.startsWith('data:') ? coord.image : `${API_URL}${coord.image}`} 
+                                            alt={coord.name} 
+                                        />
+                                    ) : (
+                                        <div className="default-avatar student-avatar"><FaGraduationCap /></div>
+                                    )}
+                                </div>
+                                <div className="profile-details">
+                                    <h4>{coord.name}</h4>
+                                    <span className="profile-designation" style={{ color: '#059669', fontWeight: '700' }}>Association Member</span>
+                                    <div className="profile-dept-contact-row">
+                                        {(coord.dept || coord.department) && (
+                                            <p className="profile-dept">{coord.dept || coord.department}</p>
+                                        )}
+                                        {(coord.phone || coord.email) && (
+                                            <div className="profile-contacts">
+                                                {coord.phone && (
+                                                    <a href={`tel:${coord.phone}`} title={`Call ${coord.phone}`} className="contact-link student-contact-link">
+                                                        <FaPhoneAlt className="contact-icon" />
+                                                        <span className="contact-text">{coord.phone}</span>
+                                                    </a>
+                                                )}
+                                                {coord.email && (
+                                                    <a href={`mailto:${coord.email}`} title={`Email ${coord.email}`} className="contact-link student-contact-link">
+                                                        <FaEnvelope className="contact-icon" />
+                                                        <span className="contact-text">{coord.email}</span>
+                                                    </a>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 </div>

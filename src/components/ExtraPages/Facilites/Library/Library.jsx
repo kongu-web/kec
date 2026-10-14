@@ -127,6 +127,32 @@ const defaultStaffMembers = [
   { id: 12, name: "Mr. J. KARTHIK", qualification: "BBA", designation: "TECHNICAL ASSISTANT" },
 ];
 
+const defaultAreaCollections = [
+  { id: 1, category: "Area", label: "Library Area (Total)", value: "3,286 sqm", sort_order: 1 },
+  { id: 2, category: "Books", label: "Volumes", value: "97,999", sort_order: 2 },
+  { id: 3, category: "Books", label: "Titles", value: "41,539", sort_order: 3 },
+  { id: 4, category: "Periodicals", label: "Journals", value: "42", sort_order: 4 },
+  { id: 5, category: "Periodicals", label: "Magazines", value: "20", sort_order: 5 }
+];
+
+const defaultResourceValues = [
+  { id: 1, resource_name: "Value of Books", value: "Rs. 6.08 Crore", sort_order: 1 },
+  { id: 2, resource_name: "Value of Journals", value: "Rs. 2.56 Lakhs", sort_order: 2 },
+  { id: 3, resource_name: "Value of Back Volumes (bounded Volumes)", value: "Rs. 4.10 Crore", sort_order: 3 },
+  { id: 4, resource_name: "Value of Digital & Other Resources", value: "Rs. 4.25 Lakhs", sort_order: 4 },
+  { id: 5, resource_name: "E-Resources", value: "Rs.32.82 Lakhs", sort_order: 5 },
+  { id: 6, resource_name: "Plagiarism Check Tools", value: "10.67 Lakhs", sort_order: 6 }
+];
+
+const defaultResourceNumbers = [
+  { id: 1, resource_name: "Total No. of Newspapers Subscribed", count_value: "10", sub_text: null, sort_order: 1 },
+  { id: 2, resource_name: "Total No. of Back Volumes", count_value: "9,212", sub_text: null, sort_order: 2 },
+  { id: 3, resource_name: "No. of Book Bank Books", count_value: "7,087", sub_text: null, sort_order: 3 },
+  { id: 4, resource_name: "No. of Online Journals Subscription", count_value: "9,301", sub_text: null, sort_order: 4 },
+  { id: 5, resource_name: "Other Digital Resources", count_value: "7,850", sub_text: "(Including Book CDs/Audio/Video)", sort_order: 5 },
+  { id: 6, resource_name: "Ph.D Thesis", count_value: "501", sub_text: null, sort_order: 6 }
+];
+
 const Library = () => {
   const [activeSection, setActiveSection] = useState("Home");
 
@@ -142,6 +168,9 @@ const Library = () => {
   const [facilityItems, setFacilityItems] = useState(defaultFacilityItems);
   const [staffIncharge, setStaffIncharge] = useState(defaultStaffIncharge);
   const [staffMembers, setStaffMembers] = useState(defaultStaffMembers);
+  const [areaCollections, setAreaCollections] = useState(defaultAreaCollections);
+  const [resourceValues, setResourceValues] = useState(defaultResourceValues);
+  const [resourceNumbers, setResourceNumbers] = useState(defaultResourceNumbers);
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1800);
@@ -151,7 +180,7 @@ const Library = () => {
   useEffect(() => {
     const fetchLibraryData = async () => {
       try {
-        const [bRes, jRes, dRes, fCatRes, fItemRes, sIncRes, sMemRes] = await Promise.allSettled([
+        const [bRes, jRes, dRes, fCatRes, fItemRes, sIncRes, sMemRes, aColRes, rValRes, rNumRes] = await Promise.allSettled([
           fetch(`${API_URL}/kec/library/book-collections`),
           fetch(`${API_URL}/kec/library/national-journals`),
           fetch(`${API_URL}/kec/library/digital-resources`),
@@ -159,6 +188,9 @@ const Library = () => {
           fetch(`${API_URL}/kec/library/facility-items`),
           fetch(`${API_URL}/kec/library/staff-incharge`),
           fetch(`${API_URL}/kec/library/staff-members`),
+          fetch(`${API_URL}/kec/library/area-collections`),
+          fetch(`${API_URL}/kec/library/resource-values`),
+          fetch(`${API_URL}/kec/library/resource-numbers`),
         ]);
 
         if (bRes.status === "fulfilled" && bRes.value.ok) {
@@ -194,6 +226,21 @@ const Library = () => {
         if (sMemRes.status === "fulfilled" && sMemRes.value.ok) {
           const memData = await sMemRes.value.json();
           if (Array.isArray(memData) && memData.length > 0) setStaffMembers(memData);
+        }
+
+        if (aColRes.status === "fulfilled" && aColRes.value.ok) {
+          const aData = await aColRes.value.json();
+          if (Array.isArray(aData) && aData.length > 0) setAreaCollections(aData);
+        }
+
+        if (rValRes.status === "fulfilled" && rValRes.value.ok) {
+          const vData = await rValRes.value.json();
+          if (Array.isArray(vData) && vData.length > 0) setResourceValues(vData);
+        }
+
+        if (rNumRes.status === "fulfilled" && rNumRes.value.ok) {
+          const nData = await rNumRes.value.json();
+          if (Array.isArray(nData) && nData.length > 0) setResourceNumbers(nData);
         }
       } catch (err) {
         console.warn("Using default library fallback data:", err);
@@ -281,27 +328,62 @@ const Library = () => {
 
             <h3>Library Area and Collections</h3>
             <ul className="library-bullet-list">
-              <li>
-                <strong>Library Area (Total):</strong> 3,286 sqm
-              </li>
+              {areaCollections.filter(i => (i.category || '').toLowerCase() === 'area').length > 0 ? (
+                areaCollections.filter(i => (i.category || '').toLowerCase() === 'area').map((item, idx) => (
+                  <li key={item.id || idx}>
+                    <strong>{item.label}:</strong> {item.value}
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <strong>Library Area (Total):</strong> 3,286 sqm
+                </li>
+              )}
             </ul>
 
             <h4>Collections</h4>
             <ul className="library-bullet-list">
-              <li>
-                <strong>Books:</strong>
-              </li>
-              <ul className="library-bullet-list">
-                <li>Volumes: 97,999</li>
-                <li>Titles: 41,539</li>
-              </ul>
-              <li>
-                <strong>Periodicals:</strong>
-              </li>
-              <ul className="library-bullet-list">
-                <li>Journals: 42</li>
-                <li>Magazines: 20</li>
-              </ul>
+              {(() => {
+                const nonAreaItems = areaCollections.filter(i => (i.category || '').toLowerCase() !== 'area');
+                if (nonAreaItems.length === 0) {
+                  return (
+                    <>
+                      <li><strong>Books:</strong></li>
+                      <ul className="library-bullet-list">
+                        <li>Volumes: 97,999</li>
+                        <li>Titles: 41,539</li>
+                      </ul>
+                      <li><strong>Periodicals:</strong></li>
+                      <ul className="library-bullet-list">
+                        <li>Journals: 42</li>
+                        <li>Magazines: 20</li>
+                      </ul>
+                    </>
+                  );
+                }
+
+                const groups = nonAreaItems.reduce((acc, item) => {
+                  const cat = item.category || 'General';
+                  if (!acc[cat]) acc[cat] = [];
+                  acc[cat].push(item);
+                  return acc;
+                }, {});
+
+                return Object.entries(groups).map(([catName, items]) => (
+                  <React.Fragment key={catName}>
+                    <li>
+                      <strong>{catName}:</strong>
+                    </li>
+                    <ul className="library-bullet-list">
+                      {items.map((it, idx) => (
+                        <li key={it.id || idx}>
+                          {it.label}: {it.value}
+                        </li>
+                      ))}
+                    </ul>
+                  </React.Fragment>
+                ));
+              })()}
             </ul>
             <h3>Details of Library Book</h3>
             <div className="library-table-container">
@@ -468,25 +550,50 @@ const Library = () => {
 
             <h3>LIBRARY RESOURCES (Values)</h3>
             <ul className="library-bullet-list">
-              <li>Value of Books: Rs. 6.08 Crore</li>
-              <li>Value of Journals: Rs. 2.56 Lakhs</li>
-              <li>Value of Back Volumes (bounded Volumes): Rs. 4.10 Crore</li>
-              <li>Value of Digital & Other Resources: Rs. 4.25 Lakhs</li>
-              <li>E-Resources : Rs.32.82 Lakhs</li>
-              <li>Plagiarism Check Tools : 10.67 Lakhs</li>
+              {resourceValues && resourceValues.length > 0 ? (
+                resourceValues.map((item, idx) => (
+                  <li key={item.id || idx}>
+                    {item.resource_name.includes(":") ? item.resource_name : `${item.resource_name}:`} {item.value}
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li>Value of Books: Rs. 6.08 Crore</li>
+                  <li>Value of Journals: Rs. 2.56 Lakhs</li>
+                  <li>Value of Back Volumes (bounded Volumes): Rs. 4.10 Crore</li>
+                  <li>Value of Digital & Other Resources: Rs. 4.25 Lakhs</li>
+                  <li>E-Resources : Rs.32.82 Lakhs</li>
+                  <li>Plagiarism Check Tools : 10.67 Lakhs</li>
+                </>
+              )}
             </ul>
 
             <h3>LIBRARY RESOURCES (In Numbers)</h3>
             <ul className="library-bullet-list">
-              <li>Total No. of Newspapers Subscribed: 10</li>
-              <li>Total No. of Back Volumes: 9,212</li>
-              <li>No. of Book Bank Books: 7,087</li>
-              <li>No. of Online Journals Subscription: 9,301</li>
-              <li>
-                Other Digital Resources: 7,850 <br /> (Including Book
-                CDs/Audio/Video)
-              </li>
-              <li>Ph.D Thesis: 501</li>
+              {resourceNumbers && resourceNumbers.length > 0 ? (
+                resourceNumbers.map((item, idx) => (
+                  <li key={item.id || idx}>
+                    {item.resource_name.includes(":") ? item.resource_name : `${item.resource_name}:`} {item.count_value}
+                    {item.sub_text && (
+                      <>
+                        {" "}<br /> {item.sub_text}
+                      </>
+                    )}
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li>Total No. of Newspapers Subscribed: 10</li>
+                  <li>Total No. of Back Volumes: 9,212</li>
+                  <li>No. of Book Bank Books: 7,087</li>
+                  <li>No. of Online Journals Subscription: 9,301</li>
+                  <li>
+                    Other Digital Resources: 7,850 <br /> (Including Book
+                    CDs/Audio/Video)
+                  </li>
+                  <li>Ph.D Thesis: 501</li>
+                </>
+              )}
             </ul>
           </section>
         )}

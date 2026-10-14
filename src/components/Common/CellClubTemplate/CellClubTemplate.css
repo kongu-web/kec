@@ -53,6 +53,31 @@
     z-index: 10;
     max-width: 1000px;
     width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.hero-flex-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.hero-title-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    margin: 0 auto;
 }
 
 .cell-club-hero h1 {
@@ -66,6 +91,18 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+    text-align: center;
+    margin: 0 auto;
+    display: block;
+    width: 100%;
+}
+
+.hero-actions-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: 5px;
 }
 
 .ncc-premium-theme .cell-club-hero h1 {
@@ -289,34 +326,34 @@
 /* Coordinators Section - Modern Profile Cards */
 .cc-coordinators-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
 }
 
 .coordinator-profile-card {
     background: var(--white);
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 20px;
-    border-radius: 20px;
+    gap: 14px;
+    padding: 12px 18px;
+    border-radius: 14px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.03);
     border: 1px solid #f1f5f9;
     transition: all 0.3s ease;
-    max-width: 450px;
+    max-width: 460px;
     width: 100%;
 }
 
 .coordinator-profile-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.08);
     border-color: var(--secondary-color);
 }
 
 .profile-img-container {
-    width: 90px;
-    height: 90px;
-    border-radius: 16px;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
     overflow: hidden;
     flex-shrink: 0;
     box-shadow: var(--shadow-sm);
@@ -337,53 +374,146 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
+    font-size: 1.6rem;
+}
+
+.faculty-coord-card {
+    border-left: 4px solid #0284c7;
+}
+
+.faculty-coord-card:hover {
+    border-color: #0284c7;
+    box-shadow: 0 10px 22px rgba(2, 132, 199, 0.15);
+}
+
+.faculty-avatar {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    color: #0284c7;
+}
+
+.faculty-coord-card .contact-link {
+    background: #f0f9ff;
+    color: #0284c7;
+    border-color: rgba(2, 132, 199, 0.25);
+}
+
+.faculty-coord-card .contact-link:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.student-coord-card {
+    border-left: 4px solid #10b981;
+}
+
+.student-coord-card:hover {
+    border-color: #10b981;
+    box-shadow: 0 10px 22px rgba(16, 185, 129, 0.12);
+}
+
+.student-avatar {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    color: #059669;
+}
+
+.profile-details {
+    flex: 1;
+    min-width: 0;
 }
 
 .profile-details h4 {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--primary-color);
     margin-bottom: 2px;
+    line-height: 1.25;
 }
 
 .profile-designation {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--secondary-color);
     display: block;
     margin-bottom: 2px;
+    line-height: 1.2;
+}
+
+.profile-dept-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+}
+
+.profile-dept-contact-row .profile-dept {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.profile-dept-contact-row .profile-contacts {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
 }
 
 .profile-dept {
     font-size: 0.85rem;
     color: var(--text-light);
-    margin-bottom: 10px;
+    margin-bottom: 0;
 }
 
 .profile-contacts {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
 }
 
 .contact-link {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--bg-light);
-    color: var(--primary-color);
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #f0f9ff;
+    color: #0284c7;
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     transition: all 0.2s ease;
+    border: 1px solid rgba(2, 132, 199, 0.2);
+}
+
+.contact-link .contact-icon {
+    font-size: 0.72rem;
+    flex-shrink: 0;
+}
+
+.contact-link .contact-text {
+    line-height: 1;
 }
 
 .contact-link:hover {
-    background: var(--primary-color);
+    background: #0284c7;
     color: var(--white);
-    transform: scale(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(2, 132, 199, 0.25);
+}
+
+.student-contact-link {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.student-contact-link:hover {
+    background: #059669;
+    color: #ffffff;
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.25);
 }
 
 /* Activity Summary Band - Counter Style */
@@ -2128,35 +2258,41 @@
 }
 
 
-/* Mobile View Centering */
+/* Mobile View Centering & Layout Enhancements */
 @media (max-width: 768px) {
     .cell-club-hero {
-        padding: 15px 15px; /* Ultra-compact padding */
-        min-height: auto;
+        padding: 30px 16px !important;
+        min-height: auto !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 2px !important; /* Ultra-tight gap */
+        gap: 10px !important;
         text-align: center !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
     }
 
     .hero-content {
         width: 100% !important;
+        max-width: 100% !important;
     }
 
     .hero-flex-layout {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        gap: 2px !important; /* Ultra-tight gap */
+        justify-content: center !important;
+        gap: 8px !important;
+        width: 100% !important;
     }
 
     .hero-title-group {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        gap: 2px !important; /* Ultra-tight gap */
+        justify-content: center !important;
+        gap: 8px !important;
         width: 100% !important;
     }
 
@@ -2166,52 +2302,152 @@
         top: auto !important;
         right: auto !important;
         margin: 0 auto !important;
-        width: 160px !important; /* Increased logo size */
-        height: 160px !important;
+        width: 140px !important;
+        height: 140px !important;
         opacity: 1 !important;
-        order: -1 !important; /* Forces logo to the very top */
+        order: -1 !important;
     }
 
     .cell-club-hero h1 {
-        font-size: 1.6rem !important; /* Slightly smaller font to save height */
-        margin: 0 !important;
+        font-size: clamp(1.2rem, 5vw, 1.45rem) !important;
+        margin: 0 auto !important;
         text-align: center !important;
-        line-height: 1.2 !important;
-        max-width: 280px !important;
+        line-height: 1.3 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 4px !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
     }
 
     .hero-actions-group {
-        margin-top: 5px !important; /* Tightened margin */
+        margin-top: 6px !important;
         width: 100% !important;
         display: flex !important;
         justify-content: center !important;
     }
 
+    .back-to-all-btn {
+        margin-top: 6px !important;
+        padding: 8px 18px !important;
+        font-size: 0.82rem !important;
+        border-radius: 50px !important;
+        gap: 6px !important;
+    }
+
+    .cc-section,
+    #about.cc-section {
+        padding: 24px 14px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .cc-about-card {
+        padding: 22px 18px !important;
+        border-radius: 16px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .cc-about-content {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .cc-about-content h2 {
+        font-size: 1.35rem !important;
+        margin-bottom: 14px !important;
+    }
+
+    .cc-intro-text {
+        font-size: 0.95rem !important;
+        line-height: 1.65 !important;
+        padding-left: 14px !important;
+        border-left: 4px solid var(--accent-color) !important;
+        margin-bottom: 18px !important;
+        text-align: left !important;
+    }
+
+    .cc-objectives-list {
+        margin-top: 14px !important;
+        gap: 10px !important;
+    }
+
+    .cc-objective-item {
+        padding: 12px 14px !important;
+        gap: 12px !important;
+        border-radius: 12px !important;
+    }
+
+    .cc-objective-item p {
+        font-size: 0.9rem !important;
+        line-height: 1.5 !important;
+        text-align: left !important;
+    }
+
     .cc-section-header {
         text-align: center !important;
         width: 100%;
+        margin-bottom: 16px !important;
     }
 
     .cc-section-header h2 {
+        font-size: 1.6rem !important;
         text-align: center !important;
     }
 
     .cc-section-header p {
         margin-left: auto;
         margin-right: auto;
-        text-align: justify;
+        font-size: 0.9rem !important;
+        text-align: center !important;
     }
 
-    p {
-        text-align: justify;
+    .cc-coordinators-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
     }
 
-    .cc-intro-text {
-        text-align: justify;
+    .coordinator-profile-card {
+        padding: 12px 14px !important;
+        gap: 12px !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 12px !important;
+    }
+
+    .profile-img-container {
+        width: 64px !important;
+        height: 64px !important;
+        border-radius: 10px !important;
+    }
+
+    .profile-details h4 {
+        font-size: 1.05rem !important;
+    }
+
+    .profile-designation {
+        font-size: 0.8rem !important;
+    }
+
+    .profile-dept-contact-row {
+        gap: 8px !important;
+        margin-top: 2px !important;
+    }
+
+    .profile-dept-contact-row .profile-dept {
+        font-size: 0.8rem !important;
+    }
+
+    .contact-link {
+        font-size: 0.75rem !important;
+        padding: 2px 7px !important;
     }
 
     .blog-card-summary, .ncc-feature-info p {
-        text-align: justify;
+        text-align: left;
     }
 }
 

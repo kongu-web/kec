@@ -108,6 +108,7 @@ const searchPages = [
   { name: "Doctoral / PhD", path: "/doctoral" },
   { name: "Computer Technology (Applied Science)", path: "/appliedscience" },
   { name: "Science & Humanities", path: "/snh" },
+  { name: "Faculty Members", path: "/faculty-members" },
   { name: "Online Payment", path: "/onlinepayment" },
   { name: "Contact Us", path: "/contact" },
   { name: "Campus Life", path: "/campus-life" },
@@ -1100,6 +1101,14 @@ const Navbar = () => {
               )}
             </li> */}
             <li
+              className={location.pathname === "/faculty-members" ? "active" : ""}
+              onMouseEnter={() => handleMouseEnter(null)}
+              onClick={() => navigate("/faculty-members")}
+            >
+              Faculty Members
+            </li>
+
+            <li
               className={location.pathname === "/placement" ? "active" : ""}
               onMouseEnter={() => handleMouseEnter(null)}
               onClick={() => navigate("/placement")}
@@ -1567,6 +1576,8 @@ const Navbar = () => {
                     <li>Industry–Institute Interaction</li>
                   </ul>
                 )} */}
+
+                <li onClick={() => { navigate("/faculty-members"); setMobileMenu(false); }}>Faculty Members</li>
 
                 <li onClick={() => { navigate("/placement"); setMobileMenu(false); }}>Placement</li>
                 <li onClick={() => window.open("https://kongu.ac.in/admission", "_blank")}>Admission</li>
