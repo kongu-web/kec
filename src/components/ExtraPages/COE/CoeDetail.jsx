@@ -1,51 +1,69 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { coeData } from "./Coe";
+import { coeData, staticImageMap } from "./Coe";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaExternalLinkAlt } from "react-icons/fa";
 import "./CoeDetail.css";
 
 const CoeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [coe, setCoe] = React.useState(() => coeData.find((item) => item.id === id));
-  const [loading, setLoading] = React.useState(!coe);
+  const [coe, setCoe] = useState(() => {
+    const staticItem = coeData.find((item) => item.id === id);
+    if (staticItem) {
+      return {
+        ...staticItem,
+        code: staticItem.id
+      };
+    }
+    return null;
+  });
+  const [loading, setLoading] = useState(!coe);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (!coe) {
-      const fetchDynamicItem = async () => {
-        try {
-          const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
-          const realId = id.replace('dynamic-', '');
-          const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
-          if (res.ok) {
-            const data = await res.json();
-            const found = data.find(item => String(item.id) === String(realId) || `dynamic-${item.id}` === id);
-            if (found) {
-              setCoe({
-                id: `dynamic-${found.id}`,
-                title: found.title,
-                category: found.category,
-                image: found.image_url ? (found.image_url.startsWith('http') ? found.image_url : `${apiUrl}${found.image_url}`) : null,
-                content: found.content ? [found.content] : null,
-                features: found.features ? found.features.split('\n').filter(Boolean) : null,
-                objectives: found.objectives ? found.objectives.split('\n').filter(Boolean) : null,
-                outcomes: found.outcomes ? found.outcomes.split('\n').filter(Boolean) : null,
-                link_url: found.link_url
-              });
-            }
+    const fetchLatestItem = async () => {
+      try {
+        const apiUrl = (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_URL) || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000' : 'https://api.kongu.edu');
+        const realId = id ? id.replace('dynamic-', '') : '';
+        const res = await fetch(`${apiUrl}/kec/centre-of-excellence`);
+        if (res.ok) {
+          const data = await res.json();
+          const found = data.find(item => 
+            item.code === id || 
+            String(item.id) === String(realId) || 
+            `dynamic-${item.id}` === id ||
+            (item.code && item.code === realId)
+          );
+          if (found) {
+            const imageSrc = found.image_url 
+              ? (found.image_url.startsWith('http') ? found.image_url : `${apiUrl}${found.image_url}`) 
+              : (found.code && staticImageMap[found.code] ? staticImageMap[found.code] : null);
+
+            setCoe({
+              id: found.code || `dynamic-${found.id}`,
+              numericId: found.id,
+              code: found.code,
+              title: found.title,
+              category: found.category,
+              image: imageSrc,
+              content: found.content ? (Array.isArray(found.content) ? found.content : found.content.split('\n\n').filter(Boolean)) : null,
+              features: found.features ? found.features.split('\n').filter(Boolean) : null,
+              objectives: found.objectives ? found.objectives.split('\n').filter(Boolean) : null,
+              outcomes: found.outcomes ? found.outcomes.split('\n').filter(Boolean) : null,
+              link_url: found.link_url
+            });
           }
-        } catch (err) {
-          console.error("Failed to fetch dynamic CoE detail:", err);
-        } finally {
-          setLoading(false);
         }
-      };
-      fetchDynamicItem();
-    }
-  }, [id, coe]);
+      } catch (err) {
+        console.error("Failed to fetch dynamic CoE detail:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLatestItem();
+  }, [id]);
 
   if (loading) {
     return (
@@ -101,17 +119,22 @@ const CoeDetail = () => {
                     alt={coe.title} 
                     className="coed-img" 
                     onError={(e) => {
-                      e.currentTarget.style.display = 'none';
+                      if (coe.code && staticImageMap[coe.code] && e.currentTarget.src !== staticImageMap[coe.code]) {
+                        e.currentTarget.src = staticImageMap[coe.code];
+                      } else {
+                        e.currentTarget.style.display = 'none';
+                        const ph = e.currentTarget.closest('.coed-sidebar')?.querySelector('.coed-placeholder-card');
+                        if (ph) ph.style.display = 'flex';
+                      }
                     }}
                   />
                 </div>
-              ) : (
-                <div className="coed-placeholder-card">
-                  <div className="coed-placeholder-icon">🏛️</div>
-                  <div className="coed-placeholder-badge">{coe.category} Department</div>
-                  <div className="coed-placeholder-sub">Centre of Excellence</div>
-                </div>
-              )}
+              ) : null}
+              <div className="coed-placeholder-card" style={{ display: coe.image ? 'none' : 'flex' }}>
+                <div className="coed-placeholder-icon">🏛️</div>
+                <div className="coed-placeholder-badge">{coe.category} Department</div>
+                <div className="coed-placeholder-sub">Centre of Excellence</div>
+              </div>
               <div className="coed-meta-card">
                 <h4>Department</h4>
                 <p>{coe.title.split(" - ")[0]}</p>
@@ -162,6 +185,23 @@ const CoeDetail = () => {
                       <li key={idx}>{item}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {coe.link_url && (
+                <div className="coed-section">
+                  <h3>External Resource / Document</h3>
+                  <p>For more detailed information, brochures, or associated portal, visit the link below:</p>
+                  <a 
+                    href={coe.link_url} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="coe-explore-btn"
+                    style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}
+                  >
+                    <span>Visit External Link</span>
+                    <FaExternalLinkAlt size={13} />
+                  </a>
                 </div>
               )}
             </div>

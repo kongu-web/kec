@@ -294,6 +294,23 @@ export const coeData = [
   },
 ];
 
+export const staticImageMap = {
+  "mech-automotive": require("../../../assets/images/InnovationEcosystem/Coe/mech1.webp"),
+  "mech-energy": require("../../../assets/images/InnovationEcosystem/Coe/mech2.webp"),
+  "mts-robotics": require("../../../assets/images/InnovationEcosystem/Coe/mts1.webp"),
+  "cse-cybersecurity": require("../../../assets/images/InnovationEcosystem/Coe/cse1.webp"),
+  "it-datascience": require("../../../assets/images/InnovationEcosystem/Coe/it1.webp"),
+  "csd-vr-ar": require("../../../assets/images/InnovationEcosystem/Coe/csd1.webp"),
+  "ece-embedded-ai": require("../../../assets/images/InnovationEcosystem/Coe/ece1.webp"),
+  "eee-smart-electrical": require("../../../assets/images/InnovationEcosystem/Coe/eee1.webp"),
+  "eie-iiot": require("../../../assets/images/InnovationEcosystem/Coe/eie1.webp"),
+  "chem-simulation": require("../../../assets/images/InnovationEcosystem/Coe/chem1.webp"),
+  "auto-design": require("../../../assets/images/InnovationEcosystem/Coe/coe-design.webp"),
+  "auto-fuel-injection": require("../../../assets/images/InnovationEcosystem/Coe/coe-delphi.webp"),
+  "aids-intel": require("../../../assets/images/InnovationEcosystem/Coe/ai-intel.webp"),
+  "aiml-realtime": require("../../../assets/images/InnovationEcosystem/Coe/ai-realtime.webp"),
+};
+
 const Coe = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -308,22 +325,30 @@ const Coe = () => {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            const formatted = data.map(item => ({
-              id: `dynamic-${item.id}`,
-              title: item.title,
-              category: item.category,
-              image: item.image_url ? (item.image_url.startsWith('http') ? item.image_url : `${apiUrl}${item.image_url}`) : null,
-              content: item.content ? [item.content] : null,
-              features: item.features ? item.features.split('\n').filter(Boolean) : null,
-              objectives: item.objectives ? item.objectives.split('\n').filter(Boolean) : null,
-              outcomes: item.outcomes ? item.outcomes.split('\n').filter(Boolean) : null,
-              link_url: item.link_url
-            }));
-            setAllCoes([...coeData, ...formatted]);
+            const formatted = data.map(item => {
+              const imageSrc = item.image_url 
+                ? (item.image_url.startsWith('http') ? item.image_url : `${apiUrl}${item.image_url}`) 
+                : (item.code && staticImageMap[item.code] ? staticImageMap[item.code] : null);
+
+              return {
+                id: item.code || `dynamic-${item.id}`,
+                code: item.code,
+                numericId: item.id,
+                title: item.title,
+                category: item.category,
+                image: imageSrc,
+                content: item.content ? (Array.isArray(item.content) ? item.content : item.content.split('\n\n').filter(Boolean)) : null,
+                features: item.features ? item.features.split('\n').filter(Boolean) : null,
+                objectives: item.objectives ? item.objectives.split('\n').filter(Boolean) : null,
+                outcomes: item.outcomes ? item.outcomes.split('\n').filter(Boolean) : null,
+                link_url: item.link_url
+              };
+            });
+            setAllCoes(formatted);
           }
         }
       } catch (err) {
-        console.error("Failed to load dynamic Centres of Excellence:", err);
+        console.error("Failed to load Centres of Excellence from server:", err);
       }
     };
 
