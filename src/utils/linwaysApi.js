@@ -204,6 +204,99 @@ const resolveDepartmentId = async (deptSlugOrName) => {
   return deptSlugOrName;
 };
 
+export const ADMIN_DEPT_SLUG_TO_ID = {
+  "cse": "7",
+  "computerscience": "7",
+  "computerscienceandengineering": "7",
+  "becomputerscienceandengineering": "7",
+  "cs": "7",
+
+  "ece": "8",
+  "electronicsandcommunication": "8",
+  "electronicsandcommunicationengineering": "8",
+  "beelectronicsandcommunicationengineering": "8",
+  "ec": "8",
+
+  "eee": "9",
+  "electricalandelectronics": "9",
+  "electricalandelectronicsengineering": "9",
+  "beelectricalandelectronicsengineering": "9",
+  "ee": "9",
+
+  "eie": "10",
+  "electronicsandinstrumentation": "10",
+  "electronicsandinstrumentationengineering": "10",
+  "beelectronicsandinstrumentationengineering": "10",
+  "ei": "10",
+
+  "it": "12",
+  "informationtechnology": "12",
+  "btechinformationtechnology": "12",
+
+  "civil": "25",
+  "civilengineering": "25",
+  "becivilengineering": "25",
+
+  "mech": "13",
+  "mechanical": "13",
+  "mechanicalengineering": "13",
+  "bemechanicalengineering": "13",
+
+  "mechatronics": "14",
+  "mts": "14",
+  "bemechatronicsengineering": "14",
+
+  "automobile": "3",
+  "auto": "3",
+  "beautomobileengineering": "3",
+
+  "chemical": "4",
+  "chem": "4",
+  "btechchemicalengineering": "4",
+
+  "foodtech": "11",
+  "foodtechnology": "11",
+  "btechfoodtechnology": "11",
+
+  "aids": "1",
+  "artificialintelligenceanddatascience": "1",
+  "btechartificialintelligenceanddatascience": "1",
+
+  "aiml": "2",
+  "artificialintelligenceandmachinelearning": "2",
+  "btechartificialintelligenceandmachinelearning": "2",
+
+  "csd": "6",
+  "computerscienceanddesign": "6",
+  "becomputerscienceanddesign": "6",
+
+  "mba": "17",
+  "masterofbusinessadministration": "17",
+  "mbamasterofbusinessadministration": "17",
+
+  "mca": "18",
+  "masterofcomputerapplications": "18",
+  "mcamasterofcomputerapplications": "18",
+
+  "ctug": "16",
+  "ct-ug": "16",
+  "computertechnologyug": "16",
+  "bsccsdiss": "16",
+
+  "ctpg": "19",
+  "ct-pg": "19",
+  "computertechnologypg": "19",
+  "mscsoftwaresystems": "19",
+  "mscsoftwaresystems5years": "19",
+
+  "maths": "26",
+  "mathematics": "26",
+
+  "physics": "27",
+  "chemistry": "28",
+  "english": "29"
+};
+
 /**
  * Fetch Linways staff members for a specific department (resolves numeric ID for complete DB merge)
  */
@@ -231,8 +324,11 @@ export const fetchLinwaysDepartmentStaffs = async (deptSlugOrId) => {
 export const fetchAdminDepartmentFaculty = async (deptSlugOrId) => {
   if (!deptSlugOrId) return [];
 
-  const resolvedIdOrSlug = await resolveDepartmentId(deptSlugOrId);
-  const data = await fetchWithFallback(`/kec/departments/faculty/${resolvedIdOrSlug}`);
+  const normalizeStr = (s) => (s || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
+  const targetNorm = normalizeStr(String(deptSlugOrId));
+  const resolvedAdminId = ADMIN_DEPT_SLUG_TO_ID[targetNorm] || deptSlugOrId;
+
+  const data = await fetchWithFallback(`/kec/departments/faculty/${resolvedAdminId}`);
   if (Array.isArray(data)) {
     return data;
   }
@@ -240,7 +336,7 @@ export const fetchAdminDepartmentFaculty = async (deptSlugOrId) => {
     return data.data;
   }
 
-  if (resolvedIdOrSlug !== deptSlugOrId) {
+  if (resolvedAdminId !== deptSlugOrId) {
     const fallbackData = await fetchWithFallback(`/kec/departments/faculty/${deptSlugOrId}`);
     if (Array.isArray(fallbackData)) return fallbackData;
     if (fallbackData?.data && Array.isArray(fallbackData.data)) return fallbackData.data;

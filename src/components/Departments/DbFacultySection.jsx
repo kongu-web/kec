@@ -154,19 +154,18 @@ const DbFacultySection = ({ deptName }) => {
         const hasAdmin = Array.isArray(adminFaculty) && adminFaculty.length > 0;
         const hasLive = Array.isArray(liveStaffs) && liveStaffs.length > 0;
 
-        if (hasAdmin || hasLive) {
+        if (hasAdmin) {
+          // If Admin panel has faculty configured, STRICTLY display only Admin-managed faculty!
+          // We enrich them with images or profile links from Linways/static if missing,
+          // but NEVER append extra/old Linways staff or static entries!
           const mergedList = [];
-          const processedNames = new Set();
-
           const findLiveMatch = (name) => (liveStaffs || []).find(lf => isStrictNameMatch(lf.name, name));
           const findStaticMatch = (name) => (staticFac || []).find(sf => isStrictNameMatch(sf.name, name));
 
-          // 1. Process Admin faculty first (they carry admin-updated images, designations, links, sort_order)
           (adminFaculty || []).forEach((af, idx) => {
             if (af.is_active === false) return;
             const liveMatch = findLiveMatch(af.name);
             const staticMatch = findStaticMatch(af.name);
-            const staticIdx = staticFac ? staticFac.findIndex(sf => isStrictNameMatch(sf.name, af.name)) : -1;
 
             const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
@@ -183,11 +182,9 @@ const DbFacultySection = ({ deptName }) => {
             let finalDesignation = af.designation || liveMatch?.designation || staticMatch?.designation || "Assistant Professor";
             finalDesignation = formatDesignation(finalDesignation);
 
-            processedNames.add(cleanName(af.name));
-            if (liveMatch?.name) processedNames.add(cleanName(liveMatch.name));
-            if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
-
-            const canonicalOrder = staticIdx >= 0 ? staticIdx + 1 : (af.sort_order ?? idx + 1);
+            const canonicalOrder = (af.sort_order !== null && af.sort_order !== undefined)
+              ? Number(af.sort_order)
+              : idx + 1;
 
             mergedList.push({
               id: af.id,
@@ -201,7 +198,28 @@ const DbFacultySection = ({ deptName }) => {
             });
           });
 
-          // 2. Process any Live Linways staff not yet processed
+          // Sort by canonical roster order
+          const sortedMerged = [...mergedList];
+          sortedMerged.sort((a, b) => {
+            const isAPoovirtha = /poov[i|r]*tha/i.test(a.name || "");
+            const isBPoovirtha = /poov[i|r]*tha/i.test(b.name || "");
+            if (isAPoovirtha && !isBPoovirtha) return 1;
+            if (!isAPoovirtha && isBPoovirtha) return -1;
+            return (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999);
+          });
+
+          setFacultyList(sortedMerged);
+          setLoading(false);
+          return;
+        }
+
+        // Fallback: If Admin DB has 0 records, fall back to Live Linways or Static
+        if (hasLive) {
+          const mergedList = [];
+          const processedNames = new Set();
+          const findStaticMatch = (name) => (staticFac || []).find(sf => isStrictNameMatch(sf.name, name));
+
+          // Process Live Linways staff
           (liveStaffs || []).forEach((lf, idx) => {
             if (lf.is_hidden) return;
             const cName = cleanName(lf.name);
@@ -227,7 +245,9 @@ const DbFacultySection = ({ deptName }) => {
             processedNames.add(cName);
             if (staticMatch?.name) processedNames.add(cleanName(staticMatch.name));
 
-            const canonicalOrder = staticIdx >= 0 ? staticIdx + 1 : (lf.sort_order ?? 999);
+            const canonicalOrder = (lf.sort_order !== null && lf.sort_order !== undefined) 
+              ? Number(lf.sort_order) 
+              : (staticIdx >= 0 ? 1000 + staticIdx : 2000 + idx);
 
             mergedList.push({
               id: lf.id,
@@ -241,7 +261,7 @@ const DbFacultySection = ({ deptName }) => {
             });
           });
 
-          // 3. Process any Static faculty not yet in the list
+          // Process any Static faculty not yet in the list
           (staticFac || []).forEach((sf, sIdx) => {
             const cName = cleanName(sf.name);
             if (processedNames.has(cName)) return;
@@ -257,21 +277,21 @@ const DbFacultySection = ({ deptName }) => {
               image: formattedImg,
               profileLink: `/faculty/${sf.id}`,
               staticProfileLink: sf.profileLink || sf.profile_link || null,
-              sort_order: sf.sort_order ?? sIdx + 1
+              sort_order: sf.sort_order !== undefined ? Number(sf.sort_order) : (3000 + sIdx)
             });
           });
 
-          // Filter out faculty members without a valid image and sort by canonical roster order
-          const validMerged = mergedList.filter(item => isValidFacultyImage(item.image));
-          validMerged.sort((a, b) => {
+          // Sort by canonical roster order
+          const sortedMerged = [...mergedList];
+          sortedMerged.sort((a, b) => {
             const isAPoovirtha = /poov[i|r]*tha/i.test(a.name || "");
             const isBPoovirtha = /poov[i|r]*tha/i.test(b.name || "");
             if (isAPoovirtha && !isBPoovirtha) return 1;
             if (!isAPoovirtha && isBPoovirtha) return -1;
-            return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+            return (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999);
           });
 
-          setFacultyList(validMerged);
+          setFacultyList(sortedMerged);
           setLoading(false);
           return;
         }
@@ -288,8 +308,7 @@ const DbFacultySection = ({ deptName }) => {
           profileLink: `/faculty/${f.id}`,
           staticProfileLink: f.profileLink || f.profile_link || null,
           sort_order: f.sort_order ?? sIdx + 1
-        }))
-        .filter(f => isValidFacultyImage(f.image));
+        }));
 
       formattedStatic.sort((a, b) => {
         const isAPoovirtha = /poov[i|r]*tha/i.test(a.name || "");
@@ -305,10 +324,7 @@ const DbFacultySection = ({ deptName }) => {
     fetchAndMergeFaculty();
   }, [deptName, cleanSlug]);
 
-  const visibleFacultyList = facultyList.filter(fac => {
-    const uniqueKey = fac.linways_staff_id || fac.id || fac.name;
-    return isValidFacultyImage(fac.image) && !failedImageKeys.has(uniqueKey);
-  });
+  const visibleFacultyList = facultyList;
 
   if (loading) return null;
 
@@ -345,6 +361,13 @@ const DbFacultySection = ({ deptName }) => {
               ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`
               : `/faculty/${cleanSlug}/${slugifiedName}`;
 
+            const initialChar = (fac.name || "F")
+              .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+              .trim()
+              .charAt(0) || "F";
+
+            const hasImg = imageUrl && isValidFacultyImage(imageUrl) && !failedImageKeys.has(uniqueKey);
+
             return (
               <div
                 key={fac.id || uniqueKey || index}
@@ -353,13 +376,31 @@ const DbFacultySection = ({ deptName }) => {
                 style={{ cursor: "pointer" }}
                 title={`Click to view ${fac.name}'s portfolio`}
               >
-                <div className="faculty-photo">
-                  <img
-                    src={imageUrl}
-                    alt={fac.name}
-                    loading="lazy"
-                    onError={() => handleImageError(uniqueKey)}
-                  />
+                <div className="faculty-photo" style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc" }}>
+                  {hasImg ? (
+                    <img
+                      src={imageUrl}
+                      alt={fac.name}
+                      loading="lazy"
+                      onError={() => handleImageError(uniqueKey)}
+                    />
+                  ) : (
+                    <div style={{
+                      width: "100%",
+                      height: "100%",
+                      minHeight: "180px",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: "#e2e8f0",
+                      color: "#003d5b",
+                      fontWeight: "800",
+                      fontSize: "2.5rem"
+                    }}>
+                      {initialChar}
+                    </div>
+                  )}
                 </div>
                 <div className="faculty-info">
                   <h4>{fac.name}</h4>

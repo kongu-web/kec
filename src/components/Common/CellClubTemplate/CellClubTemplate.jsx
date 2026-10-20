@@ -247,52 +247,69 @@ const CellClubTemplate = ({
                 </section>
             )}
 
-            {/* Association Members */}
+            {/* Office Bearers */}
             {student_coordinators && student_coordinators.length > 0 && (
-                <section className="cc-section bg-light" id="association-members" style={{ paddingTop: '10px' }}>
+                <section className="cc-section bg-light" id="office-bearers" style={{ paddingTop: '10px' }}>
                     <div className="cc-section-header" data-aos="fade-up">
-                        <h2>Association Members</h2>
+                        <h2>Office Bearers</h2>
                     </div>
                     <div className="cc-coordinators-grid">
-                        {student_coordinators.map((coord, index) => (
-                            <div className="coordinator-profile-card student-coord-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
-                                <div className="profile-img-container student-avatar-container">
-                                    {coord.image ? (
-                                        <img 
-                                            src={coord.image.startsWith('http') || coord.image.startsWith('data:') ? coord.image : `${API_URL}${coord.image}`} 
-                                            alt={coord.name} 
-                                        />
-                                    ) : (
-                                        <div className="default-avatar student-avatar"><FaGraduationCap /></div>
-                                    )}
-                                </div>
-                                <div className="profile-details">
-                                    <h4>{coord.name}</h4>
-                                    <span className="profile-designation" style={{ color: '#059669', fontWeight: '700' }}>Association Member</span>
-                                    <div className="profile-dept-contact-row">
-                                        {(coord.dept || coord.department) && (
-                                            <p className="profile-dept">{coord.dept || coord.department}</p>
-                                        )}
-                                        {(coord.phone || coord.email) && (
-                                            <div className="profile-contacts">
-                                                {coord.phone && (
-                                                    <a href={`tel:${coord.phone}`} title={`Call ${coord.phone}`} className="contact-link student-contact-link">
-                                                        <FaPhoneAlt className="contact-icon" />
-                                                        <span className="contact-text">{coord.phone}</span>
-                                                    </a>
-                                                )}
-                                                {coord.email && (
-                                                    <a href={`mailto:${coord.email}`} title={`Email ${coord.email}`} className="contact-link student-contact-link">
-                                                        <FaEnvelope className="contact-icon" />
-                                                        <span className="contact-text">{coord.email}</span>
-                                                    </a>
-                                                )}
-                                            </div>
+                        {student_coordinators.map((coord, index) => {
+                            const designation = coord.position || coord.role || "Office Bearer";
+                            const deptText = coord.dept || coord.department || "";
+                            const rollNo = coord.roll_no || coord.roll_number || "";
+
+                            return (
+                                <div className="coordinator-profile-card student-coord-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
+                                    <div className="profile-img-container student-avatar-container">
+                                        {coord.image ? (
+                                            <img 
+                                                src={coord.image.startsWith('http') || coord.image.startsWith('data:') ? coord.image : `${API_URL}${coord.image}`} 
+                                                alt={coord.name} 
+                                            />
+                                        ) : (
+                                            <div className="default-avatar student-avatar"><FaGraduationCap /></div>
                                         )}
                                     </div>
+                                    <div className="profile-details">
+                                        <h4>{coord.name}</h4>
+                                        <span className="profile-designation" style={{ color: '#059669', fontWeight: '700' }}>
+                                            {designation}
+                                        </span>
+                                        <div className="profile-office-bearer-meta" style={{ marginTop: '5px', display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.84rem' }}>
+                                            {rollNo && (
+                                                <div className="profile-meta-item" style={{ color: '#64748b', lineHeight: 1.35 }}>
+                                                    <span style={{ fontWeight: '600', color: '#475569' }}>Roll No: </span>
+                                                    <span style={{ color: '#0f172a', fontWeight: '500' }}>{rollNo}</span>
+                                                </div>
+                                            )}
+                                            {deptText && (
+                                                <div className="profile-meta-item" style={{ color: '#64748b', lineHeight: 1.35 }}>
+                                                    <span style={{ fontWeight: '600', color: '#475569' }}>Department: </span>
+                                                    <span style={{ color: '#0f172a', fontWeight: '500' }}>{deptText}</span>
+                                                </div>
+                                            )}
+                                            {(coord.phone || coord.email) && (
+                                                <div className="profile-contacts" style={{ marginTop: '4px' }}>
+                                                    {coord.phone && (
+                                                        <a href={`tel:${coord.phone}`} title={`Call ${coord.phone}`} className="contact-link student-contact-link">
+                                                            <FaPhoneAlt className="contact-icon" />
+                                                            <span className="contact-text">{coord.phone}</span>
+                                                        </a>
+                                                    )}
+                                                    {coord.email && (
+                                                        <a href={`mailto:${coord.email}`} title={`Email ${coord.email}`} className="contact-link student-contact-link">
+                                                            <FaEnvelope className="contact-icon" />
+                                                            <span className="contact-text">{coord.email}</span>
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
             )}

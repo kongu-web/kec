@@ -31,19 +31,14 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
     if (cleanPath.includes('linways.com') && cleanPath.includes('profile-picture')) {
       return fallbackImage;
     }
-    // If it's a localhost upload url, rewrite to production api so uploaded images load in local dev
-    if (cleanPath.includes('localhost:8000/uploads/') || cleanPath.includes('127.0.0.1:8000/uploads/')) {
-      return cleanPath.replace(/http:\/\/(localhost|127\.0\.0\.1):8000/, LIVE_API_URL);
-    }
     return cleanPath;
   }
 
-  // 2. Upload paths from Admin panel (/uploads/...) -> always resolve to live API_URL / LIVE_API_URL
+  // 2. Upload paths from Admin panel (/uploads/...)
   if (cleanPath.includes('uploads/')) {
     const uploadIndex = cleanPath.indexOf('uploads/');
     const relativeUpload = '/' + cleanPath.substring(uploadIndex);
-    const base = (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) ? LIVE_API_URL : API_URL;
-    return `${base}${relativeUpload}`;
+    return `${API_URL}${relativeUpload}`;
   }
 
   // 3. Static asset paths containing 'assets' (e.g. "../../../assets/...", "assets/...")

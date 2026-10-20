@@ -154,6 +154,36 @@ const Navbar = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const [showForm, setShowForm] = useState(false); // Add state for form modal
   
+  // Dynamic Navbar Logos
+  const [navbarLogos, setNavbarLogos] = useState({
+    year_logo: { image_url: '', alt_text: '42 Years', is_active: true },
+    tnea_code_logo: { image_url: '', link_url: 'https://kongu.ac.in/tnea%20counsiling/admission/index.html', alt_text: 'TNEA Code 2711', is_active: true }
+  });
+
+  useEffect(() => {
+    const fetchLogos = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/kec/navbar-logos`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const map = {};
+            data.forEach((item) => {
+              map[item.key] = item;
+            });
+            setNavbarLogos((prev) => ({
+              year_logo: map['year_logo'] || prev.year_logo,
+              tnea_code_logo: map['tnea_code_logo'] || prev.tnea_code_logo
+            }));
+          }
+        }
+      } catch (e) {
+        // Fallback to defaults
+      }
+    };
+    fetchLogos();
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [searchDrawerOpen, setSearchDrawerOpen] = useState(false);
@@ -888,7 +918,22 @@ const Navbar = () => {
 
             {/* BADGES */}
             <div className="nav-badges">
-              <img src={badge42} alt="42 Years" />
+              {navbarLogos.year_logo?.is_active && (
+                <img
+                  src={
+                    navbarLogos.year_logo?.image_url && !navbarLogos.year_logo.image_url.includes('/assets/images/')
+                      ? (navbarLogos.year_logo.image_url.startsWith('http')
+                          ? navbarLogos.year_logo.image_url
+                          : `${API_BASE}${navbarLogos.year_logo.image_url}`)
+                      : badge42
+                  }
+                  alt={navbarLogos.year_logo?.alt_text || "42 Years"}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = badge42;
+                  }}
+                />
+              )}
               {/* <img src={nif} alt="NIRF" /> */}
               <img src={naac} alt="NAAC" className="naac-badge" />
             </div>
@@ -1346,19 +1391,31 @@ const Navbar = () => {
               Enquire Now
             </a>
 
-            <a
-              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="TNEA Code 2711 - TNEA Counselling Admission Guidelines"
-            >
-              <img
-                src={tneaBadge}
-                alt="TNEA Code 2711"
-                className="tnea-badge-img"
-                style={{ cursor: "pointer" }}
-              />
-            </a>
+            {navbarLogos.tnea_code_logo?.is_active && (
+              <a
+                href={navbarLogos.tnea_code_logo?.link_url || "https://kongu.ac.in/tnea%20counsiling/admission/index.html"}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={navbarLogos.tnea_code_logo?.alt_text || "TNEA Code 2711 - TNEA Counselling Admission Guidelines"}
+              >
+                <img
+                  src={
+                    navbarLogos.tnea_code_logo?.image_url && !navbarLogos.tnea_code_logo.image_url.includes('/assets/images/')
+                      ? (navbarLogos.tnea_code_logo.image_url.startsWith('http')
+                          ? navbarLogos.tnea_code_logo.image_url
+                          : `${API_BASE}${navbarLogos.tnea_code_logo.image_url}`)
+                      : tneaBadge
+                  }
+                  alt={navbarLogos.tnea_code_logo?.alt_text || "TNEA Code 2711"}
+                  className="tnea-badge-img"
+                  style={{ cursor: "pointer" }}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = tneaBadge;
+                  }}
+                />
+              </a>
+            )}
           </div>
 
           {/* MOBILE ICON */}

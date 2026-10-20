@@ -111,7 +111,7 @@ const OurTeam = () => {
                 <FaUserCheck className="sw-role-icon" />
                 <span>Key Responsibilities:</span>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <ul className="sw-team-role-list">
                 {member.roles.map((role, rIdx) => (
                   <li key={rIdx}>{role}</li>
                 ))}
