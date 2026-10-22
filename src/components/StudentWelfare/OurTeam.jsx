@@ -4,8 +4,8 @@ import { FaEnvelope, FaPhoneAlt, FaUserCheck, FaAward, FaUserTie } from 'react-i
 
 const teamMembers = [
   {
-    name: 'Dr. R. Sasikumar',
-    designation: 'Dean - Student Affairs & Welfare',
+    name: 'Dr. K. Kannan',
+    designation: 'Dean (Student Affairs)',
     department: 'Directorate of Student Welfare',
     roles: [
       'Strategic leadership of student welfare initiatives and policy enforcement',

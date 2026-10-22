@@ -5,7 +5,7 @@ import {
   FaCalendarAlt, FaImages, FaTimes, FaChevronLeft, 
   FaChevronRight, FaExpand 
 } from 'react-icons/fa';
-import deanPhoto from '../../assets/images/principal.webp';
+import deanPhoto from '../../assets/images/faculty_images/chemical/kannan.webp';
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
   ? 'http://localhost:8000'
@@ -110,10 +110,10 @@ const DeanOffice = () => {
         <div className="sw-profile-grid">
           {/* Photo & Quick Contacts */}
           <div className="sw-profile-photo-box">
-            <img src={deanPhoto} alt="Dean - Student Affairs" className="sw-profile-img" />
-            <h3 className="sw-profile-name">Dr. R. Sasikumar</h3>
-            <p className="sw-profile-designation">Dean - Student Affairs &amp; Welfare</p>
-            <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 15px' }}>M.E., Ph.D., F.I.E.</p>
+            <img src={deanPhoto} alt="Dr. K. Kannan - Dean (Student Affairs)" className="sw-profile-img" />
+            <h3 className="sw-profile-name">Dr. K. Kannan</h3>
+            <p className="sw-profile-designation">Dean (Student Affairs)</p>
+            <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 15px' }}>M.Tech., Ph.D.</p>
 
             <div className="sw-contact-badge-list">
               <div className="sw-contact-badge">
@@ -156,20 +156,28 @@ const DeanOffice = () => {
               style={{
                 background: '#f8fafc',
                 borderLeft: '4px solid #009edb',
-                padding: '20px 24px',
+                padding: '24px 28px',
                 borderRadius: '0 12px 12px 0',
                 position: 'relative',
-                fontStyle: 'italic',
                 color: '#334155',
-                lineHeight: '1.75'
+                lineHeight: '1.8'
               }}
             >
-              <FaQuoteLeft style={{ color: '#cbd5e1', fontSize: '28px', marginBottom: '10px' }} />
-              <p style={{ margin: '0 0 12px', fontSize: '15px', textAlign: 'justify', textJustify: 'inter-word' }}>
-                "Dear Students, your journey at Kongu Engineering College is not confined only to classrooms and examinations. It is a transformational phase where your character, interpersonal ethics, and innovative problem-solving mindset are sculpted. Our office is always open to listen to your ideas, assist in resolving your challenges, and support you in realizing your highest ambitions."
+              <FaQuoteLeft style={{ color: '#cbd5e1', fontSize: '28px', marginBottom: '14px' }} />
+              <p style={{ margin: '0 0 14px', fontSize: '15px', color: '#334155', lineHeight: '1.8' }}>
+                Student life is an integral part of holistic education, shaping character, leadership, and social responsibility to face the professional competence.
               </p>
-              <p style={{ margin: 0, fontWeight: '700', color: '#303877', fontStyle: 'normal', textAlign: 'left' }}>
-                — Dr. R. Sasikumar, Dean (Student Affairs)
+              <p style={{ margin: '0 0 14px', fontSize: '15px', color: '#334155', lineHeight: '1.8' }}>
+                The Office of Student Affairs is committed to fostering a safe, inclusive, and vibrant campus environment that promotes student well-being, creativity, teamwork, and personal growth. Through cultural, technical, sports, and social engagement activities, we strive to empower students to discover their potential, develop leadership skills, and become responsible citizens.
+              </p>
+              <p style={{ margin: '0 0 14px', fontSize: '15px', color: '#334155', lineHeight: '1.8' }}>
+                Let us work together to build a supportive campus community where every student is encouraged to participate, innovate, excel, and lead.
+              </p>
+              <p style={{ margin: '0 0 16px', fontSize: '15px', color: '#334155', lineHeight: '1.8' }}>
+                Together, let us make student life meaningful, enriching, and transformative.
+              </p>
+              <p style={{ margin: 0, fontWeight: '700', color: '#303877', fontStyle: 'normal', textAlign: 'left', fontSize: '15px' }}>
+                — Dr. K.Kannan, Dean (Student Affairs)
               </p>
             </div>
 
