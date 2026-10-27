@@ -1286,3 +1286,144 @@
   }
 }
 
+/* ================= TEAM SHOWCASE (MATCHING OFFICIAL TEMPLATE) ================= */
+.sw-team-section {
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 10px 15px 40px;
+}
+
+.sw-team-title-red {
+  color: #990000;
+  font-size: 2.3rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 25px 0 25px;
+  letter-spacing: -0.5px;
+}
+
+.sw-team-profile-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 30px 45px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.sw-team-profile-card:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.sw-team-coordinator-role {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 25px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.sw-team-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+}
+
+.sw-team-profile-row.reverse {
+  flex-direction: row-reverse;
+}
+
+.sw-team-img-col {
+  flex-shrink: 0;
+  width: 220px;
+}
+
+.sw-team-portrait {
+  width: 220px;
+  height: 255px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: block;
+}
+
+.sw-team-details-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sw-team-name {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.sw-team-designation {
+  font-size: 1.1rem;
+  color: #334155;
+  font-weight: 500;
+  margin: 0;
+}
+
+.sw-team-dept {
+  font-size: 1.02rem;
+  color: #475569;
+  margin: 0 0 8px 0;
+}
+
+.sw-team-email-link {
+  color: #2563eb;
+  font-size: 1rem;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s ease;
+  word-break: break-all;
+}
+
+.sw-team-email-link:hover {
+  color: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .sw-team-title-red {
+    font-size: 1.8rem;
+  }
+  .sw-team-profile-card {
+    padding: 24px 20px;
+  }
+  .sw-team-coordinator-role {
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+  }
+  .sw-team-profile-row,
+  .sw-team-profile-row.reverse {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 20px;
+  }
+  .sw-team-details-col {
+    text-align: center !important;
+    align-items: center !important;
+  }
+  .sw-team-img-col {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .sw-team-portrait {
+    width: 190px;
+    height: 220px;
+  }
+}
+
