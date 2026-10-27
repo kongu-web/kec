@@ -96,10 +96,21 @@ const OfficeBearers = () => {
         if (membersRes.ok) {
           const membersData = await membersRes.json();
           if (isMounted && Array.isArray(membersData) && membersData.length > 0) {
-            const obs = membersData
+            // Deduplicate by name to prevent duplicate entries
+            const uniqueData = [];
+            const seenNames = new Set();
+            for (const item of membersData) {
+              const cleanName = (item.name || '').trim().toLowerCase();
+              if (cleanName && !seenNames.has(cleanName)) {
+                seenNames.add(cleanName);
+                uniqueData.push(item);
+              }
+            }
+
+            const obs = uniqueData
               .filter(m => m.category === 'office_bearer')
               .map(m => ({ name: m.name, designation: m.designation }));
-            const patrons = membersData
+            const patrons = uniqueData
               .filter(m => m.category === 'patron_member')
               .map(m => m.name);
 

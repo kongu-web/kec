@@ -1,0 +1,103 @@
+.custom-page-container {
+  padding: 8rem 1rem 3rem;
+  max-width: 1000px;
+  margin: auto;
+  min-height: 70vh;
+}
+
+.custom-page-title {
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #003d5b;
+  margin-bottom: 2.5rem;
+}
+
+/* PDF Links Styles */
+.custom-pdf-links {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1rem;
+}
+
+.custom-pdf-item {
+  background: #ffffff;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all 0.2s ease;
+}
+
+.custom-pdf-item:hover {
+  border-color: #009edb;
+  box-shadow: 0 4px 12px rgba(0, 158, 219, 0.08);
+  transform: translateY(-1px);
+}
+
+.custom-pdf-item a {
+  text-decoration: none;
+  font-weight: 600;
+  color: #009EDB;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.custom-pdf-item a:hover {
+  color: #319147;
+}
+
+/* Dynamic Table Styles */
+.custom-table-wrapper {
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+}
+
+.custom-dynamic-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.custom-dynamic-table th {
+  background-color: #003d5b;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 14px 18px;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  border: none;
+}
+
+.custom-dynamic-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+.custom-dynamic-table tr:last-child td {
+  border-bottom: none;
+}
+
+.custom-dynamic-table tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
+
+.custom-dynamic-table tr:hover td {
+  background-color: #f0f9ff;
+}
+
+.custom-empty-state {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.95rem;
+  padding: 3rem 1rem;
+}

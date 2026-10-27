@@ -13,6 +13,65 @@ const getMediaUrl = (urlPath) => {
   return `${API_URL}${cleanPath}`;
 };
 
+const parseDateForSort = (str) => {
+  if (!str) return 0;
+  // Match: Month startDay - endDay year OR Month day year
+  const match = str.match(/([A-Za-z]+)\s+(\d{1,2})(?:\s*-\s*(?:[A-Za-z]+\s+)?\d{1,2})?[,\s]+(\d{4})/);
+  if (match) {
+    const d = new Date(`${match[1]} ${match[2]} ${match[3]}`);
+    if (!isNaN(d.getTime())) return d.getTime();
+  }
+  const slashMatch = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (slashMatch) {
+    const d = new Date(slashMatch[3], slashMatch[2] - 1, slashMatch[1]);
+    if (!isNaN(d.getTime())) return d.getTime();
+  }
+  const direct = new Date(str).getTime();
+  return isNaN(direct) ? 0 : direct;
+};
+
+const renderEventDates = (datesStr) => {
+  if (!datesStr || datesStr === 'TBA') return 'TBA';
+  const clean = String(datesStr).trim();
+
+  // Match: Month startDay - endDay year OR Month day year
+  const match = clean.match(/^(.*?\d{1,2}(?:\s*-\s*(?:[A-Za-z]+\s+)?\d{1,2})?)[,\s]+(\d{4})$/);
+  if (match) {
+    const mainRange = match[1].trim();
+    const year = match[2];
+    return (
+      <div className="hackathon-date-col">
+        <span className="hackathon-date-main">{mainRange}</span>
+        <span className="hackathon-date-year">{year}</span>
+      </div>
+    );
+  }
+
+  // Handle DD/MM/YYYY legacy format
+  if (clean.includes('/')) {
+    const parts = clean.split('/');
+    if (parts.length === 3) {
+      const day = parseInt(parts[0], 10);
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const year = parts[2];
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      if (mIdx >= 0 && mIdx < 12 && !isNaN(day)) {
+        return (
+          <div className="hackathon-date-col">
+            <span className="hackathon-date-main">{`${monthNames[mIdx]} ${day}`}</span>
+            <span className="hackathon-date-year">{year}</span>
+          </div>
+        );
+      }
+    }
+  }
+
+  return clean;
+};
+
 const Hackathon = () => {
   const [events, setEvents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -48,8 +107,8 @@ const Hackathon = () => {
     )
     .sort((a, b) => {
       if (sortField === "dates") {
-        const dateA = new Date(a.dates);
-        const dateB = new Date(b.dates);
+        const dateA = parseDateForSort(a.dates);
+        const dateB = parseDateForSort(b.dates);
         return dateB - dateA; // Latest date first (descending order)
       } else {
         const aField = a[sortField]?.toLowerCase?.() || "";
@@ -127,7 +186,7 @@ const Hackathon = () => {
                       </td>
                       <td>{event.department || 'College Level'}</td>
                       <td>{event.venue || 'KEC Campus'}</td>
-                      <td>{event.dates || 'TBA'}</td>
+                      <td>{renderEventDates(event.dates)}</td>
                       <td>{event.description || '—'}</td>
                       <td>
                         {event.poster ? (

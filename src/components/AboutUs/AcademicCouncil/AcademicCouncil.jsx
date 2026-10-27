@@ -7,22 +7,18 @@ import "../../../App.css";
 
 import Spinner from "../../Spinner";
 
-const AcademicCouncil = () => {
-  const [loading, setLoading] = useState(true);
+const API_BASE = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? 'http://localhost:8000'
+  : 'https://api.kongu.edu';
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const sections = [
-    {
-      title: "Chairman",
-      members: ["Dr.R.Parameshwaran, Principal, Kongu Engineering College"],
-    },
-    {
-      title: "University Nominees",
-      members: [
+const defaultSections = [
+  {
+    title: "Chairman",
+    members: ["Dr.R.Parameshwaran, Principal, Kongu Engineering College"],
+  },
+  {
+    title: "University Nominees",
+    members: [
         "Dr.C.Valliyammai, Professor, CSE, Anna University, Chennai",
         "Dr.J.Jayapriya, Professor, Applied Science & Technology, Anna University, Chennai",
         "Dr.P.Thirumal, Professor, Mechanical Engg., GCE, Bargur",
@@ -98,6 +94,32 @@ const AcademicCouncil = () => {
       members: ["Dr.G.Murugesan, Dean (Academic)"],
     },
   ];
+
+const AcademicCouncil = () => {
+  const [sections, setSections] = useState(defaultSections);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchCouncil = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/kec/academic-council`);
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && Array.isArray(data.sections) && data.sections.length > 0) {
+            setSections(data.sections);
+          }
+        }
+      } catch (err) {
+        console.warn("Using default academic council list:", err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchCouncil();
+    return () => { isMounted = false; };
+  }, []);
 
   return loading ? (
     <Spinner />

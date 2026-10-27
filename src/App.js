@@ -93,6 +93,9 @@ import KonguCRS from './components/FooterContents/QuickLinks/KonguCRS/KonguCRS.j
 import WebAlbum from './components/FooterContents/WebAlbum/WebAlbum.jsx';
 import AuditReport from './components/FooterContents/QuickLinks/AuditReport/AuditReport.jsx';
 import BestPractices from './components/FooterContents/QuickLinks/BestPractices/BestPractices.jsx';
+import OrganizationStructure from './components/FooterContents/QuickLinks/OrganizationStructure/OrganizationStructure.jsx';
+import ServiceRules from './components/FooterContents/QuickLinks/ServiceRules/ServiceRules.jsx';
+import CustomFooterPage from './components/FooterContents/QuickLinks/CustomFooterPage/CustomFooterPage.jsx';
 import FitnessProtocol from './components/FooterContents/QuickLinks/FitnessProtocol/FitnessProtocol.jsx';
 import Nbadcs from "./components/FooterContents/QuickLinks/NBADCS/nbadcs";
 
@@ -308,6 +311,11 @@ const App = () => {
           <Route path="/webalbum" element={<WebAlbum />} />
           <Route path="/audit-report" element={<AuditReport />} />
           <Route path="/best-practices" element={<BestPractices />} />
+          <Route path="/organization-structure" element={<OrganizationStructure />} />
+          <Route path="/organizationstructure" element={<OrganizationStructure />} />
+          <Route path="/service-rules" element={<ServiceRules />} />
+          <Route path="/servicerules" element={<ServiceRules />} />
+          <Route path="/custom-page/:slug" element={<CustomFooterPage />} />
           <Route path="/fitness-protocols" element={<FitnessProtocol />} />
           <Route path="/Nbadcs" element={<Nbadcs />} />
 

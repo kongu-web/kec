@@ -43,6 +43,9 @@ const Footer = () => {
   const [profPdfUrl, setProfPdfUrl] = useState(null);
   const [phdPdfUrl, setPhdPdfUrl] = useState(null);
   const [pmsssPdfUrl, setPmsssPdfUrl] = useState(null);
+  const [orgStructurePdfUrl, setOrgStructurePdfUrl] = useState(null);
+  const [serviceRulesPdfUrl, setServiceRulesPdfUrl] = useState(null);
+  const [customAboutLinks, setCustomAboutLinks] = useState([]);
 
   const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
   const PROD_API_URL = 'https://api.kongu.edu';
@@ -71,6 +74,28 @@ const Footer = () => {
       return { data: null, baseUrl: '' };
     };
 
+    fetchWithFallback('/kec/organization-structure').then(({ data, baseUrl }) => {
+      if (data && data.pdf && data.pdf.pdf_path) {
+        const fullUrl = data.pdf.pdf_path.startsWith('http')
+          ? data.pdf.pdf_path
+          : `${baseUrl}${data.pdf.pdf_path}`;
+        setOrgStructurePdfUrl(fullUrl);
+      } else {
+        setOrgStructurePdfUrl(null);
+      }
+    });
+
+    fetchWithFallback('/kec/service-rules').then(({ data, baseUrl }) => {
+      if (data && data.pdf && data.pdf.pdf_path) {
+        const fullUrl = data.pdf.pdf_path.startsWith('http')
+          ? data.pdf.pdf_path
+          : `${baseUrl}${data.pdf.pdf_path}`;
+        setServiceRulesPdfUrl(fullUrl);
+      } else {
+        setServiceRulesPdfUrl(null);
+      }
+    });
+
     fetchWithFallback('/kec/professional-societies').then(({ data, baseUrl }) => {
       if (data && data.pdf && data.pdf.pdf_path) {
         const fullUrl = data.pdf.pdf_path.startsWith('http')
@@ -95,6 +120,12 @@ const Footer = () => {
           ? data.pdf.pdf_path
           : `${baseUrl}${data.pdf.pdf_path}`;
         setPmsssPdfUrl(fullUrl);
+      }
+    });
+
+    fetchWithFallback('/kec/custom-footer/public-list/about-institution').then(({ data }) => {
+      if (Array.isArray(data)) {
+        setCustomAboutLinks(data);
       }
     });
   }, [API_URL]);
@@ -141,13 +172,7 @@ const Footer = () => {
                 <a href="/aboutkec">About KEC</a>
               </li>
               <li>
-                <a
-                  href={organizationStructurePDF}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Organization Structure
-                </a>
+                <a href="/organization-structure">Organization Structure</a>
               </li>
               <li>
                 <a href="/strategicplan">Strategic Plan</a>
@@ -156,14 +181,13 @@ const Footer = () => {
                 <a href="/best-practices">Best Practices</a>
               </li>
               <li>
-                <a
-                  href={rulesandhr2025}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Service Rules & HR Policy
-                </a>
+                <a href="/service-rules">Service Rules & HR Policy</a>
               </li>
+              {customAboutLinks.map((customItem) => (
+                <li key={customItem.id}>
+                  <a href={`/custom-page/${customItem.slug}`}>{customItem.title}</a>
+                </li>
+              ))}
             </ul>
           </div>
 

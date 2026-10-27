@@ -85,6 +85,23 @@
     vertical-align: middle;
   }
   
+  .hackathon-date-col {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .hackathon-date-main {
+    font-weight: normal;
+    color: inherit;
+  }
+
+  .hackathon-date-year {
+    font-weight: normal;
+    color: inherit;
+  }
+  
   .hackathon-table img {
     max-width: 100px;
     height: auto;
