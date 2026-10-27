@@ -7,6 +7,7 @@ import baluprithvirajPhoto from '../../assets/images/faculty_images/eie/baluprit
 import karthikeyanPhoto from '../../assets/images/faculty_images/civil/karthikeyan.webp';
 import thirumalaiPhoto from '../../assets/images/faculty_images/english/thirumalairajan.webp';
 import aarthiPhoto from '../../assets/images/faculty_images/it/aarthi.webp';
+import pavithraPhoto from '../../assets/images/faculty_images/ece/pavithra.webp';
 
 const coordinators = [
   {
@@ -40,6 +41,14 @@ const coordinators = [
     department: 'Department of Information Technology',
     email: 'aarthi.it@kongu.ac.in',
     photo: aarthiPhoto
+  },
+  {
+    role: 'Coordinator - Counselling, Anti-ragging and Grievances',
+    name: 'Dr. M. Pavithra',
+    designation: 'Assistant Professor (SLG)',
+    department: 'Department of Electronics and Communication Engineering',
+    email: 'mpavithra.ece@kongu.ac.in',
+    photo: pavithraPhoto
   }
 ];
 
@@ -85,37 +94,41 @@ const OurTeam = () => {
           Coordinators
         </h2>
 
-        {coordinators.map((coord, idx) => (
-          <div
-            className="sw-team-profile-card"
-            key={idx}
-            data-aos="fade-up"
-            data-aos-delay={idx * 80}
-          >
-            <div className="sw-team-coordinator-role">
-              {coord.role}
-            </div>
-            <div className="sw-team-profile-row reverse">
-              <div className="sw-team-img-col">
-                <img
-                  src={coord.photo}
-                  alt={coord.name}
-                  className="sw-team-portrait"
-                />
+        {coordinators.map((coord, idx) => {
+          // Alternating zigzag: Dean is Image-Left, Coord 0 is Image-Right, Coord 1 is Image-Left, Coord 2 is Image-Right, etc.
+          const isReverse = idx % 2 === 0;
+          return (
+            <div
+              className="sw-team-profile-card"
+              key={idx}
+              data-aos="fade-up"
+              data-aos-delay={idx * 80}
+            >
+              <div className="sw-team-coordinator-role">
+                {coord.role}
               </div>
-              <div className="sw-team-details-col">
-                <h3 className="sw-team-name">{coord.name}</h3>
-                <p className="sw-team-designation">{coord.designation}</p>
-                <p className="sw-team-dept">{coord.department}</p>
-                <div style={{ marginTop: '6px' }}>
-                  <a href={`mailto:${coord.email}`} className="sw-team-email-link">
-                    <FaEnvelope style={{ fontSize: '13px' }} /> {coord.email}
-                  </a>
+              <div className={`sw-team-profile-row ${isReverse ? 'reverse' : ''}`}>
+                <div className="sw-team-img-col">
+                  <img
+                    src={coord.photo}
+                    alt={coord.name}
+                    className="sw-team-portrait"
+                  />
+                </div>
+                <div className="sw-team-details-col">
+                  <h3 className="sw-team-name">{coord.name}</h3>
+                  <p className="sw-team-designation">{coord.designation}</p>
+                  <p className="sw-team-dept">{coord.department}</p>
+                  <div style={{ marginTop: '6px' }}>
+                    <a href={`mailto:${coord.email}`} className="sw-team-email-link">
+                      <FaEnvelope style={{ fontSize: '13px' }} /> {coord.email}
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </StudentWelfareLayout>
   );
