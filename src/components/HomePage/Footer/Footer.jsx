@@ -202,8 +202,8 @@ const Footer = () => {
 
             <ul className={`footer-menu ${openIndex === 2 ? "open" : ""}`}>
               <li>
-                <a href="/student-centric-activities">
-                  Student Centric Activities
+                <a href="/student-welfare">
+                  Student Welfare and Development
                 </a>
               </li>
               <li>
