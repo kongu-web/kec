@@ -8,7 +8,6 @@ import {
   FaUserTie,
   FaUsers,
   FaHandsHelping,
-  FaHeartbeat,
   FaBuilding
 } from 'react-icons/fa';
 import AOS from 'aos';
@@ -18,7 +17,6 @@ const modules = [
   { name: 'Dean Office', path: '/student-welfare/dean-office', icon: <FaUserTie className="sw-tab-icon" /> },
   { name: 'Our Team', path: '/student-welfare/our-team', icon: <FaUsers className="sw-tab-icon" /> },
   { name: 'Clubs, Cells & Societies', path: '/student-welfare/clubs', icon: <FaHandsHelping className="sw-tab-icon" /> },
-  { name: 'Welfare Wing', path: '/student-welfare/welfare-wing', icon: <FaHeartbeat className="sw-tab-icon" /> },
   { name: 'Facilities', path: '/campus-life/our-facilities', icon: <FaBuilding className="sw-tab-icon" /> },
 ];
 
