@@ -75,6 +75,91 @@ const normalizeStr = (str) =>
     .trim();
 
 /**
+ * Normalizes and formats a faculty name into proper title-case format.
+ * - Formats titles properly: "Dr. ", "Mr. ", "Mrs. ", "Ms. ", "Prof. ", "Prof. Dr. "
+ * - Formats uppercase/lowercase words into Title Case (e.g. SENTHIL KUMAR -> Senthil Kumar)
+ * - Formats initials cleanly with dots and spaces (e.g. S.K. -> S. K., S -> S.)
+ * - Strips trailing staff/KEC IDs (e.g. KEC1234)
+ */
+export const formatFacultyName = (rawName) => {
+  if (!rawName || typeof rawName !== "string") return "";
+
+  // Remove trailing staff ID like KEC123 or staff_12
+  let str = rawName.trim().replace(/\s*KEC\d+\s*$/i, "").trim();
+  if (!str) return "";
+
+  // 1. Identify prefix
+  let prefix = "";
+  if (/^prof\.?\s*dr\.?/i.test(str)) {
+    prefix = "Prof. Dr. ";
+    str = str.replace(/^prof\.?\s*dr\.?\s*/i, "");
+  } else if (/^dr\.?\s*prof\.?/i.test(str)) {
+    prefix = "Prof. Dr. ";
+    str = str.replace(/^dr\.?\s*prof\.?\s*/i, "");
+  } else if (/^dr(\.|\s+|$)/i.test(str)) {
+    prefix = "Dr. ";
+    str = str.replace(/^dr\.?\s*/i, "");
+  } else if (/^mrs(\.|\s+|$)/i.test(str)) {
+    prefix = "Mrs. ";
+    str = str.replace(/^mrs\.?\s*/i, "");
+  } else if (/^mr(\.|\s+|$)/i.test(str)) {
+    prefix = "Mr. ";
+    str = str.replace(/^mr\.?\s*/i, "");
+  } else if (/^ms(\.|\s+|$)/i.test(str)) {
+    prefix = "Ms. ";
+    str = str.replace(/^ms\.?\s*/i, "");
+  } else if (/^prof(\.|\s+|$)/i.test(str)) {
+    prefix = "Prof. ";
+    str = str.replace(/^prof\.?\s*/i, "");
+  }
+
+  // Ensure space before opening parenthesis: e.g. "Karthikeyan(MBA)" -> "Karthikeyan (MBA)"
+  str = str.replace(/([a-zA-Z0-9])\(/g, "$1 (");
+
+  // Handle dots attached directly to letters: e.g. "S.Malliga" -> "S. Malliga", "C.S." -> "C. S."
+  str = str.replace(/\.([a-zA-Z])/g, ". $1");
+
+  const tokens = str.split(/\s+/).filter(Boolean);
+
+  const formattedTokens = tokens.map((token) => {
+    // If token ends with dot (e.g. S. or PCD. or C.S.)
+    if (token.endsWith(".")) {
+      const letters = token.slice(0, -1);
+      if (letters.length === 1 && /^[a-zA-Z]$/.test(letters)) {
+        return letters.toUpperCase() + ".";
+      }
+      if (letters.length <= 4 && /^[a-zA-Z]+$/.test(letters)) {
+        return letters.toUpperCase().split("").join(". ") + ".";
+      }
+      return letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase() + ".";
+    }
+
+    // Standalone single letter initial like "S" or "K"
+    if (token.length === 1 && /^[a-zA-Z]$/.test(token)) {
+      return token.toUpperCase() + ".";
+    }
+
+    // Parentheses like (MBA) or (Ph.D)
+    if (token.startsWith("(") && token.endsWith(")")) {
+      return "(" + token.slice(1, -1).toUpperCase() + ")";
+    }
+
+    // Hyphenated names
+    if (token.includes("-")) {
+      return token
+        .split("-")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+        .join("-");
+    }
+
+    // Regular name token: capitalize first letter, rest lowercase
+    return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+  });
+
+  return (prefix + formattedTokens.join(" ")).replace(/\s+/g, " ").trim();
+};
+
+/**
  * Returns static faculty list for a given department name.
  * Format of returned item: { id, name, designation, image, profileLink, sort_order }
  */
@@ -120,7 +205,7 @@ const formatFacultyList = (list) => {
     }
     return {
       id: fac.id,
-      name: fac.name,
+      name: formatFacultyName(fac.name),
       designation: fac.designation,
       image: img,
       profileLink: fac.profileLink || fac.profile_link || "",

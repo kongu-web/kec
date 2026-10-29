@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
 import DbFacultySection from "./DbFacultySection";
-import { getFacultyByDepartment } from "../../utils/facultyHelper";
+import { getFacultyByDepartment, formatFacultyName } from "../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../utils/imageHelper";
 import "./Deptstyle.css";
 import Deptimg from "../../assets/images/Department Banner/auto.webp";
@@ -189,7 +189,7 @@ const DynamicDepartmentPage = () => {
               <div className="dept-stats-grid">
                 <div className="dept-stat-card">
                   <div className="stat-label">Head of Department</div>
-                  <div className="stat-value">{content.hod_name || "N/A"}</div>
+                  <div className="stat-value">{formatFacultyName(content.hod_name) || "N/A"}</div>
                 </div>
                 <div className="dept-stat-card">
                   <div className="stat-label">Total Intake</div>
@@ -377,7 +377,7 @@ const DynamicDepartmentPage = () => {
                       <tr key={index}>
                         <td>{patent.title}</td>
                         <td>{patent.students_involved}</td>
-                        <td>{patent.faculty}</td>
+                        <td>{formatFacultyName(patent.faculty)}</td>
                         <td>{patent.status || 'Published'}</td>
                       </tr>
                     ))}

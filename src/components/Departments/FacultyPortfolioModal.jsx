@@ -1,3 +1,4 @@
+import { formatFacultyName } from "../../utils/facultyHelper";
 import React, { useState, useEffect } from 'react';
 import { fetchLinwaysStaffReport } from '../../utils/linwaysApi';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
@@ -63,27 +64,6 @@ const cleanTitle = (s) => {
   return toTitleCase(cleaned);
 };
 
-const formatDrName = (rawStr) => {
-  if (!rawStr) return "Faculty Member";
-  let str = rawStr.trim();
-  str = str.replace(/^DR\.\s*/i, "Dr. ");
-  str = str.replace(/^DR\s+/i, "Dr. ");
-  if (str.startsWith("DR.")) {
-    str = "Dr. " + str.slice(3);
-  }
-  if (str.startsWith("Dr. ")) {
-    const namePart = str.slice(4).trim();
-    if (namePart === namePart.toUpperCase()) {
-      const formattedRest = namePart.split(/(\s+|\.)/).map(part => {
-        if (!part || part === "." || part.trim() === "") return part;
-        if (part.length === 1) return part.toUpperCase();
-        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-      }).join("");
-      return `Dr. ${formattedRest}`;
-    }
-  }
-  return str;
-};
 
 const formatDesignation = (desigStr) => {
   if (!desigStr) return "Assistant Professor";
@@ -230,7 +210,7 @@ const FacultyPortfolioModal = ({ faculty, onClose }) => {
   const personalRows = getSectionData("PERSONAL DETAILS");
   const personal = personalRows[0] || {};
 
-  const name = formatDrName(personal["Name"] || reportData?.staff_info?.name || faculty.name);
+  const name = formatFacultyName(personal["Name"] || reportData?.staff_info?.name || faculty.name);
   const rawDesig = personal["Designation"] || reportData?.staff_info?.designation || faculty.designation || "Assistant Professor";
   const designation = formatDesignation(rawDesig);
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || faculty.department || "";

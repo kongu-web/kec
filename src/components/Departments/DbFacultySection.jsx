@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getFacultyByDepartment } from "../../utils/facultyHelper";
+import { getFacultyByDepartment, formatFacultyName } from "../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../utils/imageHelper";
 import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty } from "../../utils/linwaysApi";
 
@@ -171,8 +171,7 @@ const DbFacultySection = ({ deptName }) => {
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = liveMatch?.linways_staff_id || liveMatch?.id || af.id;
 
-            let cleanDisplayName = af.name || liveMatch?.name || staticMatch?.name || "Faculty Member";
-            cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
+            let cleanDisplayName = formatFacultyName(af.name || liveMatch?.name || staticMatch?.name || "Faculty Member");
 
             const slugifiedName = cleanDisplayName
               ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
@@ -231,8 +230,7 @@ const DbFacultySection = ({ deptName }) => {
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = lf.linways_staff_id || lf.id;
 
-            let cleanDisplayName = lf.name || staticMatch?.name || "Faculty Member";
-            cleanDisplayName = cleanDisplayName.replace(/\s*KEC\d+\s*$/i, "").trim();
+            let cleanDisplayName = formatFacultyName(lf.name || staticMatch?.name || "Faculty Member");
 
             const slugifiedName = cleanDisplayName
               ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
@@ -272,7 +270,7 @@ const DbFacultySection = ({ deptName }) => {
             mergedList.push({
               id: sf.id || sf.name,
               linways_staff_id: sf.id,
-              name: sf.name,
+              name: formatFacultyName(sf.name),
               designation: formatDesignation(sf.designation || "Assistant Professor"),
               image: formattedImg,
               profileLink: `/faculty/${sf.id}`,
@@ -403,7 +401,7 @@ const DbFacultySection = ({ deptName }) => {
                   )}
                 </div>
                 <div className="faculty-info">
-                  <h4>{fac.name}</h4>
+                  <h4>{formatFacultyName(fac.name)}</h4>
                   <p>{fac.designation}</p>
                 </div>
               </div>
