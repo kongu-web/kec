@@ -311,6 +311,25 @@ export const staticImageMap = {
   "aiml-realtime": require("../../../assets/images/InnovationEcosystem/Coe/ai-realtime.webp"),
 };
 
+
+export const resolveCoeImage = (item, apiUrl = '') => {
+  if (!item) return null;
+  const code = item.code || item.id;
+  const staticImg = (code && staticImageMap[code]) || null;
+
+  if (item.image_url) {
+    // If the image URL is one of the default bundled seed paths (which 404 on the API server),
+    // immediately use the high-res bundled static image instead!
+    const isDefaultSeedPath = /\/uploads\/coe\/(mech\d|mts\d|cse\d|it\d|csd\d|ece\d|eee\d|eie\d|chem\d|coe-design|coe-delphi|ai-intel|ai-realtime)\.webp$/i.test(item.image_url);
+    if (isDefaultSeedPath && staticImg) {
+      return staticImg;
+    }
+    return item.image_url.startsWith('http') ? item.image_url : `${apiUrl}${item.image_url}`;
+  }
+
+  return staticImg;
+};
+
 const Coe = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -326,9 +345,7 @@ const Coe = () => {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
             const formatted = data.map(item => {
-              const imageSrc = item.image_url 
-                ? (item.image_url.startsWith('http') ? item.image_url : `${apiUrl}${item.image_url}`) 
-                : (item.code && staticImageMap[item.code] ? staticImageMap[item.code] : null);
+              const imageSrc = resolveCoeImage(item, apiUrl);
 
               return {
                 id: item.code || `dynamic-${item.id}`,
@@ -506,6 +523,12 @@ const Coe = () => {
                       alt={coe.title} 
                       className="coe-card-img" 
                       onError={(e) => {
+                        const fallback = (coe.code && staticImageMap[coe.code]) || (coe.id && staticImageMap[coe.id]);
+                        if (fallback && e.currentTarget.getAttribute('data-fallback-tried') !== 'true') {
+                          e.currentTarget.setAttribute('data-fallback-tried', 'true');
+                          e.currentTarget.src = fallback;
+                          return;
+                        }
                         e.currentTarget.style.display = 'none';
                         const ph = e.currentTarget.parentElement?.querySelector('.coe-card-placeholder');
                         if (ph) ph.classList.remove('hidden-placeholder');

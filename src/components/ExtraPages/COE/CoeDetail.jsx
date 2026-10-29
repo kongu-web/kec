@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { coeData, staticImageMap } from "./Coe";
+import { coeData, staticImageMap, resolveCoeImage } from "./Coe";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
 import { FaArrowLeft, FaExternalLinkAlt } from "react-icons/fa";
@@ -37,9 +37,7 @@ const CoeDetail = () => {
             (item.code && item.code === realId)
           );
           if (found) {
-            const imageSrc = found.image_url 
-              ? (found.image_url.startsWith('http') ? found.image_url : `${apiUrl}${found.image_url}`) 
-              : (found.code && staticImageMap[found.code] ? staticImageMap[found.code] : null);
+            const imageSrc = resolveCoeImage(found, apiUrl);
 
             setCoe({
               id: found.code || `dynamic-${found.id}`,
@@ -119,13 +117,15 @@ const CoeDetail = () => {
                     alt={coe.title} 
                     className="coed-img" 
                     onError={(e) => {
-                      if (coe.code && staticImageMap[coe.code] && e.currentTarget.src !== staticImageMap[coe.code]) {
-                        e.currentTarget.src = staticImageMap[coe.code];
-                      } else {
-                        e.currentTarget.style.display = 'none';
-                        const ph = e.currentTarget.closest('.coed-sidebar')?.querySelector('.coed-placeholder-card');
-                        if (ph) ph.style.display = 'flex';
+                      const fallback = (coe.code && staticImageMap[coe.code]) || (coe.id && staticImageMap[coe.id]);
+                      if (fallback && e.currentTarget.getAttribute('data-fallback-tried') !== 'true') {
+                        e.currentTarget.setAttribute('data-fallback-tried', 'true');
+                        e.currentTarget.src = fallback;
+                        return;
                       }
+                      e.currentTarget.style.display = 'none';
+                      const ph = e.currentTarget.closest('.coed-sidebar')?.querySelector('.coed-placeholder-card');
+                      if (ph) ph.style.display = 'flex';
                     }}
                   />
                 </div>
