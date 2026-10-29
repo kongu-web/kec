@@ -1405,7 +1405,7 @@ body {
   color: #666;
   font-size: 0.9rem;
   font-weight: 500;
-  text-transform: capitalize;
+  text-transform: none;
 }
 
 /* =========================================
@@ -1482,7 +1482,7 @@ body {
   font-weight: 400;
   /* Thin Font */
   margin: 0;
-  text-transform: capitalize;
+  text-transform: none;
 }
 
 /* =========================================
@@ -1567,7 +1567,7 @@ body {
   color: #555;
   font-size: 0.95rem;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   font-size: 0.85rem;
   margin: 0;

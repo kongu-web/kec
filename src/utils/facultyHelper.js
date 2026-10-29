@@ -81,6 +81,61 @@ const normalizeStr = (str) =>
  * - Formats initials cleanly with dots and spaces (e.g. S.K. -> S. K., S -> S.)
  * - Strips trailing staff/KEC IDs (e.g. KEC1234)
  */
+
+/**
+ * Normalizes and formats a faculty designation into proper Title Case.
+ * - Converts uppercase designations like "SENIOR PROFESSOR & HEAD" -> "Senior Professor & Head"
+ * - Preserves special acronyms: (SLG), (SRG), HoD/Head, COE, Dean
+ */
+export const formatDesignation = (desig) => {
+  if (!desig || typeof desig !== 'string') return "Assistant Professor";
+
+  let d = desig
+    .replace(/\[SLG\]/gi, " (SLG)")
+    .replace(/\[SRG\]/gi, " (SRG)")
+    .replace(/\(Sl\.?G\)/gi, " (SLG)")
+    .replace(/\(Sr\.?G\)/gi, " (SRG)")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const acronyms = {
+    'slg': '(SLG)',
+    '(slg)': '(SLG)',
+    'srg': '(SRG)',
+    '(srg)': '(SRG)',
+    'hod': 'Head',
+    'coe': 'COE',
+    'iqac': 'IQAC',
+    'dean': 'Dean',
+    'mba': 'MBA',
+    'mca': 'MCA',
+    'phd': 'Ph.D'
+  };
+
+  const words = d.split(/\s+/).map((word) => {
+    const lower = word.toLowerCase();
+    const cleanWord = lower.replace(/[^a-z]/g, '');
+
+    if (acronyms[lower]) return acronyms[lower];
+    if (acronyms[cleanWord]) {
+      if (word.startsWith('(') && word.endsWith(')')) {
+        return '(' + cleanWord.toUpperCase() + ')';
+      }
+      if (cleanWord === 'hod') return 'Head';
+      if (cleanWord === 'coe') return 'COE';
+      if (cleanWord === 'slg' || cleanWord === 'srg') return '(' + cleanWord.toUpperCase() + ')';
+      return acronyms[cleanWord];
+    }
+    if (word === '&' || lower === 'and') return '&';
+    if (lower === 'of') return 'of';
+    if (lower === 'in') return 'in';
+
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  });
+
+  return words.join(' ').replace(/\s+/g, ' ').trim();
+};
+
 export const formatFacultyName = (rawName) => {
   if (!rawName || typeof rawName !== "string") return "";
 
@@ -206,7 +261,7 @@ const formatFacultyList = (list) => {
     return {
       id: fac.id,
       name: formatFacultyName(fac.name),
-      designation: fac.designation,
+      designation: formatDesignation(fac.designation),
       image: img,
       profileLink: fac.profileLink || fac.profile_link || "",
       sort_order: fac.sort_order ?? 999

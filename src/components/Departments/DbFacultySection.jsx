@@ -83,14 +83,49 @@ const getDesignationRank = (desig) => {
 };
 
 const formatDesignation = (desig) => {
-  if (!desig) return "Assistant Professor";
-  return desig
+  if (!desig || typeof desig !== 'string') return "Assistant Professor";
+  let d = desig
     .replace(/\[SLG\]/gi, " (SLG)")
     .replace(/\[SRG\]/gi, " (SRG)")
     .replace(/\(Sl\.?G\)/gi, " (SLG)")
     .replace(/\(Sr\.?G\)/gi, " (SRG)")
     .replace(/\s+/g, " ")
     .trim();
+
+  const acronyms = {
+    'slg': '(SLG)',
+    '(slg)': '(SLG)',
+    'srg': '(SRG)',
+    '(srg)': '(SRG)',
+    'hod': 'Head',
+    'coe': 'COE',
+    'iqac': 'IQAC',
+    'dean': 'Dean',
+    'mba': 'MBA',
+    'mca': 'MCA',
+    'phd': 'Ph.D'
+  };
+
+  const words = d.split(/\s+/).map((word) => {
+    const lower = word.toLowerCase();
+    const cleanWord = lower.replace(/[^a-z]/g, '');
+
+    if (acronyms[lower]) return acronyms[lower];
+    if (acronyms[cleanWord]) {
+      if (word.startsWith('(') && word.endsWith(')')) return '(' + cleanWord.toUpperCase() + ')';
+      if (cleanWord === 'hod') return 'Head';
+      if (cleanWord === 'coe') return 'COE';
+      if (cleanWord === 'slg' || cleanWord === 'srg') return '(' + cleanWord.toUpperCase() + ')';
+      return acronyms[cleanWord];
+    }
+    if (word === '&' || lower === 'and') return '&';
+    if (lower === 'of') return 'of';
+    if (lower === 'in') return 'in';
+
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  });
+
+  return words.join(' ').replace(/\s+/g, ' ').trim();
 };
 
 const isValidFacultyImage = (url) => {
@@ -402,7 +437,7 @@ const DbFacultySection = ({ deptName }) => {
                 </div>
                 <div className="faculty-info">
                   <h4>{formatFacultyName(fac.name)}</h4>
-                  <p>{fac.designation}</p>
+                  <p>{formatDesignation(fac.designation)}</p>
                 </div>
               </div>
             );

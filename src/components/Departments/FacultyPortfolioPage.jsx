@@ -364,15 +364,49 @@ const FacultyPortfolioPage = () => {
     rawDesig = matchedFaculty?.designation || "Assistant Professor";
   }
   const formatDesignation = (desigStr) => {
-    if (!desigStr) return "Assistant Professor";
-    let s = String(desigStr).replace(/\s+/g, ' ').trim();
-    if (s === s.toUpperCase() && s.length > 4) {
-      s = s.toLowerCase().split(' ').map(w => {
-        if (w === 'hod') return 'HoD';
-        return w.charAt(0).toUpperCase() + w.slice(1);
-      }).join(' ');
-    }
-    return s.replace(/\bAnd\b/g, 'and').replace(/\bHod\b/g, 'HoD');
+    if (!desigStr || typeof desigStr !== 'string') return "Assistant Professor";
+    let d = desigStr
+      .replace(/\[SLG\]/gi, " (SLG)")
+      .replace(/\[SRG\]/gi, " (SRG)")
+      .replace(/\(Sl\.?G\)/gi, " (SLG)")
+      .replace(/\(Sr\.?G\)/gi, " (SRG)")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const acronyms = {
+      'slg': '(SLG)',
+      '(slg)': '(SLG)',
+      'srg': '(SRG)',
+      '(srg)': '(SRG)',
+      'hod': 'Head',
+      'coe': 'COE',
+      'iqac': 'IQAC',
+      'dean': 'Dean',
+      'mba': 'MBA',
+      'mca': 'MCA',
+      'phd': 'Ph.D'
+    };
+
+    const words = d.split(/\s+/).map((word) => {
+      const lower = word.toLowerCase();
+      const cleanWord = lower.replace(/[^a-z]/g, '');
+
+      if (acronyms[lower]) return acronyms[lower];
+      if (acronyms[cleanWord]) {
+        if (word.startsWith('(') && word.endsWith(')')) return '(' + cleanWord.toUpperCase() + ')';
+        if (cleanWord === 'hod') return 'Head';
+        if (cleanWord === 'coe') return 'COE';
+        if (cleanWord === 'slg' || cleanWord === 'srg') return '(' + cleanWord.toUpperCase() + ')';
+        return acronyms[cleanWord];
+      }
+      if (word === '&' || lower === 'and') return '&';
+      if (lower === 'of') return 'of';
+      if (lower === 'in') return 'in';
+
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+
+    return words.join(' ').replace(/\s+/g, ' ').trim();
   };
   const designation = formatDesignation(rawDesig);
   const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
