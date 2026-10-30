@@ -51,7 +51,9 @@ import { useLocation } from "react-router-dom";
 import AdmissionForm from "../../AdmissionForm/AdmissionForm"; // Add this import
 import collegeData from "../../kongu.json";
 
-import { API_BASE, fetchAllLinwaysStaffs } from "../../../utils/linwaysApi";
+import { API_BASE, fetchAllLinwaysStaffs, fetchAllAdminFaculty, fetchAllDepartments } from "../../../utils/linwaysApi";
+import { formatFacultyName, formatDesignation } from "../../../utils/facultyHelper";
+import { isStrictNameMatch } from "../../../utils/getLocalFacultyImage";
 
 const coursePathMap = {
   cse: "/cse",
@@ -503,103 +505,218 @@ const Navbar = () => {
 
     const fetchFaculty = async () => {
       const allFaculty = [];
-      
-      // 1. Fetch Live Linways Staffs (614+ staff members across all departments)
+      const indexedStaffKeys = new Set();
+      const deactivatedStaffKeys = new Set();
+
+      const normalizeKey = (rawName) => {
+        if (!rawName) return '';
+        return String(rawName)
+          .toLowerCase()
+          .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, '')
+          .replace(/\s*kec\d+\s*$/i, '')
+          .replace(/[^a-z0-9]/g, '')
+          .trim();
+      };
+
       try {
-        const staffs = await fetchAllLinwaysStaffs();
-        if (staffs && staffs.length > 0) {
-          
-          const deptSlugMap = {
-            'CSR': 'cse', 'MER': 'mech', 'CER': 'civil', 'ECR': 'ece',
-            'EER': 'eee', 'EIR': 'eie', 'ITR': 'it', 'AI': 'aids',
-            'CDR': 'csd', 'CHR': 'chem', 'FTR': 'foodtech', 'MTR': 'mts',
-            'AUR': 'auto', 'MBR': 'mba', 'MCA': 'mca', 'BARCH': 'architecture',
-            'EGR': 'english', 'MAR': 'maths', 'PHR': 'physics', 'CYR': 'chemistry',
-            'CTUG': 'ctug', 'CTPG': 'ctpg'
-          };
+        // Fetch Admin Faculty, Linways Live Staff, and Departments in parallel
+        const [adminFaculty, liveStaffs, deptsList] = await Promise.all([
+          fetchAllAdminFaculty(),
+          fetchAllLinwaysStaffs(),
+          fetchAllDepartments()
+        ]);
 
-          const FULL_DEPT_NAMES = {
-            'CER': 'Civil Engineering',
-            'CSR': 'Computer Science & Engineering',
-            'MER': 'Mechanical Engineering',
-            'ECR': 'Electronics & Communication Engineering',
-            'EER': 'Electrical & Electronics Engineering',
-            'EIR': 'Electronics & Instrumentation Engineering',
-            'ITR': 'Information Technology',
-            'AI': 'AI & Data Science',
-            'CDR': 'Computer Science & Design',
-            'CHR': 'Chemical Engineering',
-            'FTR': 'Food Technology',
-            'MTR': 'Mechatronics Engineering',
-            'AUR': 'Automobile Engineering',
-            'MBR': 'Management Studies (MBA)',
-            'MCA': 'Computer Applications (MCA)',
-            'BARCH': 'Architecture',
-            'EGR': 'English',
-            'MAR': 'Mathematics',
-            'PHR': 'Physics',
-            'CYR': 'Chemistry',
-            'CTUG': 'Computer Technology (UG)',
-            'CTPG': 'Computer Technology (PG)'
-          };
+        const deptIdMap = {
+          18: { slug: 'maths', name: 'Mathematics' },
+          19: { slug: 'physics', name: 'Physics' },
+          20: { slug: 'chemistry', name: 'Chemistry' },
+          21: { slug: 'english', name: 'English' },
+          22: { slug: 'aids', name: 'Artificial Intelligence and Data Science' },
+          23: { slug: 'aiml', name: 'Artificial Intelligence and Machine Learning' },
+          24: { slug: 'auto', name: 'Automobile Engineering' },
+          25: { slug: 'chem', name: 'Chemical Engineering' },
+          26: { slug: 'civil', name: 'Civil Engineering' },
+          27: { slug: 'csd', name: 'Computer Science and Design' },
+          28: { slug: 'cse', name: 'Computer Science and Engineering' },
+          29: { slug: 'ece', name: 'Electronics and Communication Engineering' },
+          30: { slug: 'eee', name: 'Electrical and Electronics Engineering' },
+          31: { slug: 'eie', name: 'Electronics and Instrumentation Engineering' },
+          32: { slug: 'foodtech', name: 'Food Technology' },
+          33: { slug: 'it', name: 'Information Technology' },
+          34: { slug: 'mech', name: 'Mechanical Engineering' },
+          35: { slug: 'mts', name: 'Mechatronics Engineering' },
+          37: { slug: 'ctug', name: 'Computer Technology (UG)' },
+          38: { slug: 'mba', name: 'Management Studies (MBA)' },
+          39: { slug: 'mca', name: 'Computer Applications (MCA)' },
+          40: { slug: 'ctpg', name: 'Computer Technology (PG)' }
+        };
 
-          staffs.forEach(st => {
-            if (!st.name) return;
-            const deptCode = (st.departmentName || "").trim().toUpperCase();
-            const slug = deptSlugMap[deptCode] || deptCode.toLowerCase();
-            const fullDeptTitle = FULL_DEPT_NAMES[deptCode] || deptCode;
-            const slugifiedName = st.name
-              .toLowerCase()
-              .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
-              .replace(/[^a-z0-9]+/g, "-")
-              .replace(/^-+|-+$/g, "");
+        if (Array.isArray(deptsList) && deptsList.length > 0) {
+          deptsList.forEach(d => {
+            if (!d.id) return;
+            const cleanTitle = (d.name || '')
+              .replace(/^(B\.E|B\.Tech|BE|BTech|M\.E|M\.Tech|MBA|MCA|BSc|MSc)\s*-?\s*/i, '')
+              .trim();
+            const existing = deptIdMap[d.id];
+            deptIdMap[d.id] = {
+              slug: existing?.slug || (d.slug || cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
+              name: existing?.name || cleanTitle
+            };
+          });
+        }
+
+        const validLive = Array.isArray(liveStaffs) ? liveStaffs : [];
+        const findLiveStaff = (name) => validLive.find(lf => isStrictNameMatch(lf.name, name));
+
+        // 1. PRIMARY SOURCE OF TRUTH: Admin Department Faculty
+        // This ensures that when staff department is changed or configured in admin,
+        // it displays their CURRENT actual department, NOT any outdated department!
+        if (Array.isArray(adminFaculty) && adminFaculty.length > 0) {
+          adminFaculty.forEach((af) => {
+            if (!af.name) return;
+            const normKey = normalizeKey(af.name);
+
+            // If deactivated in admin, suppress completely so it never shows under any old dept
+            if (af.is_active === false) {
+              if (normKey) deactivatedStaffKeys.add(normKey);
+              return;
+            }
+
+            const liveMatch = findLiveStaff(af.name);
+            const staffId = liveMatch?.id || liveMatch?.linways_staff_id || af.id;
+            const cleanDisplayName = formatFacultyName(af.name || liveMatch?.name || "Faculty Member");
+
+            const deptInfo = deptIdMap[af.department_id] || { slug: 'general', name: 'General' };
+            const fullDeptTitle = deptInfo.name.startsWith('Department of') ? deptInfo.name : `Department of ${deptInfo.name}`;
+            const slug = deptInfo.slug;
+
+            const slugifiedName = cleanDisplayName
+              ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+              : staffId;
+
+            const finalDesignation = formatDesignation(af.designation || liveMatch?.designation || "Faculty Member");
 
             allFaculty.push({
-              name: st.name,
-              designation: "Faculty Member",
-              deptName: `Department of ${fullDeptTitle}`,
-              path: `/faculty/${slug}/${slugifiedName}?id=${st.id}`,
+              name: cleanDisplayName,
+              designation: finalDesignation,
+              deptName: fullDeptTitle,
+              path: `/faculty/${slug}/${slugifiedName}?id=${staffId}`,
               type: "Faculty",
               category: "Faculty & Staff"
             });
-          });
-        }
-      } catch (e) {
-        console.log("Linways search index error:", e);
-      }
 
-      // 2. Index static faculty members from data/facultyData.json
-      try {
-        const staticFacData = require("../../../data/facultyData.json");
-        if (staticFacData) {
-          Object.keys(staticFacData).forEach(deptKey => {
-            const list = staticFacData[deptKey];
-            if (Array.isArray(list)) {
-              list.forEach(fac => {
-                if (!fac.name) return;
-                const cleanSlug = deptKey.toLowerCase();
-                const slugifiedName = fac.name
-                  .toLowerCase()
-                  .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
-                  .replace(/[^a-z0-9]+/g, "-")
-                  .replace(/^-+|-+$/g, "");
-                const staffId = fac.linways_staff_id || null;
-                const link = staffId ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}` : `/faculty/${cleanSlug}/${slugifiedName}`;
-                
-                allFaculty.push({
-                  name: fac.name,
-                  designation: fac.designation || "Faculty Member",
-                  deptName: `Department of ${cleanSlug.toUpperCase()}`,
-                  path: link,
-                  type: "Faculty",
-                  category: "Faculty & Staff"
-                });
-              });
-            }
+            if (normKey) indexedStaffKeys.add(normKey);
+            if (liveMatch?.name) indexedStaffKeys.add(normalizeKey(liveMatch.name));
+            if (staffId) indexedStaffKeys.add(`id_${staffId}`);
           });
         }
-      } catch (err) {
-        console.log("Static faculty indexing error:", err);
+
+        // 2. FALLBACK: Live Linways Staffs (ONLY for staff not already indexed from Admin)
+        const deptSlugMap = {
+          'CSR': 'cse', 'MER': 'mech', 'CER': 'civil', 'ECR': 'ece',
+          'EER': 'eee', 'EIR': 'eie', 'ITR': 'it', 'AI': 'aids',
+          'CDR': 'csd', 'CHR': 'chem', 'FTR': 'foodtech', 'MTR': 'mts',
+          'AUR': 'auto', 'MBR': 'mba', 'MCA': 'mca', 'BARCH': 'architecture',
+          'EGR': 'english', 'MAR': 'maths', 'PHR': 'physics', 'CYR': 'chemistry',
+          'CTUG': 'ctug', 'CTPG': 'ctpg'
+        };
+
+        const FULL_DEPT_NAMES = {
+          'CER': 'Civil Engineering',
+          'CSR': 'Computer Science & Engineering',
+          'MER': 'Mechanical Engineering',
+          'ECR': 'Electronics & Communication Engineering',
+          'EER': 'Electrical & Electronics Engineering',
+          'EIR': 'Electronics & Instrumentation Engineering',
+          'ITR': 'Information Technology',
+          'AI': 'Artificial Intelligence and Data Science',
+          'CDR': 'Computer Science & Design',
+          'CHR': 'Chemical Engineering',
+          'FTR': 'Food Technology',
+          'MTR': 'Mechatronics Engineering',
+          'AUR': 'Automobile Engineering',
+          'MBR': 'Management Studies (MBA)',
+          'MCA': 'Computer Applications (MCA)',
+          'BARCH': 'Architecture',
+          'EGR': 'English',
+          'MAR': 'Mathematics',
+          'PHR': 'Physics',
+          'CYR': 'Chemistry',
+          'CTUG': 'Computer Technology (UG)',
+          'CTPG': 'Computer Technology (PG)'
+        };
+
+        validLive.forEach(st => {
+          if (!st.name) return;
+          const normKey = normalizeKey(st.name);
+          // If staff is already indexed from Admin or was deactivated in Admin, DO NOT add old Linways department!
+          if (indexedStaffKeys.has(normKey) || indexedStaffKeys.has(`id_${st.id}`) || deactivatedStaffKeys.has(normKey)) return;
+
+          const deptCode = (st.departmentName || "").trim().toUpperCase();
+          const slug = deptSlugMap[deptCode] || deptCode.toLowerCase();
+          const fullDeptTitle = FULL_DEPT_NAMES[deptCode] || deptCode;
+          const cleanDisplayName = formatFacultyName(st.name);
+          const slugifiedName = cleanDisplayName
+            .toLowerCase()
+            .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+          allFaculty.push({
+            name: cleanDisplayName,
+            designation: "Faculty Member",
+            deptName: `Department of ${fullDeptTitle}`,
+            path: `/faculty/${slug}/${slugifiedName}?id=${st.id}`,
+            type: "Faculty",
+            category: "Faculty & Staff"
+          });
+
+          if (normKey) indexedStaffKeys.add(normKey);
+          if (st.id) indexedStaffKeys.add(`id_${st.id}`);
+        });
+
+        // 3. FALLBACK: Static facultyData.json (ONLY for staff not already in Admin or Linways)
+        try {
+          const staticFacData = require("../../../data/facultyData.json");
+          if (staticFacData) {
+            Object.keys(staticFacData).forEach(deptKey => {
+              const list = staticFacData[deptKey];
+              if (Array.isArray(list)) {
+                list.forEach(fac => {
+                  if (!fac.name) return;
+                  const normKey = normalizeKey(fac.name);
+                  if (indexedStaffKeys.has(normKey) || (fac.linways_staff_id && indexedStaffKeys.has(`id_${fac.linways_staff_id}`)) || deactivatedStaffKeys.has(normKey)) return;
+
+                  const cleanSlug = deptKey.toLowerCase();
+                  const cleanDisplayName = formatFacultyName(fac.name);
+                  const slugifiedName = cleanDisplayName
+                    .toLowerCase()
+                    .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "")
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "");
+                  const staffId = fac.linways_staff_id || null;
+                  const link = staffId ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}` : `/faculty/${cleanSlug}/${slugifiedName}`;
+
+                  allFaculty.push({
+                    name: cleanDisplayName,
+                    designation: formatDesignation(fac.designation || "Faculty Member"),
+                    deptName: `Department of ${cleanSlug.toUpperCase()}`,
+                    path: link,
+                    type: "Faculty",
+                    category: "Faculty & Staff"
+                  });
+
+                  if (normKey) indexedStaffKeys.add(normKey);
+                });
+              }
+            });
+          }
+        } catch (err) {
+          console.log("Static faculty indexing error:", err);
+        }
+
+      } catch (e) {
+        console.error("Search index faculty fetch error:", e);
       }
 
       setSearchIndex((prev) => [...prev, ...allFaculty]);
@@ -663,7 +780,9 @@ const Navbar = () => {
     const uniqueResults = [];
 
     for (const item of matched) {
-      const key = item.path || item.profileLink || item.name;
+      const key = item.type === "Faculty"
+        ? (item.path || `fac_${(item.name || '').toLowerCase()}_${(item.deptName || '').toLowerCase()}`)
+        : (item.path || item.profileLink || item.name);
       if (key && !seen.has(key)) {
         seen.add(key);
         uniqueResults.push(item);

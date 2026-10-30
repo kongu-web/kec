@@ -254,5 +254,22 @@ export const fetchAdminDepartmentFaculty = async (deptSlugOrId) => {
   return [];
 };
 
+/**
+ * Fetch all Admin Panel managed department faculty across all departments
+ */
+export const fetchAllAdminFaculty = async () => {
+  const data = await fetchWithFallback('/kec/departments/faculty');
+  if (Array.isArray(data) && data.length > 0) return data;
+  if (data?.data && Array.isArray(data.data) && data.data.length > 0) return data.data;
+  return [];
+};
 
-
+/**
+ * Fetch all departments from backend
+ */
+export const fetchAllDepartments = async () => {
+  const data = await fetchWithFallback('/kec/departments');
+  if (Array.isArray(data) && data.length > 0) return data;
+  if (data?.data && Array.isArray(data.data) && data.data.length > 0) return data.data;
+  return [];
+};
