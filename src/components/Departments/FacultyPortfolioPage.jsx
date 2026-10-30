@@ -956,7 +956,10 @@ const FacultyPortfolioPage = () => {
   const image = getFormattedImageUrl(rawImage, fallbackStaticImage);
 
   const hasSpecificNetworkLinks = matchedFaculty && (matchedFaculty.googleScholar || matchedFaculty.orcid || matchedFaculty.scopus || matchedFaculty.researchGate);
-  const finalProfileLink = reportData?.staff_info?.profile_link || matchedFaculty?.profileLink || null;
+  const rawProfileLink = reportData?.staff_info?.profile_link || matchedFaculty?.profile_link || matchedFaculty?.profileLink || null;
+  const finalProfileLink = (rawProfileLink && typeof rawProfileLink === 'string' && rawProfileLink.trim() && rawProfileLink.trim().toLowerCase() !== 'null' && rawProfileLink.trim().toLowerCase() !== 'undefined')
+    ? rawProfileLink.trim()
+    : null;
 
   const handleBack = () => {
     if (deptSlug) {
@@ -1189,7 +1192,7 @@ const FacultyPortfolioPage = () => {
           <div className="hero-identity-col">
             <h4 className="hero-section-title">ACADEMIC OVERVIEW</h4>
             
-            <div className="identity-2col-grid">
+            <div className="identity-single-row">
               {qualString && (
                 <div className="identity-group">
                   <span className="identity-label">Qualification</span>
@@ -1223,6 +1226,25 @@ const FacultyPortfolioPage = () => {
                     <span key={i} className="spec-pill">🔍 {spec.trim()}</span>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* External Profile / Document (Shown only if added in admin) */}
+            {finalProfileLink && (
+              <div className="hero-external-doc-section">
+                <h4 className="hero-section-title" style={{ marginBottom: '8px' }}>EXTERNAL PROFILE / DOCUMENT</h4>
+                <a 
+                  href={finalProfileLink} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="hero-doc-btn"
+                >
+                  <div className="hero-doc-icon-badge">DOC</div>
+                  <div className="hero-doc-info">
+                    <span className="hero-doc-title">External Profile / Document ↗</span>
+                    <span className="hero-doc-sub">Google Site / Resume / Portfolio document</span>
+                  </div>
+                </a>
               </div>
             )}
 
@@ -2034,20 +2056,11 @@ const FacultyPortfolioPage = () => {
             </div>
           )}
 
-          {/* 10. FACULTY NETWORK & DOCUMENTS */}
-          {(hasSpecificNetworkLinks || finalProfileLink) && (
+          {/* 10. FACULTY NETWORK & CITATIONS */}
+          {hasSpecificNetworkLinks && (
             <div className="portfolio-section" style={{ width: '100%', marginBottom: '24px' }}>
-              <h3 className="section-title">Faculty Network & Documents</h3>
+              <h3 className="section-title">Faculty Network & Citations</h3>
               <div className="network-cards-grid">
-                {finalProfileLink && (
-                  <a href={finalProfileLink} target="_blank" rel="noreferrer" className="network-card-ditto">
-                    <div className="net-icon" style={{ background: '#3b82f6', color: '#fff', fontWeight: 'bold' }}>DOC</div>
-                    <div>
-                      <div className="net-title">External Profile / Document ↗</div>
-                      <div className="net-sub">Google Site / Resume / Portfolio document</div>
-                    </div>
-                  </a>
-                )}
 
                 {matchedFaculty?.googleScholar && (
                   <a href={matchedFaculty.googleScholar} target="_blank" rel="noreferrer" className="network-card-ditto">
