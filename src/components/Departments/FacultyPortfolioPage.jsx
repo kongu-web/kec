@@ -1229,20 +1229,20 @@ const FacultyPortfolioPage = () => {
               </div>
             )}
 
-            {/* External Profile / Document (Shown only if added in admin) */}
+            {/* External Profile (Shown only if added in admin) */}
             {finalProfileLink && (
               <div className="hero-external-doc-section">
-                <h4 className="hero-section-title" style={{ marginBottom: '8px' }}>EXTERNAL PROFILE / DOCUMENT</h4>
+                <h4 className="hero-section-title" style={{ marginBottom: '8px' }}>EXTERNAL PROFILE</h4>
                 <a 
                   href={finalProfileLink} 
                   target="_blank" 
                   rel="noreferrer" 
                   className="hero-doc-btn"
                 >
-                  <div className="hero-doc-icon-badge">DOC</div>
+                  <div className="hero-doc-icon-badge">EXT</div>
                   <div className="hero-doc-info">
-                    <span className="hero-doc-title">External Profile / Document ↗</span>
-                    <span className="hero-doc-sub">Google Site / Resume / Portfolio document</span>
+                    <span className="hero-doc-title">External Profile ↗</span>
+                    <span className="hero-doc-sub">Google Site / Resume / Portfolio</span>
                   </div>
                 </a>
               </div>
