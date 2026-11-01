@@ -198,46 +198,65 @@ const FacultyPortfolioPage = () => {
       let candidateList = [...(adminList || []), ...(liveList || []), ...(staticList || [])];
 
       let found = null;
-      // 1. Match by exactStaffId (query ?id=... or route param)
-      if (exactStaffId) {
-        found = candidateList.find(f => String(f.id) === String(exactStaffId) || String(f.linways_staff_id) === String(exactStaffId));
+      // 1. If facultyName is present in the URL, match by name slug FIRST!
+      // This strictly prevents conflicts where an admin DB row ID collides with a different staff's Linways ID.
+      if (facultyName) {
+        if (exactStaffId) {
+          // If both name and ID are provided, prefer the candidate matching both name and ID
+          found = candidateList.find(f => 
+            isStrictNameMatch(f.name, facultyName) && 
+            (String(f.linways_staff_id) === String(exactStaffId) || String(f.id) === String(exactStaffId))
+          );
+        }
+        if (!found) {
+          found = candidateList.find(f => isStrictNameMatch(f.name, facultyName));
+        }
       }
 
-      // 2. Try Name Slug match if not found by ID or if facultyName is in URL
+      // 2. If no facultyName in URL, match by exactStaffId (preferring linways_staff_id first, then live staff id, then DB id)
+      if (!found && exactStaffId) {
+        found = liveList.find(l => String(l.linways_staff_id) === String(exactStaffId) || String(l.id) === String(exactStaffId))
+             || staticList.find(s => String(s.linways_staff_id) === String(exactStaffId))
+             || candidateList.find(f => String(f.linways_staff_id) === String(exactStaffId))
+             || candidateList.find(f => String(f.id) === String(exactStaffId));
+      }
+
+      // 3. Fallback: Search across all other departments if not found in current department
       if (!found && facultyName) {
-        found = candidateList.find(f => isStrictNameMatch(f.name, facultyName));
-      }
-
-      // 3. If still not found, search across all departments statically
-      if (!found && (facultyName || exactStaffId)) {
         const allDepts = ["IT", "CSE", "CIVIL", "MECH", "ECE", "EEE", "EIE", "AIDS", "AIML", "AUTO", "CHEMICAL", "CSD", "CTPG", "CTUG", "ENGLISH", "FOODTECH", "MATHS", "MBA", "MCA", "MTS", "PHYSICS"];
         for (const d of allDepts) {
           const list = getFacultyByDepartment(d);
-          if (facultyName) {
-            found = list.find(f => isStrictNameMatch(f.name, facultyName));
-          }
-          if (!found && exactStaffId) {
-            found = list.find(f => String(f.id) === String(exactStaffId) || String(f.linways_staff_id) === String(exactStaffId));
-          }
+          found = list.find(f => isStrictNameMatch(f.name, facultyName));
+          if (found) break;
+        }
+      }
+      if (!found && exactStaffId) {
+        const allDepts = ["IT", "CSE", "CIVIL", "MECH", "ECE", "EEE", "EIE", "AIDS", "AIML", "AUTO", "CHEMICAL", "CSD", "CTPG", "CTUG", "ENGLISH", "FOODTECH", "MATHS", "MBA", "MCA", "MTS", "PHYSICS"];
+        for (const d of allDepts) {
+          const list = getFacultyByDepartment(d);
+          found = list.find(f => String(f.linways_staff_id) === String(exactStaffId) || String(f.id) === String(exactStaffId));
           if (found) break;
         }
       }
 
-      // Merge admin, live & static data for full richness (image_url, profile_link, designations)
+      // 4. Merge admin, live & static data for full richness (image_url, profile_link, designations)
       if (found) {
         const matchedStatic = staticList.find(s => isStrictNameMatch(s.name, found.name));
-        const matchedLive = liveList.find(l => isStrictNameMatch(l.name, found.name) || String(l.id) === String(found.id) || String(l.linways_staff_id) === String(found.id) || String(l.id) === String(found.linways_staff_id));
-        const matchedAdmin = adminList.find(a => isStrictNameMatch(a.name, found.name) || (a.id && String(a.id) === String(found.id)) || (a.linways_staff_id && String(a.linways_staff_id) === String(found.id)));
+        const matchedLive = liveList.find(l => isStrictNameMatch(l.name, found.name));
+        const matchedAdmin = adminList.find(a => isStrictNameMatch(a.name, found.name));
 
         const chosenImg = matchedAdmin?.image_url || matchedAdmin?.image || matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null;
         const chosenLink = matchedAdmin?.profile_link || matchedAdmin?.profileLink || matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null;
         const chosenDesignation = matchedAdmin?.designation || matchedLive?.designation || matchedStatic?.designation || found.designation;
+
+        const resolvedLinwaysId = matchedLive?.linways_staff_id || matchedLive?.id || (found?.linways_staff_id ? found.linways_staff_id : null) || exactStaffId || null;
 
         found = {
           ...matchedStatic,
           ...found,
           ...matchedLive,
           ...matchedAdmin,
+          linways_staff_id: resolvedLinwaysId,
           designation: chosenDesignation,
           image: chosenImg,
           image_url: chosenImg,
