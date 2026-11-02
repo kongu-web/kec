@@ -146,18 +146,18 @@ const AdmissionPage = () => {
         className="admission-hero"
         style={{ "--hero-bg": `url(${admissionHero})` }}
       >
-        <div className="hero-content">
-          <h1>
+        <div className="hero-content admission-hero-content">
+          <h1 className="admission-hero-title">
             <span className="hero-title-main">Admission Enquiry</span>
             <span className="hero-title-year">{formatYear(activeBrochure?.academic_year)}</span>
           </h1>
-          <p>
+          <p className="admission-hero-desc">
             NAAC A++ Accredited | Affiliated to Anna University | <br />
             AICTE Approved
           </p>
-          <div className="hero-btns">
+          <div className="hero-btns admission-hero-btns">
             <button
-              className="btn-primary"
+              className="btn-primary adm-btn"
               onClick={() => {
                 window.open(
                   "https://kec.linways.com/v4/adm-applicant/eqf?ddf=20&smId=OT5DDWQdZ9",
@@ -169,7 +169,7 @@ const AdmissionPage = () => {
               UG Registration
             </button>
             <button
-              className="btn-primary"
+              className="btn-primary adm-btn"
               onClick={() => {
                 window.open(
                   "https://kec.linways.com/v4/adm-applicant/eqf?ddf=21&smId=2NvNiOP6nS",
@@ -181,7 +181,7 @@ const AdmissionPage = () => {
               PG Registration
             </button>
             <button
-              className="btn-outline"
+              className="btn-outline adm-btn"
               onClick={() => {
                 if (activeBrochure?.file_path) {
                   const pdfUrl = activeBrochure.file_path.startsWith("http")
@@ -203,7 +203,7 @@ const AdmissionPage = () => {
       </section>
 
       {/* 2. STATS STRIP */}
-      <div className="stats-strip">
+      <div className="stats-strip admission-stats-strip">
         {admissionStats && admissionStats.length > 0 ? (
           admissionStats.map((stat, idx) => (
             <div className="stat-box" key={stat.id || idx}>
@@ -276,7 +276,7 @@ const AdmissionPage = () => {
           </button>
         </div>
 
-        <div className="course-grid">
+        <div className="course-grid admission-course-grid">
           {courses[activeTab].map((course, index) => (
             <Link to={course.link} key={index} className="course-link">
               <div className="course-card">
@@ -296,7 +296,7 @@ const AdmissionPage = () => {
         <div className="section-header">
           <h2>Admission Process</h2>
         </div>
-        <div className="steps-container">
+        <div className="steps-container admission-steps-container">
           <div className="step-card">
             <div className="step-icon">1</div>
             <h4 className="step-title">Register</h4>
