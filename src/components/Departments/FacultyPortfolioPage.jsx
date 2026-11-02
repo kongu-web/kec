@@ -96,33 +96,54 @@ const cleanTitle = (s) => {
 };
 const FULL_DEPT_NAMES = {
   "CER": "Department of Civil Engineering",
+  "CIVIL": "Department of Civil Engineering",
   "CSR": "Department of Computer Science and Engineering",
+  "CSE": "Department of Computer Science and Engineering",
   "MER": "Department of Mechanical Engineering",
+  "MECH": "Department of Mechanical Engineering",
   "ECR": "Department of Electronics and Communication Engineering",
+  "ECE": "Department of Electronics and Communication Engineering",
   "EER": "Department of Electrical and Electronics Engineering",
+  "EEE": "Department of Electrical and Electronics Engineering",
   "EIR": "Department of Electronics and Instrumentation Engineering",
+  "EIE": "Department of Electronics and Instrumentation Engineering",
   "ITR": "Department of Information Technology",
+  "IT": "Department of Information Technology",
   "AI": "Department of Artificial Intelligence and Data Science",
+  "AIDS": "Department of Artificial Intelligence and Data Science",
+  "AIML": "Department of Artificial Intelligence and Machine Learning",
   "CDR": "Department of Computer Science and Design",
+  "CSD": "Department of Computer Science and Design",
   "CHR": "Department of Chemical Engineering",
+  "CHEMICAL": "Department of Chemical Engineering",
   "FTR": "Department of Food Technology",
+  "FOODTECH": "Department of Food Technology",
   "MTR": "Department of Mechatronics Engineering",
+  "MTS": "Department of Mechatronics Engineering",
   "AUR": "Department of Automobile Engineering",
+  "AUTO": "Department of Automobile Engineering",
   "MBR": "Department of Management Studies (MBA)",
+  "MBA": "Department of Management Studies (MBA)",
   "MCA": "Department of Computer Applications (MCA)",
   "BARCH": "Department of Architecture",
   "EGR": "Department of English",
+  "ENGLISH": "Department of English",
   "MAR": "Department of Mathematics",
+  "MATHS": "Department of Mathematics",
   "PHR": "Department of Physics",
+  "PHYSICS": "Department of Physics",
   "CYR": "Department of Chemistry",
+  "CHEMISTRY": "Department of Chemistry",
   "CTUG": "Department of Computer Technology (UG)",
   "CTPG": "Department of Computer Technology (PG)"
 };
 
 const getFullDepartmentName = (deptCode) => {
   if (!deptCode) return "Kongu Engineering College";
-  const cleanCode = deptCode.trim().toUpperCase();
-  return FULL_DEPT_NAMES[cleanCode] || (cleanCode.length <= 5 ? `Department of ${cleanCode}` : cleanCode);
+  const cleanCode = deptCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (FULL_DEPT_NAMES[cleanCode]) return FULL_DEPT_NAMES[cleanCode];
+  if (cleanCode === 'ACADEMICS') return "Kongu Engineering College";
+  return cleanCode.length <= 5 ? `Department of ${cleanCode}` : deptCode.trim();
 };
 
 const calculateExperience = (dojStr, previousExpRows = []) => {
@@ -275,12 +296,14 @@ const FacultyPortfolioPage = () => {
 
       let fetchedReport = null;
 
+      // Strict check: Only accept report by ID if it has a valid staff name AND strictly matches the searched faculty name.
+      // Dummy/empty accounts (where staff_info.name is null/empty or mismatched) MUST be rejected!
       if (linwaysIdToFetch && /^\d+$/.test(String(linwaysIdToFetch))) {
         try {
           const data = await fetchLinwaysStaffReport(linwaysIdToFetch);
           if (data) {
             const reportName = data?.staff_info?.name || data?.staff_name || "";
-            if (!reportName || isStrictNameMatch(reportName, searchName)) {
+            if (reportName && isStrictNameMatch(reportName, searchName)) {
               fetchedReport = data;
             }
           }
@@ -289,30 +312,56 @@ const FacultyPortfolioPage = () => {
         }
       }
 
-      // If report is still null, search Linways staff list by name strictly
+      // If report is still null, search Linways staff list by name college-wide
       if (!fetchedReport && searchName) {
         try {
           const allStaffs = await fetchAllLinwaysStaffs();
           if (allStaffs && allStaffs.length > 0) {
-            const normDept = (deptSlug || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            // Find all matching staff by strict name
+            const matchingStaffs = allStaffs.filter(s => isStrictNameMatch(s.name, searchName));
 
-            let candidateStaffs = allStaffs;
-            if (normDept) {
-              const filtered = allStaffs.filter(s => {
-                const sDept = (s.departmentName || s.department || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-                return sDept === normDept || sDept.includes(normDept) || normDept.includes(sDept);
-              });
-              if (filtered.length > 0) candidateStaffs = filtered;
-            }
+            if (matchingStaffs.length > 0) {
+              let chosenStaff = matchingStaffs[0];
 
-            const foundStaff = candidateStaffs.find(s => isStrictNameMatch(s.name, searchName));
+              // If multiple staff share the same name (e.g. T. Abirami in ECE vs Dr. T. Abirami in IT/AIML),
+              // disambiguate using Title (Dr vs non-Dr) and Department!
+              if (matchingStaffs.length > 1) {
+                const normDept = (deptSlug || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+                const searchLower = (searchName || "").toLowerCase();
+                const searchHasDr = /\bdr\.?\b/i.test(searchLower);
 
-            if (foundStaff && foundStaff.id) {
-              const data = await fetchLinwaysStaffReport(foundStaff.id);
-              if (data) {
-                const reportName = data?.staff_info?.name || data?.staff_name || "";
-                if (!reportName || isStrictNameMatch(reportName, searchName)) {
-                  fetchedReport = data;
+                let bestScore = -1;
+                matchingStaffs.forEach(st => {
+                  let score = 0;
+                  const stLower = (st.name || "").toLowerCase();
+                  const stHasDr = /\bdr\.?\b/i.test(stLower);
+                  if (searchHasDr === stHasDr) score += 10;
+
+                  const stDept = (st.departmentName || st.department || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+                  if (normDept && stDept) {
+                    if (normDept === stDept || normDept.includes(stDept) || stDept.includes(normDept)) {
+                      score += 20;
+                    }
+                  }
+
+                  if (score > bestScore) {
+                    bestScore = score;
+                    chosenStaff = st;
+                  }
+                });
+              }
+
+              if (chosenStaff && chosenStaff.id) {
+                const data = await fetchLinwaysStaffReport(chosenStaff.id);
+                if (data) {
+                  const reportName = data?.staff_info?.name || data?.staff_name || "";
+                  if (reportName && isStrictNameMatch(reportName, searchName)) {
+                    fetchedReport = data;
+                    if (found) {
+                      found.linways_staff_id = chosenStaff.id;
+                      if (!found.code && chosenStaff.code) found.code = chosenStaff.code;
+                    }
+                  }
                 }
               }
             }
@@ -428,7 +477,13 @@ const FacultyPortfolioPage = () => {
     return words.join(' ').replace(/\s+/g, ' ').trim();
   };
   const designation = formatDesignation(rawDesig);
-  const rawDepartment = personal["Department"] || reportData?.staff_info?.department || "";
+  const rawDepartment = (personal["Department"] && personal["Department"].toUpperCase() !== "ACADEMICS")
+    ? personal["Department"]
+    : (reportData?.staff_info?.department && reportData.staff_info.department.toUpperCase() !== "ACADEMICS")
+    ? reportData.staff_info.department
+    : (matchedFaculty?.department && matchedFaculty.department.toUpperCase() !== "ACADEMICS")
+    ? matchedFaculty.department
+    : deptSlug || "";
   const department = getFullDepartmentName(rawDepartment);
   const email = personal["E-mail"] || personal["Email"] || reportData?.staff_info?.email || "";
   const mobile = personal["Mobile"] || personal["Mobile Number"] || reportData?.staff_info?.phone || "";
