@@ -408,14 +408,14 @@ const Placement = () => {
         <div className="container">
           <div className="contact-section-header">
             <h2 className="contact-main-heading">
-              Placement &amp; Training Cell Contacts
+              Placement Cell Contacts
             </h2>
             <p className="contact-sub-heading">
-              Connect directly with our dedicated placement and training officers for recruitment, internships, and partnerships
+              Connect directly with our dedicated placement officers for recruitment, internships, and partnerships
             </p>
           </div>
 
-          <div className="placement-officers-grid">
+          <div className="placement-officers-grid single-card">
             {/* Placement Cell Column */}
             <div className="officers-card">
               <div className="officers-card-header placement-header">
@@ -508,63 +508,6 @@ const Placement = () => {
                 </div>
               </div>
             </div>
-
-            {/* Training Cell Column */}
-            <div className="officers-card">
-              <div className="officers-card-header training-header">
-                <div className="header-icon-box green">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                  </svg>
-                </div>
-                <div>
-                  <h3>Training Cell</h3>
-                  <span>Technical &amp; Soft Skill Development</span>
-                </div>
-              </div>
-
-              <div className="officers-list">
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Dr. N. Shanthi</h4>
-                    <span className="officer-designation">Training Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9842013355" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9842013355
-                    </a>
-                    <a href="tel:04294226262" className="contact-chip phone">
-                      <span className="chip-label">Phone:</span> 04294 – 226262
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. D. Vijay Anand</h4>
-                    <span className="officer-designation">Assistant Training Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9942013143" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9942013143
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. B. Bizu</h4>
-                    <span className="officer-designation">Assistant Training Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9865165228" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9865165228
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* COMMUNICATION ADDRESS CARDS (3RD IMAGE STYLE) */}
@@ -584,7 +527,7 @@ const Placement = () => {
                 </div>
                 <div className="comm-card-content">
                   <h4>Office Location</h4>
-                  <span className="comm-card-subtitle">Placement &amp; Training Cell</span>
+                  <span className="comm-card-subtitle">Placement Cell</span>
                   <p>
                     Kongu Engineering College,<br />
                     Perundurai, Erode – 638 060,<br />
@@ -608,11 +551,6 @@ const Placement = () => {
                     <div className="detail-line"><strong>Phone:</strong> <a href="tel:04294226564">04294 - 226 564</a></div>
                     <div className="detail-line"><strong>Fax:</strong> 04294 – 220087</div>
                   </div>
-                  <div className="comm-detail-row" style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #e2e8f0' }}>
-                    <span className="dept-tag">Training Cell</span>
-                    <div className="detail-line"><strong>Phone:</strong> <a href="tel:04294226262">04294 - 226 262</a></div>
-                    <div className="detail-line"><strong>Fax:</strong> 04294 – 220087</div>
-                  </div>
                 </div>
               </div>
 
@@ -632,13 +570,6 @@ const Placement = () => {
                     <div className="email-links">
                       <a href="mailto:placement@kongu.edu">placement@kongu.edu</a>
                       <a href="mailto:placement@kongu.ac.in">placement@kongu.ac.in</a>
-                    </div>
-                  </div>
-                  <div className="comm-detail-row" style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px dashed #e2e8f0' }}>
-                    <span className="dept-tag">Training Cell</span>
-                    <div className="email-links">
-                      <a href="mailto:training@kongu.edu">training@kongu.edu</a>
-                      <a href="mailto:training@kongu.ac.in">training@kongu.ac.in</a>
                     </div>
                   </div>
                 </div>

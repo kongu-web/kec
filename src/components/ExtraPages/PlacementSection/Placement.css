@@ -2150,13 +2150,25 @@
   line-height: 1.5;
 }
 
-/* Two Columns: Placement Cell & Training Cell Officers */
+/* Placement Cell Officers - Full Width */
 .placement-officers-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 32px;
+  grid-template-columns: 1fr;
   max-width: 1200px;
   margin: 0 auto 50px auto;
+}
+
+.placement-officers-grid.single-card .officers-list {
+  padding: 24px 28px 28px 28px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .placement-officers-grid.single-card .officers-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .officers-card {
