@@ -1,30 +1,112 @@
 import React from 'react';
 import "./Deptstyle.css";
 
-const parseDetailsField = (val) => {
-  if (val === null || val === undefined) return [];
+const renderHighlightDetails = (val) => {
+  if (val === null || val === undefined || val === '') return null;
+
+  // 1. If val is an array:
   if (Array.isArray(val)) {
-    return val.map(s => String(s).trim()).filter(Boolean);
+    const validItems = val.map(s => String(s).trim()).filter(Boolean);
+    if (validItems.length === 0) return null;
+    if (validItems.length === 1) {
+      const clean = validItems[0].replace(/^[•\t\s]+/, '').trim();
+      return <p style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{clean}</p>;
+    }
+    // Multiple items in array -> bullet list
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {validItems.map((item, i) => {
+          const clean = item.replace(/^[•\t\s]+/, '').trim();
+          const isSubHeader = (clean.endsWith(':') || item.trim().endsWith(':')) && !item.trim().startsWith('•');
+          if (isSubHeader) {
+            return (
+              <p key={i} style={{ margin: '6px 0 2px 0', fontWeight: 700, color: '#334155', fontSize: '0.95rem' }}>
+                {clean}
+              </p>
+            );
+          }
+          return (
+            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
+              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
+              <span>{clean}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
   }
+
+  // 2. If val is a string or number:
   const str = String(val).trim();
-  if (!str) return [];
+  if (!str) return null;
 
-  // Split by newlines first if present
+  // Check if string contains explicit bullet indicators (Tab \t, bullet •, or newline followed by bullet/dash)
+  const hasBullets = str.includes('•') || str.includes('\t') || str.split('\n').some(l => l.trim().startsWith('•') || l.trim().startsWith('- '));
+
+  if (!hasBullets) {
+    // Regular paragraph! Do NOT split by comma or semicolon!
+    // If multiple paragraphs separated by blank lines, render each as a <p>
+    const paragraphs = str.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    if (paragraphs.length <= 1) {
+      return <p style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{str}</p>;
+    }
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {paragraphs.map((p, i) => (
+          <p key={i} style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{p}</p>
+        ))}
+      </div>
+    );
+  }
+
+  // 3. String has bullets: split by newlines (or • if all on a single line)
+  let lines = [];
   if (str.includes('\n')) {
-    return str.split('\n').map(s => s.trim()).filter(Boolean);
+    lines = str.split('\n').map(l => l.trim()).filter(Boolean);
+  } else {
+    // Single line with bullet symbol •
+    const parts = str.split('•').map(l => l.trim()).filter(Boolean);
+    if (!str.startsWith('•') && parts.length > 1) {
+      lines = [parts[0], ...parts.slice(1).map(p => `• ${p}`)];
+    } else {
+      lines = parts.map(p => `• ${p}`);
+    }
   }
 
-  // Split by semicolon if present
-  if (str.includes(';')) {
-    return str.split(';').map(s => s.trim()).filter(Boolean);
-  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      {lines.map((line, i) => {
+        const trimmed = line.trim();
+        const isBullet = trimmed.startsWith('•') || trimmed.startsWith('- ') || trimmed.startsWith('\t');
+        const clean = trimmed.replace(/^[•\t\-\s]+/, '').trim();
+        const isSubHeader = (clean.endsWith(':') || trimmed.endsWith(':')) && !isBullet;
 
-  // Split by bullet character '•' if present
-  if (str.includes('•')) {
-    return str.split('•').map(s => s.trim()).filter(Boolean);
-  }
+        if (isSubHeader) {
+          return (
+            <p key={i} style={{ margin: '6px 0 2px 0', fontWeight: 700, color: '#334155', fontSize: '0.95rem' }}>
+              {clean}
+            </p>
+          );
+        }
 
-  return [str];
+        if (isBullet) {
+          return (
+            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
+              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
+              <span>{clean}</span>
+            </div>
+          );
+        }
+
+        // Regular introductory text or note
+        return (
+          <p key={i} style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>
+            {clean}
+          </p>
+        );
+      })}
+    </div>
+  );
 };
 
 const DeptHighlightsSection = ({ highlights }) => {
@@ -89,44 +171,12 @@ const DeptHighlightsSection = ({ highlights }) => {
             </tr>
           </thead>
           <tbody>
-            {detailedRows.map((row, idx) => {
-              const detailItems = parseDetailsField(row.val);
-              // Single item that does NOT end with a colon ':' is rendered as plain text (no bullet dot)
-              const isSinglePlainItem = detailItems.length === 1 && !detailItems[0].trim().endsWith(':');
-
-              return (
-                <tr key={idx}>
-                  <td>{row.key.replace(/_/g, " ")}</td>
-                  <td>
-                    {isSinglePlainItem ? (
-                      <p style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{detailItems[0]}</p>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {detailItems.map((item, i) => {
-                          const clean = item.replace(/^[•\-*\s]+/, '').trim();
-                          const isSubHeader = clean.endsWith(':') || item.trim().endsWith(':');
-
-                          if (isSubHeader) {
-                            return (
-                              <p key={i} style={{ margin: '6px 0 2px 0', fontWeight: 700, color: '#334155', fontSize: '0.95rem' }}>
-                                {clean}
-                              </p>
-                            );
-                          }
-
-                          return (
-                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
-                              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
-                              <span>{clean}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+            {detailedRows.map((row, idx) => (
+              <tr key={idx}>
+                <td>{row.key.replace(/_/g, " ")}</td>
+                <td>{renderHighlightDetails(row.val)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       )}
