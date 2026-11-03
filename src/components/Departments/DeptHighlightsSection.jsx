@@ -89,20 +89,12 @@ const renderHighlightDetails = (val) => {
           );
         }
 
-        if (isBullet) {
-          return (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
-              <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
-              <span>{clean}</span>
-            </div>
-          );
-        }
-
-        // Regular introductory text or note
+        // In a bulleted list, every line (unless a subheader ending with :) is rendered as a bullet point with dot
         return (
-          <p key={i} style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>
-            {clean}
-          </p>
+          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
+            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748b', marginTop: '8px', flexShrink: 0 }}></span>
+            <span>{clean}</span>
+          </div>
         );
       })}
     </div>
