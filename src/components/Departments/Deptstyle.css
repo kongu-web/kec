@@ -936,12 +936,34 @@ body {
 }
 
 .milestone-events ul {
-  padding-left: 20px;
-  margin: 10px 0 0 0;
+  list-style-type: disc !important;
+  padding-left: 24px !important;
+  margin: 10px 0 0 0 !important;
 }
 
 .milestone-events li {
+  list-style-type: disc !important;
   margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.milestone-events p {
+  margin: 0;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* Fallback: if only one item is present, do not show bullet */
+.milestone-events ul:has(> li:only-child) {
+  list-style-type: none !important;
+  padding-left: 0 !important;
+  margin: 0 !important;
+}
+
+.milestone-events ul:has(> li:only-child) > li,
+.milestone-events li:only-child {
+  list-style-type: none !important;
+  margin-bottom: 0 !important;
 }
 
 /* Laboratory Section Redesign (Universal) */

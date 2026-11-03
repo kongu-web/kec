@@ -311,15 +311,30 @@ const Ctug = () => {
                       <div key={index} className="milestone">
                         <div className="milestone-year">{milestone.year}</div>
                         <div className="milestone-events">
-                          {Array.isArray(milestone.events) ? (
-                            <ul>
-                              {milestone.events.map((event, idx) => (
-                                <li key={idx}>{event}</li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p>{milestone.event}</p>
-                          )}
+                          {(() => {
+                            const rawEvents = Array.isArray(milestone.events)
+                              ? milestone.events
+                              : (Array.isArray(milestone.event) ? milestone.event : (typeof (milestone.event || milestone.events) === 'string' ? (milestone.event || milestone.events).split('\n') : []));
+                            const cleanEvents = rawEvents.map(e => {
+                              if (typeof e !== 'string') return e;
+                              const s = e.trim();
+                              return (s.startsWith('•') || s.startsWith('-') || s.startsWith('*')) ? s.substring(1).trim() : s;
+                            }).filter(Boolean);
+
+                            if (cleanEvents.length > 1) {
+                              return (
+                                <ul>
+                                  {cleanEvents.map((event, idx) => (
+                                    <li key={idx}>{event}</li>
+                                  ))}
+                                </ul>
+                              );
+                            }
+                            if (cleanEvents.length === 1) {
+                              return <p>{cleanEvents[0]}</p>;
+                            }
+                            return null;
+                          })()}
                         </div>
                       </div>
                     ))}

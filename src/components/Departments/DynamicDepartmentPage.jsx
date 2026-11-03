@@ -262,11 +262,26 @@ const DynamicDepartmentPage = () => {
                       <span className="inline-block px-3 py-1 bg-blue-50 text-blue-600 font-bold rounded-lg text-sm mb-2">
                         {m.year}
                       </span>
-                      <ul className="list-disc list-inside text-slate-700 space-y-1.5 text-sm mt-1 leading-relaxed">
-                        {(Array.isArray(m.event) ? m.event : String(m.event || '').split('\n')).filter(Boolean).map((pt, pIdx) => (
-                          <li key={pIdx}>{pt}</li>
-                        ))}
-                      </ul>
+                      {(() => {
+                        const raw = Array.isArray(m.events) ? m.events : (Array.isArray(m.event) ? m.event : String(m.event || m.events || '').split('\n'));
+                        const pts = raw.map(pt => {
+                          if (typeof pt !== 'string') return pt;
+                          const s = pt.trim();
+                          return (s.startsWith('•') || s.startsWith('-') || s.startsWith('*')) ? s.substring(1).trim() : s;
+                        }).filter(Boolean);
+                        if (pts.length > 1) {
+                          return (
+                            <ul className="list-disc list-inside text-slate-700 space-y-1.5 text-sm mt-1 leading-relaxed">
+                              {pts.map((pt, pIdx) => (
+                                <li key={pIdx}>{pt}</li>
+                              ))}
+                            </ul>
+                          );
+                        } else if (pts.length === 1) {
+                          return <p className="text-slate-700 text-sm mt-1 leading-relaxed">{pts[0]}</p>;
+                        }
+                        return null;
+                      })()}
                     </div>
                   ))}
                 </div>
