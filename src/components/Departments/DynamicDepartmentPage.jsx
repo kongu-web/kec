@@ -410,8 +410,21 @@ const DynamicDepartmentPage = () => {
               {content.testing ? (
                 <>
                   <p className="library-description">
-                    {content.testing.description || "Testing and consultancy details are provided below."}
+                    {content.testing.description && content.testing.description !== "Testing and consultancy details are provided below."
+                      ? content.testing.description
+                      : "The Testing and consultancy facilities available in the department are"}
                   </p>
+                  {content.testing.fields && content.testing.fields.length > 0 && (
+                    <table className="library-table">
+                      <tbody>
+                        {content.testing.fields.map((item, index) => (
+                          <tr key={index}>
+                            <td className="library-key">{item}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                   {content.testing.details && content.testing.details.length > 0 && (
                     <table className="library-table">
                       <thead>

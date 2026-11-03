@@ -46,9 +46,15 @@ const Mech = () => {
             return normDb.includes(normLocal) || normLocal.includes(normDb);
           });
           if (matched && matched.content) {
+            const hasTestingFields = matched.content.testing && Array.isArray(matched.content.testing.fields) && matched.content.testing.fields.length > 0;
+            const validTesting = hasTestingFields
+              ? matched.content.testing
+              : (staticData.testing || matched.content.testing || {});
+
             setAutoData((prev) => ({
               ...prev,
               ...matched.content,
+              testing: validTesting,
               po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
               pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
               peo: matched.content.peo && matched.content.peo.length > 0 ? matched.content.peo : (staticData.peo || []),
@@ -436,8 +442,9 @@ const Mech = () => {
             <div className="library-container">
               <h2>{autoData.testing.category || "Testing"}</h2>
               <p className="library-description">
-                {autoData.testing.description ||
-                  "Testing and consultancy details are provided below."}
+                {autoData.testing.description && autoData.testing.description !== "Testing and consultancy details are provided below."
+                  ? autoData.testing.description
+                  : "The Testing and consultancy facilities available in the department are"}
               </p>
 
               <table className="library-table">
