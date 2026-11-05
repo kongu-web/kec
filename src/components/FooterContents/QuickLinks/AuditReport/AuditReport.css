@@ -1,31 +1,38 @@
-.ariia-container {
-    padding: 8rem 1rem 2rem;
-    max-width: 900px;
-    margin: auto;
-  }
-  
-  .ariia-title {
-    text-align: center;
-    font-size: 2rem;
-    margin-bottom: 2rem;
-  }
-  
-  .ariia-links {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 0 1rem;
-  }
-  
-  .ariia-link-item a {
-    text-decoration: none;
-    font-weight: 500;
-    color: #009EDB;
-    font-size: 1.1rem;
-  }
-  
-  .ariia-link-item a:hover {
-    text-decoration: underline;
-    color: #319147;
-  }
-  
+.ariia-container,
+.audit-report-container {
+  padding: 8rem 1rem 2rem;
+  max-width: 900px;
+  margin: auto;
+}
+
+.ariia-title,
+.audit-report-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+.ariia-links,
+.audit-report-links {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1rem;
+}
+
+.ariia-link-item a,
+.audit-report-item a {
+  text-decoration: none;
+  font-weight: 500;
+  color: #009EDB;
+  font-size: 1.1rem;
+  display: inline-block;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.ariia-link-item a:hover,
+.audit-report-item a:hover {
+  text-decoration: underline;
+  color: #319147;
+  transform: translateX(4px);
+}
