@@ -9,7 +9,7 @@ const API_URL = (typeof window !== 'undefined' && (window.location.hostname === 
 const Homepopup = () => {
   const navigate = useNavigate();
   const [showEventPopup, setShowEventPopup] = useState(false);
-  const [popupData, setPopupData] = useState(null);
+  const [popups, setPopups] = useState([]);
 
   useEffect(() => {
     const fetchPopup = async () => {
@@ -17,10 +17,8 @@ const Homepopup = () => {
         const response = await fetch(`${API_URL}/kec/popup`);
         if (response.ok) {
           const data = await response.json();
-          // Pick the first active popup if available
-          if (data && data.length > 0) {
-            const activePopup = data[0];
-            setPopupData(activePopup);
+          if (Array.isArray(data) && data.length > 0) {
+            setPopups(data);
             setShowEventPopup(true);
           }
         }
@@ -31,115 +29,71 @@ const Homepopup = () => {
     fetchPopup();
   }, []);
 
-  if (!showEventPopup || !popupData) return null;
+  if (!showEventPopup || popups.length === 0) return null;
 
-  const displayUrl = popupData.image_url
-    ? (popupData.image_url.startsWith('/uploads') ? `${API_URL}${popupData.image_url}` : popupData.image_url)
-    : null;
+  const resolveMediaUrl = (url) => {
+    if (!url) return null;
+    return url.startsWith('/uploads') ? `${API_URL}${url}` : url;
+  };
 
-  const handleLinkClick = async (e) => {
-    // Prevent default behaviour if it's a link to allow click tracking API call first
+  const handleLinkClick = async (e, item) => {
     e.preventDefault();
 
-    // Call click tracking API asynchronously
     try {
-      await fetch(`${API_URL}/kec/popup/${popupData.id}/click`, {
+      await fetch(`${API_URL}/kec/popup/${item.id}/click`, {
         method: 'POST'
       });
     } catch (err) {
       console.error("Failed to register click analytics:", err);
     }
 
-    // Process click action
-    if (popupData.pdf_url) {
-      const fullPdfUrl = popupData.pdf_url.startsWith('/uploads') 
-        ? `${API_URL}${popupData.pdf_url}` 
-        : popupData.pdf_url;
-      window.open(fullPdfUrl, '_blank', 'noopener,noreferrer');
-    } else if (popupData.internal_link) {
-      navigate(popupData.internal_link);
+    if (item.pdf_url) {
+      window.open(resolveMediaUrl(item.pdf_url), '_blank', 'noopener,noreferrer');
+    } else if (item.internal_link) {
+      navigate(item.internal_link);
       setShowEventPopup(false);
-    } else if (popupData.external_link) {
-      window.open(popupData.external_link, '_blank', 'noopener,noreferrer');
+    } else if (item.external_link) {
+      window.open(item.external_link, '_blank', 'noopener,noreferrer');
+    } else if (item.image_url) {
+      window.open(resolveMediaUrl(item.image_url), '_blank', 'noopener,noreferrer');
     }
   };
 
-  const isClickable = popupData.pdf_url || popupData.internal_link || popupData.external_link;
-
   return (
-    <>
-      {showEventPopup && (
-        displayUrl ? (
-          /* Central Image Modal */
-          <div className="popup-overlay">
-            <div className="event-popup-container">
-              <div className="popup-content">
-                <button
-                  className="popup-close-btn"
-                  onClick={() => setShowEventPopup(false)}
+    <div className="bottom-announcement-banner" role="region" aria-label="Announcements">
+      <button
+        className="bottom-announcement-close"
+        onClick={() => setShowEventPopup(false)}
+        title="Close announcements"
+        aria-label="Close announcements"
+      >
+        <span>×</span>
+      </button>
+      <div className="bottom-announcement-list">
+        {popups.map((item) => {
+          const isClickable = Boolean(
+            item.pdf_url || item.internal_link || item.external_link || item.image_url
+          );
+
+          return (
+            <div key={item.id} className="bottom-announcement-item">
+              <span className="bottom-announcement-icon" aria-hidden="true">📢</span>
+              {isClickable ? (
+                <a
+                  href="#announcement"
+                  onClick={(e) => handleLinkClick(e, item)}
+                  className="bottom-announcement-link"
                 >
-                  ×
-                </button>
-                {isClickable ? (
-                  <a href="#popup-action" onClick={handleLinkClick} style={{ cursor: 'pointer', display: 'block', width: '100%' }}>
-                    <img
-                      src={displayUrl}
-                      alt={popupData.title || "College Announcement"}
-                      className="event-popup-img"
-                    />
-                  </a>
-                ) : (
-                  <img
-                    src={displayUrl}
-                    alt={popupData.title || "College Announcement"}
-                    className="event-popup-img"
-                  />
-                )}
-                {popupData.pdf_url && (
-                  <div className="popup-pdf-cta-container">
-                    <button onClick={handleLinkClick} className="popup-pdf-cta-btn">
-                      Click Here
-                    </button>
-                  </div>
-                )}
-              </div>
+                  {item.title}
+                </a>
+              ) : (
+                <span className="bottom-announcement-text">{item.title}</span>
+              )}
             </div>
-          </div>
-        ) : (
-          /* Bottom Text Banner */
-          <div className="bottom-announcement-banner">
-            <div className="bottom-announcement-container">
-              <div className="bottom-announcement-content">
-                <span style={{ marginRight: '8px' }}>📢</span>
-                {isClickable ? (
-                  <a 
-                    href="#announcement" 
-                    onClick={handleLinkClick} 
-                    className="bottom-announcement-link"
-                  >
-                    {popupData.title}
-                  </a>
-                ) : (
-                  <span>{popupData.title}</span>
-                )}
-                {popupData.description && (
-                  <span style={{ color: '#cbd5e1', fontWeight: 'normal', marginLeft: '8px' }}>
-                    — {popupData.description}
-                  </span>
-                )}
-              </div>
-              <button 
-                className="bottom-announcement-close"
-                onClick={() => setShowEventPopup(false)}
-                title="Close announcement"
-              >
-                <span style={{ fontSize: '20px', fontWeight: 'bold' }}>×</span>
-              </button>
-            </div>
-          </div>
-        )
-      )}
-    </>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 
