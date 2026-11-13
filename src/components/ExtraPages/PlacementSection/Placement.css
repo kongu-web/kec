@@ -946,10 +946,8 @@
 }
 
 .company-info-box img {
-  max-width: 88%;
-  max-height: 82%;
-  width: auto;
-  height: auto;
+  width: 88%;
+  height: 82%;
   object-fit: contain;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
