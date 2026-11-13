@@ -6,8 +6,51 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import '../IQAC.css';
 import './IqacComposition.css';
+import { fetchAllAdminFaculty, fetchAllLinwaysStaffs } from '../../../utils/linwaysApi';
+import { getFormattedImageUrl } from '../../../utils/imageHelper';
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+
+const isStrictNameMatch = (rawA, rawB) => {
+    if (!rawA || !rawB) return false;
+    const clean = (s) => (s || '')
+        .toLowerCase()
+        .replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, '')
+        .replace(/\s*kec\d+\s*$/i, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .trim();
+
+    const strA = clean(rawA);
+    const strB = clean(rawB);
+    const normA = strA.replace(/\s+/g, '');
+    const normB = strB.replace(/\s+/g, '');
+    if (!normA || !normB) return false;
+    if (normA === normB) return true;
+
+    const tokensA = strA.split(/\s+/).filter(Boolean);
+    const tokensB = strB.split(/\s+/).filter(Boolean);
+    const mainA = tokensA.filter(t => t.length >= 2);
+    const mainB = tokensB.filter(t => t.length >= 2);
+    const initA = tokensA.filter(t => t.length === 1);
+    const initB = tokensB.filter(t => t.length === 1);
+
+    if (initA.length > 0 && initB.length > 0) {
+        const setA = new Set(initA);
+        const setB = new Set(initB);
+        for (const i of setA) if (!setB.has(i)) return false;
+        for (const i of setB) if (!setA.has(i)) return false;
+    }
+
+    const joinedA = mainA.slice().sort().join('');
+    const joinedB = mainB.slice().sort().join('');
+    if (joinedA && joinedA === joinedB) return true;
+
+    const combinedA = mainA.join('');
+    const combinedB = mainB.join('');
+    if (combinedA && combinedA === combinedB) return true;
+
+    return false;
+};
 
 const teamMembers = [
     {
@@ -119,6 +162,7 @@ const staffMembers = [
 const IqacComposition = () => {
     const [formationFiles, setFormationFiles] = useState([]);
     const [dynamicMembers, setDynamicMembers] = useState([]);
+    const [deptFacultyList, setDeptFacultyList] = useState([]);
 
     useEffect(() => {
         fetch(`${API_URL}/kec/iqac`)
@@ -144,6 +188,17 @@ const IqacComposition = () => {
                 }
             })
             .catch(() => {});
+
+        Promise.all([
+            fetchAllAdminFaculty().catch(() => []),
+            fetchAllLinwaysStaffs().catch(() => [])
+        ]).then(([adminFac, linwaysFac]) => {
+            const combined = [
+                ...(Array.isArray(adminFac) ? adminFac : []),
+                ...(Array.isArray(linwaysFac) ? linwaysFac : [])
+            ];
+            setDeptFacultyList(combined);
+        });
     }, []);
 
     const handleCardClick = (link) => {
@@ -166,12 +221,27 @@ const IqacComposition = () => {
         ? dynamicMembers.filter(m => isStaffRole(m))
         : staffMembers;
 
+    const resolveMemberImage = (member) => {
+        if (member.image && member.image.startsWith('/uploads')) {
+            return getFormattedImageUrl(member.image);
+        }
+
+        if (deptFacultyList.length > 0 && member.name) {
+            for (const staff of deptFacultyList) {
+                if (isStrictNameMatch(staff.name, member.name)) {
+                    const deptImg = getFormattedImageUrl(staff.image_url || staff.image);
+                    if (deptImg) return deptImg;
+                }
+            }
+        }
+
+        return getFormattedImageUrl(member.image) || '/assets/iqac/Team/placeholder.jpg';
+    };
+
     const renderMemberList = (members) => (
         <div className="row justify-content-center p-3">
             {members.map((member, index) => {
-                const imgSrc = member.image && member.image.startsWith('/uploads')
-                    ? `${API_URL}${member.image}`
-                    : (member.image || '/assets/iqac/Team/placeholder.jpg');
+                const imgSrc = resolveMemberImage(member);
 
                 return (
                     <div key={member.id || index} className="col-lg-3 col-md-4 col-sm-6 mb-4 d-flex justify-content-center">
