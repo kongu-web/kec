@@ -4,7 +4,7 @@ import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment, formatFacultyName } from '../../utils/facultyHelper';
 import { getFormattedImageUrl } from '../../utils/imageHelper';
-import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, fetchIqacCompositionMembers, API_BASE } from '../../utils/linwaysApi';
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
 
 const isStrictNameMatch = (rawA, rawB) => {
@@ -193,29 +193,20 @@ const FacultyPortfolioPage = () => {
     const minLoadTimer = new Promise(resolve => setTimeout(resolve, 3000));
 
     const resolveAndFetch = async () => {
-      // 1. Fetch admin department faculty (with DB-uploaded photos and designations), live Linways staff & IQAC composition portraits
+      // 1. Fetch admin department faculty (with DB-uploaded photos and designations) & live Linways staff
       let adminList = [];
       let liveList = [];
-      let iqacList = [];
       if (deptSlug) {
         const cleanSlug = (deptSlug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         try {
-          const [admRes, liveRes, iqacRes] = await Promise.all([
+          const [admRes, liveRes] = await Promise.all([
             fetchAdminDepartmentFaculty(cleanSlug),
-            fetchLinwaysDepartmentStaffs(cleanSlug),
-            fetchIqacCompositionMembers()
+            fetchLinwaysDepartmentStaffs(cleanSlug)
           ]);
           adminList = admRes || [];
           liveList = liveRes || [];
-          iqacList = iqacRes || [];
         } catch (e) {
           console.error("Error fetching department faculty lists:", e);
-        }
-      } else {
-        try {
-          iqacList = (await fetchIqacCompositionMembers()) || [];
-        } catch (e) {
-          iqacList = [];
         }
       }
 
@@ -274,10 +265,8 @@ const FacultyPortfolioPage = () => {
         const matchedStatic = staticList.find(s => isStrictNameMatch(s.name, found.name));
         const matchedLive = liveList.find(l => isStrictNameMatch(l.name, found.name));
         const matchedAdmin = adminList.find(a => isStrictNameMatch(a.name, found.name));
-        const matchedIqac = iqacList.find(iq => isStrictNameMatch(iq.name, found.name));
-        const iqacNewImg = (matchedIqac?.image && matchedIqac.image.startsWith('/uploads')) ? matchedIqac.image : null;
 
-        const chosenImg = iqacNewImg || matchedAdmin?.image_url || matchedAdmin?.image || matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null;
+        const chosenImg = matchedAdmin?.image_url || matchedAdmin?.image || matchedLive?.image_url || matchedLive?.image || matchedStatic?.image || found.image_url || found.image || null;
         const chosenLink = matchedAdmin?.profile_link || matchedAdmin?.profileLink || matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null;
         const chosenDesignation = matchedAdmin?.designation || matchedLive?.designation || matchedStatic?.designation || found.designation;
 

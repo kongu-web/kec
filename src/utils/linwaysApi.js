@@ -273,21 +273,3 @@ export const fetchAllDepartments = async () => {
   if (data?.data && Array.isArray(data.data) && data.data.length > 0) return data.data;
   return [];
 };
-
-let iqacCompositionPromise = null;
-
-/**
- * Fetch IQAC composition members (cached per session so department pages reuse uploaded IQAC portraits)
- */
-export const fetchIqacCompositionMembers = async () => {
-  if (!iqacCompositionPromise) {
-    iqacCompositionPromise = fetchWithFallback('/kec/iqac/composition')
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) return data;
-        if (data?.data && Array.isArray(data.data) && data.data.length > 0) return data.data;
-        return [];
-      })
-      .catch(() => []);
-  }
-  return iqacCompositionPromise;
-};

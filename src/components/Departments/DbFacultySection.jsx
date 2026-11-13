@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getFacultyByDepartment, formatFacultyName } from "../../utils/facultyHelper";
 import { getFormattedImageUrl } from "../../utils/imageHelper";
-import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchIqacCompositionMembers } from "../../utils/linwaysApi";
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty } from "../../utils/linwaysApi";
 
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
@@ -179,21 +179,12 @@ const DbFacultySection = ({ deptName }) => {
     const fetchAndMergeFaculty = async () => {
       setLoading(true);
       const staticFac = getFacultyByDepartment(deptName);
-      let iqacMembers = [];
-
-      const findIqacNewImage = (name) => {
-        if (!name || !iqacMembers.length) return null;
-        const iqacMatch = iqacMembers.find(im => isStrictNameMatch(im.name, name));
-        return (iqacMatch?.image && iqacMatch.image.startsWith('/uploads')) ? iqacMatch.image : null;
-      };
 
       try {
-        const [adminFaculty, liveStaffs, iqacRes] = await Promise.all([
+        const [adminFaculty, liveStaffs] = await Promise.all([
           fetchAdminDepartmentFaculty(cleanSlug),
-          fetchLinwaysDepartmentStaffs(cleanSlug),
-          fetchIqacCompositionMembers()
+          fetchLinwaysDepartmentStaffs(cleanSlug)
         ]);
-        iqacMembers = Array.isArray(iqacRes) ? iqacRes : [];
 
         const hasAdmin = Array.isArray(adminFaculty) && adminFaculty.length > 0;
         const hasLive = Array.isArray(liveStaffs) && liveStaffs.length > 0;
@@ -211,7 +202,7 @@ const DbFacultySection = ({ deptName }) => {
             const liveMatch = findLiveMatch(af.name);
             const staticMatch = findStaticMatch(af.name);
 
-            const rawImg = findIqacNewImage(af.name) || af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
+            const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = liveMatch?.linways_staff_id || liveMatch?.id || af.id;
 
@@ -270,7 +261,7 @@ const DbFacultySection = ({ deptName }) => {
 
             const staticMatch = findStaticMatch(lf.name);
             const staticIdx = staticFac ? staticFac.findIndex(sf => isStrictNameMatch(sf.name, lf.name)) : -1;
-            const rawImg = findIqacNewImage(lf.name) || lf.image_url || lf.image || staticMatch?.image || null;
+            const rawImg = lf.image_url || lf.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
             const staffId = lf.linways_staff_id || lf.id;
 
@@ -308,7 +299,7 @@ const DbFacultySection = ({ deptName }) => {
             const cName = cleanName(sf.name);
             if (processedNames.has(cName)) return;
 
-            const formattedImg = getFormattedImageUrl(findIqacNewImage(sf.name) || sf.image);
+            const formattedImg = getFormattedImageUrl(sf.image);
             processedNames.add(cName);
 
             mergedList.push({
@@ -346,7 +337,7 @@ const DbFacultySection = ({ deptName }) => {
         .map((f, sIdx) => ({
           ...f,
           designation: formatDesignation(f.designation),
-          image: getFormattedImageUrl(findIqacNewImage(f.name) || f.image),
+          image: getFormattedImageUrl(f.image),
           profileLink: `/faculty/${f.id}`,
           staticProfileLink: f.profileLink || f.profile_link || null,
           sort_order: f.sort_order ?? sIdx + 1
