@@ -1,4 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
 import Footer from "../../HomePage/Footer/Footer";
@@ -104,7 +105,12 @@ const English = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <img 
+            src={getFormattedImageUrl(autoData.image, Deptimg)} 
+            alt="Department Banner" 
+            className="auto-banner" 
+            onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
+          />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>

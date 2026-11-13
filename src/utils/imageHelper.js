@@ -31,6 +31,16 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
     return fallbackImage;
   }
 
+  // Expired or broken external CDN/stock URLs
+  if (
+    cleanPath.includes('freepik.com') ||
+    cleanPath.includes('magnific.com') ||
+    cleanPath.includes('2151137517') ||
+    cleanPath.includes('timess3spore')
+  ) {
+    return fallbackImage;
+  }
+
   // 1. Absolute HTTP/HTTPS or Data URLs
   if (cleanPath.startsWith('http://') || cleanPath.startsWith('https://') || cleanPath.startsWith('data:')) {
     if (cleanPath.includes('linways.com') && cleanPath.includes('profile-picture')) {
@@ -48,6 +58,7 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
 
   // 3. Static asset paths containing 'assets' (e.g. "../../../assets/...", "assets/...")
   if (cleanPath.includes('assets')) {
+    if (fallbackImage) return fallbackImage;
     const assetsIndex = cleanPath.indexOf('assets');
     const relativeAssetPath = '/' + cleanPath.substring(assetsIndex);
     return relativeAssetPath;
