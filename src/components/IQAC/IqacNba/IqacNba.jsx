@@ -130,6 +130,15 @@ const IqacNba = () => {
                     <h1 className="iqac-section-title">The National Board of Accreditation (NBA)</h1>
 
                     <div className="iqac-card">
+                        <h2 className="iqac-card-title">NBA @ KEC</h2>
+                        <div className="iqac-card-body">
+                            <p className="mb-0">
+                                KEC association with NBA dated back to 2001. Since 2001 all eligible programs have been accredited time to time. When NBA came under Washington accord, Kongu Engineering College was one among the few institutions accredited by the new framework. Presently Kongu Engineering College offers 14 undergraduate (UG) programs and 8 postgraduate (PG) programs in Engineering and Technology. Out of these, 11 UG programs and MBA program were accredited under Tier I.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="iqac-card">
                         <h2 className="iqac-card-title">NBA - DCS</h2>
                         <div className="iqac-card-body">
                             {dcsData.length === 0 ? (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
@@ -7,6 +7,8 @@ import { faFilePdf, faCompass, faMagnifyingGlassChart, faCrosshairs, faGraduatio
 import { iqacData } from '../iqacData';
 import '../IQAC.css';
 import './IqacStrategicPlan.css';
+
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const planComponents = [
     { title: "Mission & Vision", desc: "Define the institution’s purpose, values, and goals.", icon: faCompass },
@@ -24,6 +26,32 @@ const planComponents = [
 ];
 
 const IqacStrategicPlan = () => {
+    const [uploaded, setUploaded] = useState([]);
+
+    useEffect(() => {
+        fetch(`${API_URL}/kec/iqac/strategic-plan`)
+            .then(r => r.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const cleanName = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
+
+    const uploadedItems = uploaded.map(d => ({
+        name: d.title,
+        path: `${API_URL}${d.file_path}`
+    }));
+
+    const uploadedTitleSet = new Set(uploadedItems.map(i => cleanName(i.name).toLowerCase()));
+    const staticItems = (iqacData.strategic || []).filter(
+        f => !uploadedTitleSet.has(cleanName(f.name).toLowerCase())
+    );
+    const allFiles = [...uploadedItems, ...staticItems];
+
     return (
         <div className="iqac-wrapper">
             <Navbar />
@@ -66,7 +94,7 @@ const IqacStrategicPlan = () => {
                         <h2 className="iqac-card-title">Plan Documents</h2>
                         <div className="iqac-card-body">
                             <div className="file-grid">
-                                {iqacData.strategic.map((file, idx) => (
+                                {allFiles.map((file, idx) => (
                                     <a
                                         key={idx}
                                         href={file.path}
@@ -77,7 +105,7 @@ const IqacStrategicPlan = () => {
                                         <div className="file-icon-wrapper">
                                             <i className="fa-regular fa-file-pdf"></i>
                                         </div>
-                                        <span className="file-name">{(file.name || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim()}</span>
+                                        <span className="file-name">{cleanName(file.name)}</span>
                                         <i className="fa-solid fa-download download-icon"></i>
                                     </a>
                                 ))}
