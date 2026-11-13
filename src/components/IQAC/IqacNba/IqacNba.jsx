@@ -73,6 +73,29 @@ const IqacNba = () => {
             });
         });
 
+        const getLetterYear = (item) => {
+            const periodMatches = (item.period || "").match(/\b(19\d{2}|20\d{2})\b/g);
+            if (periodMatches && periodMatches.length > 0) {
+                return parseInt(periodMatches[0], 10);
+            }
+            const letterMatches = (item.letter || "").match(/\b(19\d{2}|20\d{2})\b/g);
+            if (letterMatches && letterMatches.length > 0) {
+                return parseInt(letterMatches[letterMatches.length - 1], 10);
+            }
+            return 0;
+        };
+
+        const sortLetters = (letters) => {
+            return [...letters].sort((a, b) => {
+                const yearA = getLetterYear(a);
+                const yearB = getLetterYear(b);
+                if (yearB !== yearA) {
+                    return yearB - yearA; // Latest accreditation year on top
+                }
+                return (b.id || 0) - (a.id || 0); // Newly added file on top
+            });
+        };
+
         const ordered = [];
         let slNo = 1;
 
@@ -81,7 +104,7 @@ const IqacNba = () => {
                 ordered.push({
                     slNo: slNo++,
                     programme: prog,
-                    letters: groups[prog]
+                    letters: sortLetters(groups[prog])
                 });
                 delete groups[prog];
             }
@@ -91,7 +114,7 @@ const IqacNba = () => {
             ordered.push({
                 slNo: slNo++,
                 programme: prog,
-                letters: groups[prog]
+                letters: sortLetters(groups[prog])
             });
         });
 
