@@ -13,7 +13,12 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
     return fallbackImage;
   }
 
-  const cleanPath = imagePath.trim();
+  let cleanPath = imagePath.trim();
+
+  // Strip accidental local dev hostnames
+  if (cleanPath.startsWith('http://localhost:8000') || cleanPath.startsWith('http://127.0.0.1:8000')) {
+    cleanPath = cleanPath.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, '');
+  }
 
   // Filter out any internal Linways or private API endpoints that require auth headers or return 400/403/failed
   if (

@@ -7,14 +7,18 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const resolveLabImg = (imgSrc, fallback) => {
   if (!imgSrc) return fallback;
-  if (imgSrc.startsWith('http://') || imgSrc.startsWith('https://') || imgSrc.startsWith('blob:')) {
-    return imgSrc;
+  let clean = String(imgSrc).trim();
+  if (clean.startsWith('http://localhost:8000') || clean.startsWith('http://127.0.0.1:8000')) {
+    clean = clean.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, '');
   }
-  if (imgSrc.startsWith('/uploads/') || imgSrc.startsWith('uploads/')) {
-    const clean = imgSrc.startsWith('/') ? imgSrc : `/${imgSrc}`;
-    return `${API_URL}${clean}`;
+  if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('blob:')) {
+    return clean;
   }
-  return getFormattedImageUrl(imgSrc, fallback);
+  if (clean.startsWith('/uploads/') || clean.startsWith('uploads/')) {
+    const rel = clean.startsWith('/') ? clean : `/${clean}`;
+    return `${API_URL}${rel}`;
+  }
+  return getFormattedImageUrl(clean, fallback);
 };
 
 const LabImageSlider = ({ lab, fallbackImage }) => {
