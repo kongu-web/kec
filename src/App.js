@@ -88,7 +88,7 @@ import FitnessProtocol from './components/FooterContents/QuickLinks/FitnessProto
 import Nbadcs from "./components/FooterContents/QuickLinks/NBADCS/nbadcs";
 import PrivacyPolicy from './components/FooterContents/QuickLinks/PrivacyPolicy/PrivacyPolicy.jsx';
 import FacultyMembers from './components/FacultyMembers/FacultyMembersPage.jsx';
-import FacultyPortfolioPage from './features/faculty/pages/FacultyPortfolioPage.jsx';
+import FacultyPortfolioPage from './components/Departments/FacultyPortfolioPage.jsx';
 
 
 
@@ -279,6 +279,7 @@ const App = () => {
           <Route path="/faculty-members" element={<FacultyMembers />} />
           <Route path="/facultymembers" element={<FacultyMembers />} />
           {/* Individual Faculty Academic Portfolio */}
+          <Route path="/faculty/:staffId" element={<FacultyPortfolioPage />} />
           <Route path="/faculty/:deptSlug/:facultySlug" element={<FacultyPortfolioPage />} />
           <Route path="/faculty/:deptSlug" element={<FacultyPortfolioPage />} />
 

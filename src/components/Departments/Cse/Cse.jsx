@@ -1,14 +1,21 @@
+import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
-import Papa from "papaparse";
-import DbFacultySection from "../../../features/faculty/components/DbFacultySection";
+import DbFacultySection from "../DbFacultySection";
 import Navbar from "../../HomePage/navbar/Navbar";
-import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
 import "../Deptstyle.css";
-import autoData from "./cse.json";
+import DeptHighlightsSection from "../DeptHighlightsSection";
+import staticData from "./cse.json";
 import Slider from "./Slider";
+import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/cse.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/cse_home.webp";
+import facultyDetailsPdf from "../../../assets/docs/department pdfs/CSE-Faculty Details (1).pdf";
+import studentDetailsPdf from "../../../assets/docs/department pdfs/CSE-Student Details (1).pdf";
+import placementDetailsPdf from "../../../assets/docs/department pdfs/CSE-Placement Details (1).pdf";
+
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const NAV_ITEMS = [
   "Home",
@@ -26,6 +33,41 @@ const NAV_ITEMS = [
 ];
 
 const Cse = () => {
+  const [autoData, setAutoData] = useState(staticData);
+
+  useEffect(() => {
+    fetch(`${API_URL}/kec/departments`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const normalizeStr = (str) => (str || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
+          const matched = data.find((d) => {
+            const cleanDbName = d.name
+              .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
+              .trim()
+              .toLowerCase();
+            const cleanLocalName = "computer science and engineering".toLowerCase();
+            const normDb = normalizeStr(cleanDbName);
+            const normLocal = normalizeStr(cleanLocalName);
+            return normDb.includes(normLocal) || normLocal.includes(normDb);
+          });
+          if (matched && matched.content) {
+            setAutoData((prev) => ({
+              ...prev,
+              ...matched.content,
+              po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
+              pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
+              peo: matched.content.peo && matched.content.peo.length > 0 ? matched.content.peo : (staticData.peo || []),
+              milestones: matched.content.milestones && matched.content.milestones.length > 0 
+                ? matched.content.milestones 
+                : (staticData.milestones || []),
+              labs: matched.content.labs && matched.content.labs.length > 0 ? matched.content.labs : (staticData.labs || [])
+            }));
+          }
+        }
+      })
+      .catch((err) => console.error("Error fetching department details:", err));
+  }, []);
   const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
@@ -33,7 +75,6 @@ const Cse = () => {
   const [dropdowns, setDropdowns] = useState({
     vision: false,
     mission: false,
-    peo: false,
     po: false,
     pso: false,
   });
@@ -47,24 +88,8 @@ const Cse = () => {
   };
 
   useEffect(() => {
-    fetch("/Faculty/cse.csv")
-      .then((response) => response.text())
-      .then((csvData) => {
-        Papa.parse(csvData, {
-          delimiter: ",",
-          skipEmptyLines: true,
-          complete: (result) => {
-            const formattedData = result.data.map((row) => ({
-              image: row[0],
-              name: row[1],
-              designation: row[2],
-              profileLink: row[3],
-            }));
-            setFacultyData(formattedData);
-          },
-        });
-      })
-      .catch((error) => console.error("Error fetching CSV:", error));
+    const data = getFacultyByDepartment("BE - Computer Science and Engineering");
+    setFacultyData(data);
   }, []);
 
   // Redirect to R&D sections
@@ -79,15 +104,15 @@ const Cse = () => {
 
   const handleNavClick = (item) => {
     if (item === "Faculty Details") {
-      window.open("/assets/pdf .department/CSE-Faculty Details.pdf", "_blank");
+      window.open(facultyDetailsPdf, "_blank");
       return;
     }
     if (item === "Student Details") {
-      window.open("/assets/pdf .department/CSE-Student Details.pdf", "_blank");
+      window.open(studentDetailsPdf, "_blank");
       return;
     }
     if (item === "Placement Details") {
-      window.open("/assets/pdf .department/CSE-Placement Details.pdf", "_blank");
+      window.open(placementDetailsPdf, "_blank");
       return;
     }
     setActiveSection(item);
@@ -102,13 +127,16 @@ const Cse = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img src={Deptimg} alt="Department Banner" className="auto-banner" />
-          <div className="overlay"></div>
-          <h1 className="auto-header">{autoData["dept-name"]}</h1>
+          <img src={autoData.image && autoData.image.trim() !== "" && autoData.image.toLowerCase() !== "n/a" ? (autoData.image.startsWith('http') ? autoData.image : (autoData.image.startsWith('/uploads') || autoData.image.startsWith('uploads') ? `${API_URL}${autoData.image.startsWith('/') ? '' : '/'}${autoData.image}` : (autoData.image.startsWith('/assets') || autoData.image.startsWith('assets') ? autoData.image : Deptimg))) : Deptimg} alt="Department Banner" className="auto-banner" />
+          <h1 className="auto-header">
+            {autoData["dept-name"]
+              ? autoData["dept-name"].replace(/^(B\.?E\.?|B\.?Tech|M\.?E\.?|M\.?Tech)\s*[-–:]\s*/i, "")
+              : "Computer Science and Engineering"}
+          </h1>
         </div>
 
         <nav className="auto-navbar compact-navbar">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter(item => !(autoData.disabled_tabs || []).includes(item)).map((item) => (
             <button
               key={item}
               className={activeSection === item ? "active" : ""}
@@ -127,7 +155,7 @@ const Cse = () => {
                   <h2 className="about-title">About the Department</h2>
                   <div className="about-underline"></div>
                   <p>
-                    {autoData.about || "Information not available."}
+                    {autoData.about || "N/A"}
                   </p>
                 </div>
                 <div className="about-image">
@@ -195,104 +223,35 @@ const Cse = () => {
               </div>
 
               {/* Remaining Dropdowns */}
-              {[
-                { key: "peo", title: "PEO" },
-                { key: "po", title: "PO" },
-                { key: "pso", title: "PSO" },
-              ].map(({ key, title }) => (
-                autoData[key] && (
-                  <div
-                    key={key}
-                    className={`dropdown-section ${dropdowns[key] ? "active" : ""}`}
-                  >
-                    <button onClick={() => toggleDropdown(key)}>
-                      {title}
-                    </button>
-                    <div className="dropdown-content">
-                      <ul>
-                        {Array.isArray(autoData[key]) ? (
-                          autoData[key].map((point, index) => (
-                            <li key={index}>{point}</li>
-                          ))
-                        ) : (
-                          <li>{autoData[key] || "N/A"}</li>
-                        )}
-                      </ul>
-                      {key === "po" && autoData.wk && (
-                        <div style={{ marginTop: "25px", paddingTop: "20px", borderTop: "2px dashed #e2e8f0" }}>
-                          <h4 style={{ color: "#1a3c87", fontWeight: "700", fontSize: "1.1rem", marginBottom: "15px" }}>
-                            Knowledge and Attitude Profile
-                          </h4>
-                          <ul>
-                            {autoData.wk.map((point, index) => (
-                              <li key={index}>{point}</li>
-                            ))}
-                          </ul>
-                        </div>
+              {["peo", "po", "pso"].map((key) => (
+                <div
+                  key={key}
+                  className={`dropdown-section ${dropdowns[key] ? "active" : ""
+                    }`}
+                >
+                  <button onClick={() => toggleDropdown(key)}>
+                    {key.toUpperCase()}
+                  </button>
+                  <div className="dropdown-content">
+                    <ul>
+                      {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
+                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
+                          <li key={index}>{point}</li>
+                        ))
+                      ) : (
+                        <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
                       )}
-                    </div>
+                    </ul>
                   </div>
-                )
+                </div>
               ))}
             </div>
           )}
 
           {activeSection === "Highlights" && (
             <div>
-              <h2>Highlights</h2>
-              <ul className="highlights-list">
-                {Object.entries(autoData.highlights || {}).map(
-                  ([category, details], index) =>
-                    details === true || details === "" ? (
-                      <li key={index}>{category.replace(/_/g, " ")}</li>
-                    ) : null
-                )}
-              </ul>
-
-              <table className="highlights-table">
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(autoData.highlights || {}).map(
-                    ([category, details], index) =>
-                      details !== true && details !== "" ? (
-                        <tr key={index}>
-                          <td>{category.replace(/_/g, " ")}</td>
-                          <td>
-                            {Array.isArray(details) && details.length > 1 ? (
-                              <ul className="highlights-detail-list">
-                                {details.map((item, idx) => (
-                                  <li
-                                    key={idx}
-                                    className={
-                                      typeof item === "string" && item.trim().endsWith(":")
-                                        ? "highlight-heading-item"
-                                        : ""
-                                    }
-                                  >
-                                    {item}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : Array.isArray(details) && details.length === 1 ? (
-                              typeof details[0] === "string" && details[0].trim().endsWith(":") ? (
-                                <div className="highlight-heading-item">{details[0]}</div>
-                              ) : (
-                                details[0]
-                              )
-                            ) : (
-                              details
-                            )}
-                          </td>
-                        </tr>
-                      ) : null
-                  )}
-                </tbody>
-              </table>
+              <h2>Department Highlights</h2>
+              <DeptHighlightsSection highlights={autoData.highlights} />
 
               <h2>Milestones</h2>
               <div className="milestone-container">
@@ -300,16 +259,31 @@ const Cse = () => {
                   <div key={index} className="milestone">
                     <div className="milestone-year">{milestone.year}</div>
                     <div className="milestone-events">
-                      {Array.isArray(milestone.events) ? (
-                        <ul>
-                          {milestone.events.map((event, idx) => (
-                            <li key={idx}>{event}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>{milestone.event}</p>
-                      )}
-                    </div>
+                          {(() => {
+                            const rawEvents = Array.isArray(milestone.events)
+                              ? milestone.events
+                              : (Array.isArray(milestone.event) ? milestone.event : (typeof (milestone.event || milestone.events) === 'string' ? (milestone.event || milestone.events).split('\n') : []));
+                            const cleanEvents = rawEvents.map(e => {
+                              if (typeof e !== 'string') return e;
+                              const s = e.trim();
+                              return (s.startsWith('•') || s.startsWith('-') || s.startsWith('*')) ? s.substring(1).trim() : s;
+                            }).filter(Boolean);
+
+                            if (cleanEvents.length > 1) {
+                              return (
+                                <ul>
+                                  {cleanEvents.map((event, idx) => (
+                                    <li key={idx}>{event}</li>
+                                  ))}
+                                </ul>
+                              );
+                            }
+                            if (cleanEvents.length === 1) {
+                              return <p>{cleanEvents[0]}</p>;
+                            }
+                            return null;
+                          })()}
+                        </div>
                   </div>
                 ))}
               </div>
@@ -333,14 +307,14 @@ const Cse = () => {
                   ))}
                 </div>
 
-                {selectedLab !== null && (
+                {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    <img
-                      src={autoData.labs[selectedLab].image}
-                      alt={autoData.labs[selectedLab].topic}
+                    <LabImageSlider
+                      lab={autoData.labs[selectedLab]}
+                      fallbackImage={Deptimg}
                     />
-                    <p>{autoData.labs[selectedLab].detail}</p>
+                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
                   </div>
                 )}
               </div>
@@ -348,7 +322,10 @@ const Cse = () => {
           )}
 
           {activeSection === "Faculty" && (
-            <DbFacultySection dept="cse" />
+            <div>
+              <h2>Faculty Members</h2>
+              <DbFacultySection deptName="CSE" />
+            </div>
           )}
 
           {activeSection === "Library" && autoData.library && (

@@ -157,13 +157,14 @@ const isValidFacultyImage = (url) => {
  * 6. Dynamically calculates and displays "Total Faculty Members: X" matching the visible cards.
  * 7. On card click, opens the standalone Faculty Portfolio page internally in the SAME TAB (`/faculty/:id`).
  */
-const DbFacultySection = ({ deptName }) => {
+const DbFacultySection = ({ deptName, dept }) => {
   const [facultyList, setFacultyList] = useState([]);
   const [failedImageKeys, setFailedImageKeys] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  const cleanSlug = (deptName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const effectiveDept = deptName || dept || '';
+  const cleanSlug = effectiveDept.toLowerCase().replace(/[^a-z0-9]/g, '');
 
   const handleImageError = (uniqueKey) => {
     setFailedImageKeys(prev => {
@@ -174,11 +175,11 @@ const DbFacultySection = ({ deptName }) => {
   };
 
   useEffect(() => {
-    if (!deptName) return;
+    if (!effectiveDept) return;
 
     const fetchAndMergeFaculty = async () => {
       setLoading(true);
-      const staticFac = getFacultyByDepartment(deptName);
+      const staticFac = getFacultyByDepartment(effectiveDept);
 
       try {
         const [adminFaculty, liveStaffs] = await Promise.all([
@@ -355,7 +356,7 @@ const DbFacultySection = ({ deptName }) => {
     };
 
     fetchAndMergeFaculty();
-  }, [deptName, cleanSlug]);
+  }, [effectiveDept, cleanSlug]);
 
   const visibleFacultyList = facultyList;
 
