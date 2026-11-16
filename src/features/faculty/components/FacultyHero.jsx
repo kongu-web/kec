@@ -4,14 +4,16 @@ import { DEFAULT_FACULTY_AVATAR, formatFacultyName, formatDesignation } from '..
 import { getDepartmentBySlug } from '../utils/facultyDepartmentMap';
 
 const METRIC_DEFINITIONS = [
-  { key: 'publications', label: 'Publications', targetId: 'faculty-research-section', tab: 'journals' },
+  { key: 'publications', label: 'Journals', targetId: 'faculty-research-section', tab: 'journals' },
+  { key: 'conferences', label: 'Conferences', targetId: 'faculty-research-section', tab: 'conferences' },
+  { key: 'projects', label: 'Funded Projects', targetId: 'faculty-research-section', tab: 'projects' },
   { key: 'patents', label: 'Patents', targetId: 'faculty-research-section', tab: 'patents' },
   { key: 'consultancy', label: 'Consultancy', targetId: 'faculty-research-section', tab: 'consultancy' },
-  { key: 'phdGuided', label: 'Ph.D. Guided', targetId: 'faculty-journey-section' },
-  { key: 'fdpSttp', label: 'FDP & STTP', targetId: 'faculty-journey-section' },
-  { key: 'eventsOrganized', label: 'Events Organized', targetId: 'faculty-journey-section' },
+  { key: 'phdGuided', label: 'Ph.D. Guided', targetId: 'faculty-phd-section' },
+  { key: 'fdpSttp', label: 'FDP & STTP', targetId: 'faculty-fdp-section' },
+  { key: 'eventsOrganized', label: 'Events Organized', targetId: 'faculty-events-section' },
+  { key: 'memberships', label: 'Memberships', targetId: 'faculty-memberships-section' },
   { key: 'awardsHonors', label: 'Awards & Honors', targetId: 'faculty-awards-section' },
-  { key: 'memberships', label: 'Memberships', targetId: 'faculty-journey-section' },
   { key: 'innovations', label: 'Innovations (TLM)', targetId: 'faculty-innovations-section' },
   { key: 'outreach', label: 'Outreach', targetId: 'faculty-outreach-section' },
   { key: 'committees', label: 'Committees', targetId: 'faculty-committees-section' },

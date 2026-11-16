@@ -262,22 +262,26 @@ export const normaliseFacultyPortfolio = (rawReport, baseRecord = {}) => {
   // 3. Previous Experience
   let rawExperience = [];
   if (isLinwaysExat) {
-    rawExperience = extractLinwaysSectionData(exatSections, ['PREVIOUS EXPERIENCE']);
+    rawExperience = extractLinwaysSectionData(exatSections, ['PREVIOUS EXPERIENCE', 'EXPERIENCE']);
   } else if (Array.isArray(r.experience)) {
     rawExperience = r.experience;
   }
 
-  const experience = rawExperience.map((item) => ({
-    organisation: stripHtml(item['Name of Organisation'] || item.organisation || item.institution || ''),
-    designation: formatDesignation(item['Designation'] || item.designation || ''),
-    period: item['Period'] || item.period || '',
-    duration: item['Duration'] || item.duration || '',
+  const experience = rawExperience.map((item, idx) => ({
+    id: idx + 1,
+    organisation: stripHtml(item['Name of Institution/Organization'] || item['Name of the Institution'] || item['Name of Organisation'] || item.organisation || item.institution || ''),
+    designation: formatDesignation(item['Position/Designation'] || item['Designation'] || item.designation || 'Faculty'),
+    type: item['Type of Organization'] || item.type || 'Academic',
+    startDate: item['Start Date'] || item['From Date'] || '',
+    endDate: item['End Date'] || item['To Date'] || '',
+    duration: item['Duration'] || item['Experience'] || item.duration || '',
+    period: item['Period'] || (item['Start Date'] ? `${item['Start Date']} — ${item['End Date'] || 'Present'}` : ''),
     category: item.category || 'Academic'
-  }));
+  })).filter((e) => e.organisation);
 
   const expMetrics = calculateExperienceMetrics(experience, dateOfJoining);
 
-  // 4. Publications
+  // 4. Publications (Journals)
   let rawPubs = [];
   if (isLinwaysExat) {
     rawPubs = extractLinwaysSectionData(exatSections, ['PUBLICATIONS']);
@@ -307,6 +311,48 @@ export const normaliseFacultyPortfolio = (rawReport, baseRecord = {}) => {
       indexing: ['Scopus', 'Peer-Reviewed']
     };
   });
+
+  // 4b. Conference Publications
+  let rawConfs = [];
+  if (isLinwaysExat) {
+    rawConfs = extractLinwaysSectionData(exatSections, ['CONFERENCE', 'CONFERENCES', 'PROCEEDING']);
+  } else if (Array.isArray(r.conferences)) {
+    rawConfs = r.conferences;
+  }
+
+  const conferences = rawConfs.map((item, idx) => ({
+    id: idx + 1,
+    title: stripHtml(item['Title of Paper'] || item['Title of the Paper'] || item.title || ''),
+    conferenceName: stripHtml(item['Title of Conference'] || item['Conference Name'] || item.conference || item.conferenceName || ''),
+    organizedBy: stripHtml(item['Organized by'] || item['Organized By'] || item.organizedBy || ''),
+    level: item['Level'] || item.level || 'National',
+    startDate: item['Start Date'] || item.startDate || item.date || '',
+    endDate: item['End Date'] || item.endDate || '',
+    period: item['Start Date'] ? `${item['Start Date']}${item['End Date'] ? ` — ${item['End Date']}` : ''}` : (item.year || '')
+  })).filter((c) => c.title || c.conferenceName);
+
+  // 4c. Funded Research Projects
+  let rawProjects = [];
+  if (isLinwaysExat) {
+    rawProjects = extractLinwaysSectionData(exatSections, ['PROJECTS', 'PROJECT', 'FUNDED', 'RESEARCH PROJECT']);
+  } else if (Array.isArray(r.projects)) {
+    rawProjects = r.projects;
+  }
+
+  const projects = rawProjects.map((item, idx) => ({
+    id: idx + 1,
+    title: stripHtml(item['Title of Project'] || item['Title of the Project'] || item['Project Title'] || item.title || ''),
+    fundingAgency: stripHtml(item['Funding Agency'] || item['Agency'] || item['Sponsored Agency'] || item.fundingAgency || ''),
+    schemeName: stripHtml(item['Name of the Scheme'] || item['Scheme'] || item.schemeName || ''),
+    pi: stripHtml(item['Principal Investigator'] || item['PI'] || item.pi || name),
+    coPi: stripHtml(item['Co-Investigator(s)'] || item['Co-PI'] || item.coPi || ''),
+    type: item['Type of Project'] || item.type || 'R & D',
+    amount: item['Grant Amount'] || item['Amount'] || item['Sanctioned Amount'] || item.amount || '',
+    status: item['Status'] || item.status || 'Ongoing',
+    startDate: item['Project Start Date'] || item.startDate || '',
+    duration: item['Duration'] || item.duration || '',
+    year: item['Year'] || item['Sanctioned Year'] || ''
+  })).filter((p) => p.title);
 
   // 5. Patents
   let rawPatents = [];
@@ -420,33 +466,76 @@ export const normaliseFacultyPortfolio = (rawReport, baseRecord = {}) => {
   // 12. FDP & STTP
   let rawFdp = [];
   if (isLinwaysExat) {
-    rawFdp = extractLinwaysSectionData(exatSections, ['FACULTY DEVELOPMENT PROGRAM']);
+    rawFdp = extractLinwaysSectionData(exatSections, ['FACULTY DEVELOPMENT PROGRAM', 'FDP', 'STTP']);
+  } else if (Array.isArray(r.fdpAttended || r.fdp)) {
+    rawFdp = r.fdpAttended || r.fdp;
   }
+
+  const fdpAttended = rawFdp.map((item, idx) => ({
+    id: idx + 1,
+    title: stripHtml(item['Title of the program'] || item['Program Title'] || item.title || ''),
+    programmeType: item['Select Programme'] || item['Type of Program'] || item.programmeType || 'FDP / Workshop',
+    level: item['Level'] || item.level || 'National',
+    organizedBy: stripHtml(item['Organized by'] || item['Organized By'] || item.organizedBy || ''),
+    place: stripHtml(item['Place'] || item.place || ''),
+    startDate: item['Start Date'] || item.startDate || '',
+    endDate: item['End Date'] || item.endDate || '',
+    period: item['Start Date'] ? `${item['Start Date']}${item['End Date'] ? ` — ${item['End Date']}` : ''}` : ''
+  })).filter((f) => f.title);
 
   // 13. Events Organized
   let rawEvents = [];
   if (isLinwaysExat) {
-    rawEvents = extractLinwaysSectionData(exatSections, ['EVENTS ORGANIZED']);
+    rawEvents = extractLinwaysSectionData(exatSections, ['EVENTS ORGANIZED', 'EVENT ORGANIZED']);
+  } else if (Array.isArray(r.eventsOrganised || r.events)) {
+    rawEvents = r.eventsOrganised || r.events;
   }
+
+  const eventsOrganised = rawEvents.map((item, idx) => ({
+    id: idx + 1,
+    name: stripHtml(item['Name of Event'] || item['Event Name'] || item.name || ''),
+    type: item['Type of Event'] || item.type || 'Workshop / Seminar',
+    role: stripHtml(item['Role played'] || item['Role'] || item.role || 'Coordinator'),
+    sponsoredBy: stripHtml(item['Collaboration/Sponsored by'] || item['Sponsored by'] || item.sponsoredBy || ''),
+    level: item['Level'] || item.level || 'Institute',
+    venue: stripHtml(item['Venue'] || item.venue || ''),
+    startDate: item['Start Date'] || item.startDate || '',
+    endDate: item['End Date'] || item.endDate || '',
+    duration: item['Duration'] || item.duration || '',
+    period: item['Start Date'] ? `${item['Start Date']}${item['End Date'] ? ` — ${item['End Date']}` : ''}` : ''
+  })).filter((e) => e.name);
 
   // 14. Memberships
   let rawMemberships = [];
   if (isLinwaysExat) {
-    rawMemberships = extractLinwaysSectionData(exatSections, ['MEMBERSHIP']);
+    rawMemberships = extractLinwaysSectionData(exatSections, ['MEMBERSHIP', 'MEMBER']);
+  } else if (Array.isArray(r.memberships)) {
+    rawMemberships = r.memberships;
   }
+
+  const memberships = rawMemberships.map((item, idx) => ({
+    id: idx + 1,
+    body: stripHtml(item['Name of the Professional Body/Society'] || item['Professional Body'] || item['Society Name'] || item.body || ''),
+    position: item['Position'] || item.position || 'Member',
+    level: item['Level'] || item.level || 'National',
+    startDate: item['Start Date'] || item.startDate || '',
+    endDate: item['End Date'] || item.endDate || ''
+  })).filter((m) => m.body);
 
   const isPradeep = (baseRecord && (String(baseRecord.staffId) === '380' || (baseRecord.name && baseRecord.name.toLowerCase().includes('pradeep')))) || (name && name.toLowerCase().includes('pradeep'));
 
   // Key metrics calculation for header tiles - 100% dynamic from actual Linways report
   const keyMetrics = {
     publications: journals.length,
+    conferences: conferences.length,
+    projects: projects.length,
     patents: patents.length,
     consultancy: consultancy.length,
     phdGuided: phdSupervision.length,
-    fdpSttp: rawFdp.length,
-    eventsOrganized: rawEvents.length,
+    fdpSttp: fdpAttended.length,
+    eventsOrganized: eventsOrganised.length,
     awardsHonors: awards.length,
-    memberships: rawMemberships.length,
+    memberships: memberships.length,
     innovations: teachingInnovations.length || (isPradeep ? 9 : 0),
     outreach: outsideWorld.length,
     committees: committees.length
@@ -467,6 +556,8 @@ export const normaliseFacultyPortfolio = (rawReport, baseRecord = {}) => {
     education,
     experience,
     journals,
+    conferences,
+    projects,
     patents,
     consultancy,
     phdSupervision,
@@ -474,8 +565,8 @@ export const normaliseFacultyPortfolio = (rawReport, baseRecord = {}) => {
     teachingInnovations,
     outsideWorld,
     committees,
-    eventsOrganised: rawEvents,
-    fdpAttended: rawFdp,
-    memberships: rawMemberships
+    eventsOrganised,
+    fdpAttended,
+    memberships
   };
 };
