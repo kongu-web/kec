@@ -187,16 +187,7 @@ const Navbar = () => {
   }, []);
 
   // Dynamic Top Marquee Announcements
-  const [topMarqueeItems, setTopMarqueeItems] = useState([
-    {
-      id: 1,
-      title: '📣 Admission Enquiry 2026',
-      action_type: 'internal',
-      link_url: '/admission',
-      open_in_new_tab: false,
-      is_active: true
-    }
-  ]);
+  const [topMarqueeItems, setTopMarqueeItems] = useState([]);
 
   useEffect(() => {
     const fetchTopMarquee = async () => {
@@ -204,12 +195,12 @@ const Navbar = () => {
         const res = await fetch(`${API_BASE}/kec/top-marquee?active_only=true`);
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data)) {
             setTopMarqueeItems(data);
           }
         }
       } catch (e) {
-        // Fallback to default
+        // Fallback
       }
     };
     fetchTopMarquee();
@@ -956,66 +947,68 @@ const Navbar = () => {
       <div className="header-container">
         <div className="top-utility-bar">
           <div className="utility-left">
-            <div className="marquee">
-              <div className="marquee-track">
-                {topMarqueeItems
-                  .filter((item) => item.is_active !== false)
-                  .map((item, idx, arr) => {
-                    const isExternalOrPdf = item.action_type === 'external' || item.action_type === 'pdf';
-                    const isPopup = item.action_type === 'popup';
-                    const isNone = item.action_type === 'none';
-                    const isInternal = item.action_type === 'internal';
+            {topMarqueeItems.filter((item) => item.is_active !== false).length > 0 && (
+              <div className="marquee">
+                <div className="marquee-track">
+                  {topMarqueeItems
+                    .filter((item) => item.is_active !== false)
+                    .map((item, idx, arr) => {
+                      const isExternalOrPdf = item.action_type === 'external' || item.action_type === 'pdf';
+                      const isPopup = item.action_type === 'popup';
+                      const isNone = item.action_type === 'none';
+                      const isInternal = item.action_type === 'internal';
 
-                    let rawUrl = (item.link_url || '/admission').trim();
-                    if (isInternal && !rawUrl.startsWith('/') && !rawUrl.startsWith('http')) {
-                      rawUrl = '/' + rawUrl;
-                    }
-
-                    let resolvedHref = rawUrl;
-                    if (isExternalOrPdf) {
-                      if (resolvedHref.startsWith('/uploads/')) {
-                        resolvedHref = `${API_BASE}${resolvedHref}`;
-                      } else if (!resolvedHref.startsWith('http') && !resolvedHref.startsWith('/')) {
-                        resolvedHref = `https://${resolvedHref}`;
+                      let rawUrl = (item.link_url || '/admission').trim();
+                      if (isInternal && !rawUrl.startsWith('/') && !rawUrl.startsWith('http')) {
+                        rawUrl = '/' + rawUrl;
                       }
-                    } else if (isPopup) {
-                      resolvedHref = '#admission-form';
-                    } else if (isNone) {
-                      resolvedHref = '#';
-                    }
 
-                    return (
-                      <a
-                        key={item.id || idx}
-                        href={resolvedHref}
-                        target={item.open_in_new_tab || isExternalOrPdf ? '_blank' : '_self'}
-                        rel={item.open_in_new_tab || isExternalOrPdf ? 'noopener noreferrer' : undefined}
-                        onClick={(e) => {
-                          if (isPopup) {
-                            e.preventDefault();
-                            setShowForm(true);
-                          } else if (isNone) {
-                            e.preventDefault();
-                          } else if (isInternal && !item.open_in_new_tab) {
-                            e.preventDefault();
-                            navigate(rawUrl);
-                          }
-                        }}
-                        style={{
-                          color: '#ffffff',
-                          textDecoration: 'none',
-                          fontWeight: 600,
-                          marginRight: arr.length > 1 ? '3rem' : '0',
-                          display: 'inline-flex',
-                          alignItems: 'center'
-                        }}
-                      >
-                        {item.title}
-                      </a>
-                    );
-                  })}
+                      let resolvedHref = rawUrl;
+                      if (isExternalOrPdf) {
+                        if (resolvedHref.startsWith('/uploads/')) {
+                          resolvedHref = `${API_BASE}${resolvedHref}`;
+                        } else if (!resolvedHref.startsWith('http') && !resolvedHref.startsWith('/')) {
+                          resolvedHref = `https://${resolvedHref}`;
+                        }
+                      } else if (isPopup) {
+                        resolvedHref = '#admission-form';
+                      } else if (isNone) {
+                        resolvedHref = '#';
+                      }
+
+                      return (
+                        <a
+                          key={item.id || idx}
+                          href={resolvedHref}
+                          target={item.open_in_new_tab || isExternalOrPdf ? '_blank' : '_self'}
+                          rel={item.open_in_new_tab || isExternalOrPdf ? 'noopener noreferrer' : undefined}
+                          onClick={(e) => {
+                            if (isPopup) {
+                              e.preventDefault();
+                              setShowForm(true);
+                            } else if (isNone) {
+                              e.preventDefault();
+                            } else if (isInternal && !item.open_in_new_tab) {
+                              e.preventDefault();
+                              navigate(rawUrl);
+                            }
+                          }}
+                          style={{
+                            color: '#ffffff',
+                            textDecoration: 'none',
+                            fontWeight: 600,
+                            marginRight: arr.length > 1 ? '3rem' : '0',
+                            display: 'inline-flex',
+                            alignItems: 'center'
+                          }}
+                        >
+                          {item.title}
+                        </a>
+                      );
+                    })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="utility-right">
