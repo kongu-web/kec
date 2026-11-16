@@ -1,18 +1,14 @@
-import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
+import DbFacultySection from "../../../features/faculty/components/DbFacultySection";
+import Papa from "papaparse";
 import Navbar from "../../HomePage/navbar/Navbar";
+import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
-import DbFacultySection from "../DbFacultySection";
 import "../Deptstyle.css";
-import DeptHighlightsSection from "../DeptHighlightsSection";
-import staticData from "./ct-pg.json";
+import autoData from "./ct-pg.json";
 import Slider from "./Slider";
-import LabImageSlider from "../LabImageSlider";
 import Deptimg from "../../../assets/images/Department Banner/ctpg.webp";
 import Depthomeimg from "../../../assets/images/Department Banner/ctpg_home.webp";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
 
 const NAV_ITEMS = [
   "Home",
@@ -27,41 +23,6 @@ const NAV_ITEMS = [
 ];
 
 const Ctpg = () => {
-  const [autoData, setAutoData] = useState(staticData);
-
-  useEffect(() => {
-    fetch(`${API_URL}/kec/departments`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          const normalizeStr = (str) => (str || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
-          const matched = data.find((d) => {
-            const cleanDbName = d.name
-              .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
-              .trim()
-              .toLowerCase();
-            const cleanLocalName = "csd, is, ss".toLowerCase();
-            const normDb = normalizeStr(cleanDbName);
-            const normLocal = normalizeStr(cleanLocalName);
-            return normDb.includes(normLocal) || normLocal.includes(normDb);
-          });
-          if (matched && matched.content) {
-            setAutoData((prev) => ({
-              ...prev,
-              ...matched.content,
-              po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
-              pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
-              peo: matched.content.peo && matched.content.peo.length > 0 ? matched.content.peo : (staticData.peo || []),
-              milestones: matched.content.milestones && matched.content.milestones.length > 0 
-                ? matched.content.milestones 
-                : (staticData.milestones || []),
-              labs: matched.content.labs && matched.content.labs.length > 0 ? matched.content.labs : (staticData.labs || [])
-            }));
-          }
-        }
-      })
-      .catch((err) => console.error("Error fetching department details:", err));
-  }, []);
   const [facultyData, setFacultyData] = useState([]);
   const [activeSection, setActiveSection] = useState("Home");
   const [selectedLab, setSelectedLab] = useState(0);
@@ -82,8 +43,24 @@ const Ctpg = () => {
   };
 
   useEffect(() => {
-    const data = getFacultyByDepartment("MSc - Software Systems (5 Years)");
-    setFacultyData(data);
+    fetch("/Faculty/ctpg.csv")
+      .then((response) => response.text())
+      .then((csvData) => {
+        Papa.parse(csvData, {
+          delimiter: ",",
+          skipEmptyLines: true,
+          complete: (result) => {
+            const formattedData = result.data.map((row) => ({
+              image: row[0],
+              name: row[1],
+              designation: row[2],
+              profileLink: row[3],
+            }));
+            setFacultyData(formattedData);
+          },
+        });
+      })
+      .catch((error) => console.error("Error fetching CSV:", error));
   }, []);
 
   // Redirect to R&D sections
@@ -105,18 +82,13 @@ const Ctpg = () => {
 
       <div className="auto-container">
         <div className="auto-banner-container">
-          <img 
-            src={getFormattedImageUrl(autoData.image, Deptimg)} 
-            alt="Department Banner" 
-            className="auto-banner" 
-            onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
-          />
+          <img src={Deptimg} alt="Department Banner" className="auto-banner" />
           <div className="overlay"></div>
           <h1 className="auto-header">{autoData["dept-name"]}</h1>
         </div>
 
         <nav className="auto-navbar">
-          {NAV_ITEMS.filter(item => !(autoData.disabled_tabs || []).includes(item)).map((item) => (
+          {NAV_ITEMS.map((item) => (
             <button
               key={item}
               className={activeSection === item ? "active" : ""}
@@ -135,7 +107,7 @@ const Ctpg = () => {
                   <h2 className="about-title">About the Department</h2>
                   <div className="about-underline"></div>
                   <p>
-                    {autoData.about || "N/A"}
+                    {autoData.about || "Information not available."}
                   </p>
                 </div>
                 <div className="about-image">
@@ -210,12 +182,12 @@ const Ctpg = () => {
                   </button>
                   <div className="dropdown-content">
                     <ul>
-                      {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
-                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
+                      {Array.isArray(autoData[key]) ? (
+                        autoData[key].map((point, index) => (
                           <li key={index}>{point}</li>
                         ))
                       ) : (
-                        <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
+                        <li>{autoData[key] || "N/A"}</li>
                       )}
                     </ul>
                   </div>
@@ -226,8 +198,59 @@ const Ctpg = () => {
 
           {activeSection === "Highlights" && (
             <div>
-              <h2>Department Highlights</h2>
-              <DeptHighlightsSection highlights={autoData.highlights} />
+              <h2>Highlights</h2>
+              <ul className="highlights-list">
+                {Object.entries(autoData.highlights || {}).map(
+                  ([category, details], index) =>
+                    details === true || details === "" ? (
+                      <li key={index}>{category.replace(/_/g, " ")}</li>
+                    ) : null
+                )}
+              </ul>
+              <table className="highlights-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(autoData.highlights || {}).map(
+                    ([category, details], index) =>
+                      details !== true && details !== "" ? (
+                        <tr key={index}>
+                          <td>{category.replace(/_/g, " ")}</td>
+                          <td>
+                            {Array.isArray(details) && details.length > 1 ? (
+                              <ul className="highlights-detail-list">
+                                {details.map((item, idx) => (
+                                  <li
+                                    key={idx}
+                                    className={
+                                      typeof item === "string" && item.trim().endsWith(":")
+                                        ? "highlight-heading-item"
+                                        : ""
+                                    }
+                                  >
+                                    {item}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : Array.isArray(details) && details.length === 1 ? (
+                              typeof details[0] === "string" && details[0].trim().endsWith(":") ? (
+                                <div className="highlight-heading-item">{details[0]}</div>
+                              ) : (
+                                details[0]
+                              )
+                            ) : (
+                              details
+                            )}
+                          </td>
+                        </tr>
+                      ) : null
+                  )}
+                </tbody>
+              </table>
             </div>
           )}
 
@@ -248,14 +271,14 @@ const Ctpg = () => {
                   ))}
                 </div>
 
-                {selectedLab !== null && autoData.labs && autoData.labs[selectedLab] && (
+                {selectedLab !== null && (
                   <div className="lab-detail">
                     <h3>{autoData.labs[selectedLab].topic}</h3>
-                    <LabImageSlider
-                      lab={autoData.labs[selectedLab]}
-                      fallbackImage={Deptimg}
+                    <img
+                      src={autoData.labs[selectedLab].image}
+                      alt={autoData.labs[selectedLab].topic}
                     />
-                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
+                    <p>{autoData.labs[selectedLab].detail}</p>
                   </div>
                 )}
               </div>
@@ -263,10 +286,7 @@ const Ctpg = () => {
           )}
 
           {activeSection === "Faculty" && (
-            <div>
-              <h2>Faculty Members</h2>
-              <DbFacultySection deptName="CTPG" />
-            </div>
+            <DbFacultySection dept="ctpg" />
           )}
 
           {activeSection === "Library" && autoData.library && (
