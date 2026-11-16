@@ -186,6 +186,35 @@ const Navbar = () => {
     fetchLogos();
   }, []);
 
+  // Dynamic Top Marquee Announcements
+  const [topMarqueeItems, setTopMarqueeItems] = useState([
+    {
+      id: 1,
+      title: '📣 Admission Enquiry 2026',
+      action_type: 'internal',
+      link_url: '/admission',
+      open_in_new_tab: false,
+      is_active: true
+    }
+  ]);
+
+  useEffect(() => {
+    const fetchTopMarquee = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/kec/top-marquee?active_only=true`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setTopMarqueeItems(data);
+          }
+        }
+      } catch (e) {
+        // Fallback to default
+      }
+    };
+    fetchTopMarquee();
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
   const [searchDrawerOpen, setSearchDrawerOpen] = useState(false);
@@ -929,12 +958,49 @@ const Navbar = () => {
           <div className="utility-left">
             <div className="marquee">
               <div className="marquee-track">
-                <a
-                  href="/admission"
-                  style={{ color: '#ffffff', textDecoration: 'none', fontWeight: 600 }}
-                >
-                  📣 Admission Enquiry 2026
-                </a>
+                {topMarqueeItems
+                  .filter((item) => item.is_active !== false)
+                  .map((item, idx, arr) => {
+                    const isExternalOrPdf = item.action_type === 'external' || item.action_type === 'pdf';
+                    const isPopup = item.action_type === 'popup';
+                    const isNone = item.action_type === 'none';
+
+                    let resolvedHref = item.link_url || '/admission';
+                    if (isExternalOrPdf && resolvedHref.startsWith('/uploads/')) {
+                      resolvedHref = `${API_BASE}${resolvedHref}`;
+                    } else if (isPopup) {
+                      resolvedHref = '#admission-form';
+                    } else if (isNone) {
+                      resolvedHref = '#';
+                    }
+
+                    return (
+                      <a
+                        key={item.id || idx}
+                        href={resolvedHref}
+                        target={item.open_in_new_tab || isExternalOrPdf ? '_blank' : '_self'}
+                        rel={item.open_in_new_tab || isExternalOrPdf ? 'noopener noreferrer' : undefined}
+                        onClick={(e) => {
+                          if (isPopup) {
+                            e.preventDefault();
+                            setShowForm(true);
+                          } else if (isNone) {
+                            e.preventDefault();
+                          }
+                        }}
+                        style={{
+                          color: '#ffffff',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          marginRight: arr.length > 1 ? '3rem' : '0',
+                          display: 'inline-flex',
+                          alignItems: 'center'
+                        }}
+                      >
+                        {item.title}
+                      </a>
+                    );
+                  })}
               </div>
             </div>
           </div>
