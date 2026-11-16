@@ -964,10 +964,20 @@ const Navbar = () => {
                     const isExternalOrPdf = item.action_type === 'external' || item.action_type === 'pdf';
                     const isPopup = item.action_type === 'popup';
                     const isNone = item.action_type === 'none';
+                    const isInternal = item.action_type === 'internal';
 
-                    let resolvedHref = item.link_url || '/admission';
-                    if (isExternalOrPdf && resolvedHref.startsWith('/uploads/')) {
-                      resolvedHref = `${API_BASE}${resolvedHref}`;
+                    let rawUrl = (item.link_url || '/admission').trim();
+                    if (isInternal && !rawUrl.startsWith('/') && !rawUrl.startsWith('http')) {
+                      rawUrl = '/' + rawUrl;
+                    }
+
+                    let resolvedHref = rawUrl;
+                    if (isExternalOrPdf) {
+                      if (resolvedHref.startsWith('/uploads/')) {
+                        resolvedHref = `${API_BASE}${resolvedHref}`;
+                      } else if (!resolvedHref.startsWith('http') && !resolvedHref.startsWith('/')) {
+                        resolvedHref = `https://${resolvedHref}`;
+                      }
                     } else if (isPopup) {
                       resolvedHref = '#admission-form';
                     } else if (isNone) {
@@ -986,6 +996,9 @@ const Navbar = () => {
                             setShowForm(true);
                           } else if (isNone) {
                             e.preventDefault();
+                          } else if (isInternal && !item.open_in_new_tab) {
+                            e.preventDefault();
+                            navigate(rawUrl);
                           }
                         }}
                         style={{
