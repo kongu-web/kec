@@ -1,0 +1,118 @@
+.privacy-policy-wrapper {
+  background-color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #334155;
+}
+
+.privacy-policy-header {
+  background: linear-gradient(135deg, #162456 0%, #1e3a8a 50%, #1d4ed8 100%);
+  color: #ffffff;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.privacy-policy-header h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.privacy-policy-header p {
+  font-size: 1.05rem;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.privacy-policy-container {
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.privacy-policy-content {
+  background: #ffffff;
+  margin: -24px auto 48px auto;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+}
+
+.privacy-section {
+  margin-bottom: 32px;
+}
+
+.privacy-section:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-section h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1a3c87;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 8px;
+}
+
+.privacy-section p {
+  font-size: 0.975rem;
+  line-height: 1.7;
+  color: #475569;
+  margin-bottom: 12px;
+}
+
+.privacy-section ul {
+  padding-left: 20px;
+  margin-bottom: 12px;
+}
+
+.privacy-section li {
+  font-size: 0.975rem;
+  line-height: 1.7;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.privacy-section li strong {
+  color: #1e293b;
+}
+
+.privacy-contact-card {
+  background: #f8fafc;
+  border-left: 4px solid #1d4ed8;
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 12px;
+}
+
+.privacy-contact-card p {
+  margin: 4px 0;
+  font-size: 0.95rem;
+}
+
+.privacy-contact-card a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .privacy-policy-header {
+    padding: 36px 16px;
+  }
+  .privacy-policy-header h1 {
+    font-size: 1.75rem;
+  }
+  .privacy-policy-content {
+    padding: 24px 20px;
+    margin-top: -12px;
+    margin-bottom: 32px;
+    border-radius: 12px;
+  }
+}

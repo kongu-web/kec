@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './index.css';
-import './App.css';
 import { AuthProvider } from './context/AuthContext';
 
 
 import HomePage from './components/HomePage/HomePage';
-import { BrowserRouter as Router, Route, Routes, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 // Department
 import Auto from './components/Departments/Auto/Auto.jsx';
@@ -31,7 +30,6 @@ import Mca from './components/Departments/Mca/Mca.jsx';
 import Mech from './components/Departments/Mech/Mech.jsx';
 import Mts from './components/Departments/Mts/Mts.jsx';
 import Physics from './components/Departments/Physics/Physics.jsx';
-import FacultyPortfolioPage from './components/Departments/FacultyPortfolioPage.jsx';
 
 // AboutUs
 import AboutKec from './components/AboutUs/AboutKec/AboutKec.jsx';
@@ -70,7 +68,6 @@ import Transport from './components/ExtraPages/Facilites/Transport/Transport.jsx
 import Dispensary from './components/ExtraPages/Facilites/Dispensary/Dispensary.jsx';
 import AppliedScience from './components/Departments/AppliedScience.jsx';
 import Snh from './components/Departments/Snh.jsx';
-import DynamicDepartmentPage from './components/Departments/DynamicDepartmentPage.jsx';
 import PlacementSection from './components/ExtraPages/PlacementSection/PlacementSection.jsx';
 import Placement from "./components/ExtraPages/PlacementSection/Placement.jsx";
 
@@ -80,24 +77,18 @@ import NirfPage from './components/FooterContents/QuickLinks/NirfPage/NirfPage.j
 import Ariia from './components/FooterContents/QuickLinks/Ariia/Ariia.jsx';
 import StrategicPlan from './components/FooterContents/QuickLinks/StrategicPlan/StrategicPlan.jsx';
 import StudentCentric from './components/FooterContents/QuickLinks/StudentCentric/StudentCentric.jsx';
-import StudentWelfareHub from './components/StudentWelfare/StudentWelfareHub.jsx';
-import DeanOffice from './components/StudentWelfare/DeanOffice.jsx';
-import OurTeam from './components/StudentWelfare/OurTeam.jsx';
-import WelfareWing from './components/StudentWelfare/WelfareWing.jsx';
-import Facilities from './components/StudentWelfare/Facilities.jsx';
-import PhysicalWellbeing from './components/StudentWelfare/PhysicalWellbeing.jsx';
-import './components/StudentWelfare/StudentWelfare.css';
 import PageUnderDevelopement from './components/PageUnderDevelopement.jsx';
-import FacultyMembersPage from './components/FacultyMembers/FacultyMembersPage.jsx';
+import TrainingCell from './components/ExtraPages/TrainingCell/TrainingCell.jsx';
+import SkillEnhancementCell from './components/ExtraPages/SkillEnhancementCell/SkillEnhancementCell.jsx';
 import KonguCRS from './components/FooterContents/QuickLinks/KonguCRS/KonguCRS.jsx';
 import WebAlbum from './components/FooterContents/WebAlbum/WebAlbum.jsx';
 import AuditReport from './components/FooterContents/QuickLinks/AuditReport/AuditReport.jsx';
 import BestPractices from './components/FooterContents/QuickLinks/BestPractices/BestPractices.jsx';
-import OrganizationStructure from './components/FooterContents/QuickLinks/OrganizationStructure/OrganizationStructure.jsx';
-import ServiceRules from './components/FooterContents/QuickLinks/ServiceRules/ServiceRules.jsx';
-import CustomFooterPage from './components/FooterContents/QuickLinks/CustomFooterPage/CustomFooterPage.jsx';
 import FitnessProtocol from './components/FooterContents/QuickLinks/FitnessProtocol/FitnessProtocol.jsx';
 import Nbadcs from "./components/FooterContents/QuickLinks/NBADCS/nbadcs";
+import PrivacyPolicy from './components/FooterContents/QuickLinks/PrivacyPolicy/PrivacyPolicy.jsx';
+import FacultyMembers from './components/FacultyMembers/FacultyMembersPage.jsx';
+import FacultyPortfolioPage from './features/faculty/pages/FacultyPortfolioPage.jsx';
 
 
 
@@ -153,11 +144,7 @@ import Coe from './components/ExtraPages/COE/Coe.jsx';
 import CoeDetail from './components/ExtraPages/COE/CoeDetail.jsx';
 import Hackathon from './components/ExtraPages/Hackathons/Hackathon.jsx';
 import IEF from './components/ExtraPages/IEF/IEF.jsx';
-import IefGallery from './components/ExtraPages/IEF/IefGallery.jsx';
-import IefAchievements from './components/ExtraPages/IEF/IefAchievements.jsx';
 import Preloader from './components/Preloader/Preloader.jsx';
-import SkillEnhancementCell from './components/ExtraPages/SkillEnhancementCell/SkillEnhancementCell.jsx';
-import TrainingCell from './components/ExtraPages/TrainingCell/TrainingCell.jsx';
 
 import CampusLife from './components/ExtraPages/CampusLifePage/CampusLife';
 import ClubDetail from './components/Common/CellClubTemplate/ClubDetail';
@@ -168,19 +155,8 @@ import EventsPage from './components/HomePage/EventsSection/EventsPage.jsx';
 import Nominie from './components/Common/NCC/Nominie.jsx';
 // import Admission from  './components/ExtraPages/Admission/Admission.jsx';
 
-const DepartmentRedirect = () => {
-  const { slug } = useParams();
-  const clean = (slug || '').toLowerCase().trim();
-  const directDepts = ["auto", "aids", "aiml", "chem", "chemistry", "civil", "csd", "cse", "ctug", "ctpg", "ece", "eie", "eee", "foodtech", "it", "architecture", "mba", "mca", "mech", "mts", "maths", "english", "physics"];
-  if (directDepts.includes(clean)) {
-    return <Navigate to={`/${clean}`} replace />;
-  }
-  return <DynamicDepartmentPage />;
-};
-
 const App = () => {
-  const isFacultyPage = typeof window !== 'undefined' && window.location.pathname.includes('/faculty/');
-  const [loading, setLoading] = useState(!isFacultyPage);
+  const [loading, setLoading] = useState(true);
 
   return loading ? (
     <Preloader onComplete={() => setLoading(false)} />
@@ -231,10 +207,6 @@ const App = () => {
           <Route path="/english" element={<English />} />
           <Route path="/physics" element={<Physics />} />
           <Route path="/chemistry" element={<Chemistry />} />
-          <Route path="/dept/:slug" element={<DynamicDepartmentPage />} />
-          <Route path="/department/:slug" element={<DepartmentRedirect />} />
-          <Route path="/faculty/:staffId" element={<FacultyPortfolioPage />} />
-          <Route path="/faculty/:deptSlug/:facultyName" element={<FacultyPortfolioPage />} />
 
           {/* AboutKec */}
           <Route path="/aboutkec" element={<AboutKec />} />
@@ -262,11 +234,10 @@ const App = () => {
 
           {/* Extra Pages */}
           <Route path="/campus-life" element={<CampusLife />} />
-          <Route path="/campus-life/our-facilities" element={<CampusLife />} />
           <Route path="/facilities" element={<Facilites />} />
           <Route path="/ief" element={<IEF />} />
-          <Route path="/ief/gallery" element={<IefGallery />} />
-          <Route path="/ief/achievements" element={<IefAchievements />} />
+          <Route path="/training-cell" element={<TrainingCell />} />
+          <Route path="/skill-enhancement-cell" element={<SkillEnhancementCell />} />
           <Route path="/ug" element={<Ug />} />
           <Route path="/pg" element={<Pg />} />
           <Route path="/doctoral" element={<Phd />} />
@@ -275,8 +246,6 @@ const App = () => {
           <Route path="/snh" element={<Snh />} />
           <Route path="/placement-details" element={<PlacementSection />} />
           <Route path="/placement" element={<Placement />} />
-          <Route path="/training-cell" element={<TrainingCell />} />
-          <Route path="/skill-enhancement-cell" element={<SkillEnhancementCell />} />
 
           <Route path="/onlinepayment" element={<OnlinePayment />} />
           <Route path="/contact" element={<Contact />} />
@@ -299,25 +268,19 @@ const App = () => {
             path="/student-centric-activities"
             element={<StudentCentric />}
           />
-          {/* Student Welfare & Development Activities (5 Modules) */}
-          <Route path="/student-welfare" element={<Navigate to="/student-welfare/dean-office" replace />} />
-          <Route path="/student-welfare/dean-office" element={<DeanOffice />} />
-          <Route path="/student-welfare/our-team" element={<OurTeam />} />
-          <Route path="/student-welfare/clubs" element={<StudentCentric />} />
-          <Route path="/student-welfare/welfare-wing" element={<WelfareWing />} />
-          <Route path="/student-welfare/facilities" element={<Navigate to="/campus-life/our-facilities" replace />} />
-          <Route path="/student-welfare/physical-wellbeing" element={<Navigate to="/facilities/physicaldept" replace />} />
           <Route path="/kongucrs" element={<KonguCRS />} />
           <Route path="/webalbum" element={<WebAlbum />} />
           <Route path="/audit-report" element={<AuditReport />} />
           <Route path="/best-practices" element={<BestPractices />} />
-          <Route path="/organization-structure" element={<OrganizationStructure />} />
-          <Route path="/organizationstructure" element={<OrganizationStructure />} />
-          <Route path="/service-rules" element={<ServiceRules />} />
-          <Route path="/servicerules" element={<ServiceRules />} />
-          <Route path="/custom-page/:slug" element={<CustomFooterPage />} />
           <Route path="/fitness-protocols" element={<FitnessProtocol />} />
           <Route path="/Nbadcs" element={<Nbadcs />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          {/* Faculty Members Directory */}
+          <Route path="/faculty-members" element={<FacultyMembers />} />
+          <Route path="/facultymembers" element={<FacultyMembers />} />
+          {/* Individual Faculty Academic Portfolio */}
+          <Route path="/faculty/:deptSlug/:facultySlug" element={<FacultyPortfolioPage />} />
+          <Route path="/faculty/:deptSlug" element={<FacultyPortfolioPage />} />
 
           {/* Footer - Students Corner */}
           <Route path="/help-desk" element={<HelpDesk />} />
@@ -379,7 +342,6 @@ const App = () => {
 
           {/* Page Under Developement */}
           <Route path="/PUD" element={<PageUnderDevelopement />} />
-          <Route path="/faculty-members" element={<FacultyMembersPage />} />
 
           <Route path="/admission" element={<Admission />} />
         </Routes>
