@@ -1624,7 +1624,12 @@ const Navbar = () => {
         </nav>
 
         {/* ================= SUB-HEADER ADMISSION TICKER BAR ================= */}
-        <div className="sub-header-ticker-bar">
+        <div
+          className="sub-header-ticker-bar"
+          onClick={() => navigate("/admission")}
+          style={{ cursor: "pointer" }}
+          title="Go to Admission Enquiry"
+        >
           <div className="ticker-left-badge">
             <span className="ticker-arrow-green">«</span>
             <div className="ticker-cap-circle">
@@ -1636,22 +1641,26 @@ const Navbar = () => {
           </div>
           <div className="ticker-center-text">
             <a
-              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/admission"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/admission");
+              }}
               className="ticker-admission-link"
-              title="Open TNEA Category Index Page"
+              title="Admission Enquiry 2027-28"
             >
-              BE/BTech Admission 2026-27
+              Admission Enquiry 2027-28
             </a>
             <a
-              href="https://kongu.ac.in/tnea%20counsiling/admission/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/admission"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/admission");
+              }}
               className="tnea-category-badge"
-              title="Open TNEA Category Index Page"
+              title="Apply Now for Admission"
             >
-              TNEA Category
+              Apply Now
             </a>
           </div>
           <div className="ticker-right-arrows">
