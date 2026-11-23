@@ -58,55 +58,62 @@ const ugProgrammes = [
   },
   {
     sno: 8,
+    name: "B.E. Electronics Engineering (VLSI Design and Technology)*",
+    duration: "4 Years",
+    year: 2027,
+    route: "ece",
+  },
+  {
+    sno: 9,
     name: "B.Tech Information Technology",
     duration: "4 Years",
     year: 1998,
     route: "it",
   },
   {
-    sno: 9,
+    sno: 10,
     name: "B.E Mechatronics Engineering",
     duration: "4 Years",
     year: 1999,
     route: "mts",
   },
   {
-    sno: 10,
+    sno: 11,
     name: "B.Tech Food Technology",
     duration: "4 Years",
     year: 2006,
     route: "foodtech",
   },
   {
-    sno: 11,
+    sno: 12,
     name: "B.E Automobile Engineering",
     duration: "4 Years",
     year: 2015,
     route: "auto",
   },
   {
-    sno: 12,
+    sno: 13,
     name: "B.E Computer Science and Design",
     duration: "4 Years",
     year: 2021,
     route: "csd",
   },
   {
-    sno: 13,
+    sno: 14,
     name: "B.Tech Artificial Intelligence and Machine Learning",
     duration: "4 Years",
     year: 2021,
     route: "aiml",
   },
   {
-    sno: 14,
+    sno: 15,
     name: "B.Tech Artificial Intelligence and Data Science",
     duration: "4 Years",
     year: 2021,
     route: "aids",
   },
   {
-    sno: 15,
+    sno: 16,
     name: "B.Arch",
     duration: "5 Years",
     year: 2015,
@@ -179,7 +186,7 @@ const Ug = () => {
               "artificialintelligenceandmachinelearning", "artificialintelligenceanddatascience",
               "architecture", "csdiss", "computersystems", "informationsystems", "softwaresystems",
               "businessadministration", "computerapplications", "scienceandhumanities",
-              "mathematics", "physics", "chemistry", "english"
+              "mathematics", "physics", "chemistry", "english", "vlsi", "electronicsengineering"
             ];
             return existingKeywords.some((kw) => norm.includes(kw));
           };
@@ -246,6 +253,9 @@ const Ug = () => {
               ))}
             </tbody>
           </table>
+          <div style={{ textAlign: "right", fontStyle: "italic", fontSize: "13px", color: "#64748b", marginTop: "12px" }}>
+            * - Subject to approval
+          </div>
         </div>
       </div>
       <Footer />

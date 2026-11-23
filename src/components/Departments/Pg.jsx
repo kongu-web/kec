@@ -29,20 +29,48 @@ const pgPrograms = [
   },
   {
     sno: 4,
+    name: "M.E. Robotics and Artificial Intelligence*",
+    duration: "2 Years",
+    year: 2027,
+    route: "mts",
+  },
+  {
+    sno: 5,
+    name: "M.E. Power and Energy Engineering*",
+    duration: "2 Years",
+    year: 2027,
+    route: "eee",
+  },
+  {
+    sno: 6,
+    name: "M.E. Materials Science and Engineering*",
+    duration: "2 Years",
+    year: 2027,
+    route: "mech",
+  },
+  {
+    sno: 7,
     name: "M.Tech Food Technology",
     duration: "2 Years",
     year: 2013,
     route: "foodtech",
   },
   {
-    sno: 5,
+    sno: 8,
+    name: "M.Tech Cyber Security*",
+    duration: "2 Years",
+    year: 2027,
+    route: "it",
+  },
+  {
+    sno: 9,
     name: "Master of Business Administration (MBA)",
     duration: "2 Years",
     year: 1994,
     route: "mba",
   },
   {
-    sno: 6,
+    sno: 10,
     name: "Master of Computer Applications (MCA)",
     duration: "2 Years",
     year: 1993,
@@ -113,7 +141,8 @@ const Pg = () => {
               "artificialintelligenceandmachinelearning", "artificialintelligenceanddatascience",
               "architecture", "csdiss", "computersystems", "informationsystems", "softwaresystems",
               "businessadministration", "computerapplications", "scienceandhumanities",
-              "mathematics", "physics", "chemistry", "english"
+              "mathematics", "physics", "chemistry", "english",
+              "robotics", "powerandenergy", "materialsscience", "cybersecurity"
             ];
             return existingKeywords.some((kw) => norm.includes(kw));
           };
@@ -180,6 +209,9 @@ const Pg = () => {
               ))}
             </tbody>
           </table>
+          <div style={{ textAlign: "right", fontStyle: "italic", fontSize: "13px", color: "#64748b", marginTop: "12px" }}>
+            * - Subject to approval
+          </div>
         </div>
       </div>
       <Footer />
