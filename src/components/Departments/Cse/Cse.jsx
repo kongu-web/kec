@@ -32,11 +32,23 @@ const NAV_ITEMS = [
   "R&D (Activities)",
 ];
 
+const knowledgeAndAttitudeProfile = [
+  "WK1: A systematic, theory-based understanding of the natural sciences applicable to the discipline and awareness of relevant social sciences.",
+  "WK2: Conceptually-based mathematics, numerical analysis, data analysis, statistics and formal aspects of computer and information science to support detailed analysis and modelling applicable to the discipline.",
+  "WK3: A systematic, theory-based formulation of engineering fundamentals required in the engineering discipline.",
+  "WK4: Engineering specialist knowledge that provides theoretical frameworks and bodies of knowledge for the accepted practice areas in the engineering discipline; much is at the forefront of the discipline.",
+  "WK5: Knowledge, including efficient resource use, environmental impacts, whole-life cost, re- use of resources, net zero carbon, and similar concepts, that supports engineering design and operations in a practice area.",
+  "WK6: Knowledge of engineering practice (technology) in the practice areas in the engineering discipline.",
+  "WK7: Knowledge of the role of engineering in society and identified issues in engineering practice in the discipline, such as the professional responsibility of an engineer to public safety and sustainable development.",
+  "WK8: Engagement with selected knowledge in the current research literature of the discipline, awareness of the power of critical thinking and creative approaches to evaluate emerging issues.",
+  "WK9: Ethics, inclusive behaviour and conduct. Knowledge of professional ethics, responsibilities, and norms of engineering practice. Awareness of the need for diversity by reason of ethnicity, gender, age, physical ability etc. with mutual understanding and respect, and of inclusive attitudes."
+];
+
 const Cse = () => {
   const [autoData, setAutoData] = useState(staticData);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/departments`)
+    fetch(`${API_URL}/kec/departments?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
@@ -242,6 +254,26 @@ const Cse = () => {
                         <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
                       )}
                     </ul>
+
+                    {key === "po" && (
+                      <div className="po-knowledge-profile" style={{ marginTop: "24px" }}>
+                        <div style={{ margin: "24px 0 18px 0", borderTop: "1px dashed #cbd5e1" }} />
+                        <h4 style={{
+                          color: "#1a3c87",
+                          fontSize: "1.15rem",
+                          fontWeight: 700,
+                          marginBottom: "16px",
+                          letterSpacing: "0.2px"
+                        }}>
+                          Knowledge and Attitude Profile
+                        </h4>
+                        <ul>
+                          {knowledgeAndAttitudeProfile.map((point, index) => (
+                            <li key={index}>{point}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

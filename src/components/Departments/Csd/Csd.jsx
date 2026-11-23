@@ -30,7 +30,7 @@ const Csd = () => {
   const [autoData, setAutoData] = useState(staticData);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/departments`)
+    fetch(`${API_URL}/kec/departments?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
