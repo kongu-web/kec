@@ -300,7 +300,7 @@ const FacultyPortfolioPage = () => {
       // Dummy/empty accounts (where staff_info.name is null/empty or mismatched) MUST be rejected!
       if (linwaysIdToFetch && /^\d+$/.test(String(linwaysIdToFetch))) {
         try {
-          const data = await fetchLinwaysStaffReport(linwaysIdToFetch);
+          const data = await fetchLinwaysStaffReport(linwaysIdToFetch, searchName);
           if (data) {
             const reportName = data?.staff_info?.name || data?.staff_name || "";
             if (reportName && isStrictNameMatch(reportName, searchName)) {

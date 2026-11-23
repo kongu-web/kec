@@ -55,11 +55,12 @@ export const fetchAllLinwaysStaffs = async () => {
 };
 
 /**
- * Fetch Linways performance report for a specific staff ID
+ * Fetch Linways performance report for a specific staff ID or faculty name
  */
-export const fetchLinwaysStaffReport = async (staffId) => {
-  if (!staffId) return null;
-  return await fetchWithFallback(`/kec/linways/staff/${staffId}/report`);
+export const fetchLinwaysStaffReport = async (staffId, facultyName) => {
+  if (!staffId && !facultyName) return null;
+  const q = facultyName ? `?faculty_name=${encodeURIComponent(facultyName)}` : '';
+  return await fetchWithFallback(`/kec/linways/staff/${staffId || 'lookup'}/report${q}`);
 };
 
 const DEPT_SLUG_TO_ID = {

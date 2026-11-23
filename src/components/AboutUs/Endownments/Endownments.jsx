@@ -146,10 +146,23 @@ const Endowments = () => {
       })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
-          const studentList = data
+          // Sort items so newly added records are reflected on the top
+          const sortedData = [...data].sort((a, b) => {
+            // 1. If order_num is defined and distinct, respect order_num ASC
+            if (a.order_num !== undefined && b.order_num !== undefined && a.order_num !== b.order_num) {
+              return a.order_num - b.order_num;
+            }
+            // 2. Newly added items (e.g. id 38 or id > 33) appear on top
+            const aIsNew = (a.id === 38 || a.id > 33) ? 1 : 0;
+            const bIsNew = (b.id === 38 || b.id > 33) ? 1 : 0;
+            if (aIsNew !== bIsNew) return bIsNew - aIsNew;
+            return (a.id || 0) - (b.id || 0);
+          });
+
+          const studentList = sortedData
             .filter(item => item.category === "student")
             .map(item => [item.award_name, item.instituted_by, item.granted_for]);
-          const facultyList = data
+          const facultyList = sortedData
             .filter(item => item.category === "faculty")
             .map(item => [item.award_name, item.instituted_by, item.granted_for]);
           

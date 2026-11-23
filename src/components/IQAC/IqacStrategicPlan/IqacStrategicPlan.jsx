@@ -32,8 +32,8 @@ const IqacStrategicPlan = () => {
         fetch(`${API_URL}/kec/iqac/strategic-plan`)
             .then(r => r.json())
             .then(data => {
-                if (Array.isArray(data)) {
-                    setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
+                if (Array.isArray(data) && data.length > 0) {
+                    setUploaded(data);
                 }
             })
             .catch(() => {});
@@ -42,15 +42,24 @@ const IqacStrategicPlan = () => {
     const cleanName = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
 
     const uploadedItems = uploaded.map(d => ({
-        name: d.title,
-        path: `${API_URL}${d.file_path}`
+        name: d.from_year && d.to_year ? `${d.from_year}-${d.to_year}` : d.title,
+        path: d.file_path && d.file_path.startsWith('http')
+            ? d.file_path
+            : `${API_URL}${d.file_path ? (d.file_path.startsWith('/') ? '' : '/') + d.file_path : ''}`
     }));
 
     const uploadedTitleSet = new Set(uploadedItems.map(i => cleanName(i.name).toLowerCase()));
     const staticItems = (iqacData.strategic || []).filter(
         f => !uploadedTitleSet.has(cleanName(f.name).toLowerCase())
     );
-    const allFiles = [...uploadedItems, ...staticItems];
+    // Sort all files so newest strategic plan period appears on TOP
+    const allFiles = [...uploadedItems, ...staticItems].sort((a, b) => {
+        const getYear = (str) => {
+            const matches = (str || '').match(/\d{4}/g);
+            return matches ? Math.max(...matches.map(Number)) : 0;
+        };
+        return getYear(b.name) - getYear(a.name);
+    });
 
     return (
         <div className="iqac-wrapper">
