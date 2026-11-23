@@ -182,9 +182,22 @@ const Csd = () => {
                   <div className="vm-content">
                     <ul>
                       {Array.isArray(autoData.mission) ? (
-                        autoData.mission.map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
+                        autoData.mission.map((point, index) => {
+                          const str = String(point || "").trim();
+                          if (str.includes('\n') || str.includes('•')) {
+                            const lines = str.split('\n').map(l => l.trim()).filter(Boolean);
+                            return (
+                              <React.Fragment key={index}>
+                                {lines.map((line, lIdx) => {
+                                  const clean = line.replace(/^[•\t\-\*]+\s*/, '').trim();
+                                  return clean ? <li key={`${index}-${lIdx}`}>{clean}</li> : null;
+                                })}
+                              </React.Fragment>
+                            );
+                          }
+                          const clean = str.replace(/^[•\t\-\*]+\s*/, '').trim();
+                          return <li key={index}>{clean}</li>;
+                        })
                       ) : (
                         <li>{autoData.mission || "N/A"}</li>
                       )}
@@ -206,9 +219,22 @@ const Csd = () => {
                   <div className="dropdown-content">
                     <ul>
                       {Array.isArray(autoData[key]) && autoData[key].filter(x => x && x.trim() !== "").length > 0 ? (
-                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
+                        autoData[key].filter(x => x && x.trim() !== "").map((point, index) => {
+                          const str = String(point || "").trim();
+                          if (str.includes('\n') || str.includes('•')) {
+                            const lines = str.split('\n').map(l => l.trim()).filter(Boolean);
+                            return (
+                              <React.Fragment key={index}>
+                                {lines.map((line, lIdx) => {
+                                  const clean = line.replace(/^[•\t\-\*]+\s*/, '').trim();
+                                  return clean ? <li key={`${index}-${lIdx}`}>{clean}</li> : null;
+                                })}
+                              </React.Fragment>
+                            );
+                          }
+                          const clean = str.replace(/^[•\t\-\*]+\s*/, '').trim();
+                          return <li key={index}>{clean}</li>;
+                        })
                       ) : (
                         <li>{(!Array.isArray(autoData[key]) && autoData[key]) || "N/A"}</li>
                       )}
@@ -285,7 +311,32 @@ const Csd = () => {
                       lab={autoData.labs[selectedLab]}
                       fallbackImage={Deptimg}
                     />
-                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
+                    {(() => {
+                      const detail = autoData.labs[selectedLab].detail || "";
+                      if (detail.includes("<p>") || detail.includes("<ul>") || detail.includes("<div>") || detail.includes("<br>")) {
+                        return <p dangerouslySetInnerHTML={{ __html: detail }}></p>;
+                      }
+                      if (detail.includes("•") || detail.includes("\n")) {
+                        const lines = detail.split('\n').map(l => l.trim()).filter(Boolean);
+                        return (
+                          <div className="lab-detail-points" style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                            {lines.map((l, lIdx) => {
+                              const isBullet = l.startsWith('•') || l.startsWith('-') || l.startsWith('*');
+                              const clean = l.replace(/^[•\t\-\*]+\s*/, '').trim();
+                              return isBullet ? (
+                                <div key={lIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
+                                  <span style={{ color: '#319143', fontWeight: 'bold' }}>•</span>
+                                  <span>{clean}</span>
+                                </div>
+                              ) : (
+                                <p key={lIdx} style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{clean}</p>
+                              );
+                            })}
+                          </div>
+                        );
+                      }
+                      return <p>{detail}</p>;
+                    })()}
                   </div>
                 )}
               </div>
