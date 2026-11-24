@@ -1,4 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
+import { renderBulletList, hasPoints, formatLibraryContent } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
@@ -165,29 +166,17 @@ const Mba = () => {
               <div className="vision-mission-grid">
                 <div className="vm-card">
                   <h3 className="vm-title">Vision</h3>
-                  <div className="vm-content">
+                  <div className={`vm-content ${hasPoints(autoData.vision) ? "has-points" : ""}`}>
                     <ul>
-                      {Array.isArray(autoData.vision) ? (
-                        autoData.vision.map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
-                      ) : (
-                        <li>{autoData.vision || "N/A"}</li>
-                      )}
+                      {renderBulletList(autoData.vision)}
                     </ul>
                   </div>
                 </div>
                 <div className="vm-card">
                   <h3 className="vm-title">Mission</h3>
-                  <div className="vm-content">
+                  <div className={`vm-content ${hasPoints(autoData.mission) ? "has-points" : ""}`}>
                     <ul>
-                      {Array.isArray(autoData.mission) ? (
-                        autoData.mission.map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
-                      ) : (
-                        <li>{autoData.mission || "N/A"}</li>
-                      )}
+                      {renderBulletList(autoData.mission)}
                     </ul>
                   </div>
                 </div>
@@ -313,9 +302,9 @@ const Mba = () => {
                     ([key, value], index) => (
                       <tr key={index}>
                         <td className="library-key">
-                          {key.replace(/_/g, " ")}
+                          {formatLibraryContent(key.replace(/_/g, " "))}
                         </td>
-                        <td className="library-value">{value}</td>
+                        <td className="library-value">{formatLibraryContent(value)}</td>
                       </tr>
                     )
                   )}

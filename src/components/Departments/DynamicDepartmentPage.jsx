@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { renderBulletList, hasPoints, formatLibraryContent } from "../../utils/deptFormatting";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
@@ -200,29 +201,17 @@ const DynamicDepartmentPage = () => {
               <div className="vision-mission-grid">
                 <div className="vm-card">
                   <h3 className="vm-title">Vision</h3>
-                  <div className="vm-content">
+                  <div className={`vm-content ${hasPoints(autoData.vision) ? "has-points" : ""}`}>
                     <ul>
-                      {Array.isArray(content.vision) ? (
-                        content.vision.map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
-                      ) : (
-                        <li>{content.vision || "N/A"}</li>
-                      )}
+                      {renderBulletList(autoData.vision)}
                     </ul>
                   </div>
                 </div>
                 <div className="vm-card">
                   <h3 className="vm-title">Mission</h3>
-                  <div className="vm-content">
+                  <div className={`vm-content ${hasPoints(autoData.mission) ? "has-points" : ""}`}>
                     <ul>
-                      {Array.isArray(content.mission) ? (
-                        content.mission.map((point, index) => (
-                          <li key={index}>{point}</li>
-                        ))
-                      ) : (
-                        <li>{content.mission || "N/A"}</li>
-                      )}
+                      {renderBulletList(autoData.mission)}
                     </ul>
                   </div>
                 </div>

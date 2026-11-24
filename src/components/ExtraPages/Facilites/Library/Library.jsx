@@ -697,7 +697,7 @@ const Library = () => {
             <h2>JOURNALS AND MAGAZINES</h2>
             <p>
               <strong>No. of National & International Subscriptions:</strong>{" "}
-              850
+              932
             </p>
 
             <h2>ONLINE JOURNALS & MAGAZINES (E-Resources)</h2>

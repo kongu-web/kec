@@ -576,6 +576,17 @@ body {
   padding-left: 0;
 }
 
+/* When Vision or Mission has point type items (e.g. via Tab or bullets) */
+.vm-card .vm-content.has-points li,
+.vm-card:first-child .vm-content.has-points li {
+  padding-left: 35px !important;
+}
+
+.vm-card .vm-content.has-points li::before,
+.vm-card:first-child .vm-content.has-points li::before {
+  display: flex !important;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .vision-mission-grid {
@@ -1272,6 +1283,7 @@ body {
   border-radius: 8px 0 0 8px;
   text-transform: capitalize;
   border-bottom: none;
+  white-space: pre-wrap !important;
 }
 
 .library-value {
@@ -1285,6 +1297,15 @@ body {
   border-radius: 0 8px 8px 0;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
   border-bottom: none;
+  white-space: pre-wrap !important;
+}
+
+.library-key strong,
+.library-key b,
+.library-value strong,
+.library-value b {
+  font-weight: 700 !important;
+  color: #0f172a !important;
 }
 
 /* Mobile Library */
