@@ -155,7 +155,7 @@ const Ctug = () => {
               </div>
 
               <h2>Department Details</h2>
-              <div className="dept-stats-grid">
+              <div className="dept-stats-grid ctug-stats-grid">
                 <div className="dept-stat-card">
                   <div className="stat-label">Head of Department</div>
                   <div className="stat-value">{autoData.hod_name || "N/A"}</div>
