@@ -346,15 +346,6 @@ const Footer = () => {
                 </a>
               </li> */}
               <li>
-                <a href="/research-ipr">Research &amp; IPR Committee</a>
-              </li>
-              <li>
-                <a href="/iic" title="Institution Innovation Council">Institution Innovation Council</a>
-              </li>
-              <li>
-                <a href="/industry-cell">Institute Industry Cell</a>
-              </li>
-              <li>
                 <a href="/green-energy-audit" title="Institution Policy Document & Green, Energy and Environment Audit Committee">
                   Institution Policy Document & Green, Energy and Environment
                   Audit Committee
