@@ -3,6 +3,7 @@ import CellClubTemplate from "../../../Common/CellClubTemplate/CellClubTemplate"
 
 const Uhvcell = () => {
   const uhvData = {
+    id: "uhv-cell",
     name: "UHV Cell (Universal Human Values Cell)",
     about: "The UHV Cell is constituted to promote universal human values among students and staff, fostering a holistic and value-based educational environment.",
     objectives: [

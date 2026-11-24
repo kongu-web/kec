@@ -5383,9 +5383,101 @@ export const clubsData = [
     // },
 
     nssData,
-    nccData
-
-
-
-     
+    nccData,
+    {
+        id: "counselling-cell",
+        name: "Students Counselling Cell",
+        category: "Social",
+        about: "The Students Counselling Cell is dedicated to fostering the mental health and well-being of our students, providing a safe space for personal growth and academic success.",
+        objectives: [
+            "To provide professional counselling services to students for academic and personal issues.",
+            "To conduct stress management and emotional wellness workshops.",
+            "To foster a supportive environment within the campus community.",
+            "To identify and assist students with learning disabilities or psychological challenges.",
+            "To ensure student confidentiality and ethical support practices."
+        ],
+        coordinators: [
+            { name: "Dr. P. VidhyaPriya", designation: "Chairman", dept: "Mgt. Studies", email: "vidhyapriya@kongu.ac.in", phone: "9443722211" },
+            { name: "Dr. S. Varadhaganapathy", designation: "Member", dept: "IT", email: "varadhaganapathy@kongu.ac.in", phone: "9443034110" },
+            { name: "Dr. V. Marutharaj", designation: "Member (BNYS, M.Sc Psychology)", dept: "Medical Center", email: "marutharaj@kongu.ac.in", phone: "9865201144" },
+            { name: "Dr. S. Rajarathinam", designation: "Counsellor (BNYS, M.S)", dept: "Medical Center", email: "rajarathinam@kongu.ac.in", phone: "9842792277" }
+        ],
+        activitiesSummary: {
+            "2025-26": 4,
+            "2024-25": 8,
+            "2023-24": 6
+        },
+        eventDetails: [
+            {
+                year: "2025-26",
+                events: [
+                    { sno: 1, name: "Student Orientation Program", date: "2025-07-15", details: "Overview of counselling services for first-year students." },
+                    { sno: 2, name: "Mindfulness Session", date: "2025-08-20", details: "Morning session on meditation and focus." },
+                    { sno: 3, name: "Stress Relief Workshop", date: "2026-02-12", details: "Practical techniques for exam stress management." }
+                ]
+            },
+            {
+                year: "2024-25",
+                events: [
+                    { sno: 1, name: "Global Mental Health Day Seminar", date: "2024-10-10", details: "Expert talk by renowned psychologists." },
+                    { sno: 2, name: "Self-Discovery Workshop", date: "2024-11-05", details: "Interactive session on personality development." },
+                    { sno: 3, name: "Anti-Bullying Campaign", date: "2024-12-15", details: "Awareness drive across all departments." }
+                ]
+            },
+            {
+                year: "2023-24",
+                events: [
+                    { sno: 1, name: "Inaugural Workshop", date: "2023-08-01", details: "Launch of the updated counselling portal." },
+                    { sno: 2, name: "One-on-One Session series", date: "Weekly", details: "Open sessions for students." }
+                ]
+            }
+        ],
+        reports: [
+            { title: "Annual Mental Health Review 2024-25", link: "#" },
+            { title: "Workshop Report - Stress Management", link: "#" }
+        ],
+        otherDetails: "The counselling portal is accessible 24/7 for students to book appointments securely and confidentially. Feel free to reach out to any of the committee members for immediate assistance."
+    },
+    {
+        id: "uhv-cell",
+        name: "UHV Cell (Universal Human Values Cell)",
+        category: "Social",
+        about: "The UHV Cell is constituted to promote universal human values among students and staff, fostering a holistic and value-based educational environment.",
+        objectives: [
+            "To introduce and implement Universal Human Values in the curriculum and campus life.",
+            "To organize workshops and seminars on human values and professional ethics.",
+            "To nurture a culture of mutual respect, trust, and co-existence.",
+            "To coordinate with various departments for effective value education."
+        ],
+        coordinators: [
+            { name: "Dr. R. Parameshwaran", designation: "Chairman (Principal)", dept: "Administration", phone: "9942820583" },
+            { name: "Dr. G. Murugesan", designation: "Convener (CCO-Academic)", dept: "Administration", phone: "9865273774" },
+            { name: "Dr. S. Varadhaganapathy", designation: "Coordinator", dept: "IT", phone: "9443034110" }
+        ],
+        activitiesSummary: {
+            "2025-26": 3,
+            "2024-25": 5,
+            "2023-24": 4
+        },
+        eventDetails: [
+            {
+                year: "2025-26",
+                events: [
+                    { sno: 1, name: "Introductory Workshop on UHV", date: "2025-08-10", details: "Orientation for newly joined faculty members." },
+                    { sno: 2, name: "Student Value-Education Series", date: "2025-09-05", details: "Weekly sessions for first-year students." }
+                ]
+            },
+            {
+                year: "2024-25",
+                events: [
+                    { sno: 1, name: "Five-day FDP on Human Values", date: "2024-11-20", details: "State-level faculty development program." },
+                    { sno: 2, name: "Community Service Initiative", date: "2024-12-10", details: "Field visit to orphanages for value immersion." }
+                ]
+            }
+        ],
+        reports: [
+            { title: "Guidelines for UHV Cell in Universities", link: "Guidelines for the formation of UHV Cell at Universities and Institutions.pdf" }
+        ],
+        otherDetails: "The cell consistently works towards creating a harmonious environment where every individual can thrive based on sound human principles."
+    }
 ];

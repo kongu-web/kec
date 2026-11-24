@@ -3,6 +3,7 @@ import CellClubTemplate from "../../../Common/CellClubTemplate/CellClubTemplate"
 
 const StudentsCounsellingCell = () => {
   const counsellingData = {
+    id: "counselling-cell",
     name: "Students Counselling Cell",
     about: "The Students Counselling Cell is dedicated to fostering the mental health and well-being of our students, providing a safe space for personal growth and academic success.",
     objectives: [

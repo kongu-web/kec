@@ -30,6 +30,7 @@ const CellClubTemplate = ({
 }) => {
     const [dynamicEvents, setDynamicEvents] = useState([]);
     const [dynamicGallery, setDynamicGallery] = useState([]);
+    const [dynamicClub, setDynamicClub] = useState(null);
     const [activeYear, setActiveYear] = useState('');
     const [lightboxImage, setLightboxImage] = useState(null);
     const [activeGalleryFilter, setActiveGalleryFilter] = useState('All');
@@ -64,9 +65,10 @@ const CellClubTemplate = ({
         const fetchDynamicData = async () => {
             try {
                 const API = API_URL;
-                const [eventsResp, galleryResp] = await Promise.all([
+                const [eventsResp, galleryResp, clubsResp] = await Promise.all([
                     fetch(`${API}/kec/student-centric?club_id=${id}`),
-                    fetch(`${API}/kec/student-centric/gallery?club_id=${id}`)
+                    fetch(`${API}/kec/student-centric/gallery?club_id=${id}`),
+                    fetch(`${API}/kec/student-centric/clubs`)
                 ]);
                 if (eventsResp.ok) {
                     const data = await eventsResp.json();
@@ -78,6 +80,14 @@ const CellClubTemplate = ({
                         ...g,
                         src: `${API}${g.image_path}`
                     })));
+                }
+                if (clubsResp.ok) {
+                    const clubsList = await clubsResp.json();
+                    const cleanId = (id || '').trim().toLowerCase();
+                    const matched = (clubsList || []).find(c => (c.id || '').trim().toLowerCase() === cleanId);
+                    if (matched) {
+                        setDynamicClub(matched);
+                    }
                 }
             } catch (err) {
                 console.error("Failed to fetch dynamic data:", err);
@@ -145,11 +155,23 @@ const CellClubTemplate = ({
     const getMergedSummary = () => {
         const summary = { ...activitiesSummary };
         mergedEventDetails.forEach(y => {
-            summary[y.year] = y.events.length;
+            summary[y.year] = Math.max(summary[y.year] || 0, (y.events || []).length);
         });
         return summary;
     };
     const mergedSummary = getMergedSummary();
+
+    let finalCoordinators = coordinators;
+    if (dynamicClub && dynamicClub.coordinators !== null && dynamicClub.coordinators !== undefined) {
+        try {
+            const parsed = typeof dynamicClub.coordinators === 'string'
+                ? JSON.parse(dynamicClub.coordinators)
+                : dynamicClub.coordinators;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                finalCoordinators = parsed;
+            }
+        } catch (e) {}
+    }
 
     return (
         <div className="cell-club-container">
@@ -200,13 +222,13 @@ const CellClubTemplate = ({
             )}
 
             {/* Coordinators */}
-            {coordinators && coordinators.length > 0 && (
+            {finalCoordinators && finalCoordinators.length > 0 && (
                 <section className="cc-section bg-light" id="coordinators">
                     <div className="cc-section-header" data-aos="fade-up">
                         <h2>Our Coordinators</h2>
                     </div>
                     <div className="cc-coordinators-grid">
-                        {coordinators.map((coord, index) => (
+                        {finalCoordinators.map((coord, index) => (
                             <div className="coordinator-profile-card faculty-coord-card" key={index} data-aos="fade-up" data-aos-delay={index * 100}>
                                 <div className="profile-img-container">
                                     {coord.image ? (
@@ -410,7 +432,7 @@ const CellClubTemplate = ({
                         {otherDetails && (
                             <div className="other-details-card" data-aos="fade-up">
                                 <h3>Other Information</h3>
-                                <p>{otherDetails}</p>
+                                <p style={{ fontWeight: 700, color: '#1e293b' }}>{otherDetails}</p>
                             </div>
                         )}
                     </div>
