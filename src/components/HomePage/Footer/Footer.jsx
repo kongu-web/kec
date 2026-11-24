@@ -75,10 +75,11 @@ const Footer = () => {
     };
 
     fetchWithFallback('/kec/organization-structure').then(({ data, baseUrl }) => {
-      if (data && data.pdf && data.pdf.pdf_path) {
-        const fullUrl = data.pdf.pdf_path.startsWith('http')
-          ? data.pdf.pdf_path
-          : `${baseUrl}${data.pdf.pdf_path}`;
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        const fullUrl = activePdf.pdf_path.startsWith('http')
+          ? activePdf.pdf_path
+          : `${baseUrl}${activePdf.pdf_path}`;
         setOrgStructurePdfUrl(fullUrl);
       } else {
         setOrgStructurePdfUrl(null);
@@ -86,10 +87,11 @@ const Footer = () => {
     });
 
     fetchWithFallback('/kec/service-rules').then(({ data, baseUrl }) => {
-      if (data && data.pdf && data.pdf.pdf_path) {
-        const fullUrl = data.pdf.pdf_path.startsWith('http')
-          ? data.pdf.pdf_path
-          : `${baseUrl}${data.pdf.pdf_path}`;
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        const fullUrl = activePdf.pdf_path.startsWith('http')
+          ? activePdf.pdf_path
+          : `${baseUrl}${activePdf.pdf_path}`;
         setServiceRulesPdfUrl(fullUrl);
       } else {
         setServiceRulesPdfUrl(null);
@@ -172,7 +174,13 @@ const Footer = () => {
                 <a href="/aboutkec">About KEC</a>
               </li>
               <li>
-                <a href="/organization-structure">Organization Structure</a>
+                <a
+                  href={orgStructurePdfUrl || "/organization-structure"}
+                  target={orgStructurePdfUrl ? "_blank" : "_self"}
+                  rel={orgStructurePdfUrl ? "noopener noreferrer" : ""}
+                >
+                  Organization Structure
+                </a>
               </li>
               <li>
                 <a href="/strategicplan">Strategic Plan</a>
@@ -181,7 +189,13 @@ const Footer = () => {
                 <a href="/best-practices">Best Practices</a>
               </li>
               <li>
-                <a href="/service-rules">Service Rules & HR Policy</a>
+                <a
+                  href={serviceRulesPdfUrl || "/service-rules"}
+                  target={serviceRulesPdfUrl ? "_blank" : "_self"}
+                  rel={serviceRulesPdfUrl ? "noopener noreferrer" : ""}
+                >
+                  Service Rules & HR Policy
+                </a>
               </li>
               {customAboutLinks.map((customItem) => (
                 <li key={customItem.id}>

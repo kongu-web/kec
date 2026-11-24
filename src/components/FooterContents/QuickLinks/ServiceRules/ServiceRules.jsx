@@ -5,6 +5,7 @@ import Navbar from "../../../HomePage/navbar/Navbar";
 import "../../../../App.css";
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const PROD_API_URL = 'https://api.kongu.edu';
 
 // Fallback static files
 const staticContext = require.context(
@@ -22,25 +23,45 @@ const fallbackFiles = staticContext
 
 const ServiceRules = () => {
   const [documents, setDocuments] = useState(null);
+  const [activeBaseUrl, setActiveBaseUrl] = useState(API_URL);
 
   useEffect(() => {
     let isMounted = true;
-    fetch(`${API_URL}/kec/service-rules`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch");
-        return res.json();
-      })
-      .then((data) => {
-        if (isMounted) {
-          setDocuments(data.items || (data.pdf ? [data.pdf] : []));
+
+    const loadData = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/service-rules`);
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted) {
+            setDocuments(data.items || (data.pdf ? [data.pdf] : []));
+            setActiveBaseUrl(API_URL);
+          }
+          return;
         }
-      })
-      .catch((err) => {
-        console.warn("Could not load dynamic service rules documents, using static fallback:", err);
-        if (isMounted) {
-          setDocuments(null);
+      } catch (err) {
+        if (API_URL !== PROD_API_URL) {
+          try {
+            const resProd = await fetch(`${PROD_API_URL}/kec/service-rules`);
+            if (resProd.ok) {
+              const data = await resProd.json();
+              if (isMounted) {
+                setDocuments(data.items || (data.pdf ? [data.pdf] : []));
+                setActiveBaseUrl(PROD_API_URL);
+              }
+              return;
+            }
+          } catch (e) {
+            // fallback below
+          }
         }
-      });
+      }
+      if (isMounted) {
+        setDocuments(null);
+      }
+    };
+
+    loadData();
 
     return () => {
       isMounted = false;
@@ -58,7 +79,7 @@ const ServiceRules = () => {
               documents.map((pdf) => (
                 <div key={pdf.id} className="ariia-link-item">
                   <a
-                    href={pdf.pdf_path?.startsWith("http") ? pdf.pdf_path : `${API_URL}${pdf.pdf_path}`}
+                    href={pdf.pdf_path?.startsWith("http") ? pdf.pdf_path : `${activeBaseUrl}${pdf.pdf_path}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
