@@ -6,33 +6,58 @@ import Navbar from "../../../HomePage/navbar/Navbar";
 import "../../../../App.css";
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const PROD_API_URL = 'https://api.kongu.edu';
 
 const CustomFooterPage = () => {
   const { slug } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeBaseUrl, setActiveBaseUrl] = useState(API_URL);
 
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
-    fetch(`${API_URL}/kec/custom-footer/public/${slug}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Page not found");
-        return res.json();
-      })
-      .then((json) => {
-        if (isMounted) {
-          setData(json);
-          setError(null);
+
+    const loadPage = async () => {
+      try {
+        const res = await fetch(`${API_URL}/kec/custom-footer/public/${slug}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (isMounted) {
+            setData(json);
+            setError(null);
+            setActiveBaseUrl(API_URL);
+          }
+          return;
         }
-      })
-      .catch((err) => {
-        if (isMounted) setError(err.message);
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
+      } catch (err) {
+        if (API_URL !== PROD_API_URL) {
+          try {
+            const resProd = await fetch(`${PROD_API_URL}/kec/custom-footer/public/${slug}`);
+            if (resProd.ok) {
+              const json = await resProd.json();
+              if (isMounted) {
+                setData(json);
+                setError(null);
+                setActiveBaseUrl(PROD_API_URL);
+              }
+              return;
+            }
+          } catch (e) {
+            // will handle below
+          }
+        }
+      }
+
+      if (isMounted) {
+        setError("Page not found");
+      }
+    };
+
+    loadPage().finally(() => {
+      if (isMounted) setLoading(false);
+    });
 
     return () => {
       isMounted = false;
@@ -61,7 +86,7 @@ const CustomFooterPage = () => {
                   data.documents.map((pdf) => (
                     <div key={pdf.id} className="custom-pdf-item">
                       <a
-                        href={pdf.pdf_path?.startsWith("http") ? pdf.pdf_path : `${API_URL}${pdf.pdf_path}`}
+                        href={pdf.pdf_path?.startsWith("http") ? pdf.pdf_path : `${activeBaseUrl}${pdf.pdf_path}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

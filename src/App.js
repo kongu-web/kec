@@ -4,7 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 
 
 import HomePage from './components/HomePage/HomePage';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 
 // Department
 import Auto from './components/Departments/Auto/Auto.jsx';
@@ -93,6 +93,15 @@ import PrivacyPolicy from './components/FooterContents/QuickLinks/PrivacyPolicy/
 import FacultyMembers from './components/FacultyMembers/FacultyMembersPage.jsx';
 import FacultyPortfolioPage from './components/Departments/FacultyPortfolioPage.jsx';
 
+// Student Welfare & Development
+import StudentWelfareHub from './components/StudentWelfare/StudentWelfareHub.jsx';
+import DeanOffice from './components/StudentWelfare/DeanOffice.jsx';
+import OurTeam from './components/StudentWelfare/OurTeam.jsx';
+import WelfareWing from './components/StudentWelfare/WelfareWing.jsx';
+import Facilities from './components/StudentWelfare/Facilities.jsx';
+import PhysicalWellbeing from './components/StudentWelfare/PhysicalWellbeing.jsx';
+import './components/StudentWelfare/StudentWelfare.css';
+
 
 
 import HelpDesk from './components/FooterContents/StudentsCorner/HelpDesk/HelpDesk.jsx';
@@ -147,6 +156,8 @@ import Coe from './components/ExtraPages/COE/Coe.jsx';
 import CoeDetail from './components/ExtraPages/COE/CoeDetail.jsx';
 import Hackathon from './components/ExtraPages/Hackathons/Hackathon.jsx';
 import IEF from './components/ExtraPages/IEF/IEF.jsx';
+import IefGallery from './components/ExtraPages/IEF/IefGallery.jsx';
+import IefAchievements from './components/ExtraPages/IEF/IefAchievements.jsx';
 import Preloader from './components/Preloader/Preloader.jsx';
 
 import CampusLife from './components/ExtraPages/CampusLifePage/CampusLife';
@@ -237,8 +248,11 @@ const App = () => {
 
           {/* Extra Pages */}
           <Route path="/campus-life" element={<CampusLife />} />
+          <Route path="/campus-life/our-facilities" element={<CampusLife />} />
           <Route path="/facilities" element={<Facilites />} />
           <Route path="/ief" element={<IEF />} />
+          <Route path="/ief/gallery" element={<IefGallery />} />
+          <Route path="/ief/achievements" element={<IefAchievements />} />
           <Route path="/training-cell" element={<TrainingCell />} />
           <Route path="/skill-enhancement-cell" element={<SkillEnhancementCell />} />
           <Route path="/ug" element={<Ug />} />
@@ -271,6 +285,15 @@ const App = () => {
             path="/student-centric-activities"
             element={<StudentCentric />}
           />
+          {/* Student Welfare & Development Activities (5 Modules) */}
+          <Route path="/student-welfare" element={<StudentWelfareHub />} />
+          <Route path="/student-welfare/dean-office" element={<DeanOffice />} />
+          <Route path="/student-welfare/our-team" element={<OurTeam />} />
+          <Route path="/student-welfare/clubs" element={<StudentCentric />} />
+          <Route path="/student-welfare/welfare-wing" element={<WelfareWing />} />
+          <Route path="/student-welfare/facilities" element={<Navigate to="/campus-life/our-facilities" replace />} />
+          <Route path="/student-welfare/physical-wellbeing" element={<Navigate to="/facilities/physicaldept" replace />} />
+
           <Route path="/kongucrs" element={<KonguCRS />} />
           <Route path="/webalbum" element={<WebAlbum />} />
           <Route path="/audit-report" element={<AuditReport />} />
@@ -281,7 +304,9 @@ const App = () => {
           <Route path="/servicerules" element={<ServiceRules />} />
           <Route path="/custom-page/:slug" element={<CustomFooterPage />} />
           <Route path="/fitness-protocols" element={<FitnessProtocol />} />
+          <Route path="/fitness-protocol" element={<FitnessProtocol />} />
           <Route path="/Nbadcs" element={<Nbadcs />} />
+          <Route path="/nbadcs" element={<Nbadcs />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           {/* Faculty Members Directory */}
           <Route path="/faculty-members" element={<FacultyMembers />} />
@@ -293,6 +318,7 @@ const App = () => {
 
           {/* Footer - Students Corner */}
           <Route path="/help-desk" element={<HelpDesk />} />
+          <Route path="/helpdesk" element={<HelpDesk />} />
           <Route path="/antiragging-cell" element={<AntiRaggingCell />} />
           <Route path="/antiragging-squad" element={<AntiRaggingSquad />} />
           <Route path="/ethics-committee" element={<CodeofConduct />} />
@@ -320,6 +346,7 @@ const App = () => {
           <Route path="/library-committee" element={<LibraryCommittee />} />
           <Route path="/counselling-cell" element={<StudentsCounsellingCell />} />
           <Route path="/Uhvcell" element={<UHVCell />} />
+          <Route path="/uhvcell" element={<UHVCell />} />
           <Route path="/women-helpline" element={<WomenHelpLine />} />
           <Route path="/feedback" element={<Feedback />} />
 
@@ -351,8 +378,12 @@ const App = () => {
 
           {/* Page Under Developement */}
           <Route path="/PUD" element={<PageUnderDevelopement />} />
+          <Route path="/pud" element={<PageUnderDevelopement />} />
 
           <Route path="/admission" element={<Admission />} />
+
+          {/* Catch-all route to prevent blank white screens */}
+          <Route path="*" element={<PageUnderDevelopement />} />
         </Routes>
       </Router>
     </AuthProvider>
