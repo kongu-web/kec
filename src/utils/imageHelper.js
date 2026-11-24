@@ -58,7 +58,6 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
 
   // 3. Static asset paths containing 'assets' (e.g. "../../../assets/...", "assets/...")
   if (cleanPath.includes('assets')) {
-    if (fallbackImage) return fallbackImage;
     const assetsIndex = cleanPath.indexOf('assets');
     const relativeAssetPath = '/' + cleanPath.substring(assetsIndex);
     return relativeAssetPath;

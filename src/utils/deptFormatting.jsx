@@ -75,26 +75,19 @@ export const formatLibraryContent = (val) => {
 export const renderLabDetail = (detail) => {
   if (!detail) return null;
 
-  // Case 1: If it's an array
+  let raw = "";
   if (Array.isArray(detail)) {
-    return detail.map((item, index) => {
-      const str = String(item || "").trim();
-      if (!str) return null;
-      if (str.startsWith("* ") || str.startsWith("## ")) {
-        return <h2 key={index}>{str.replace(/^(\*|##)\s+/, '')}</h2>;
-      } else if (str.startsWith("- ") || str.startsWith("• ")) {
-        return <li key={index}>{str.replace(/^[•\t\-\*]+\s*/, '')}</li>;
-      } else {
-        return <p key={index}>{str}</p>;
-      }
-    });
+    raw = detail.map(d => String(d || "")).join("\n");
+  } else {
+    raw = String(detail);
   }
 
-  const str = String(detail).trim();
+  // Normalize all <br>, <br/>, <br /> and &nbsp; into newlines so raw HTML tags are never shown as text
+  let str = raw.replace(/<br\s*\/?>/gi, '\n').replace(/&nbsp;/gi, ' ').trim();
   if (!str) return null;
 
-  // Case 2: If it already contains structured HTML tags like <p>, <ul>, <li>, <h2>, <h3>, <h4>, <table>
-  if (/<(p|ul|ol|li|h2|h3|h4|div|table)[^>]*>/i.test(str)) {
+  // Case 2: If it already contains structured HTML block tags like <p>, <ul>, <ol>, <table>
+  if (/<(p|ul|ol|table)[^>]*>/i.test(str)) {
     return <div className="lab-rich-detail" dangerouslySetInnerHTML={{ __html: str }} />;
   }
 
@@ -138,7 +131,7 @@ export const renderLabDetail = (detail) => {
       return;
     }
 
-    const isBullet = /^[•\-\*]\s+/.test(line) || line.startsWith('•');
+    const isBullet = /^[•\-\*]\s+/.test(line) || line.startsWith('•') || /^\d+\.\s+/.test(line);
     const isExplicitHeading = (
       /^(\*\s+[A-Za-z]|##\s+|[A-Za-z0-9\s\(\)\/_\-]+:\s*$)/.test(line) ||
       (/^[A-Z\s0-9\(\)\/\-_]{4,}:?$/.test(line) && line.length < 50)
@@ -151,7 +144,7 @@ export const renderLabDetail = (detail) => {
       elements.push(<h2 key={`h-${idx}`}>{cleanHeading}</h2>);
     } else if (isBullet) {
       flushParagraph();
-      const cleanItem = line.replace(/^[•\t\-\*]+\s*/, '').trim();
+      const cleanItem = line.replace(/^[•\t\-\*]+\s*/, '').replace(/^\d+\.\s*/, '').trim();
       currentList.push(cleanItem);
     } else {
       flushList();

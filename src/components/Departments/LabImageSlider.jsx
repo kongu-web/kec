@@ -81,23 +81,15 @@ const LabImageSlider = ({ lab, fallbackImage }) => {
     setCurrentIndex(prev => (prev + 1) % images.length);
   };
 
-  // 1. If no images at all, display fallback image or nothing
+  // 1. If no images at all, do not show department banner
   if (images.length === 0) {
-    if (!fallbackImage) return null;
-    return (
-      <div className="single-lab-image-wrap">
-        <img
-          src={fallbackImage}
-          alt={lab?.topic || lab?.name || 'Laboratory'}
-          className="single-lab-image"
-        />
-      </div>
-    );
+    return null;
   }
 
   // 2. If exactly one image, display clean single image view
   if (images.length === 1) {
-    const singleSrc = resolveLabImg(images[0], fallbackImage);
+    const singleSrc = resolveLabImg(images[0], null);
+    if (!singleSrc) return null;
     return (
       <div className="single-lab-image-wrap">
         <img
@@ -106,15 +98,17 @@ const LabImageSlider = ({ lab, fallbackImage }) => {
           className="single-lab-image"
           onError={(e) => {
             e.target.onerror = null;
-            if (fallbackImage) e.target.src = fallbackImage;
+            if (e.target.closest('.single-lab-image-wrap')) {
+              e.target.closest('.single-lab-image-wrap').style.display = 'none';
+            }
           }}
         />
       </div>
     );
   }
 
-  // 3. Multiple images -> Render interactive slideshow (no top-right badge, no thumbnails, no dots)
-  const activeSrc = resolveLabImg(images[currentIndex], fallbackImage);
+  // 3. Multiple images -> Render interactive slideshow
+  const activeSrc = resolveLabImg(images[currentIndex], null);
 
   return (
     <div
@@ -130,7 +124,7 @@ const LabImageSlider = ({ lab, fallbackImage }) => {
           className="lab-slider-img"
           onError={(e) => {
             e.target.onerror = null;
-            if (fallbackImage) e.target.src = fallbackImage;
+            e.target.style.display = 'none';
           }}
         />
 
