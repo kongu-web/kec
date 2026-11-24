@@ -1,5 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { renderBulletList, hasPoints, formatLibraryContent } from "../../../utils/deptFormatting";
+import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import DbFacultySection from "../DbFacultySection";
@@ -348,32 +348,7 @@ const Cse = () => {
                       lab={autoData.labs[selectedLab]}
                       fallbackImage={Deptimg}
                     />
-                    {(() => {
-                      const detail = autoData.labs[selectedLab].detail || "";
-                      if (detail.includes("<p>") || detail.includes("<ul>") || detail.includes("<div>") || detail.includes("<br>")) {
-                        return <p dangerouslySetInnerHTML={{ __html: detail }}></p>;
-                      }
-                      if (detail.includes("•") || detail.includes("\n")) {
-                        const lines = detail.split('\n').map(l => l.trim()).filter(Boolean);
-                        return (
-                          <div className="lab-detail-points" style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                            {lines.map((l, lIdx) => {
-                              const isBullet = l.startsWith('•') || l.startsWith('-') || l.startsWith('*');
-                              const clean = l.replace(/^[•\t\-\*]+\s*/, '').trim();
-                              return isBullet ? (
-                                <div key={lIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#475569', lineHeight: '1.6' }}>
-                                  <span style={{ color: '#319143', fontWeight: 'bold' }}>•</span>
-                                  <span>{clean}</span>
-                                </div>
-                              ) : (
-                                <p key={lIdx} style={{ margin: 0, color: '#475569', lineHeight: '1.6' }}>{clean}</p>
-                              );
-                            })}
-                          </div>
-                        );
-                      }
-                      return <p>{detail}</p>;
-                    })()}
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}
                   </div>
                 )}
               </div>

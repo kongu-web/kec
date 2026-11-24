@@ -1,5 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { renderBulletList, hasPoints, formatLibraryContent } from "../../../utils/deptFormatting";
+import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import Navbar from "../../HomePage/navbar/Navbar";
@@ -362,20 +362,7 @@ const Ctug = () => {
                       lab={autoData.labs[selectedLab]}
                       fallbackImage={Deptimg}
                     />
-                    {Array.isArray(autoData.labs[selectedLab].detail) ? (
-                      autoData.labs[selectedLab].detail.map((item, index) => {
-                        if (typeof item === 'string') {
-                          if (item.startsWith("* ")) {
-                            return <h2 key={index}>{item.substring(2)}</h2>;
-                          } else if (item.startsWith("- ")) {
-                            return <li key={index}>{item.substring(2)}</li>;
-                          }
-                        }
-                        return <p key={index}>{item}</p>;
-                      })
-                    ) : (
-                      <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
-                    )}
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}
                   </div>
                 )}
               </div>

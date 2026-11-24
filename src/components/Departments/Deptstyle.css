@@ -1138,6 +1138,50 @@ body {
   font-weight: 700;
 }
 
+.lab-detail .lab-rich-detail ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0 0 15px 0;
+}
+
+.lab-detail .lab-rich-detail li {
+  list-style: none;
+  padding-left: 25px;
+  position: relative;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.lab-detail .lab-rich-detail li::before {
+  content: "•";
+  color: #303877;
+  font-weight: bold;
+  font-size: 1.5rem;
+  position: absolute;
+  left: 0;
+  top: -5px;
+}
+
+.lab-detail .lab-rich-detail h2,
+.lab-detail .lab-rich-detail h3,
+.lab-detail .lab-rich-detail h4 {
+  font-size: 1.4rem;
+  color: #334155;
+  margin-top: 35px;
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.lab-detail .lab-rich-detail p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #475569;
+  margin-bottom: 15px;
+  text-align: justify;
+}
+
 /* Responsive Design */
 @media (max-width: 900px) {
   .lab-wrapper {

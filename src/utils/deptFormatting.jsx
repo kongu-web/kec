@@ -67,3 +67,100 @@ export const formatLibraryContent = (val) => {
   }
   return parts;
 };
+
+/**
+ * Renders laboratory details supporting paragraphs, subheadings, and bullet lists.
+ * Matches the layout regardless of whether data is an array or a string (from admin panel).
+ */
+export const renderLabDetail = (detail) => {
+  if (!detail) return null;
+
+  // Case 1: If it's an array
+  if (Array.isArray(detail)) {
+    return detail.map((item, index) => {
+      const str = String(item || "").trim();
+      if (!str) return null;
+      if (str.startsWith("* ") || str.startsWith("## ")) {
+        return <h2 key={index}>{str.replace(/^(\*|##)\s+/, '')}</h2>;
+      } else if (str.startsWith("- ") || str.startsWith("• ")) {
+        return <li key={index}>{str.replace(/^[•\t\-\*]+\s*/, '')}</li>;
+      } else {
+        return <p key={index}>{str}</p>;
+      }
+    });
+  }
+
+  const str = String(detail).trim();
+  if (!str) return null;
+
+  // Case 2: If it already contains structured HTML tags like <p>, <ul>, <li>, <h2>, <h3>, <h4>, <table>
+  if (/<(p|ul|ol|li|h2|h3|h4|div|table)[^>]*>/i.test(str)) {
+    return <div className="lab-rich-detail" dangerouslySetInnerHTML={{ __html: str }} />;
+  }
+
+  // Case 3: Plain text with newlines, bullets, and section headings
+  const lines = str.split('\n').map(l => l.trimEnd());
+  const elements = [];
+  let currentParagraph = [];
+  let currentList = [];
+
+  const flushParagraph = () => {
+    if (currentParagraph.length > 0) {
+      const pText = currentParagraph.join(' ').trim();
+      if (pText) {
+        elements.push(
+          <p key={`p-${elements.length}`}>{pText}</p>
+        );
+      }
+      currentParagraph = [];
+    }
+  };
+
+  const flushList = () => {
+    if (currentList.length > 0) {
+      elements.push(
+        <ul key={`ul-${elements.length}`} style={{ listStyle: 'none', padding: 0, margin: '0 0 15px 0' }}>
+          {currentList.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      );
+      currentList = [];
+    }
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+
+    if (!line) {
+      flushList();
+      flushParagraph();
+      return;
+    }
+
+    const isBullet = /^[•\-\*]\s+/.test(line) || line.startsWith('•');
+    const isExplicitHeading = (
+      /^(\*\s+[A-Za-z]|##\s+|[A-Za-z0-9\s\(\)\/_\-]+:\s*$)/.test(line) ||
+      (/^[A-Z\s0-9\(\)\/\-_]{4,}:?$/.test(line) && line.length < 50)
+    ) && !isBullet;
+
+    if (isExplicitHeading) {
+      flushList();
+      flushParagraph();
+      const cleanHeading = line.replace(/^(\*|##)\s*/, '').trim();
+      elements.push(<h2 key={`h-${idx}`}>{cleanHeading}</h2>);
+    } else if (isBullet) {
+      flushParagraph();
+      const cleanItem = line.replace(/^[•\t\-\*]+\s*/, '').trim();
+      currentList.push(cleanItem);
+    } else {
+      flushList();
+      currentParagraph.push(line);
+    }
+  });
+
+  flushList();
+  flushParagraph();
+
+  return elements.length > 0 ? elements : <p>{str}</p>;
+};

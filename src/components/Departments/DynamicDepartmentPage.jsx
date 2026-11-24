@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { renderBulletList, hasPoints, formatLibraryContent } from "../../utils/deptFormatting";
+import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../utils/deptFormatting";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../HomePage/navbar/Navbar";
 import Footer from "../HomePage/Footer/Footer";
@@ -312,7 +312,7 @@ const DynamicDepartmentPage = () => {
                         lab={content.labs[selectedLab]}
                         fallbackImage={Deptimg}
                       />
-                      <p dangerouslySetInnerHTML={{ __html: content.labs[selectedLab].detail || content.labs[selectedLab].description }}></p>
+                      {renderLabDetail(autoData.labs[selectedLab].detail)}
                     </div>
                   )}
                 </div>

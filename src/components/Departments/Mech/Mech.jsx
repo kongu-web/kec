@@ -1,5 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { renderBulletList, hasPoints, formatLibraryContent } from "../../../utils/deptFormatting";
+import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import DbFacultySection from "../DbFacultySection";
@@ -283,49 +283,7 @@ const Mech = () => {
                       fallbackImage={Deptimg}
                     />
 
-                    {/* Render Lab Details */}
-                    {Array.isArray(autoData.labs[selectedLab].detail) ? (
-                      autoData.labs[selectedLab].detail.map((item, index) => {
-                        if (item.startsWith("* ")) {
-                          return <h2 key={index}>{item.substring(2)}</h2>;
-                        } else if (item.startsWith("- ")) {
-                          return <li key={index}>{item.substring(2)}</li>;
-                        } else {
-                          return <p key={index}>{item}</p>;
-                        }
-                      })
-                    ) : (
-                      <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
-                    )}
-
-                    {/* Render Software Table Only If Software Exists */}
-                    {/* Render Software Table Only If Software Exists */}
-                    {autoData.labs[selectedLab].table &&
-                      autoData.labs[selectedLab].table.length > 0 ? (
-                      <table className="lab-table">
-                        <thead>
-                          <tr>
-                            <th>S.No</th>
-                            <th>Name of the Software</th>
-                            <th>Version</th>
-                            <th>Users</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {autoData.labs[selectedLab].table.map(
-                            (table, index) => (
-                              <tr key={index}>
-                                <td>{table.s_no}</td>
-                                <td>{table.name}</td>
-                                <td>{table.version}</td>
-                                <td>{table.users}</td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <div></div>
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}</div>
                     )}
                   </div>
                 )}

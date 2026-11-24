@@ -1,5 +1,5 @@
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
-import { renderBulletList, hasPoints, formatLibraryContent } from "../../../utils/deptFormatting";
+import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
 import React, { useState, useEffect } from "react";
 import DbFacultySection from "../DbFacultySection";
@@ -274,7 +274,7 @@ const Aids = () => {
                       lab={autoData.labs[selectedLab]}
                       fallbackImage={Deptimg}
                     />
-                    <p dangerouslySetInnerHTML={{ __html: autoData.labs[selectedLab].detail }}></p>
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}
                   </div>
                 )}
               </div>
