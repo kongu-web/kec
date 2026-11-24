@@ -113,7 +113,7 @@ const Ctug = () => {
             onError={(e) => { e.target.onerror = null; e.target.src = Deptimg; }}
           />
           <div className="overlay"></div>
-          <h1 className="auto-header">{autoData["dept-name"]}</h1>
+          <h1 className="auto-header">Computer Technology - UG</h1>
         </div>
 
         <nav className="auto-navbar">

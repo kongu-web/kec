@@ -283,8 +283,7 @@ const Mech = () => {
                       fallbackImage={Deptimg}
                     />
 
-                    {renderLabDetail(autoData.labs[selectedLab].detail)}</div>
-                    )}
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}
                   </div>
                 )}
               </div>

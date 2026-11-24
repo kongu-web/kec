@@ -281,8 +281,7 @@ const Ece = () => {
                       fallbackImage={Deptimg}
                     />
 
-                    {renderLabDetail(autoData.labs[selectedLab].detail)}</div>
-                    )}
+                    {renderLabDetail(autoData.labs[selectedLab].detail)}
                   </div>
                 )}
               </div>
