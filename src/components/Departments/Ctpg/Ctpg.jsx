@@ -37,19 +37,25 @@ const Ctpg = () => {
         if (Array.isArray(data)) {
           const normalizeStr = (str) => (str || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
           const matched = data.find((d) => {
-            const cleanDbName = d.name
-              .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
-              .trim()
-              .toLowerCase();
-            const cleanLocalName = "csd, is, ss".toLowerCase();
+            const rawName = (d.name || "").toLowerCase();
+            const cleanDbName = rawName
+              .replace(/^(b\.e|b\.tech|m\.e|m\.tech|be|me|bsc|msc|master of business administration \(mba\)|master of computer applications \(mca\))\s*-?\s*/i, "")
+              .trim();
             const normDb = normalizeStr(cleanDbName);
-            const normLocal = normalizeStr(cleanLocalName);
-            return normDb.includes(normLocal) || normLocal.includes(normDb);
+            return (
+              normDb.includes("softwaresystem") ||
+              rawName.includes("software systems") ||
+              rawName.includes("ctpg") ||
+              rawName.includes("computer technology - pg") ||
+              rawName.includes("computer technology-pg") ||
+              rawName.includes("msc - software systems")
+            );
           });
           if (matched && matched.content) {
             setAutoData((prev) => ({
               ...prev,
               ...matched.content,
+              "dept-name": "Computer Technology - PG",
               po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
               pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
               peo: matched.content.peo && matched.content.peo.length > 0 ? matched.content.peo : (staticData.peo || []),
