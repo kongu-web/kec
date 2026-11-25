@@ -1825,6 +1825,23 @@ body {
   margin-bottom: 32px;
 }
 
+.dept-stats-grid.ctug-stats-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .dept-stats-grid.ctug-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .dept-stats-grid.ctug-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 .dept-stat-card {
   background: #ffffff;
   border-radius: 12px;

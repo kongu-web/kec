@@ -1,3 +1,4 @@
+import DeptExploreSection from "./DeptExplore/DeptExploreSection";
 import React, { useState, useEffect } from "react";
 import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../utils/deptFormatting";
 import { useParams, useNavigate } from "react-router-dom";
@@ -17,6 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
+  "Explore",
   "Milestones",
   "Highlights",
   "Laboratories",
@@ -240,6 +242,10 @@ const DynamicDepartmentPage = () => {
               ))}
             </div>
           )}
+          {activeSection === "Explore" && (
+            <DeptExploreSection deptSlug={slug} deptName={deptData?.name || "Department"} />
+          )}
+
 
           {activeSection === "Milestones" && (
             <div className="animate-fade-in">

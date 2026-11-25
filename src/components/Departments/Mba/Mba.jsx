@@ -1,3 +1,4 @@
+import DeptExploreSection from "../DeptExplore/DeptExploreSection";
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
@@ -17,6 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
+  "Explore",
   "Highlights",
   "Laboratories",
   "Faculty",
@@ -207,6 +209,10 @@ const Mba = () => {
               ))}
             </div>
           )}
+          {activeSection === "Explore" && (
+            <DeptExploreSection deptSlug="mba" deptName="Management Studies" />
+          )}
+
 
           {activeSection === "Highlights" && (
             <div>

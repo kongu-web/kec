@@ -1,3 +1,4 @@
+import DeptExploreSection from "../DeptExplore/DeptExploreSection";
 import { getFacultyByDepartment } from "../../../utils/facultyHelper";
 import { renderBulletList, hasPoints, formatLibraryContent , renderLabDetail } from "../../../utils/deptFormatting";
 import { getFormattedImageUrl } from "../../../utils/imageHelper";
@@ -17,6 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
+  "Explore",
   "Highlights",
   "Laboratories",
   "Faculty",
@@ -217,6 +219,10 @@ const Civil = () => {
               ))}
             </div>
           )}
+          {activeSection === "Explore" && (
+            <DeptExploreSection deptSlug="civil" deptName="Civil Engineering" />
+          )}
+
 
           {activeSection === "Highlights" && autoData.highlights && (
             <div className="animate-fade-in">
