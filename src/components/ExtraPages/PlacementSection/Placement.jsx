@@ -406,113 +406,10 @@ const Placement = () => {
       {/* PLACEMENT & TRAINING CONTACT DETAILS */}
       <section className="placement-contact-details-section">
         <div className="container">
-          <div className="contact-section-header">
-            <h2 className="contact-main-heading">
-              Placement Cell Contacts
-            </h2>
-            <p className="contact-sub-heading">
-              Connect directly with our dedicated placement officers for recruitment, internships, and partnerships
-            </p>
-          </div>
-
-          <div className="placement-officers-grid single-card">
-            {/* Placement Cell Column */}
-            <div className="officers-card">
-              <div className="officers-card-header placement-header">
-                <div className="header-icon-box blue">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-                  </svg>
-                </div>
-                <div>
-                  <h3>Placement Cell</h3>
-                  <span>Corporate Relations &amp; Placements</span>
-                </div>
-              </div>
-
-              <div className="officers-list">
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. C. Chandramohan</h4>
-                    <span className="officer-designation">Dean</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9677851471" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 96778 51471
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. P. Dhakshinamoorthy</h4>
-                    <span className="officer-designation">Placement Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9790004095" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9790004095
-                    </a>
-                    <a href="tel:04294226644" className="contact-chip phone">
-                      <span className="chip-label">Phone:</span> 04294 – 226644
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. S. Kavin</h4>
-                    <span className="officer-designation">Deputy Placement Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9600777618" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9600777618
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. P. Sukumar</h4>
-                    <span className="officer-designation">Deputy Placement Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9629455327" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9629455327
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. P. Dineshkumar</h4>
-                    <span className="officer-designation">Assistant Placement Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:7373675915" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 7373675915
-                    </a>
-                  </div>
-                </div>
-
-                <div className="officer-item">
-                  <div className="officer-name-role">
-                    <h4>Mr. G. Srivaths Karthic</h4>
-                    <span className="officer-designation">Assistant Placement Officer</span>
-                  </div>
-                  <div className="officer-contacts">
-                    <a href="tel:9442751513" className="contact-chip mobile">
-                      <span className="chip-label">Mobile:</span> 9442751513
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* COMMUNICATION ADDRESS CARDS (3RD IMAGE STYLE) */}
+          {/* COMMUNICATION ADDRESS CARDS */}
           <div className="comm-address-box">
             <div className="comm-address-header">
+              <span className="comm-badge">GET IN TOUCH</span>
               <h2 className="comm-address-title">Communication Address</h2>
             </div>
 
@@ -547,7 +444,6 @@ const Placement = () => {
                   <h4>Phone &amp; Fax</h4>
                   <span className="comm-card-subtitle">Contact Numbers</span>
                   <div className="comm-detail-row">
-                    <span className="dept-tag">Placement Cell</span>
                     <div className="detail-line"><strong>Phone:</strong> <a href="tel:04294226564">04294 - 226 564</a></div>
                     <div className="detail-line"><strong>Fax:</strong> 04294 – 220087</div>
                   </div>
@@ -566,7 +462,6 @@ const Placement = () => {
                   <h4>Email Support</h4>
                   <span className="comm-card-subtitle">Official Enquiries</span>
                   <div className="comm-detail-row">
-                    <span className="dept-tag">Placement Cell</span>
                     <div className="email-links">
                       <a href="mailto:placement@kongu.edu">placement@kongu.edu</a>
                       <a href="mailto:placement@kongu.ac.in">placement@kongu.ac.in</a>

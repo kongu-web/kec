@@ -2340,6 +2340,19 @@
   margin-bottom: 35px;
 }
 
+.comm-badge {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0284c7;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  margin-bottom: 10px;
+}
+
 .comm-address-title {
   font-size: 1.95rem;
   font-weight: 800;
