@@ -131,11 +131,14 @@ export const renderLabDetail = (detail) => {
       return;
     }
 
-    const isBullet = /^[•\-\*]\s+/.test(line) || line.startsWith('•') || /^\d+\.\s+/.test(line);
-    const isExplicitHeading = (
-      /^(\*\s+[A-Za-z]|##\s+|[A-Za-z0-9\s\(\)\/_\-]+:\s*$)/.test(line) ||
-      (/^[A-Z\s0-9\(\)\/\-_]{4,}:?$/.test(line) && line.length < 50)
-    ) && !isBullet;
+    const isMarkdownOrStarHeading = /^(\*\s+[A-Za-z0-9]|##\s+)/.test(line);
+    const isBullet = !isMarkdownOrStarHeading && (/^[•\-]\s+/.test(line) || line.startsWith('•') || /^\d+\.\s+/.test(line));
+    const isExplicitHeading =
+      isMarkdownOrStarHeading ||
+      (!isBullet && (
+        (/^[A-Za-z0-9\s\(\)\/_\-&']+:\s*$/.test(line) && line.length < 85) ||
+        (/^[A-Z\s0-9\(\)\/\-_]{4,}:?$/.test(line) && line.length < 50)
+      ));
 
     if (isExplicitHeading) {
       flushList();

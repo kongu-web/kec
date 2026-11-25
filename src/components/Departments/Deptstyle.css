@@ -1147,10 +1147,10 @@ body {
 }
 
 .lab-detail h2 {
-  font-size: 1.4rem;
-  color: #334155;
-  margin-top: 35px;
-  margin-bottom: 15px;
+  font-size: 1.25rem;
+  color: #1e293b;
+  margin-top: 24px;
+  margin-bottom: 12px;
   padding-left: 0;
   border-left: none;
   font-weight: 700;
