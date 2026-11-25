@@ -63,7 +63,7 @@ const teamMembers = [
     {
         id: '1',
         name: 'Dr.N.Senthilnathan',
-        role: 'Chief Coordinator, IQAC',
+        role: 'Dean, IQAC',
         image: '/assets/iqac/Team/senthilnathan.jpg',
         link: '//sites.google.com/a/kongu.edu/eee-dept/'
     },
@@ -76,20 +76,13 @@ const teamMembers = [
     },
     {
         id: '3',
-        name: 'Dr.S J suji prasad',
+        name: 'Dr.P.Sundharesalingam',
         role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/sujiprasad.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/sjsujiprasad/'
+        image: '/assets/iqac/Team/sundharesalingam.jpg',
+        link: 'https://sites.google.com/a/kongu.edu/sundaresalingam-mba/'
     },
-    // {
-    //     id: '4',
-    //     name: 'Dr.T.Abirami',
-    //     role: 'Coordinator, IQAC',
-    //     image: '/assets/iqac/Team/abirami.jpeg',
-    //     link: 'https://sites.google.com/kongu.edu/abirami/kec-faculty-profile'
-    // },
     {
-        id: '6',
+        id: '4',
         name: 'Dr.V.Surendar',
         role: 'Coordinator, IQAC',
         image: '/assets/iqac/Team/surendar.jpg',
@@ -103,46 +96,39 @@ const teamMembers = [
         link: 'https://sites.google.com/a/kongu.edu/venkatesan-balakrishnan/'
     },
     {
-        id: '7',
-        name: 'Dr.P.Sundharesalingam',
+        id: '6',
+        name: 'Dr.P.Ravichandran',
         role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/sundharesalingam.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/sundaresalingam-mba/'
+        image: '/assets/images/faculty_images/mts/ravichandran.webp',
+        link: ''
+    },
+    {
+        id: '7',
+        name: 'Dr.N.Sasipriyaa',
+        role: 'Coordinator, IQAC',
+        image: '/assets/images/faculty_images/cse/sasipriyaa.webp',
+        link: ''
     },
     {
         id: '8',
-        name: 'Mr.A.Ganesh',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/ganesh.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/ganesh-a/'
-    },
-    {
-        id: '9',
-        name: 'Ms.N.Dhivya bharathi',
+        name: 'N.Dhivya bharathi',
         role: 'Coordinator, IQAC',
         image: '/assets/iqac/Team/diviya.jpg',
         link: 'https://sites.google.com/a/kongu.edu/dhivya-bharathi-food-technology/'
     },
     {
-        id: '10',
-        name: 'Ms.P.Ananthi',
+        id: '9',
+        name: 'K.S.Parthasarathi',
         role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/Ms.P.Ananthi.png',
-        link: 'https://docs.google.com/document/d/e/2PACX-1vS5FFf7_UfYT4PF1a5ySn647zlbZMaQZ4Z6b-cbx0YmEV1oTjIBtAIJ8xMXR1Vxvg/pub'
+        image: '/assets/iqac/Team/placeholder.jpg',
+        link: ''
     },
-     {
-        id: '11',
+    {
+        id: '10',
         name: 'E.Sowmiya',
         role: 'Coordinator, IQAC',
         image: '/assets/iqac/Team/Sowmiya.jpeg',
         link: 'https://docs.google.com/document/d/e/2PACX-1vQg5hECooDHuglo3a63pf6YGhu7lyC2T0hNOUQCOKm5x5_zJhdbP_9JjrtX3iqkeA/pub'
-    },
-     {
-        id: '12',
-        name: 'J.Charanya',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/charanya.jpg',
-        link: 'https://docs.google.com/document/u/1/d/e/2PACX-1vTPauYocWakPYAuJc3WoAC9oOgTfX3Lmqx54n0L8bLFqg3vKp1uVR-rXIeCd9PYvQ/pub'
     }
 ];
 

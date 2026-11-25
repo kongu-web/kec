@@ -91,11 +91,23 @@ export const renderLabDetail = (detail) => {
     return <div className="lab-rich-detail" dangerouslySetInnerHTML={{ __html: str }} />;
   }
 
+  // Normalize collapsed/inline headings & bullet lists (e.g. live DB strings where \n was stripped)
+  str = str
+    // Put inline "* Equipments:" / "* Facilities:" on its own heading line
+    .replace(/\s*\*+\s*([A-Za-z][^:\n]{1,75}:)/g, '\n* $1\n')
+    // Split "following equipment:" / "following facilities:" before inline "- Item"
+    .replace(/:\s*-\s+/g, ':\n- ')
+    // Split inline bullet items glued without newlines (e.g. "Apparatus- Compression Testing")
+    .replace(/([^\s\-\n])-\s+(?=[A-Z0-9])/g, '$1\n- ')
+    // Split glued trailing sentences after a bullet item (e.g. "ProjectorAdditionally,")
+    .replace(/([a-z\)])(Additionally,|Consultancy\b|Testing\b)/g, '$1\n$2');
+
   // Case 3: Plain text with newlines, bullets, and section headings
   const lines = str.split('\n').map(l => l.trimEnd());
   const elements = [];
   let currentParagraph = [];
   let currentList = [];
+  let afterColonHeading = false;
 
   const flushParagraph = () => {
     if (currentParagraph.length > 0) {
@@ -136,7 +148,7 @@ export const renderLabDetail = (detail) => {
     const isExplicitHeading =
       isMarkdownOrStarHeading ||
       (!isBullet && (
-        (/^[A-Za-z0-9\s\(\)\/_\-&']+:\s*$/.test(line) && line.length < 85) ||
+        (/^[A-Za-z0-9\s\(\)\/_\-&',]+:\s*$/.test(line) && line.length < 120) ||
         (/^[A-Z\s0-9\(\)\/\-_]{4,}:?$/.test(line) && line.length < 50)
       ));
 
@@ -145,11 +157,17 @@ export const renderLabDetail = (detail) => {
       flushParagraph();
       const cleanHeading = line.replace(/^(\*|##)\s*/, '').trim();
       elements.push(<h2 key={`h-${idx}`}>{cleanHeading}</h2>);
+      afterColonHeading = cleanHeading.endsWith(':');
     } else if (isBullet) {
       flushParagraph();
+      afterColonHeading = false;
       const cleanItem = line.replace(/^[•\t\-\*]+\s*/, '').replace(/^\d+\.\s*/, '').trim();
       currentList.push(cleanItem);
+    } else if (afterColonHeading && line.length < 95 && !/[.!?]$/.test(line)) {
+      flushParagraph();
+      currentList.push(line);
     } else {
+      afterColonHeading = false;
       flushList();
       currentParagraph.push(line);
     }

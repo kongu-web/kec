@@ -45,6 +45,21 @@ const Footer = () => {
   const [pmsssPdfUrl, setPmsssPdfUrl] = useState(null);
   const [orgStructurePdfUrl, setOrgStructurePdfUrl] = useState(null);
   const [serviceRulesPdfUrl, setServiceRulesPdfUrl] = useState(null);
+  const [rtiPdfUrl, setRtiPdfUrl] = useState(null);
+  const [mandatoryDisclosurePdfUrl, setMandatoryDisclosurePdfUrl] = useState(null);
+  const [aicteCssLink, setAicteCssLink] = useState({
+    url: "https://css.aicte.gov.in/login",
+    open_new_tab: true,
+    is_active: true
+  });
+  const [studentDetailsPdfUrl, setStudentDetailsPdfUrl] = useState(null);
+  const [supportingStaffPdfUrl, setSupportingStaffPdfUrl] = useState(null);
+  const [undertakingPdfUrl, setUndertakingPdfUrl] = useState(null);
+  const [grievancePortalLink, setGrievancePortalLink] = useState({
+    url: "https://kms.kongu.edu/grievance/",
+    open_new_tab: true,
+    is_active: true
+  });
   const [customAboutLinks, setCustomAboutLinks] = useState([]);
 
   const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
@@ -128,6 +143,67 @@ const Footer = () => {
     fetchWithFallback('/kec/custom-footer/public-list/about-institution').then(({ data }) => {
       if (Array.isArray(data)) {
         setCustomAboutLinks(data);
+      }
+    });
+
+    fetchWithFallback('/kec/rti').then(({ data, baseUrl }) => {
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items.find(i => i.is_active !== false) || data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        const fullUrl = activePdf.pdf_path.startsWith('http')
+          ? activePdf.pdf_path
+          : `${baseUrl}${activePdf.pdf_path}`;
+        setRtiPdfUrl(fullUrl);
+      }
+    });
+
+    fetchWithFallback('/kec/mandatory-disclosure').then(({ data, baseUrl }) => {
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items.find(i => i.is_active !== false) || data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        const fullUrl = activePdf.pdf_path.startsWith('http')
+          ? activePdf.pdf_path
+          : `${baseUrl}${activePdf.pdf_path}`;
+        setMandatoryDisclosurePdfUrl(fullUrl);
+      }
+    });
+
+    fetchWithFallback('/kec/aicte-css').then(({ data }) => {
+      if (data && data.url) {
+        setAicteCssLink({
+          url: data.url,
+          open_new_tab: data.open_new_tab !== false,
+          is_active: data.is_active !== false
+        });
+      }
+    });
+
+    fetchWithFallback('/kec/student-details').then(({ data, baseUrl }) => {
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items.find(i => i.is_active !== false) || data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        setStudentDetailsPdfUrl(activePdf.pdf_path.startsWith('http') ? activePdf.pdf_path : `${baseUrl}${activePdf.pdf_path}`);
+      }
+    });
+
+    fetchWithFallback('/kec/supporting-staff').then(({ data, baseUrl }) => {
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items.find(i => i.is_active !== false) || data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        setSupportingStaffPdfUrl(activePdf.pdf_path.startsWith('http') ? activePdf.pdf_path : `${baseUrl}${activePdf.pdf_path}`);
+      }
+    });
+
+    fetchWithFallback('/kec/undertaking').then(({ data, baseUrl }) => {
+      const activePdf = data?.pdf || (Array.isArray(data?.items) && data.items.length > 0 ? data.items.find(i => i.is_active !== false) || data.items[0] : null);
+      if (activePdf && activePdf.pdf_path) {
+        setUndertakingPdfUrl(activePdf.pdf_path.startsWith('http') ? activePdf.pdf_path : `${baseUrl}${activePdf.pdf_path}`);
+      }
+    });
+
+    fetchWithFallback('/kec/grievance-portal').then(({ data }) => {
+      if (data && data.url) {
+        setGrievancePortalLink({
+          url: data.url,
+          open_new_tab: data.open_new_tab !== false,
+          is_active: data.is_active !== false
+        });
       }
     });
   }, [API_URL]);
@@ -385,13 +461,13 @@ const Footer = () => {
                 <a href="/iqac-audit">IQAC</a>
               </li>
               <li>
-                <a href={rti} target="_blank" rel="noopener noreferrer">
+                <a href={rtiPdfUrl || rti} target="_blank" rel="noopener noreferrer">
                   RTI
                 </a>
               </li>
               <li>
                 <a
-                  href={mandatoryDisclosurePDF}
+                  href={mandatoryDisclosurePdfUrl || mandatoryDisclosurePDF}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -402,9 +478,17 @@ const Footer = () => {
                 <a href="/audit-report">Audit Report</a>
               </li>
 
-              <li>
-                <a href="https://css.aicte.gov.in/login">AICTE - CSS</a>
-              </li>
+              {aicteCssLink.is_active !== false && (
+                <li>
+                  <a
+                    href={aicteCssLink.url}
+                    target={aicteCssLink.open_new_tab ? "_blank" : "_self"}
+                    rel={aicteCssLink.open_new_tab ? "noopener noreferrer" : ""}
+                  >
+                    AICTE - CSS
+                  </a>
+                </li>
+              )}
               <li>
                 <a href="/nbadcs">NBA - DCS</a>
               </li>
@@ -438,7 +522,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href={student_details}
+                  href={studentDetailsPdfUrl || student_details}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Student Details"
@@ -449,19 +533,21 @@ const Footer = () => {
               <li>
                 <a href="/fitness-protocols" title="Fitness Protocol">Fitness Protocol</a>
               </li>
+              {grievancePortalLink.is_active !== false && (
+                <li>
+                  <a
+                    href={grievancePortalLink.url}
+                    target={grievancePortalLink.open_new_tab ? "_blank" : "_self"}
+                    rel={grievancePortalLink.open_new_tab ? "noopener noreferrer" : ""}
+                    title="Grievance Portal"
+                  >
+                    Grievance Portal
+                  </a>
+                </li>
+              )}
               <li>
                 <a
-                  href="https://kms.kongu.edu/grievance/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Grievance Portal"
-                >
-                  Grievance Portal
-                </a>
-              </li>
-              <li>
-                <a
-                  href={supporting_staff2025}
+                  href={supportingStaffPdfUrl || supporting_staff2025}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Supporting Staff"
@@ -471,7 +557,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href={kecundertaking}
+                  href={undertakingPdfUrl || kecundertaking}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Undertaking"
