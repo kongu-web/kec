@@ -420,6 +420,22 @@ const DynamicDepartmentPage = () => {
                       </tbody>
                     </table>
                   )}
+                  {Array.isArray(content.testing.sections) &&
+                    content.testing.sections.map((sec, sIdx) => (
+                      <React.Fragment key={sIdx}>
+                        <br />
+                        {sec.title && <h2 className="research-facilities-title">{sec.title}</h2>}
+                        <table className="library-table">
+                          <tbody>
+                            {(sec.items || []).filter(Boolean).map((item, index) => (
+                              <tr key={index}>
+                                <td className="library-key">{item}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </React.Fragment>
+                    ))}
                   {content.testing.details && content.testing.details.length > 0 && (
                     <table className="library-table">
                       <thead>

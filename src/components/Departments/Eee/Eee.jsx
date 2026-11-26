@@ -401,29 +401,49 @@ const Eee = () => {
                   ))}
                 </tbody>
               </table>
-              <br />
-              <h2 className="research-facilities-title">Major Associated Companies</h2>
+              {Array.isArray(autoData.testing.sections) ? (
+                autoData.testing.sections.map((sec, sIdx) => (
+                  <React.Fragment key={sIdx}>
+                    <br />
+                    {sec.title && <h2 className="research-facilities-title">{sec.title}</h2>}
+                    <table className="library-table">
+                      <tbody>
+                        {(sec.items || []).filter(Boolean).map((item, index) => (
+                          <tr key={index}>
+                            <td className="library-key">{item}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </React.Fragment>
+                ))
+              ) : (
+                <>
+                  <br />
+                  <h2 className="research-facilities-title">Major Associated Companies</h2>
 
-              <table className="library-table">
-                <tbody>
-                  {(autoData.testing.mac || []).map((item, index) => (
-                    <tr key={index}>
-                      <td className="library-key">{item}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <br />
-              <h2 className="research-facilities-title">Certified Energy Auditors & Manager</h2>
-              <table className="library-table">
-                <tbody>
-                  {(autoData.testing.caa || []).map((item, index) => (
-                    <tr key={index}>
-                      <td className="library-key">{item}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                  <table className="library-table">
+                    <tbody>
+                      {(autoData.testing.mac || []).map((item, index) => (
+                        <tr key={index}>
+                          <td className="library-key">{item}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <br />
+                  <h2 className="research-facilities-title">Certified Energy Auditors & Manager</h2>
+                  <table className="library-table">
+                    <tbody>
+                      {(autoData.testing.caa || []).map((item, index) => (
+                        <tr key={index}>
+                          <td className="library-key">{item}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
             </div>
           )}
         </div>

@@ -410,6 +410,23 @@ const Mech = () => {
                   ))}
                 </tbody>
               </table>
+
+              {Array.isArray(autoData.testing.sections) &&
+                autoData.testing.sections.map((sec, sIdx) => (
+                  <React.Fragment key={sIdx}>
+                    <br />
+                    {sec.title && <h2 className="research-facilities-title">{sec.title}</h2>}
+                    <table className="library-table">
+                      <tbody>
+                        {(sec.items || []).filter(Boolean).map((item, index) => (
+                          <tr key={index}>
+                            <td className="library-key">{item}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </React.Fragment>
+                ))}
             </div>
           )}
         </div>
