@@ -49,10 +49,10 @@ const HomePage = () => {
       <Banner />
       <AboutSection />
       <AcademicsSection />
+      <ExcellenceInPlacements />
       <EventsSection />
       <FelicitationSection />
       <LegacySection />
-      <ExcellenceInPlacements />
       <InnovationSection />
       <CampusLife />
       <RecruitingPartners />
