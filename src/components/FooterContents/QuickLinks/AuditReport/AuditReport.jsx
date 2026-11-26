@@ -11,13 +11,6 @@ const API_URL =
     ? "http://localhost:8000"
     : process.env.REACT_APP_API_URL || "https://api.kongu.edu";
 
-// Import all Audit Report PDFs from assets folder
-const auditContext = require.context(
-  "../../../../assets/docs/Footer/AuditReport",
-  false,
-  /\.pdf$/
-);
-
 const parseAuditItem = (rawName, fileUrl) => {
   if (!rawName) return null;
   // Extract file basename without path
@@ -77,13 +70,9 @@ const deduplicateAndSort = (items) => {
   return unique;
 };
 
-// Pre-process static fallback files
-const staticAuditFiles = deduplicateAndSort(
-  auditContext.keys().map((key) => parseAuditItem(key, auditContext(key)))
-);
-
 const AuditReport = () => {
-  const [documents, setDocuments] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -99,27 +88,32 @@ const AuditReport = () => {
             : Array.isArray(data?.items)
             ? data.items
             : [];
-          if (rawItems.length > 0) {
-            const parsed = rawItems
+          const activeItems = rawItems.filter((d) => d.is_active !== false);
+          if (activeItems.length > 0) {
+            const parsed = activeItems
               .map((d) => {
                 const titleOrFile =
                   d.title || d.pdf_filename || d.file_path || "";
-                const url = d.file_path?.startsWith("http")
-                  ? d.file_path
-                  : `${API_URL}${d.file_path}`;
+                const rawPath = d.file_path || d.pdf_path || "";
+                const url = rawPath.startsWith("http")
+                  ? rawPath
+                  : `${API_URL}${rawPath}`;
                 return parseAuditItem(titleOrFile, url);
               })
               .filter(Boolean);
             setDocuments(deduplicateAndSort(parsed));
           } else {
-            setDocuments(null);
+            setDocuments([]);
           }
         }
       })
       .catch(() => {
         if (isMounted) {
-          setDocuments(null);
+          setDocuments([]);
         }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
       });
 
     return () => {
@@ -127,22 +121,29 @@ const AuditReport = () => {
     };
   }, []);
 
-  const displayList =
-    documents !== null && documents.length > 0 ? documents : staticAuditFiles;
-
   return (
     <>
       <Navbar />
       <div className="ariia-container audit-report-container">
         <h1 className="page-title">Audit Report</h1>
         <div className="ariia-links audit-report-links">
-          {displayList.map((pdf, index) => (
-            <div key={index} className="ariia-link-item audit-report-item">
-              <a href={pdf.file} target="_blank" rel="noopener noreferrer">
-                {pdf.year}
-              </a>
-            </div>
-          ))}
+          {loading ? (
+            <p style={{ color: "#64748b", fontSize: "14px", textAlign: "center", width: "100%", marginTop: "20px" }}>
+              Loading...
+            </p>
+          ) : documents.length > 0 ? (
+            documents.map((pdf, index) => (
+              <div key={index} className="ariia-link-item audit-report-item">
+                <a href={pdf.file} target="_blank" rel="noopener noreferrer">
+                  {pdf.year}
+                </a>
+              </div>
+            ))
+          ) : (
+            <p style={{ color: "#64748b", fontSize: "14px", textAlign: "center", width: "100%", marginTop: "20px" }}>
+              No audit reports available at this time.
+            </p>
+          )}
         </div>
       </div>
       <Footer />

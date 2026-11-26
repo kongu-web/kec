@@ -67,7 +67,7 @@ const Auto = () => {
               ...prev,
               ...matched.content,
               hod_name: matched.content.hod_name || matched.content.hodName || prev.hod_name,
-              intake: matched.content.intake !== undefined && matched.content.intake !== null ? matched.content.intake : prev.intake,
+              intake: 'intake' in matched.content ? matched.content.intake : prev.intake,
               about: (matched.content.about && matched.content.about.trim() !== "" && matched.content.about.toLowerCase() !== "n/a") ? matched.content.about : prev.about,
               po: matched.content.po && matched.content.po.length > 0 ? matched.content.po : (staticData.po || []),
               pso: matched.content.pso && matched.content.pso.length > 0 ? matched.content.pso : (staticData.pso || []),
@@ -152,10 +152,12 @@ const Auto = () => {
                   <div className="stat-label">Head of Department</div>
                   <div className="stat-value">{autoData.hod_name || "N/A"}</div>
                 </div>
+                {Number(autoData.intake) > 0 && (
                 <div className="dept-stat-card">
                   <div className="stat-label">Total Intake</div>
                   <div className="stat-value">{autoData.intake || autoData.Intake || "N/A"}</div>
                 </div>
+                )}
                 <div 
                   className="dept-stat-card" 
                   onClick={() => autoData.rnd?.academic && window.open(`${autoData.rnd.academic}?tab=supervisors`, "_blank")}

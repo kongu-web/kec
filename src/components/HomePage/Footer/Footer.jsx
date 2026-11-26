@@ -461,15 +461,21 @@ const Footer = () => {
                 <a href="/iqac-audit">IQAC</a>
               </li>
               <li>
-                <a href={rtiPdfUrl || rti} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={rtiPdfUrl || "#"}
+                  target={rtiPdfUrl ? "_blank" : undefined}
+                  rel={rtiPdfUrl ? "noopener noreferrer" : undefined}
+                  onClick={(e) => { if (!rtiPdfUrl) e.preventDefault(); }}
+                >
                   RTI
                 </a>
               </li>
               <li>
                 <a
-                  href={mandatoryDisclosurePdfUrl || mandatoryDisclosurePDF}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={mandatoryDisclosurePdfUrl || "#"}
+                  target={mandatoryDisclosurePdfUrl ? "_blank" : undefined}
+                  rel={mandatoryDisclosurePdfUrl ? "noopener noreferrer" : undefined}
+                  onClick={(e) => { if (!mandatoryDisclosurePdfUrl) e.preventDefault(); }}
                 >
                   Mandatory Disclosure
                 </a>
@@ -522,9 +528,10 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href={studentDetailsPdfUrl || student_details}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={studentDetailsPdfUrl || "#"}
+                  target={studentDetailsPdfUrl ? "_blank" : undefined}
+                  rel={studentDetailsPdfUrl ? "noopener noreferrer" : undefined}
+                  onClick={(e) => { if (!studentDetailsPdfUrl) e.preventDefault(); }}
                   title="Student Details"
                 >
                   Student Details
@@ -547,9 +554,10 @@ const Footer = () => {
               )}
               <li>
                 <a
-                  href={supportingStaffPdfUrl || supporting_staff2025}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={supportingStaffPdfUrl || "#"}
+                  target={supportingStaffPdfUrl ? "_blank" : undefined}
+                  rel={supportingStaffPdfUrl ? "noopener noreferrer" : undefined}
+                  onClick={(e) => { if (!supportingStaffPdfUrl) e.preventDefault(); }}
                   title="Supporting Staff"
                 >
                   Supporting Staff
@@ -557,9 +565,10 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href={undertakingPdfUrl || kecundertaking}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={undertakingPdfUrl || "#"}
+                  target={undertakingPdfUrl ? "_blank" : undefined}
+                  rel={undertakingPdfUrl ? "noopener noreferrer" : undefined}
+                  onClick={(e) => { if (!undertakingPdfUrl) e.preventDefault(); }}
                   title="Undertaking"
                 >
                   Undertaking

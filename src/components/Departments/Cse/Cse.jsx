@@ -187,10 +187,12 @@ const Cse = () => {
                   <div className="stat-label">Head of Department</div>
                   <div className="stat-value">{autoData.hod_name || "N/A"}</div>
                 </div>
+                {Number(autoData.intake) > 0 && (
                 <div className="dept-stat-card">
                   <div className="stat-label">Total Intake</div>
                   <div className="stat-value">{autoData.intake || autoData.Intake || "N/A"}</div>
                 </div>
+                )}
                 <div className="dept-stat-card">
                   <div className="stat-label">M.E / Post Graduate</div>
                   <div className="stat-value">{autoData.me || "N/A"}</div>

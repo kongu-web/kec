@@ -12,23 +12,10 @@ const API_URL =
     ? "http://localhost:8000"
     : process.env.REACT_APP_API_URL || "https://api.kongu.edu";
 
-// Import all NBADCS PDFs from folder as static fallback
-const ariiacontext = require.context(
-  "../../../../assets/docs/Footer/NBADCS",
-  false,
-  /\.pdf$/
-);
-
-const staticNbaDcsFiles = ariiacontext
-  .keys()
-  .map((key) => ({
-    name: key.replace("./", "").slice(3),
-    file: ariiacontext(key),
-  }))
-  .sort((a, b) => b.name.localeCompare(a.name));
-
+// Dynamic NBA - DCS documents (managed via Admin Panel)
 const Nbadcs = () => {
-  const [documents, setDocuments] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -45,34 +32,31 @@ const Nbadcs = () => {
           ? data.items
           : [];
         const activeItems = rawItems.filter((d) => d.is_active !== false);
-        if (activeItems.length > 0) {
-          setDocuments(
-            activeItems.map((d) => {
-              const rawPath = d.pdf_path || d.file_path || "";
-              const url = rawPath.startsWith("http")
-                ? rawPath
-                : `${API_URL}${rawPath}`;
-              return {
-                name: d.title || d.pdf_filename || "NBA - DCS Document",
-                file: url,
-              };
-            })
-          );
-        } else {
-          setDocuments(null);
-        }
+        setDocuments(
+          activeItems.map((d) => {
+            const rawPath = d.pdf_path || d.file_path || "";
+            const url = rawPath.startsWith("http")
+              ? rawPath
+              : `${API_URL}${rawPath}`;
+            return {
+              id: d.id,
+              name: d.title || d.pdf_filename || "NBA - DCS Document",
+              file: url,
+            };
+          })
+        );
       })
       .catch(() => {
-        if (isMounted) setDocuments(null);
+        if (isMounted) setDocuments([]);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
-
-  const displayList =
-    documents !== null && documents.length > 0 ? documents : staticNbaDcsFiles;
 
   return (
     <>
@@ -83,17 +67,27 @@ const Nbadcs = () => {
         <h1 className="page-title">NBA - DCS</h1>
 
         <div className="ariia-links">
-          {displayList.map((pdf, index) => (
-            <div key={index} className="ariia-link-item">
-              <a
-                href={pdf.file}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {pdf.name}
-              </a>
-            </div>
-          ))}
+          {loading ? (
+            <p style={{ color: "#64748b", fontSize: "14px", textAlign: "center", width: "100%", marginTop: "20px" }}>
+              Loading...
+            </p>
+          ) : documents.length > 0 ? (
+            documents.map((pdf, index) => (
+              <div key={pdf.id || index} className="ariia-link-item">
+                <a
+                  href={pdf.file}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {pdf.name}
+                </a>
+              </div>
+            ))
+          ) : (
+            <p style={{ color: "#64748b", fontSize: "14px", textAlign: "center", width: "100%", marginTop: "20px" }}>
+              No NBA - DCS documents available at this time.
+            </p>
+          )}
         </div>
       </div>
 
