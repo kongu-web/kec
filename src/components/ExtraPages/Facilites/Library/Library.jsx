@@ -800,7 +800,7 @@ const Library = () => {
                   </tr>
                   <tr>
                     <td>1</td>
-                    <td>Turnitin - iThenticate</td>
+                    <td>Originality Check, Turnitin Originality</td>
                   </tr>
                   <tr>
                     <td></td>
