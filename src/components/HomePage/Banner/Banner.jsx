@@ -34,9 +34,11 @@ import img43 from "../../../assets/images/43.webp";
 import img44 from "../../../assets/images/44.webp";
 import img45 from "../../../assets/images/45.webp";
 import img46 from "../../../assets/images/46.webp";
+import img14 from "../../../assets/images/14.webp";
+import img17 from "../../../assets/images/17.webp";
 
 export default function Banner() {
-  const images = [img1, img45, img35, img46, img38, img36, img37, img34, img28, img29, img30, img39, img40, img41, img42, img43, img44, img21, img16,  img5, img6, img8, img9, img10, img11, img20, img12];
+  const images = [img1, img45, img35, img46, img38, img36, img37, img34, img28, img29, img30, img39, img40, img41, img42, img43, img44, img21, img14, img17, img16,  img5, img6, img8, img9, img10, img11, img20, img12];
 
   return (
     <div className="Banner-container">
