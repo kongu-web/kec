@@ -18,7 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
-  "Explore",
+  "Activities",
   "Highlights",
   "Laboratories",
   "Faculty",
@@ -65,7 +65,10 @@ const Ctug = () => {
               milestones: matched.content.milestones && matched.content.milestones.length > 0 
                 ? matched.content.milestones 
                 : (staticData.milestones || []),
-              labs: matched.content.labs && matched.content.labs.length > 0 ? matched.content.labs : (staticData.labs || [])
+              labs: matched.content.labs && matched.content.labs.length > 0 ? matched.content.labs : (staticData.labs || []),
+              library: (matched.content.library && (matched.content.library.description || Object.keys(matched.content.library.details || {}).length > 0))
+                ? matched.content.library
+                : (staticData.library || {})
             }));
           }
         }
@@ -300,7 +303,7 @@ const Ctug = () => {
               ))}
             </div>
           )}
-          {activeSection === "Explore" && (
+          {activeSection === "Activities" && (
             <DeptExploreSection deptSlug="ct-ug" deptName="Computer Technology (UG)" />
           )}
 
