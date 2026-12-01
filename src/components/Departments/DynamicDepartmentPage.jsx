@@ -18,7 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
-  "Explore",
+  "Activities",
   "Milestones",
   "Highlights",
   "Laboratories",
@@ -242,7 +242,7 @@ const DynamicDepartmentPage = () => {
               ))}
             </div>
           )}
-          {activeSection === "Explore" && (
+          {activeSection === "Activities" && (
             <DeptExploreSection deptSlug={slug} deptName={deptData?.name || "Department"} />
           )}
 

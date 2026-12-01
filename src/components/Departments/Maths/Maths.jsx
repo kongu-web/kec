@@ -18,7 +18,7 @@ const API_URL = ((typeof window !== 'undefined' && (window.location.hostname ===
 
 const NAV_ITEMS = [
   "Home",
-  "Explore",
+  "Activities",
   "Highlights",
   "Laboratories",
   "Faculty",
@@ -192,7 +192,7 @@ const Maths = () => {
               </div>
             </div>
           )}
-          {activeSection === "Explore" && (
+          {activeSection === "Activities" && (
             <DeptExploreSection deptSlug="maths" deptName="Mathematics" />
           )}
 

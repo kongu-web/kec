@@ -125,23 +125,35 @@ const FacultyHero = ({ faculty, onMetricClick }) => {
             </div>
           </div>
 
-          <div className="faculty-ext-profile-wrap">
-            <div className="faculty-overview-label" style={{ marginBottom: 6 }}>EXTERNAL PROFILE</div>
-            <a
-              href={faculty.profileLink && faculty.profileLink.startsWith('http') ? faculty.profileLink : `mailto:${faculty.email}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="faculty-ext-view-btn"
-              title="View external profile"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-              </svg>
-              <span>View</span>
-            </a>
+          <div className="faculty-overview-grid" style={{ marginTop: 14 }}>
+            <div className="faculty-overview-item">
+              <span className="faculty-overview-label">Email ID</span>
+              {faculty.email && faculty.email !== 'N/A' ? (
+                <a
+                  href={`mailto:${faculty.email}`}
+                  className="faculty-overview-val"
+                  style={{ fontWeight: 400, color: '#ffffff', textDecoration: 'none', wordBreak: 'break-word' }}
+                >
+                  {faculty.email}
+                </a>
+              ) : (
+                <span className="faculty-overview-val" style={{ fontWeight: 400 }}>N/A</span>
+              )}
+            </div>
+            <div className="faculty-overview-item">
+              <span className="faculty-overview-label">Phone Number</span>
+              {faculty.phone && faculty.phone !== 'N/A' ? (
+                <a
+                  href={`tel:${faculty.phone}`}
+                  className="faculty-overview-val"
+                  style={{ fontWeight: 400, color: '#ffffff', textDecoration: 'none' }}
+                >
+                  {faculty.phone}
+                </a>
+              ) : (
+                <span className="faculty-overview-val" style={{ fontWeight: 400 }}>N/A</span>
+              )}
+            </div>
           </div>
         </div>
 

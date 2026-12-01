@@ -7,7 +7,8 @@ import {
   FaChevronDown,
   FaChevronUp,
   FaFolderOpen,
-  FaRedo
+  FaRedo,
+  FaDownload
 } from 'react-icons/fa';
 
 const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
@@ -26,7 +27,7 @@ const DEFAULT_EXPLORE_SECTIONS = [
   },
   {
     id: 'default-curriculum-syllabus',
-    title: 'Curriculum Syllabus',
+    title: 'Curriculum',
     slug: 'curriculum-syllabus',
     display_order: 2,
     description: 'Regulation-wise curriculum frameworks and detailed course syllabi.',
@@ -34,73 +35,69 @@ const DEFAULT_EXPLORE_SECTIONS = [
     subsections: [],
   },
   {
-    id: 'default-course-materials',
-    title: 'Course Materials Developed',
-    slug: 'course-materials',
-    display_order: 3,
-    description: 'Lecture notes, lab manuals, and study materials curated by faculty.',
-    documents: [],
-    subsections: [],
-  },
-  {
-    id: 'default-research-publications',
-    title: 'Research Publications & Activities',
-    slug: 'research-publications',
-    display_order: 4,
-    description: 'Department research publications, funded projects, and scholarly output.',
-    documents: [],
-    subsections: [],
-  },
-  {
     id: 'default-students-participation',
-    title: 'Students Participation Details',
+    title: 'Student Participant',
     slug: 'students-participation',
-    display_order: 5,
-    description: 'Co-curricular achievements, hackathons, symposiums, and student events.',
+    display_order: 3,
+    description: 'Co-curricular participation, hackathons, symposiums, and student events.',
     documents: [],
     subsections: [],
   },
   {
     id: 'default-industrial-training',
-    title: 'Industrial Training/Visits',
+    title: 'Industrial Training',
     slug: 'industrial-training-visits',
-    display_order: 6,
+    display_order: 4,
     description: 'Industrial visits, internship records, and practical training reports.',
     documents: [],
     subsections: [],
   },
   {
     id: 'default-addon-courses',
-    title: 'Addon Courses',
+    title: 'Add on - Non formal / One Credit / Certification Course',
     slug: 'addon-courses',
-    display_order: 7,
-    description: 'Value-added courses, certification workshops, and skill enhancement programs.',
+    display_order: 5,
+    description: 'Add-on, non-formal, one-credit, and certification courses.',
     documents: [],
     subsections: [],
   },
   {
-    id: 'default-journal-list',
-    title: 'Department Journal List',
-    slug: 'journal-list',
-    display_order: 8,
-    description: 'Subscribed journals, periodicals, and department publication indexes.',
+    id: 'default-student-achievement',
+    title: 'Student Achievement',
+    slug: 'student-achievement',
+    display_order: 6,
+    description: 'Awards, honors, and notable accomplishments by department students.',
     documents: [],
-    subsections: [
-      { id: 'default-journal-2022-23', title: 'Journal list 2022-23', slug: 'journal-list-2022-23', display_order: 1, documents: [] },
-    ],
+    subsections: [],
   },
   {
-    id: 'default-faculty-participation',
-    title: 'Faculty Participation Details',
-    slug: 'faculty-participation',
-    display_order: 9,
-    description: 'FDPs, conferences, workshops, and seminars attended by department faculty.',
+    id: 'default-renowned-alumni',
+    title: 'Renowned Alumni',
+    slug: 'renowned-alumni',
+    display_order: 7,
+    description: 'Distinguished alumni profiles and notable career milestones.',
     documents: [],
-    subsections: [
-      { id: 'default-faculty-2024-25', title: 'Participation 2024-25', slug: 'participation-2024-25', display_order: 1, documents: [] },
-    ],
+    subsections: [],
+  },
+  {
+    id: 'default-gallery',
+    title: 'Gallery',
+    slug: 'gallery',
+    display_order: 8,
+    description: 'Department event photos and campus activity gallery.',
+    documents: [],
+    subsections: [],
   },
 ];
+
+const isGallerySection = (sec) =>
+  (sec?.slug || '').trim().toLowerCase() === 'gallery' ||
+  (sec?.title || '').trim().toLowerCase() === 'gallery';
+
+const isImageDoc = (doc) => {
+  const target = `${doc?.file_url || ''} ${doc?.file_name || ''}`.toLowerCase();
+  return /\.(webp|png|jpe?g|gif)(\?|#|$)/i.test(target);
+};
 
 const resolveFileUrl = (url) => {
   if (!url) return '';
@@ -286,9 +283,9 @@ export default function DeptExploreSection({ deptSlug, deptName }) {
       {/* Page Header */}
       <div className="dept-explore-page-header">
         <div className="explore-header-content">
-          <h2 className="explore-main-title">{deptName || 'Department'} Explore &amp; Archives</h2>
+          <h2 className="explore-main-title">{deptName || 'Department'} Activities</h2>
           <p className="explore-main-desc">
-            Browse student details by batch, curriculum syllabi, course materials, publications, industrial visits, journals, and faculty participation records.
+            Browse student details, curriculum syllabi, student participation, industrial training, add-on courses, achievements, renowned alumni, and gallery.
           </p>
         </div>
       </div>
@@ -371,8 +368,18 @@ export default function DeptExploreSection({ deptSlug, deptName }) {
                 }
               }
 
+              const isGallery = isGallerySection(section);
+              if (isGallery) {
+                uniqueDocs.sort((a, b) => {
+                  const ca = a.created_at || '';
+                  const cb = b.created_at || '';
+                  if (ca !== cb) return cb.localeCompare(ca);
+                  return (Number(b.id) || 0) - (Number(a.id) || 0);
+                });
+              }
+
               const isExpanded = !!expandedSections[section.id];
-              const visibleDocs = isExpanded ? uniqueDocs : uniqueDocs.slice(0, 6);
+              const visibleDocs = (isGallery || isExpanded) ? uniqueDocs : uniqueDocs.slice(0, 6);
               const hiddenCount = uniqueDocs.length - 6;
 
               return (
@@ -418,15 +425,51 @@ export default function DeptExploreSection({ deptSlug, deptName }) {
                     </div>
                   )}
 
-                  {/* Document Cards Grid */}
+                  {/* Document Cards or Gallery Grid */}
                   {uniqueDocs.length === 0 ? (
                     <div className="explore-empty-state">
                       <FaFolderOpen className="empty-state-icon" />
-                      <p className="empty-state-title">No documents uploaded yet</p>
+                      <p className="empty-state-title">
+                        {isGallerySection(section) ? 'No gallery images uploaded yet' : 'No documents uploaded yet'}
+                      </p>
                       <p className="empty-state-subtitle">
-                        Documents uploaded for {section.title} will appear here.
+                        {isGallerySection(section)
+                          ? 'Gallery images uploaded for this department will appear here.'
+                          : `Documents uploaded for ${section.title} will appear here.`}
                       </p>
                     </div>
+                  ) : isGallerySection(section) ? (
+                    <>
+                      <div className="explore-cards-grid">
+                        {visibleDocs.map((doc) => (
+                          <button
+                            key={doc.id}
+                            type="button"
+                            onClick={(e) => handleView(doc, e)}
+                            title={doc.title}
+                            aria-label={`View ${doc.title}`}
+                            style={{
+                              padding: 0,
+                              border: '1px solid #e2e8f0',
+                              borderRadius: '10px',
+                              overflow: 'hidden',
+                              background: '#fff',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              textAlign: 'left',
+                            }}
+                          >
+                            <img
+                              src={resolveFileUrl(doc.file_url)}
+                              alt={doc.title}
+                              loading="lazy"
+                              style={{ width: '100%', height: '180px', objectFit: 'cover', display: 'block' }}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <>
                       <div className="explore-cards-grid">
@@ -506,6 +549,15 @@ export default function DeptExploreSection({ deptSlug, deptName }) {
                   <FaExternalLinkAlt />
                   <span>Open Tab</span>
                 </a>
+                <a
+                  href={resolveFileUrl(previewDoc.file_url)}
+                  download={previewDoc.file_name || previewDoc.title || 'document'}
+                  className="preview-ext-btn"
+                  title="Download"
+                  aria-label="Download"
+                >
+                  <FaDownload />
+                </a>
                 <button
                   type="button"
                   className="preview-close-btn"
@@ -518,11 +570,21 @@ export default function DeptExploreSection({ deptSlug, deptName }) {
             </div>
 
             <div className="preview-modal-body">
-              <iframe
-                src={`${resolveFileUrl(previewDoc.file_url)}#toolbar=1`}
-                title={previewDoc.title}
-                className="preview-iframe"
-              />
+              {isImageDoc(previewDoc) ? (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a', padding: '16px' }}>
+                  <img
+                    src={resolveFileUrl(previewDoc.file_url)}
+                    alt={previewDoc.title}
+                    style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '8px' }}
+                  />
+                </div>
+              ) : (
+                <iframe
+                  src={`${resolveFileUrl(previewDoc.file_url)}#toolbar=0`}
+                  title={previewDoc.title}
+                  className="preview-iframe"
+                />
+              )}
             </div>
           </div>
         </div>

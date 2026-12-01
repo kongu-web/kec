@@ -622,7 +622,7 @@ const Library = () => {
 
             <h2>REFERENCE HALL</h2>
             <p>
-              There are 6,179 reference books including Encyclopedias,
+              There are 6,463 reference books including Encyclopedias,
               Dictionaries and Hand Books (General, Science and Technology,
               Chemical) on all branches of Engineering and Science and
               humanities. The reference hall is equipped with 5 full-size and 15

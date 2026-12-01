@@ -940,6 +940,7 @@ const FacultyPortfolioPage = () => {
   const rawTeachingInnovations = getSectionData(["TEACHING INNOVATION", "TEACHING INNOVATIONS", "PEDAGOGICAL", "INNOVATIVE TEACHING"]);
   const rawCommitteeRows = getSectionData(["CONTRIBUTION THROUGH COMMITTEE", "INSTITUTE COMMITTEE", "COMMITTEE"]);
   const rawClubRows = getSectionData(["CLUB OR CELL", "CONTRIBUTION THROUGH CLUB", "CELL CONTRIBUTION", "STUDENTS DEVELOPMENT"]);
+  const rawPositionRows = getSectionData(["ACADEMIC POSITION", "ACADEMIC POSITIONS", "POSITION HELD", "POSITIONS"]);
 
   const pubRows = filterAndPreserveRows(rawPubRows);
   const confRows = filterAndPreserveRows(rawConfRows);
@@ -955,6 +956,46 @@ const FacultyPortfolioPage = () => {
   const teachingInnovationRows = filterAndPreserveRows(rawTeachingInnovations);
   const committeeRows = filterAndPreserveRows(rawCommitteeRows);
   const clubRows = filterAndPreserveRows(rawClubRows);
+  const positionRows = filterAndPreserveRows(rawPositionRows);
+
+  const isCurrentPosition = (endDateVal) => {
+    const raw = String(endDateVal || "").trim().toLowerCase();
+    if (!raw || ["-", "nil", "none", "na", "n/a", "null", "present", "current", "till date", "continuing", "ongoing", "working"].includes(raw)) {
+      return true;
+    }
+    const dmy = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmy) {
+      const parsed = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return !Number.isNaN(parsed.getTime()) && parsed >= today;
+    }
+    const ymd = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (ymd) {
+      const parsed = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return !Number.isNaN(parsed.getTime()) && parsed >= today;
+    }
+    return false;
+  };
+
+  const currentPositions = positionRows
+    .filter((pos) => isCurrentPosition(pos["End Date"] || pos["To Date"] || pos["To"] || ""))
+    .map((pos) => {
+      const basePos = String(pos["Name of Position"] || pos["Position"] || pos["Role"] || pos["Designation"] || "").trim();
+      const otherSpec = String(pos["If Others, specify"] || pos["If Others, Specify"] || pos["Specify"] || "").trim();
+      const title = (basePos.toLowerCase() === "others" || basePos.toLowerCase() === "other" || !basePos)
+        ? (otherSpec || basePos)
+        : basePos;
+      return {
+        title: toTitleCase(title),
+        level: String(pos["Level"] || "").trim(),
+        startDate: String(pos["Start Date"] || pos["From Date"] || "").trim(),
+        contribution: String(pos["Contribution to the Institute"] || pos["Contribution"] || "").trim(),
+      };
+    })
+    .filter((p) => p.title);
 
   // Unified Event Items for Tabbed Filtering
   const allEventItems = [
@@ -1188,7 +1229,7 @@ const FacultyPortfolioPage = () => {
   // Dynamic Metrics List: strictly keeps counts > 0 so zero / nil is never displayed
   const dynamicMetricsList = [
     { key: 'journals', label: 'Publications', count: pubRows.length, title: 'Click to view Publications & Journals' },
-    { key: 'conf', label: 'Conferences', count: confRows.length, title: 'Click to view Conferences' },
+    { key: 'conf', label: 'Conferences Attended', count: confRows.length, title: 'Click to view Conferences Attended' },
     { key: 'patents', label: 'Patents', count: patentRows.length, title: 'Click to view Patents' },
     { key: 'projects', label: 'Funded Projects', count: projectRows.length, title: 'Click to view Funded Research Projects' },
     { key: 'consultancy', label: 'Consultancy', count: consultancyRows.length, title: 'Click to view Consultancy' },
@@ -1303,35 +1344,47 @@ const FacultyPortfolioPage = () => {
               </div>
             )}
 
-            {/* External Profile (Shown only if added in admin) */}
-            {finalProfileLink && (
-              <div className="hero-external-doc-section">
-                <h4 className="hero-section-title" style={{ marginBottom: '8px' }}>EXTERNAL PROFILE</h4>
-                <a 
-                  href={finalProfileLink} 
-                  target="_blank" 
-                  rel="noreferrer" 
-                  className="hero-doc-btn"
-                >
-                  <svg 
-                    width="15" 
-                    height="15" 
-                    viewBox="0 0 24 24" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    strokeWidth="2.2" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round"
-                    style={{ flexShrink: 0 }}
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                    <polyline points="10 9 9 9 8 9" />
-                  </svg>
-                  <span>View</span>
-                </a>
+            {(email || mobile) && (
+              <div className="identity-single-row" style={{ marginTop: '6px' }}>
+                {email && (
+                  <div className="identity-group">
+                    <span className="identity-label">Email ID</span>
+                    <p className="identity-val-bold">
+                      <a
+                        href={`mailto:${email}`}
+                        style={{ color: 'inherit', textDecoration: 'none', wordBreak: 'break-word' }}
+                      >
+                        {email}
+                      </a>
+                    </p>
+                  </div>
+                )}
+                {mobile && (
+                  <div className="identity-group">
+                    <span className="identity-label">Phone Number</span>
+                    <p className="identity-val-bold">
+                      <a
+                        href={`tel:${mobile}`}
+                        style={{ color: 'inherit', textDecoration: 'none' }}
+                      >
+                        {mobile}
+                      </a>
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {currentPositions.length > 0 && (
+              <div className="identity-group" style={{ marginTop: '8px' }}>
+                <span className="identity-label">Current Positions</span>
+                <div className="specialization-pills">
+                  {currentPositions.map((pos, i) => (
+                    <span key={i} className="spec-pill">
+                      🏛️ {pos.title}{pos.level ? ` (${pos.level})` : ''}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
 
