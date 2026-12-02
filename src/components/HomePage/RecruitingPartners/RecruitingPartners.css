@@ -72,11 +72,11 @@
 }
 
 .scroll-right {
-  animation: scrollRight 35s linear infinite;
+  animation: scrollRight 75s linear infinite;
 }
 
 .scroll-left {
-  animation: scrollLeft 35s linear infinite;
+  animation: scrollLeft 75s linear infinite;
 }
 
 @keyframes scrollRight {

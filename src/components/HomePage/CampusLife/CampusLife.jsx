@@ -98,6 +98,9 @@ const getFallbackImage = (title, index) => {
 const resolveImageUrl = (imgSrc, title, index) => {
   if (!imgSrc) return getFallbackImage(title, index);
   if (typeof imgSrc !== 'string') return imgSrc;
+  if (imgSrc.includes('/static/media/')) {
+    return getFallbackImage(title, index);
+  }
   if (imgSrc.startsWith("http://") || imgSrc.startsWith("https://") || imgSrc.startsWith("data:") || imgSrc.startsWith("blob:")) {
     return imgSrc;
   }
