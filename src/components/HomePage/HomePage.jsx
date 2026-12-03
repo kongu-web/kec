@@ -47,9 +47,9 @@ const HomePage = () => {
       {/* <Section/> */}
       <Navbar />
       <Banner />
+      <ExcellenceInPlacements />
       <AboutSection />
       <AcademicsSection />
-      <ExcellenceInPlacements />
       <EventsSection />
       <FelicitationSection />
       <LegacySection />

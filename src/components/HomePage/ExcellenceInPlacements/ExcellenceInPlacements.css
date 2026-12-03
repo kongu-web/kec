@@ -1,9 +1,70 @@
 .eip-placement-section {
-  background: linear-gradient(180deg, #0c2b6e 0%, #0a2359 100%);
-  padding: 36px 5%;
+  background: #ffffff;
+}
+
+/* Centered Pill Outside Blue Band */
+.eip-top-header {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 5% 14px;
+  text-align: center;
+}
+
+.placement-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e7f4ff;
+  color: #009edb;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.eip-pill-icon {
+  color: #0b82d8;
+  flex-shrink: 0;
+}
+
+.placement-subtitle {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #64748b;
+  margin: 10px auto 0;
+  max-width: 640px;
+}
+
+/* Blue Showcase Band (less blue on left so student bg reads cleanly) */
+.eip-blue-band {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 43, 110, 0.78) 0%,
+    rgba(12, 43, 110, 0.92) 48%,
+    #0a2359 100%
+  );
+  padding: 34px 5%;
+}
+
+.eip-left-bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 54%;
+  height: 100%;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.28;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
 }
 
 .placement-wrapper {
+  position: relative;
+  z-index: 1;
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
@@ -14,28 +75,10 @@
 }
 
 /* ===============================
-   LEFT COLUMN: KEC NAVY THEME + OPEN METRICS
+   LEFT COLUMN: RADIAL RING + CALLOUTS
 ================================ */
 .eip-left-col {
   text-align: left;
-}
-
-.placement-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.eip-pill-icon {
-  color: #ffd200;
-  flex-shrink: 0;
 }
 
 .eip-left-col h2 {
@@ -43,19 +86,11 @@
   font-weight: 700;
   line-height: 1.25;
   color: #ffffff;
-  margin: 0 0 6px;
+  margin: 0 0 18px;
 }
 
 .eip-left-col h2 span {
-  color: #ffd200;
-}
-
-.placement-subtitle {
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0 0 18px;
-  max-width: 520px;
+  color: #ffe042;
 }
 
 /* Radial Ring + Connected Callout Lines */
@@ -76,8 +111,6 @@
 .eip-ring-svg {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 14px rgba(0, 158, 219, 0.35))
-    drop-shadow(0 0 8px rgba(255, 210, 0, 0.22));
 }
 
 .eip-ring-halo {
@@ -122,7 +155,7 @@
 .eip-ring-center strong {
   font-size: 25px;
   font-weight: 800;
-  color: #ffffff;
+  color: #ffe042;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -155,7 +188,7 @@
 .eip-connector-line {
   width: 34px;
   height: 1px;
-  background: linear-gradient(90deg, rgba(125, 211, 252, 0.2), rgba(125, 211, 252, 0.75));
+  background: linear-gradient(90deg, rgba(255, 224, 66, 0.25), rgba(255, 224, 66, 0.85));
   flex-shrink: 0;
 }
 
@@ -163,15 +196,14 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 8px rgba(255, 210, 0, 0.9), 0 0 12px rgba(0, 158, 219, 0.8);
+  background: #ffe042;
   flex-shrink: 0;
 }
 
 .eip-callout-list li strong {
   font-size: 18px;
   font-weight: 800;
-  color: #ffd200;
+  color: #ffe042;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -186,23 +218,21 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  background: #ffd200;
+  background: linear-gradient(135deg, #fff078 0%, #ffe042 50%, #ffd200 100%);
   color: #0c2b6e;
   padding: 13px 34px;
   border-radius: 999px;
   font-weight: 700;
   font-size: 16px;
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .eip-know-more-btn:hover {
-  background: #ffe042;
   color: #0c2b6e;
   text-decoration: none;
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+  filter: brightness(1.05);
 }
 
 /* ===============================
@@ -224,7 +254,6 @@
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));
 }
 
 .eip-recruiters-block {
@@ -256,13 +285,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .eip-recruiter-logo:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
 }
 
 .eip-recruiter-logo img {
@@ -296,12 +323,21 @@
 }
 
 @media (max-width: 640px) {
-  .eip-placement-section {
-    padding: 28px 16px;
+  .eip-top-header {
+    padding: 20px 16px 12px;
   }
 
   .eip-left-col h2 {
     font-size: 22px;
+  }
+
+  .eip-blue-band {
+    padding: 26px 16px;
+  }
+
+  .eip-left-bg-img {
+    width: 100%;
+    opacity: 0.2;
   }
 
   .eip-radial-infographic {

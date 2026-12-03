@@ -91,44 +91,52 @@ function ExcellenceInPlacements() {
 
   return (
     <section className="eip-placement-section">
-      <div className="placement-wrapper">
-        {/* Left Column: Unique Radial Gauge + Hero Spotlight + Connected Milestone Rail */}
-        <div className="eip-left-col">
-          <div className="placement-pill">
-            <Award size={14} className="eip-pill-icon" aria-hidden="true" />
-            <span>Excellence In Placements @ KEC</span>
-          </div>
+      {/* Centered Pill & Subtitle Outside Blue Band */}
+      <div className="eip-top-header">
+        <div className="placement-pill">
+          <Award size={15} className="eip-pill-icon" aria-hidden="true" />
+          <span>Excellence In Placements @ KEC</span>
+        </div>
+        <p className="placement-subtitle">
+          Leading companies across diverse industries recruit our students for global careers.
+        </p>
+      </div>
 
-          <h2>
-            Results That Resonate <span>({data.year})</span>
-          </h2>
-
-          <p className="placement-subtitle">
-            Leading companies across diverse industries recruit our students for global careers.
-          </p>
-
-          {/* Radial Ring + Connected Callout Lines */}
+      {/* Blue Showcase Band */}
+      <div className="eip-blue-band">
+        <div
+          className="eip-left-bg-img"
+          style={{ backgroundImage: `url(${placementStudentsImg})` }}
+          aria-hidden="true"
+        />
+        <div className="placement-wrapper">
+          {/* Left Column: Heading + Radial Gauge + Connected Callouts + Know More */}
+          <div className="eip-left-col">
+            <h2>
+              Results That Resonate <span>({data.year})</span>
+            </h2>
+            {/* Radial Ring + Connected Callout Lines */}
           <div className="eip-radial-infographic">
             <div className="eip-ring-container">
               <svg className="eip-ring-svg" viewBox="0 0 180 180" aria-hidden="true">
                 <defs>
                   <linearGradient id="eip-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ffd200" />
-                    <stop offset="50%" stopColor="#009edb" />
-                    <stop offset="100%" stopColor="#4ade80" />
+                    <stop offset="0%" stopColor="#fff7ae" />
+                    <stop offset="50%" stopColor="#ffe042" />
+                    <stop offset="100%" stopColor="#ffd200" />
                   </linearGradient>
                 </defs>
-                {/* Rotating smooth glowing highlight arc */}
+                {/* Rotating smooth bright-gold highlight arc */}
                 <circle
                   className="eip-ring-halo"
                   cx="90"
                   cy="90"
                   r="80"
                   fill="none"
-                  stroke="rgba(255, 210, 0, 0.7)"
+                  stroke="rgba(255, 224, 66, 0.85)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
-                  strokeDasharray="95 410"
+                  strokeDasharray="110 395"
                 />
                 {/* Base track */}
                 <circle
@@ -216,11 +224,11 @@ function ExcellenceInPlacements() {
                 </linearGradient>
                 <linearGradient id="eip-e-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#009edb" />
-                  <stop offset="100%" stopColor="#0c2b6e" />
+                  <stop offset="100%" stopColor="#84cc16" />
                 </linearGradient>
                 <linearGradient id="eip-c-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#84cc16" />
-                  <stop offset="100%" stopColor="#0b82d8" />
+                  <stop offset="100%" stopColor="#009edb" />
                 </linearGradient>
 
                 <clipPath id="eip-clip-k">
@@ -294,12 +302,13 @@ function ExcellenceInPlacements() {
 
           <div className="eip-recruiters-block">
             <span className="eip-recruiters-title">Major Recruiting Companies</span>
-            <div className="eip-recruiters-strip">
-              {TOP_RECRUITERS.map((company) => (
-                <div className="eip-recruiter-logo" key={company.name} title={company.name}>
-                  <img src={company.logo} alt={company.name} loading="lazy" />
-                </div>
-              ))}
+              <div className="eip-recruiters-strip">
+                {TOP_RECRUITERS.map((company) => (
+                  <div className="eip-recruiter-logo" key={company.name} title={company.name}>
+                    <img src={company.logo} alt={company.name} loading="lazy" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
