@@ -7,8 +7,6 @@ import {
 } from "lucide-react";
 import API_URL from "../../../config/api";
 import placementStudentsImg from "../../../assets/images/Placement/placement-hero.webp";
-import campusItParkImg from "../../../assets/images/HomePage/WOW02769.JPG.webp";
-import campusLearningImg from "../../../assets/images/HomePage/learning.webp";
 
 // Top 15 Major Recruiting Companies
 import logoCts from "../../../assets/images/Placement/Companies/IT & Software/1-cts.webp";
@@ -105,7 +103,7 @@ function ExcellenceInPlacements() {
       {/* Blue Showcase Band */}
       <div className="eip-blue-band">
         <div
-          className="eip-left-bg-img"
+          className="eip-right-bg-img"
           style={{ backgroundImage: `url(${placementStudentsImg})` }}
           aria-hidden="true"
         />
@@ -121,19 +119,19 @@ function ExcellenceInPlacements() {
               <svg className="eip-ring-svg" viewBox="0 0 180 180" aria-hidden="true">
                 <defs>
                   <linearGradient id="eip-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#fff7ae" />
-                    <stop offset="50%" stopColor="#ffe042" />
-                    <stop offset="100%" stopColor="#ffd200" />
+                    <stop offset="0%" stopColor="#ffd200" />
+                    <stop offset="50%" stopColor="#34d399" />
+                    <stop offset="100%" stopColor="#009edb" />
                   </linearGradient>
                 </defs>
-                {/* Rotating smooth bright-gold highlight arc */}
+                {/* Rotating smooth gold highlight arc */}
                 <circle
                   className="eip-ring-halo"
                   cx="90"
                   cy="90"
                   r="80"
                   fill="none"
-                  stroke="rgba(255, 224, 66, 0.85)"
+                  stroke="rgba(255, 210, 0, 0.85)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeDasharray="110 395"
@@ -231,47 +229,35 @@ function ExcellenceInPlacements() {
                   <stop offset="100%" stopColor="#009edb" />
                 </linearGradient>
 
-                <clipPath id="eip-clip-k">
+                {/* Unified KEC Logo ClipPath revealing single continuous photo */}
+                <clipPath id="eip-clip-kec">
                   <path d="M 48 22 C 66 22, 80 34, 80 54 L 80 186 C 80 206, 94 218, 94 218 L 68 218 C 52 218, 44 204, 44 184 L 44 54 C 44 36, 32 24, 32 22 Z" />
                   <path d="M 96 66 C 94 46, 108 32, 124 30 C 126 48, 114 64, 96 66 Z" />
                   <path d="M 164 26 C 182 32, 186 58, 168 78 C 148 98, 98 112, 72 126 C 58 134, 58 144, 72 152 C 102 168, 148 182, 172 216 L 132 216 C 110 192, 62 174, 38 156 C 16 140, 18 114, 42 98 C 72 80, 124 72, 144 52 C 154 42, 152 30, 164 26 Z" />
-                </clipPath>
-
-                <clipPath id="eip-clip-e">
                   <path d="M 366 64 C 350 40, 324 28, 294 30 C 254 32, 232 56, 234 86 C 235 102, 246 114, 262 121 C 242 130, 228 146, 228 168 C 228 198, 256 218, 298 218 C 334 218, 360 202, 374 178 L 344 162 C 334 176, 318 184, 298 184 C 276 184, 264 174, 264 160 C 264 146, 278 138, 304 138 L 336 138 L 336 106 L 304 106 C 280 106, 268 98, 268 85 C 268 72, 280 64, 298 64 C 316 64, 330 72, 338 84 Z" />
-                </clipPath>
-
-                <clipPath id="eip-clip-c">
                   <path d="M 580 68 C 562 42, 534 28, 498 28 C 444 28, 408 68, 408 123 C 408 178, 444 218, 498 218 C 536 218, 566 202, 582 174 L 548 156 C 538 174, 520 183, 498 183 C 466 183, 446 158, 446 123 C 446 88, 466 63, 498 63 C 518 63, 536 72, 546 88 Z" />
                 </clipPath>
               </defs>
 
-              <g clipPath="url(#eip-clip-k)">
+              {/* Single Continuous Student Photo Aligned on Faces Inside KEC Letters */}
+              <g clipPath="url(#eip-clip-kec)">
                 <image
                   href={placementStudentsImg}
-                  x="15"
-                  y="15"
-                  width="180"
-                  height="210"
-                  preserveAspectRatio="xMidYMid slice"
+                  x="0"
+                  y="0"
+                  width="615"
+                  height="320"
+                  opacity="0.92"
+                  preserveAspectRatio="xMidYMin slice"
                 />
               </g>
+
               <g fill="none" stroke="url(#eip-k-stroke)" strokeWidth="2.8" strokeLinejoin="round">
                 <path d="M 48 22 C 66 22, 80 34, 80 54 L 80 186 C 80 206, 94 218, 94 218 L 68 218 C 52 218, 44 204, 44 184 L 44 54 C 44 36, 32 24, 32 22 Z" />
                 <path d="M 96 66 C 94 46, 108 32, 124 30 C 126 48, 114 64, 96 66 Z" />
                 <path d="M 164 26 C 182 32, 186 58, 168 78 C 148 98, 98 112, 72 126 C 58 134, 58 144, 72 152 C 102 168, 148 182, 172 216 L 132 216 C 110 192, 62 174, 38 156 C 16 140, 18 114, 42 98 C 72 80, 124 72, 144 52 C 154 42, 152 30, 164 26 Z" />
               </g>
 
-              <g clipPath="url(#eip-clip-e)">
-                <image
-                  href={campusItParkImg}
-                  x="220"
-                  y="20"
-                  width="170"
-                  height="205"
-                  preserveAspectRatio="xMidYMid slice"
-                />
-              </g>
               <path
                 d="M 366 64 C 350 40, 324 28, 294 30 C 254 32, 232 56, 234 86 C 235 102, 246 114, 262 121 C 242 130, 228 146, 228 168 C 228 198, 256 218, 298 218 C 334 218, 360 202, 374 178 L 344 162 C 334 176, 318 184, 298 184 C 276 184, 264 174, 264 160 C 264 146, 278 138, 304 138 L 336 138 L 336 106 L 304 106 C 280 106, 268 98, 268 85 C 268 72, 280 64, 298 64 C 316 64, 330 72, 338 84 Z"
                 fill="none"
@@ -280,16 +266,6 @@ function ExcellenceInPlacements() {
                 strokeLinejoin="round"
               />
 
-              <g clipPath="url(#eip-clip-c)">
-                <image
-                  href={campusLearningImg}
-                  x="400"
-                  y="20"
-                  width="195"
-                  height="205"
-                  preserveAspectRatio="xMidYMid slice"
-                />
-              </g>
               <path
                 d="M 580 68 C 562 42, 534 28, 498 28 C 444 28, 408 68, 408 123 C 408 178, 444 218, 498 218 C 536 218, 566 202, 582 174 L 548 156 C 538 174, 520 183, 498 183 C 466 183, 446 158, 446 123 C 446 88, 466 63, 498 63 C 518 63, 536 72, 546 88 Z"
                 fill="none"

@@ -35,31 +35,26 @@
   max-width: 640px;
 }
 
-/* Blue Showcase Band (less blue on left so student bg reads cleanly) */
+/* Blue Showcase Band (clean deep navy left, subtle student bg on right KEC area) */
 .eip-blue-band {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    90deg,
-    rgba(12, 43, 110, 0.78) 0%,
-    rgba(12, 43, 110, 0.92) 48%,
-    #0a2359 100%
-  );
-  padding: 34px 5%;
+  background: linear-gradient(180deg, #071e52 0%, #09245e 100%);
+  padding: 36px 5%;
 }
 
-.eip-left-bg-img {
+.eip-right-bg-img {
   position: absolute;
   top: 0;
-  left: 0;
-  width: 54%;
+  right: 0;
+  width: 50%;
   height: 100%;
   background-size: cover;
-  background-position: center top;
-  opacity: 0.28;
+  background-position: center 12%;
+  opacity: 0.14;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 60%, transparent 100%);
+  mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 60%, transparent 100%);
 }
 
 .placement-wrapper {
@@ -82,7 +77,7 @@
 }
 
 .eip-left-col h2 {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.25;
   color: #ffffff;
@@ -97,7 +92,7 @@
 .eip-radial-infographic {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
   margin-bottom: 22px;
 }
 
@@ -153,42 +148,42 @@
 }
 
 .eip-ring-center strong {
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 800;
-  color: #ffe042;
+  color: #ffffff;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .eip-ring-center span {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: rgba(230, 244, 255, 0.88);
+  color: rgba(230, 244, 255, 0.9);
   line-height: 1.25;
   margin-top: 4px;
 }
 
 .eip-callout-list {
   list-style: none;
-  margin: 0;
+  margin: 14px 0 0 10px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 17px;
   flex: 1;
 }
 
 .eip-callout-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
 .eip-connector-line {
   width: 34px;
   height: 1px;
-  background: linear-gradient(90deg, rgba(255, 224, 66, 0.25), rgba(255, 224, 66, 0.85));
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.2), rgba(125, 211, 252, 0.78));
   flex-shrink: 0;
 }
 
@@ -196,22 +191,23 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ffe042;
+  background: #ffffff;
   flex-shrink: 0;
 }
 
 .eip-callout-list li strong {
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 800;
-  color: #ffe042;
+  color: #ffd200;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .eip-callout-list li span:last-child {
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 500;
-  color: rgba(241, 245, 249, 0.9);
+  color: rgba(241, 245, 249, 0.92);
+  margin-left: 2px;
 }
 
 .eip-know-more-btn {
@@ -335,9 +331,9 @@
     padding: 26px 16px;
   }
 
-  .eip-left-bg-img {
+  .eip-right-bg-img {
     width: 100%;
-    opacity: 0.2;
+    opacity: 0.16;
   }
 
   .eip-radial-infographic {
