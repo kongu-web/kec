@@ -83,13 +83,7 @@ const ugProgrammes = [
         duration: "4 Years",
         route: "eie",
     },
-    {
-        sno: 8,
-        name: "B.E. Electronics Engineering (VLSI Design and Technology)*",
-        icon: <FaMicrochip />,
-        duration: "4 Years",
-        route: "ece",
-    },
+   
     {
         sno: 9,
         name: "B.Tech Information Technology",
@@ -138,6 +132,13 @@ const ugProgrammes = [
         icon: <FaChartBar />,
         duration: "4 Years",
         route: "aids",
+    },
+     {
+        sno: 8,
+        name: "B.E. Electronics Engineering (VLSI Design and Technology)*",
+        icon: <FaMicrochip />,
+        duration: "4 Years",
+        route: "ece",
     },
     {
         sno: 16,
@@ -193,7 +194,7 @@ const pgPrograms = [
     },
     {
         sno: 6,
-        name: "M.E. Materials Science and Engineering*",
+        name: "M.E. Material Science and Engineering*",
         icon: <FaCogs />,
         duration: "2 Years",
         year: 2027,

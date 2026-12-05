@@ -20,7 +20,6 @@ const ugCourses = [
   { name: "Mechanical Engineering", abbrev: "MECH", icon: <FontAwesomeIcon icon={faWrench} /> },
   { name: "Mechatronics Engineering", abbrev: "MTS", icon: <FontAwesomeIcon icon={faHardDrive} /> },
   { name: "Electronics and Instrumentation Engineering", abbrev: "EIE", icon: <FontAwesomeIcon icon={faMicrochip} /> },
-  { name: "B.E. Electronics Engineering (VLSI Design and Technology)*", abbrev: "ECE", icon: <FontAwesomeIcon icon={faMicrochip} /> },
   { name: "Electrical and Electronics Engineering", abbrev: "EEE", icon: <FontAwesomeIcon icon={faPlug} /> },
   { name: "Electronics and Communication Engineering", abbrev: "ECE", icon: <FontAwesomeIcon icon={faTowerCell} /> },
   { name: "Computer Science Engineering", abbrev: "CSE", icon: <FontAwesomeIcon icon={faComputer} /> },
@@ -30,6 +29,7 @@ const ugCourses = [
   { name: "Computer Science and Design", abbrev: "CSD", icon: <FontAwesomeIcon icon={faVrCardboard} /> },
   { name: "Chemical Engineering", abbrev: "CHEM", icon: <FontAwesomeIcon icon={faAtom} /> },
   { name: "Food Technology", abbrev: "FOODTECH", icon: <FontAwesomeIcon icon={faSeedling} /> },
+   { name: "B.E. Electronics Engineering (VLSI Design and Technology)*", abbrev: "ECE", icon: <FontAwesomeIcon icon={faMicrochip} /> },
   { name: "Architecture", abbrev: "Architecture", icon: <FontAwesomeIcon icon={faArrowRightToCity} /> }
 ];
 

@@ -95,6 +95,7 @@ const AdmissionPage = () => {
       { name: "B.E. Computer Science and Design", link: "/csd" },
       { name: "B.Tech Artificial Intelligence and Machine Learning", link: "/aiml" },
       { name: "B.Tech Artificial Intelligence and Data Science", link: "/aids" },
+      { name: "B.E. Electronics Engineering (VLSI Design and Technology)*", link: "/" },
       { name: "B.Arch Architecture", link: "/architecture" },
     ],
     pg: [
@@ -102,6 +103,10 @@ const AdmissionPage = () => {
       { name: "M.E. VLSI Design", link: "/ece" },
       { name: "M.E. Structural Engineering", link: "/civil" },
       { name: "M.Tech Food Technology", link: "/foodtech" },
+      { name: "M.E. Robotics and Artificial Intelligence*", link: "/mts" },
+      { name: "M.E. Power and Energy Engineering*", link: "/eee" },
+      { name: "M.E. Material Science and Engineering*", link: "/mech" },
+      { name: "M.Tech Cyber Security*", link: "/it" },
       { name: "Master of Business Administration (MBA)", link: "/mba" },
       { name: "Master of Computer Applications (MCA)", link: "/mca" },
     ],
