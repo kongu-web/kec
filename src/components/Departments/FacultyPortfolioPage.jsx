@@ -171,7 +171,8 @@ const calculateExperience = (dojStr, previousExpRows = []) => {
 };
 
 const FacultyPortfolioPage = () => {
-  const { staffId, deptSlug, facultyName } = useParams();
+  const { staffId, deptSlug, facultySlug, facultyName: paramFacultyName } = useParams();
+  const facultyName = paramFacultyName || facultySlug;
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const queryId = searchParams.get('id');

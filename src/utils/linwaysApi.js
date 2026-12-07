@@ -161,8 +161,46 @@ const DEPT_SLUG_TO_ID = {
   "english": "21"
 };
 
-// Cache of resolved department IDs
+// Canonical slug -> normalized department name aliases for dynamic DB matching
+const SLUG_TO_ALIASES = {
+  cse: ["computerscienceandengineering", "cse"],
+  computerscience: ["computerscienceandengineering"],
+  cs: ["computerscienceandengineering"],
+  ece: ["electronicsandcommunicationengineering", "electronicsandcommunication", "ece"],
+  ec: ["electronicsandcommunicationengineering"],
+  eee: ["electricalandelectronicsengineering", "electricalandelectronics", "eee"],
+  ee: ["electricalandelectronicsengineering"],
+  eie: ["electronicsandinstrumentationengineering", "electronicsandinstrumentation", "eie"],
+  ei: ["electronicsandinstrumentationengineering"],
+  it: ["informationtechnology", "it"],
+  civil: ["civilengineering", "civil"],
+  mech: ["mechanicalengineering", "mechanical"],
+  mechanical: ["mechanicalengineering", "mechanical"],
+  aids: ["artificialintelligenceanddatascience", "datascience", "aids"],
+  ai: ["artificialintelligenceanddatascience"],
+  aiml: ["artificialintelligenceandmachinelearning", "machinelearning", "aiml"],
+  auto: ["automobileengineering", "automobile"],
+  chem: ["chemicalengineering", "chemical"],
+  chemical: ["chemicalengineering", "chemical"],
+  csd: ["computerscienceanddesign", "csd"],
+  foodtech: ["foodtechnology", "food"],
+  ft: ["foodtechnology"],
+  mts: ["mechatronicsengineering", "mechatronics"],
+  mechatronics: ["mechatronicsengineering", "mechatronics"],
+  ctug: ["csdisss", "csdiss", "bsccsdiss", "computertechnologyug"],
+  ctpg: ["softwaresystems", "mscsoftwaresystems", "mscsoftwaresystems5years", "computertechnologypg"],
+  mba: ["businessadministration", "masterofbusinessadministration", "mba"],
+  mca: ["computerapplications", "masterofcomputerapplications", "mca"],
+  maths: ["mathematics", "maths"],
+  mathematics: ["mathematics"],
+  physics: ["physics"],
+  chemistry: ["chemistry"],
+  english: ["english"],
+};
+
+// Cache of resolved department IDs (and in-flight promise so parallel calls share one fetch)
 let cachedDeptMap = null;
+let deptFetchPromise = null;
 
 const resolveDepartmentId = async (deptSlugOrName) => {
   if (!deptSlugOrName) return null;
@@ -173,35 +211,42 @@ const resolveDepartmentId = async (deptSlugOrName) => {
   const normalizeStr = (s) => (s || "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "and").replace(/[^a-z0-9]/g, "");
   const targetNorm = normalizeStr(String(deptSlugOrName));
 
-  if (DEPT_SLUG_TO_ID[targetNorm]) {
-    return DEPT_SLUG_TO_ID[targetNorm];
-  }
-
   if (!cachedDeptMap) {
-    try {
-      const depts = await fetchWithFallback('/kec/departments');
-      if (Array.isArray(depts) && depts.length > 0) {
-        cachedDeptMap = depts;
-      }
-    } catch (e) {
-      console.warn("Could not load departments list:", e);
+    if (!deptFetchPromise) {
+      deptFetchPromise = fetchWithFallback('/kec/departments')
+        .then(depts => {
+          if (Array.isArray(depts) && depts.length > 0) {
+            cachedDeptMap = depts;
+          }
+          return cachedDeptMap;
+        })
+        .catch(e => {
+          console.warn("Could not load departments list:", e);
+          return null;
+        })
+        .finally(() => {
+          deptFetchPromise = null;
+        });
     }
+    await deptFetchPromise;
   }
 
   if (cachedDeptMap && Array.isArray(cachedDeptMap)) {
+    const aliases = SLUG_TO_ALIASES[targetNorm] || [targetNorm];
     const matched = cachedDeptMap.find(d => {
       const cleanDbName = (d.name || "")
-        .replace(/^(B\.E|B\.Tech|M\.E|M\.Tech|BE|ME|BSc|MSc|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
+        .replace(/^(B\.?E\.?|B\.?Tech\.?|M\.?E\.?|M\.?Tech\.?|B\.?Sc\.?|M\.?Sc\.?|Master of Business Administration \(MBA\)|Master of Computer Applications \(MCA\))\s*-?\s*/i, "")
         .trim();
       const normDb = normalizeStr(cleanDbName);
       const normFullDb = normalizeStr(d.name);
-      return normDb === targetNorm || normFullDb === targetNorm;
+      return aliases.some(alias => normDb === alias || normFullDb === alias || normDb.includes(alias));
     });
     if (matched && matched.id) {
       return String(matched.id);
     }
   }
 
+  // Fallback to slug directly (backend routes resolve slugs by keyword)
   return deptSlugOrName;
 };
 

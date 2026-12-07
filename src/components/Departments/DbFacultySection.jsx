@@ -205,14 +205,16 @@ const DbFacultySection = ({ deptName, dept }) => {
 
             const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
             const formattedImg = getFormattedImageUrl(rawImg);
-            const staffId = liveMatch?.linways_staff_id || liveMatch?.id || af.id;
+            const staffId = liveMatch?.linways_staff_id || null;
 
             let cleanDisplayName = formatFacultyName(af.name || liveMatch?.name || staticMatch?.name || "Faculty Member");
 
             const slugifiedName = cleanDisplayName
               ? cleanDisplayName.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-              : staffId;
-            const link = `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`;
+              : af.id;
+            const link = staffId
+              ? `/faculty/${cleanSlug}/${slugifiedName}?id=${staffId}`
+              : `/faculty/${cleanSlug}/${slugifiedName}`;
 
             let finalDesignation = af.designation || liveMatch?.designation || staticMatch?.designation || "Assistant Professor";
             finalDesignation = formatDesignation(finalDesignation);

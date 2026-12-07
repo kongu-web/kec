@@ -19,7 +19,7 @@ import logoBosch from "../../../assets/images/Placement/Companies/IT & Software/
 import logoTechM from "../../../assets/images/Placement/Companies/IT & Software/13-Tech_Mahindra.webp";
 import logoLnt from "../../../assets/images/Placement/Companies/IT & Software/21-LarsenToubro.webp";
 import logoHyundai from "../../../assets/images/Placement/Companies/IT & Software/19-Hyundai.webp";
-import logoTvs from "../../../assets/images/Placement/Companies/IT & Software/12-tvs.webp";
+import logoRubrik from "../../../assets/images/Placement/Companies/Management/53-Rubrik.webp";
 import logoVedanta from "../../../assets/images/Placement/Companies/IT & Software/23-Vedanta.webp";
 import logoIcici from "../../../assets/images/Placement/Companies/IT & Software/icici.webp";
 import logoSoliton from "../../../assets/images/Placement/Companies/IT & Software/18-Soliton.webp";
@@ -36,7 +36,7 @@ const TOP_RECRUITERS = [
   { name: "Tech Mahindra", logo: logoTechM },
   { name: "Larsen & Toubro", logo: logoLnt },
   { name: "Hyundai", logo: logoHyundai },
-  { name: "TVS", logo: logoTvs },
+  { name: "Rubrik", logo: logoRubrik, invertOnLight: true },
   { name: "Vedanta", logo: logoVedanta },
   { name: "ICICI", logo: logoIcici },
   { name: "Soliton", logo: logoSoliton },
@@ -170,32 +170,42 @@ function ExcellenceInPlacements() {
               <li>
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
-                <strong>{data.offers_received}</strong>
-                <span>Offers Received</span>
+                <div className="eip-callout-text">
+                  <strong>{data.offers_received}</strong>
+                  <span>Offers Received</span>
+                </div>
               </li>
               <li>
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
-                <strong>{data.average_salary} LPA</strong>
-                <span>Average Salary</span>
+                <div className="eip-callout-text">
+                  <strong>{data.average_salary} LPA</strong>
+                  <span>Average Salary</span>
+                </div>
               </li>
               <li>
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
-                <strong>{data.above_8lpa}</strong>
-                <span>Above 8 LPA</span>
+                <div className="eip-callout-text">
+                  <strong>{data.above_8lpa}</strong>
+                  <span>Above 8 LPA</span>
+                </div>
               </li>
               <li>
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
-                <strong>{data.highest_salary} LPA</strong>
-                <span>Highest Salary</span>
+                <div className="eip-callout-text">
+                  <strong>{data.highest_salary} LPA</strong>
+                  <span>Highest Salary</span>
+                </div>
               </li>
               <li>
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
-                <strong>{data.companies_visited}</strong>
-                <span>Companies Visited</span>
+                <div className="eip-callout-text">
+                  <strong>{data.companies_visited}</strong>
+                  <span>Companies Visited</span>
+                </div>
               </li>
             </ul>
           </div>
@@ -206,87 +216,24 @@ function ExcellenceInPlacements() {
           </Link>
         </div>
 
-        {/* Right Column: Image-Masked KEC Logo Typography + Top 15 Recruiting Companies */}
+        {/* Right Column: Top 15 Major Recruiting Companies */}
         <div className="eip-right-col">
-          <div className="eip-kec-word-visual" aria-label="KEC Placement Showcase">
-            <svg
-              className="eip-kec-svg"
-              viewBox="0 0 615 245"
-              role="img"
-              aria-label="KEC"
-            >
-              <defs>
-                <linearGradient id="eip-k-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#84cc16" />
-                  <stop offset="100%" stopColor="#009edb" />
-                </linearGradient>
-                <linearGradient id="eip-e-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#009edb" />
-                  <stop offset="100%" stopColor="#84cc16" />
-                </linearGradient>
-                <linearGradient id="eip-c-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#84cc16" />
-                  <stop offset="100%" stopColor="#009edb" />
-                </linearGradient>
-
-                {/* Unified KEC Logo ClipPath revealing single continuous photo */}
-                <clipPath id="eip-clip-kec">
-                  <path d="M 48 22 C 66 22, 80 34, 80 54 L 80 186 C 80 206, 94 218, 94 218 L 68 218 C 52 218, 44 204, 44 184 L 44 54 C 44 36, 32 24, 32 22 Z" />
-                  <path d="M 96 66 C 94 46, 108 32, 124 30 C 126 48, 114 64, 96 66 Z" />
-                  <path d="M 164 26 C 182 32, 186 58, 168 78 C 148 98, 98 112, 72 126 C 58 134, 58 144, 72 152 C 102 168, 148 182, 172 216 L 132 216 C 110 192, 62 174, 38 156 C 16 140, 18 114, 42 98 C 72 80, 124 72, 144 52 C 154 42, 152 30, 164 26 Z" />
-                  <path d="M 366 64 C 350 40, 324 28, 294 30 C 254 32, 232 56, 234 86 C 235 102, 246 114, 262 121 C 242 130, 228 146, 228 168 C 228 198, 256 218, 298 218 C 334 218, 360 202, 374 178 L 344 162 C 334 176, 318 184, 298 184 C 276 184, 264 174, 264 160 C 264 146, 278 138, 304 138 L 336 138 L 336 106 L 304 106 C 280 106, 268 98, 268 85 C 268 72, 280 64, 298 64 C 316 64, 330 72, 338 84 Z" />
-                  <path d="M 580 68 C 562 42, 534 28, 498 28 C 444 28, 408 68, 408 123 C 408 178, 444 218, 498 218 C 536 218, 566 202, 582 174 L 548 156 C 538 174, 520 183, 498 183 C 466 183, 446 158, 446 123 C 446 88, 466 63, 498 63 C 518 63, 536 72, 546 88 Z" />
-                </clipPath>
-              </defs>
-
-              {/* Single Continuous Student Photo Aligned on Faces Inside KEC Letters */}
-              <g clipPath="url(#eip-clip-kec)">
-                <image
-                  href={placementStudentsImg}
-                  x="0"
-                  y="0"
-                  width="615"
-                  height="320"
-                  opacity="0.92"
-                  preserveAspectRatio="xMidYMin slice"
-                />
-              </g>
-
-              <g fill="none" stroke="url(#eip-k-stroke)" strokeWidth="2.8" strokeLinejoin="round">
-                <path d="M 48 22 C 66 22, 80 34, 80 54 L 80 186 C 80 206, 94 218, 94 218 L 68 218 C 52 218, 44 204, 44 184 L 44 54 C 44 36, 32 24, 32 22 Z" />
-                <path d="M 96 66 C 94 46, 108 32, 124 30 C 126 48, 114 64, 96 66 Z" />
-                <path d="M 164 26 C 182 32, 186 58, 168 78 C 148 98, 98 112, 72 126 C 58 134, 58 144, 72 152 C 102 168, 148 182, 172 216 L 132 216 C 110 192, 62 174, 38 156 C 16 140, 18 114, 42 98 C 72 80, 124 72, 144 52 C 154 42, 152 30, 164 26 Z" />
-              </g>
-
-              <path
-                d="M 366 64 C 350 40, 324 28, 294 30 C 254 32, 232 56, 234 86 C 235 102, 246 114, 262 121 C 242 130, 228 146, 228 168 C 228 198, 256 218, 298 218 C 334 218, 360 202, 374 178 L 344 162 C 334 176, 318 184, 298 184 C 276 184, 264 174, 264 160 C 264 146, 278 138, 304 138 L 336 138 L 336 106 L 304 106 C 280 106, 268 98, 268 85 C 268 72, 280 64, 298 64 C 316 64, 330 72, 338 84 Z"
-                fill="none"
-                stroke="url(#eip-e-stroke)"
-                strokeWidth="2.8"
-                strokeLinejoin="round"
-              />
-
-              <path
-                d="M 580 68 C 562 42, 534 28, 498 28 C 444 28, 408 68, 408 123 C 408 178, 444 218, 498 218 C 536 218, 566 202, 582 174 L 548 156 C 538 174, 520 183, 498 183 C 466 183, 446 158, 446 123 C 446 88, 466 63, 498 63 C 518 63, 536 72, 546 88 Z"
-                fill="none"
-                stroke="url(#eip-c-stroke)"
-                strokeWidth="2.8"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-
           <div className="eip-recruiters-block">
             <span className="eip-recruiters-title">Major Recruiting Companies</span>
-              <div className="eip-recruiters-strip">
-                {TOP_RECRUITERS.map((company) => (
-                  <div className="eip-recruiter-logo" key={company.name} title={company.name}>
-                    <img src={company.logo} alt={company.name} loading="lazy" />
-                  </div>
-                ))}
-              </div>
+            <div className="eip-recruiters-strip">
+              {TOP_RECRUITERS.map((company) => (
+                <div className="eip-recruiter-logo" key={company.name} title={company.name}>
+                  <img
+                    src={company.logo}
+                    alt={company.name}
+                    className={company.invertOnLight ? "eip-logo-invert" : ""}
+                    loading="lazy"
+                  />
+                </div>
+              ))}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
