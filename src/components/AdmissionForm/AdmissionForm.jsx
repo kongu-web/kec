@@ -175,6 +175,9 @@ const AdmissionForm = ({ isOpen, onClose }) => {
               <option value="Artificial Intelligence and Data Science">
                 Artificial Intelligence and Data Science
               </option>
+              <option value="Artificial Intelligence and Data Science">
+                B.E. Electronics Engineering (VLSI Design and Technology)*
+              </option>
               <option value="B.Arch">B.Arch</option>
               <option value="VLSI Design">VLSI Design</option>
               <option value="Structural">Structural</option>
