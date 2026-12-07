@@ -508,7 +508,7 @@ const FacultyPortfolioPage = () => {
 
       if (!yearMatch && !monthMatch) {
         const numVal = parseFloat(dur);
-        if (!isNaN(numVal)) {
+        if (!isNaN(numVal) && numVal > 0 && numVal < 60) {
           totalMonths = Math.round(numVal * 12);
         }
       } else {
@@ -594,35 +594,67 @@ const FacultyPortfolioPage = () => {
 
   const industryExp = calculatedIndExp || "Nil";
 
-  // 2. Calculate Total Teaching Experience (KEC Experience + Previous Academic Experience)
+  // 2. Calculate Total Teaching Experience (KEC Experience + Pre-KEC Academic Experience)
   let calculatedTeachingExp = personal["Teaching Experience"] || null;
   if (!calculatedTeachingExp) {
-    let kecYears = 0;
+    let kecMonths = 0;
+    let kecJoinYear = null;
     if (dateOfJoining) {
-      const yearMatch = dateOfJoining.match(/\b(19|20)\d{2}\b/);
-      if (yearMatch) {
-        const startYear = parseInt(yearMatch[0], 10);
-        const currentYear = new Date().getFullYear();
-        kecYears = Math.max(0, currentYear - startYear);
+      const dmY = dateOfJoining.match(/(\d{1,2})[-/](\d{1,2})[-/]((?:19|20)\d{2})/);
+      const yMd = dateOfJoining.match(/((?:19|20)\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+      const now = new Date();
+      if (dmY) {
+        const joinYear = parseInt(dmY[3], 10);
+        const joinMonth = parseInt(dmY[2], 10);
+        kecJoinYear = joinYear;
+        kecMonths = Math.max(0, (now.getFullYear() - joinYear) * 12 + (now.getMonth() + 1 - joinMonth));
+      } else if (yMd) {
+        const joinYear = parseInt(yMd[1], 10);
+        const joinMonth = parseInt(yMd[2], 10);
+        kecJoinYear = joinYear;
+        kecMonths = Math.max(0, (now.getFullYear() - joinYear) * 12 + (now.getMonth() + 1 - joinMonth));
+      } else {
+        const yearMatch = dateOfJoining.match(/\b(19|20)\d{2}\b/);
+        if (yearMatch) {
+          const startYear = parseInt(yearMatch[0], 10);
+          kecJoinYear = startYear;
+          kecMonths = Math.max(0, (now.getFullYear() - startYear) * 12);
+        }
       }
     }
 
     let prevAcadMonths = 0;
     if (expRows.length > 0) {
+      const seenExpKeys = new Set();
       expRows.forEach((ex) => {
         const orgType = String(ex["Type of Organization"] || ex["Organization Type"] || "").trim().toLowerCase();
-        const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || "").trim().toLowerCase();
+        const org = String(ex["Name of Institution/Organization"] || ex["Name of the Institution"] || ex["Institution"] || ex["Company"] || ex["Organization"] || "").trim().toLowerCase();
+        const startStr = String(ex["Start Date"] || ex["From Date"] || ex["From"] || "").trim();
+        const endStr = String(ex["End Date"] || ex["To Date"] || ex["To"] || "").trim();
+        const durStr = String(ex["Duration"] || ex["Experience"] || ex["No of Years"] || "").trim();
+
+        const expKey = `${org}|${startStr}|${endStr}|${durStr}`;
+        if (seenExpKeys.has(expKey)) return;
+        seenExpKeys.add(expKey);
+
+        // Skip Kongu Engineering College entries or rows starting on/after KEC joining year (already counted in kecMonths)
+        if (org.includes("kongu") || /\bkec\b/i.test(org)) return;
+        const startYrMatch = startStr.match(/\b(19|20)\d{2}\b/);
+        if (kecJoinYear && startYrMatch && parseInt(startYrMatch[0], 10) >= kecJoinYear) {
+          return;
+        }
+
         const isExplicitIndustry = orgType.includes("industry") || orgType.includes("industrial") || orgType.includes("corporate");
         const isAcademic = orgType.includes("academic") || orgType.includes("teaching") || org.includes("college") || org.includes("university") || org.includes("school") || org.includes("institute") || !isExplicitIndustry;
 
         if (isAcademic && !isExplicitIndustry) {
-          const m = parseExperienceMonths(ex["Duration"] || ex["Experience"] || ex["No of Years"], ex["Start Date"] || ex["From Date"] || ex["From"], ex["End Date"] || ex["To Date"] || ex["To"]);
+          const m = parseExperienceMonths(durStr, startStr, endStr);
           prevAcadMonths += m;
         }
       });
     }
 
-    const totalTeachingYears = kecYears + Math.floor(prevAcadMonths / 12);
+    const totalTeachingYears = Math.floor((kecMonths + prevAcadMonths) / 12);
     if (totalTeachingYears > 0) {
       calculatedTeachingExp = `${totalTeachingYears}+ Years`;
     } else {

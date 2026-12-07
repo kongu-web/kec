@@ -111,7 +111,7 @@ function ExcellenceInPlacements() {
           {/* Left Column: Heading + Radial Gauge + Connected Callouts + Know More */}
           <div className="eip-left-col">
             <h2>
-              Results That Resonate <span>({data.year})</span>
+              Placement Statistics <span>({data.year})</span>
             </h2>
             {/* Radial Ring + Connected Callout Lines */}
           <div className="eip-radial-infographic">

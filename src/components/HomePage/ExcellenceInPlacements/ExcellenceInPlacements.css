@@ -40,7 +40,10 @@
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, #071e52 0%, #09245e 100%);
-  padding: 36px 5%;
+  padding: 58px 5%;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
 }
 
 .eip-right-bg-img {
@@ -102,8 +105,8 @@
 
 .eip-ring-container {
   position: relative;
-  width: 170px;
-  height: 170px;
+  width: 240px;
+  height: 240px;
   flex-shrink: 0;
 }
 
@@ -152,7 +155,7 @@
 }
 
 .eip-ring-center strong {
-  font-size: 28px;
+  font-size: 37px;
   font-weight: 800;
   color: #ffffff;
   line-height: 1.1;
@@ -160,7 +163,7 @@
 }
 
 .eip-ring-center span {
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
   color: rgba(230, 244, 255, 0.9);
   line-height: 1.25;
@@ -169,11 +172,11 @@
 
 .eip-callout-list {
   list-style: none;
-  margin: 10px 0 0 10px;
+  margin: 34px 0 0 10px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 26px;
   flex: 1;
 }
 
@@ -206,7 +209,7 @@
 }
 
 .eip-callout-text strong {
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
   background: linear-gradient(180deg, #fae38c 0%, #e5a928 52%, #c47f14 85%, #f3ca52 100%);
   -webkit-background-clip: text;
@@ -218,7 +221,7 @@
 }
 
 .eip-callout-text span {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   color: rgba(241, 245, 249, 0.9);
   line-height: 1.2;
@@ -263,7 +266,7 @@
 
 .eip-recruiters-title {
   display: block;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -272,19 +275,19 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   color: #e5a928;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .eip-recruiters-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
 .eip-recruiter-logo {
   background: #ffffff;
   border-radius: 10px;
-  height: 54px;
+  height: 64px;
   padding: 8px 12px;
   display: flex;
   align-items: center;
@@ -298,7 +301,7 @@
 
 .eip-recruiter-logo img {
   max-width: 100%;
-  max-height: 36px;
+  max-height: 44px;
   object-fit: contain;
   display: block;
 }
