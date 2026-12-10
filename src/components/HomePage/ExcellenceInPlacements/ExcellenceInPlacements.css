@@ -340,6 +340,11 @@
 
   .eip-left-col h2 {
     font-size: 22px;
+    text-align: center;
+  }
+
+  .eip-left-col h2 span {
+    white-space: nowrap;
   }
 
   .eip-blue-band {
@@ -353,12 +358,21 @@
 
   .eip-radial-infographic {
     flex-direction: column;
-    gap: 18px;
+    align-items: center;
+    gap: 22px;
   }
 
   .eip-ring-container {
-    width: 150px;
-    height: 150px;
+    width: 180px;
+    height: 180px;
+  }
+
+  .eip-ring-center strong {
+    font-size: 28px;
+  }
+
+  .eip-ring-center span {
+    font-size: 13px;
   }
 
   .eip-connector-line {
@@ -366,7 +380,49 @@
   }
 
   .eip-callout-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .eip-callout-list li {
+    justify-content: flex-start;
     align-items: flex-start;
+    white-space: normal;
+    gap: 8px;
+    text-align: left;
+  }
+
+  /* Right column hugs the right edge so the full width is used */
+  .eip-callout-list li:nth-child(even) {
+    justify-self: end;
+    min-width: 0;
+    width: 100%;
+    max-width: 150px;
+  }
+
+  .eip-callout-list li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    justify-content: center;
+  }
+
+  .eip-connector-dot {
+    margin-top: 8px;
+  }
+
+  .eip-callout-text strong {
+    font-size: 20px;
+  }
+
+  .eip-callout-text span {
+    font-size: 14px;
+  }
+
+  .eip-know-more-btn {
+    margin: 0 auto;
   }
 
   .eip-recruiters-strip {

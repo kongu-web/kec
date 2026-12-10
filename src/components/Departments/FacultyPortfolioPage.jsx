@@ -271,7 +271,13 @@ const FacultyPortfolioPage = () => {
         const chosenLink = matchedAdmin?.profile_link || matchedAdmin?.profileLink || matchedLive?.profile_link || matchedLive?.profileLink || matchedStatic?.profileLink || found.profile_link || found.profileLink || null;
         const chosenDesignation = matchedAdmin?.designation || matchedLive?.designation || matchedStatic?.designation || found.designation;
 
-        const resolvedLinwaysId = matchedLive?.linways_staff_id || matchedLive?.id || (found?.linways_staff_id ? found.linways_staff_id : null) || exactStaffId || null;
+        // Only real Linways IDs may be used here. Admin DB rows (source === 'database') carry
+        // their own DB primary key in `id`, which is NOT a Linways staff ID and can collide
+        // with a different person (e.g. Dr. T. Abirami AIML DB id vs T. Abirami ECE).
+        const liveLinwaysId = matchedLive
+          ? (matchedLive.linways_staff_id || (matchedLive.source !== 'database' ? matchedLive.id : null))
+          : null;
+        const resolvedLinwaysId = liveLinwaysId || (found?.linways_staff_id ? found.linways_staff_id : null) || exactStaffId || null;
 
         found = {
           ...matchedStatic,
@@ -304,7 +310,12 @@ const FacultyPortfolioPage = () => {
           const data = await fetchLinwaysStaffReport(linwaysIdToFetch, searchName);
           if (data) {
             const reportName = data?.staff_info?.name || data?.staff_name || "";
-            if (reportName && isStrictNameMatch(reportName, searchName)) {
+            const reportId = data?.staff_info?.id;
+            // The backend may fall back to a name lookup when the ID is unknown, which can
+            // return a different person with the same name. Only accept the report if it is
+            // for the exact ID we asked for; otherwise use the disambiguating name search below.
+            const idMatches = reportId === undefined || reportId === null || String(reportId) === String(linwaysIdToFetch);
+            if (reportName && idMatches && isStrictNameMatch(reportName, searchName)) {
               fetchedReport = data;
             }
           }
