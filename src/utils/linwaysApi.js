@@ -3,7 +3,7 @@
  * Centralizes all Linways API endpoints and fetch functions connecting to the backend.
  */
 
-import { API_URL } from '../config/api';
+import { API_URL, isLocal, PROD_API_URL } from '../config/api';
 
 export const API_BASE = API_URL.replace(/\/+$/, '');
 
@@ -16,8 +16,8 @@ export const LINWAYS_ENDPOINTS = {
   REPORTS: `${API_BASE}/kec/linways/reports`,
 };
 
-// Fallback API Base (production server with live Linways integration)
-const FALLBACK_API_BASE = 'https://api.kongu.edu';
+// Fallback API Base (CORS-enabled api.kongu.edu for local dev; same-origin in production)
+const FALLBACK_API_BASE = (isLocal ? 'https://api.kongu.edu' : PROD_API_URL).replace(/\/+$/, '');
 
 /**
  * Robust fetch wrapper that attempts the primary API_BASE first,

@@ -23,7 +23,7 @@ import { MdOutlineAssignmentInd, MdAdminPanelSettings } from "react-icons/md";
 
 const API_BASE = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) 
   ? 'http://localhost:8000' 
-  : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+  : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 // Fallback department contacts
 const DEFAULT_DEPARTMENTS = [

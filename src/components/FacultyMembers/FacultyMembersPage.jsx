@@ -5,9 +5,10 @@ import kvitBuilding from '../../assets/images/kvitbuilding.webp';
 import { FaSearch, FaTimes, FaSpinner } from 'react-icons/fa';
 import './FacultyMembersPage.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) 
-  ? 'http://localhost:8000' 
-  : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const PROD_API_URL = process.env.REACT_APP_API_URL || 'https://kongu.ac.in';
+const API_URL = IS_LOCAL ? 'http://localhost:8000' : PROD_API_URL;
+const REMOTE_FALLBACK_URL = IS_LOCAL ? 'https://api.kongu.edu' : PROD_API_URL;
 
 // SVG Red PDF Icon matching user's design
 const PdfIcon = () => (
@@ -30,20 +31,36 @@ const CANONICAL_CATEGORIES = [
 
 const FacultyMembersPage = () => {
   const [facultyPdfs, setFacultyPdfs] = useState([]);
+  const [baseApiUrl, setBaseApiUrl] = useState(API_URL);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Fetch only admin-uploaded PDFs from backend API
+  // Fetch only admin-uploaded PDFs from backend API (with production fallback on localhost)
   useEffect(() => {
     let ignore = false;
+    const fetchFromBase = async (baseUrl) => {
+      const res = await fetch(`${baseUrl}/kec/faculty-members`);
+      if (!res.ok) throw new Error(`Failed to load faculty documents (${res.status})`);
+      const data = await res.json();
+      return { items: data.data || [], baseUrl };
+    };
+
     const fetchPdfs = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_URL}/kec/faculty-members`);
-        if (!res.ok) throw new Error('Failed to load faculty documents');
-        const data = await res.json();
+        let result;
+        try {
+          result = await fetchFromBase(API_URL);
+        } catch (localErr) {
+          if (API_URL !== REMOTE_FALLBACK_URL) {
+            result = await fetchFromBase(REMOTE_FALLBACK_URL);
+          } else {
+            throw localErr;
+          }
+        }
         if (!ignore) {
-          setFacultyPdfs(data.data || []);
+          setFacultyPdfs(result.items);
+          setBaseApiUrl(result.baseUrl);
         }
       } catch (err) {
         console.error('Error fetching faculty member PDFs:', err);
@@ -113,9 +130,13 @@ const FacultyMembersPage = () => {
   // Construct PDF URL
   const getPdfUrl = (filePath) => {
     if (!filePath) return '';
-    return filePath.startsWith('http://') || filePath.startsWith('https://')
-      ? filePath
-      : `${API_URL}${filePath.startsWith('/') ? '' : '/'}${filePath}`;
+    if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      if (!IS_LOCAL && /^https?:\/\/api\.kongu\.edu(\/|$)/i.test(filePath)) {
+        return filePath.replace(/^https?:\/\/api\.kongu\.edu/i, baseApiUrl);
+      }
+      return filePath;
+    }
+    return `${baseApiUrl}${filePath.startsWith('/') ? '' : '/'}${filePath}`;
   };
 
   const totalUploaded = facultyPdfs.length;

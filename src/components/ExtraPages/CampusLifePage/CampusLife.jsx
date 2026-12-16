@@ -32,7 +32,7 @@ import enthusia from '../../../assets/images/WebAlbum/images/swaram2026.webp';
 // Using placeholders for avatars if specific ones aren't available
 // import avatar1 from '../../../assets/images/principal.webp';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 const CampusLife = () => {
     const [loading, setLoading] = useState(true);

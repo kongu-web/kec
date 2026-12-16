@@ -27,7 +27,7 @@ const imageContext = require.context(
 );
 const nirfImages = imageContext.keys().map((key) => imageContext(key));
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 const DEFAULT_FACILITIES_DESC = "Kongu Engineering College provides various facilities to ensure accessibility and convenience for physically challenged students including:";
 const DEFAULT_FACILITIES_POINTS = [

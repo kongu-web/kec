@@ -17,7 +17,7 @@ import facultyDetailsPdf from "../../../assets/docs/department pdfs/EEE-Faculty 
 import studentDetailsPdf from "../../../assets/docs/department pdfs/EEE-Student Details (1).pdf";
 import placementDetailsPdf from "../../../assets/docs/department pdfs/EEE-Placement Details (1).pdf";
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 const NAV_ITEMS = [
   "Home",

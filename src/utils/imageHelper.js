@@ -1,6 +1,8 @@
-const RAW_API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const PROD_API_URL = process.env.REACT_APP_API_URL || 'https://kongu.ac.in';
+const RAW_API_URL = IS_LOCAL ? 'http://localhost:8000' : PROD_API_URL;
 const API_URL = RAW_API_URL.replace(/\/+$/, '');
-const LIVE_API_URL = 'https://api.kongu.edu';
+const LIVE_API_URL = (IS_LOCAL ? 'https://api.kongu.edu' : PROD_API_URL).replace(/\/+$/, '');
 
 /**
  * Normalizes and formats image URLs for static assets and dynamic uploads from backend API.
@@ -45,6 +47,9 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
   if (cleanPath.startsWith('http://') || cleanPath.startsWith('https://') || cleanPath.startsWith('data:')) {
     if (cleanPath.includes('linways.com') && cleanPath.includes('profile-picture')) {
       return fallbackImage;
+    }
+    if (!IS_LOCAL && /^https?:\/\/api\.kongu\.edu(\/|$)/i.test(cleanPath)) {
+      return cleanPath.replace(/^https?:\/\/api\.kongu\.edu/i, API_URL);
     }
     return cleanPath;
   }

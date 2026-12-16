@@ -4,7 +4,7 @@ import { companyImages } from "../../../utils/companyImages";
 
 const API_URL = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
   ? 'http://localhost:8000' 
-  : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu');
+  : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
 
 export default function RecruitingPartners() {
   const [dynamicCore, setDynamicCore] = useState([]);

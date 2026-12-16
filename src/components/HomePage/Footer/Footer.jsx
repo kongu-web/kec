@@ -62,8 +62,9 @@ const Footer = () => {
   });
   const [customAboutLinks, setCustomAboutLinks] = useState([]);
 
-  const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
-  const PROD_API_URL = 'https://api.kongu.edu';
+  const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const API_URL = IS_LOCAL ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
+  const PROD_API_URL = IS_LOCAL ? 'https://api.kongu.edu' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
 
   React.useEffect(() => {
     const fetchWithFallback = async (endpoint) => {

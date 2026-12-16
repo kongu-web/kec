@@ -1,6 +1,7 @@
 import facultyData from '../data/facultyData.json';
 
-const RAW_API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://api.kongu.edu'));
+const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const RAW_API_URL = IS_LOCAL ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
 const API_URL = RAW_API_URL.replace(/\/+$/, '');
 
 const DEPT_KEY_MAP = {
@@ -253,6 +254,8 @@ const formatFacultyList = (list) => {
     if (img) {
       if (img.startsWith("http://localhost:8000") || img.startsWith("http://127.0.0.1:8000")) {
         img = `${API_URL}${img.replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/, "")}`;
+      } else if (!IS_LOCAL && /^https?:\/\/api\.kongu\.edu(\/|$)/i.test(img)) {
+        img = img.replace(/^https?:\/\/api\.kongu\.edu/i, API_URL);
       } else if (img.startsWith("http") || img.startsWith("/assets/")) {
         // keep img as is
       } else {
