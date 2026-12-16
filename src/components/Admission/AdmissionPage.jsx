@@ -10,14 +10,28 @@ import Footer from "../HomePage/Footer/Footer";
 import AdmissionForm from "../AdmissionForm/AdmissionForm";
 import brochurePdf from "../../assets/docs/KEC admission.pdf";
 import admissionHero from "../../assets/images/AdmissionForm/admissionhero.webp";
+import { API_URL, fetchJsonWithFallback, normalizeApiUrl } from "../../config/api";
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+const readSessionJson = (key, fallback) => {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const AdmissionPage = () => {
   const [activeTab, setActiveTab] = useState("ug");
   const [openFaq, setOpenFaq] = useState(null);
-  const [activeBrochure, setActiveBrochure] = useState(null);
-  const [admissionStats, setAdmissionStats] = useState([]);
+  const [activeBrochure, setActiveBrochure] = useState(() => readSessionJson("kec_admission_brochure_v1", null));
+  const [brochureBaseUrl, setBrochureBaseUrl] = useState(() => readSessionJson("kec_admission_brochure_base_v1", API_URL));
+  const [admissionStats, setAdmissionStats] = useState(() => readSessionJson("kec_admission_stats_v1", []));
+  const [brochureLoaded, setBrochureLoaded] = useState(() => Boolean(readSessionJson("kec_admission_brochure_v1", null)));
+  const [statsLoaded, setStatsLoaded] = useState(() => {
+    const cached = readSessionJson("kec_admission_stats_v1", null);
+    return Array.isArray(cached) && cached.length > 0;
+  });
 
   // ✅ STATE TO CONTROL THE FORM POPUP
   const [showForm, setShowForm] = useState(false);
@@ -25,39 +39,45 @@ const AdmissionPage = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    // Fetch dynamic admission brochure from API
+    // Fetch dynamic admission brochure from API (falls back to api.kongu.edu on localhost)
     const fetchBrochure = async () => {
       try {
-        const res = await fetch(`${API_URL}/kec/admission/brochures?include_hidden=false`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.data && json.data.length > 0) {
-            // Sort to guarantee the latest academic year is always picked
-            const sorted = [...json.data].sort((a, b) => {
-              const yearA = parseInt((a.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
-              const yearB = parseInt((b.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
-              return yearB - yearA;
-            });
-            setActiveBrochure(sorted[0]);
-          }
+        const { data: json, baseUrl } = await fetchJsonWithFallback("/kec/admission/brochures?include_hidden=false");
+        if (json.data && json.data.length > 0) {
+          // Sort to guarantee the latest academic year is always picked
+          const sorted = [...json.data].sort((a, b) => {
+            const yearA = parseInt((a.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
+            const yearB = parseInt((b.academic_year || "").toString().replace(/[^0-9]/g, "").slice(0, 4), 10) || 0;
+            return yearB - yearA;
+          });
+          setActiveBrochure(sorted[0]);
+          setBrochureBaseUrl(baseUrl);
+          try {
+            sessionStorage.setItem("kec_admission_brochure_v1", JSON.stringify(sorted[0]));
+            sessionStorage.setItem("kec_admission_brochure_base_v1", JSON.stringify(baseUrl));
+          } catch {}
         }
       } catch (err) {
         console.warn("Could not load dynamic brochure, using local fallback", err);
+      } finally {
+        setBrochureLoaded(true);
       }
     };
 
-    // Fetch dynamic admission stats from API
+    // Fetch dynamic admission stats from API (falls back to api.kongu.edu on localhost)
     const fetchAdmissionStats = async () => {
       try {
-        const res = await fetch(`${API_URL}/kec/admission/datas?include_hidden=false`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.data && Array.isArray(json.data)) {
-            setAdmissionStats(json.data);
-          }
+        const { data: json } = await fetchJsonWithFallback("/kec/admission/datas?include_hidden=false");
+        if (json.data && Array.isArray(json.data)) {
+          setAdmissionStats(json.data);
+          try {
+            sessionStorage.setItem("kec_admission_stats_v1", JSON.stringify(json.data));
+          } catch {}
         }
       } catch (err) {
         console.warn("Could not load dynamic admission stats", err);
+      } finally {
+        setStatsLoaded(true);
       }
     };
 
@@ -66,7 +86,7 @@ const AdmissionPage = () => {
   }, []);
 
   const formatYear = (yr) => {
-    if (!yr) return "2026-27";
+    if (!yr) return brochureLoaded ? "2027-28" : "\u00A0";
     const match = yr.match(/^(\d{4})-(\d{4})$/);
     if (match) {
       return `${match[1]}-${match[2].slice(-2)}`;
@@ -190,8 +210,8 @@ const AdmissionPage = () => {
               onClick={() => {
                 if (activeBrochure?.file_path) {
                   const pdfUrl = activeBrochure.file_path.startsWith("http")
-                    ? activeBrochure.file_path
-                    : `${API_URL}${activeBrochure.file_path}`;
+                    ? normalizeApiUrl(activeBrochure.file_path, brochureBaseUrl)
+                    : `${brochureBaseUrl}${activeBrochure.file_path}`;
                   window.open(pdfUrl, "_blank", "noopener,noreferrer");
                 } else {
                   const link = document.createElement("a");
@@ -225,28 +245,37 @@ const AdmissionPage = () => {
               </span>
             </div>
           ))
+        ) : !statsLoaded ? (
+          <>
+            {[0, 1, 2, 3].map((idx) => (
+              <div className="stat-box" key={idx} style={{ opacity: 0.45 }}>
+                <h2>&nbsp;</h2>
+                <span>Loading...<br />&nbsp;</span>
+              </div>
+            ))}
+          </>
         ) : (
           <>
             <div className="stat-box">
-              <h2>41 Years</h2>
+              <h2>43 Years</h2>
               <span>Of Excellence</span>
             </div>
             <div className="stat-box">
-              <h2>1693</h2>
+              <h2>1829+</h2>
               <span>
-                Academic Year 2024 - 2025 <br />Offers Made
+                Academic Year 2025 - 2026 <br />Offers Made
               </span>
             </div>
             <div className="stat-box">
               <h2>61.21 LPA</h2>
               <span>
-                Academic Year 2024 - 2025 <br />Highest Salary
+                Academic Year 2025 - 2026 <br />Highest Salary
               </span>
             </div>
             <div className="stat-box">
-              <h2>371</h2>
+              <h2>409</h2>
               <span>
-                Academic Year 2024 - 2025 <br />Companies Visited
+                Academic Year 2025 - 2026 <br />Companies Visited
               </span>
             </div>
           </>

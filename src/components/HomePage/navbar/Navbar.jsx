@@ -52,6 +52,7 @@ import AdmissionForm from "../../AdmissionForm/AdmissionForm"; // Add this impor
 import collegeData from "../../kongu.json";
 
 import { API_BASE, fetchAllLinwaysStaffs, fetchAllAdminFaculty, fetchAllDepartments } from "../../../utils/linwaysApi";
+import { fetchJsonWithFallback, normalizeApiUrl } from "../../../config/api";
 import { formatFacultyName, formatDesignation } from "../../../utils/facultyHelper";
 import { isStrictNameMatch } from "../../../utils/getLocalFacultyImage";
 
@@ -156,31 +157,66 @@ const Navbar = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const [showForm, setShowForm] = useState(false); // Add state for form modal
   
-  // Dynamic Navbar Logos
-  const [navbarLogos, setNavbarLogos] = useState({
-    year_logo: { image_url: '', alt_text: '42 Years', is_active: true },
-    tnea_code_logo: { image_url: '', link_url: 'https://kongu.ac.in/tnea%20counsiling/admission/index.html', alt_text: 'TNEA Code 2711', is_active: true }
+  // Dynamic Navbar Logos (cached in sessionStorage to prevent flashing stale default badges)
+  const [navbarLogos, setNavbarLogos] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem('kec_navbar_logos_v1');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && (parsed.year_logo || parsed.tnea_code_logo)) {
+          return {
+            year_logo: parsed.year_logo || { image_url: '', alt_text: '43 Years', is_active: true },
+            tnea_code_logo: parsed.tnea_code_logo || { image_url: '', link_url: 'https://kongu.ac.in/tnea%20counsiling/admission/index.html', alt_text: 'TNEA Code 2711', is_active: true }
+          };
+        }
+      }
+    } catch {}
+    return {
+      year_logo: { image_url: '', alt_text: '43 Years', is_active: true },
+      tnea_code_logo: { image_url: '', link_url: 'https://kongu.ac.in/tnea%20counsiling/admission/index.html', alt_text: 'TNEA Code 2711', is_active: true }
+    };
+  });
+  const [logosBaseUrl, setLogosBaseUrl] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem('kec_navbar_logos_base_v1');
+      if (cached) return cached;
+    } catch {}
+    return API_BASE;
+  });
+  const [logosReady, setLogosReady] = useState(() => {
+    try {
+      return Boolean(sessionStorage.getItem('kec_navbar_logos_v1'));
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {
     const fetchLogos = async () => {
       try {
-        const res = await fetch(`${API_BASE}/kec/navbar-logos`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            const map = {};
-            data.forEach((item) => {
-              map[item.key] = item;
-            });
-            setNavbarLogos((prev) => ({
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/navbar-logos');
+        if (Array.isArray(data)) {
+          const map = {};
+          data.forEach((item) => {
+            map[item.key] = item;
+          });
+          setLogosBaseUrl(baseUrl);
+          setNavbarLogos((prev) => {
+            const next = {
               year_logo: map['year_logo'] || prev.year_logo,
               tnea_code_logo: map['tnea_code_logo'] || prev.tnea_code_logo
-            }));
-          }
+            };
+            try {
+              sessionStorage.setItem('kec_navbar_logos_v1', JSON.stringify(next));
+              sessionStorage.setItem('kec_navbar_logos_base_v1', baseUrl);
+            } catch {}
+            return next;
+          });
         }
       } catch (e) {
         // Fallback to defaults
+      } finally {
+        setLogosReady(true);
       }
     };
     fetchLogos();
@@ -188,16 +224,15 @@ const Navbar = () => {
 
   // Dynamic Top Marquee Announcements
   const [topMarqueeItems, setTopMarqueeItems] = useState([]);
+  const [marqueeBaseUrl, setMarqueeBaseUrl] = useState(API_BASE);
 
   useEffect(() => {
     const fetchTopMarquee = async () => {
       try {
-        const res = await fetch(`${API_BASE}/kec/top-marquee?active_only=true`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            setTopMarqueeItems(data);
-          }
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/top-marquee?active_only=true');
+        if (Array.isArray(data)) {
+          setMarqueeBaseUrl(baseUrl);
+          setTopMarqueeItems(data);
         }
       } catch (e) {
         // Fallback
@@ -966,7 +1001,7 @@ const Navbar = () => {
                       let resolvedHref = rawUrl;
                       if (isExternalOrPdf) {
                         if (resolvedHref.startsWith('/uploads/')) {
-                          resolvedHref = `${API_BASE}${resolvedHref}`;
+                          resolvedHref = `${marqueeBaseUrl}${resolvedHref}`;
                         } else if (!resolvedHref.startsWith('http') && !resolvedHref.startsWith('/')) {
                           resolvedHref = `https://${resolvedHref}`;
                         }
@@ -1110,20 +1145,24 @@ const Navbar = () => {
             {/* BADGES */}
             <div className="nav-badges">
               {navbarLogos.year_logo?.is_active && (
-                <img
-                  src={
-                    navbarLogos.year_logo?.image_url && !navbarLogos.year_logo.image_url.includes('/assets/images/')
-                      ? (navbarLogos.year_logo.image_url.startsWith('http')
-                          ? navbarLogos.year_logo.image_url
-                          : `${API_BASE}${navbarLogos.year_logo.image_url}`)
-                      : badge42
-                  }
-                  alt={navbarLogos.year_logo?.alt_text || "42 Years"}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = badge42;
-                  }}
-                />
+                logosReady ? (
+                  <img
+                    src={
+                      navbarLogos.year_logo?.image_url && !navbarLogos.year_logo.image_url.includes('/assets/images/')
+                        ? (navbarLogos.year_logo.image_url.startsWith('http')
+                            ? normalizeApiUrl(navbarLogos.year_logo.image_url, logosBaseUrl)
+                            : `${logosBaseUrl}${navbarLogos.year_logo.image_url}`)
+                        : badge42
+                    }
+                    alt={navbarLogos.year_logo?.alt_text || "43 Years"}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = badge42;
+                    }}
+                  />
+                ) : (
+                  <span style={{ display: 'inline-block', width: '48px', height: '48px' }} aria-hidden="true" />
+                )
               )}
               {/* <img src={nif} alt="NIRF" /> */}
               <img src={naac} alt="NAAC" className="naac-badge" />
@@ -1593,8 +1632,8 @@ const Navbar = () => {
                   src={
                     navbarLogos.tnea_code_logo?.image_url && !navbarLogos.tnea_code_logo.image_url.includes('/assets/images/')
                       ? (navbarLogos.tnea_code_logo.image_url.startsWith('http')
-                          ? navbarLogos.tnea_code_logo.image_url
-                          : `${API_BASE}${navbarLogos.tnea_code_logo.image_url}`)
+                          ? normalizeApiUrl(navbarLogos.tnea_code_logo.image_url, logosBaseUrl)
+                          : `${logosBaseUrl}${navbarLogos.tnea_code_logo.image_url}`)
                       : tneaBadge
                   }
                   alt={navbarLogos.tnea_code_logo?.alt_text || "TNEA Code 2711"}

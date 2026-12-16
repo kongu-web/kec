@@ -21,4 +21,21 @@ export const normalizeApiUrl = (url, baseUrl = API_URL) => {
   return url;
 };
 
+export const fetchJsonWithFallback = async (path, options) => {
+  const bases = API_URL !== REMOTE_FALLBACK_API_URL ? [API_URL, REMOTE_FALLBACK_API_URL] : [API_URL];
+  let lastError;
+  for (const base of bases) {
+    try {
+      const res = await fetch(`${base}${path}`, options);
+      if (res.ok) {
+        return { data: await res.json(), baseUrl: base };
+      }
+      lastError = new Error(`HTTP ${res.status} for ${path}`);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error(`Request failed for ${path}`);
+};
+
 export default API_URL;
