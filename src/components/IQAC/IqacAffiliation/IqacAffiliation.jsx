@@ -2,31 +2,26 @@ import React, { useState, useEffect } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacAffiliation.css';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const getFileUrl = (path) => {
-    if (!path) return '#';
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${API_URL}${cleanPath}`;
-};
 
 const IqacAffiliation = () => {
     const [activeMainTab, setActiveMainTab] = useState('autonomous');
     const [activeSubTab, setActiveSubTab] = useState('ENG');
     const [dbData, setDbData] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [loading, setLoading] = useState(true);
 
+    const getFileUrl = (path) => resolveBackendFileUrl(path, apiBase);
+
     useEffect(() => {
-        fetch(`${API_URL}/kec/affiliation-approvals`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch affiliation documents");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/affiliation-approvals')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbData(data);
                 }
@@ -35,8 +30,11 @@ const IqacAffiliation = () => {
                 console.error("Error fetching affiliation documents", err);
             })
             .finally(() => {
-                setLoading(false);
+                if (mounted) setLoading(false);
             });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const renderAicteTable = (categoryKey, subTabLabel) => {
@@ -123,8 +121,8 @@ const IqacAffiliation = () => {
     const renderContent = () => {
         if (loading) {
             return (
-                <div className="tab-content outer-tab-content active fade-in" style={{ padding: '3rem 1rem', textAlign: 'center' }}>
-                    <p style={{ color: '#6b7280' }}>Loading documents...</p>
+                <div className="tab-content outer-tab-content active fade-in" style={{ padding: '2rem 1rem' }}>
+                    <SectionLoader label="Loading documents..." />
                 </div>
             );
         }

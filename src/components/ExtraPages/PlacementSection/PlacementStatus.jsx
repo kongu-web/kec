@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import "./PlacementStatus.css";
-
-const API_URL = process.env.REACT_APP_API_URL || '';
+import { fetchJsonWithFallback } from "../../../config/api";
 
 const PlacementStatus = () => {
   const [year, setYear] = useState("");
@@ -43,9 +42,8 @@ const PlacementStatus = () => {
       setLoading(true);
       setError("");
       try {
-        const res = await fetch(`${API_URL}/kec/placement-summary`);
-        if (res.ok) {
-          const fetchedSummaries = await res.json();
+        const { data: fetchedSummaries } = await fetchJsonWithFallback('/kec/placement-summary');
+        if (Array.isArray(fetchedSummaries)) {
           setDbSummaries(fetchedSummaries);
           
           const dbYears = fetchedSummaries.map((s) => s.year).sort((a, b) => {
@@ -86,13 +84,8 @@ const PlacementStatus = () => {
       const dbMatch = dbSummaries.find((s) => s.year === year);
       if (dbMatch) {
         try {
-          const res = await fetch(`${API_URL}/kec/placement-summary/${dbMatch.id}`);
-          if (res.ok) {
-            const details = await res.json();
-            setData(details);
-          } else {
-            setError("Failed to load details for " + year);
-          }
+          const { data: details } = await fetchJsonWithFallback(`/kec/placement-summary/${dbMatch.id}`);
+          setData(details);
         } catch (err) {
           console.error("Error fetching details for year from DB:", year, err);
           setError("Error loading details from server.");

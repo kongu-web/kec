@@ -3,8 +3,10 @@
  * Interfaces with backend Linways endpoints (/kec/linways/*)
  */
 
+import { API_URL } from '../../../config/api';
+
 const getApiBaseUrl = () => {
-  return process.env.REACT_APP_API_BASE_URL || process.env.REACT_APP_API_URL || '';
+  return process.env.REACT_APP_API_BASE_URL || API_URL;
 };
 
 const DEFAULT_TIMEOUT_MS = 12000;

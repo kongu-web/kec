@@ -4,11 +4,10 @@ import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilePdf, faCompass, faMagnifyingGlassChart, faCrosshairs, faGraduationCap, faUsers, faBuilding, faHandshake, faGavel, faAward, faSackDollar, faBullhorn, faClipboardCheck } from '@fortawesome/free-solid-svg-icons';
-import { iqacData } from '../iqacData';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacStrategicPlan.css';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 const planComponents = [
     { title: "Mission & Vision", desc: "Define the institution’s purpose, values, and goals.", icon: faCompass },
@@ -27,33 +26,37 @@ const planComponents = [
 
 const IqacStrategicPlan = () => {
     const [uploaded, setUploaded] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/iqac/strategic-plan`)
-            .then(r => r.json())
-            .then(data => {
-                if (Array.isArray(data) && data.length > 0) {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac/strategic-plan')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
+                if (Array.isArray(data)) {
                     setUploaded(data);
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const cleanName = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
 
     const uploadedItems = uploaded.map(d => ({
         name: d.from_year && d.to_year ? `${d.from_year}-${d.to_year}` : d.title,
-        path: d.file_path && d.file_path.startsWith('http')
-            ? d.file_path
-            : `${API_URL}${d.file_path ? (d.file_path.startsWith('/') ? '' : '/') + d.file_path : ''}`
+        path: resolveBackendFileUrl(d.file_path, apiBase)
     }));
 
-    const uploadedTitleSet = new Set(uploadedItems.map(i => cleanName(i.name).toLowerCase()));
-    const staticItems = (iqacData.strategic || []).filter(
-        f => !uploadedTitleSet.has(cleanName(f.name).toLowerCase())
-    );
     // Sort all files so newest strategic plan period appears on TOP
-    const allFiles = [...uploadedItems, ...staticItems].sort((a, b) => {
+    const allFiles = [...uploadedItems].sort((a, b) => {
         const getYear = (str) => {
             const matches = (str || '').match(/\d{4}/g);
             return matches ? Math.max(...matches.map(Number)) : 0;
@@ -102,23 +105,29 @@ const IqacStrategicPlan = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Plan Documents</h2>
                         <div className="iqac-card-body">
-                            <div className="file-grid">
-                                {allFiles.map((file, idx) => (
-                                    <a
-                                        key={idx}
-                                        href={file.path}
-                                        className="file-card"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <div className="file-icon-wrapper">
-                                            <i className="fa-regular fa-file-pdf"></i>
-                                        </div>
-                                        <span className="file-name">{cleanName(file.name)}</span>
-                                        <i className="fa-solid fa-download download-icon"></i>
-                                    </a>
-                                ))}
-                            </div>
+                            {loading ? (
+                                <SectionLoader label="Loading strategic plan documents..." />
+                            ) : allFiles.length > 0 ? (
+                                <div className="file-grid">
+                                    {allFiles.map((file, idx) => (
+                                        <a
+                                            key={idx}
+                                            href={file.path}
+                                            className="file-card"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <div className="file-icon-wrapper">
+                                                <i className="fa-regular fa-file-pdf"></i>
+                                            </div>
+                                            <span className="file-name">{cleanName(file.name)}</span>
+                                            <i className="fa-solid fa-download download-icon"></i>
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="iqac-text text-muted">No strategic plan documents uploaded yet.</p>
+                            )}
                         </div>
                     </div>
                 </div>

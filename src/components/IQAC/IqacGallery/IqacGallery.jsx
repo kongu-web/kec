@@ -5,12 +5,10 @@ import IqacNavbar from '../IqacNavbar';
 import '../IQAC.css';
 import './IqacGallery.css';
 import { Modal } from 'react-bootstrap';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 
-const API = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-    ? 'http://localhost:8000'
-    : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const DEFAULT_CATEGORIES = [
+const CATEGORY_ORDER = [
     'Internal Audit',
     'External Audit',
     'OBE Activity',
@@ -18,23 +16,32 @@ const DEFAULT_CATEGORIES = [
     'IQAC Meetings'
 ];
 
-
 const IqacGallery = () => {
     const [showModal, setShowModal] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
     const [dbImages, setDbImages] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API}/kec/iqac/gallery?visible_only=true`)
-            .then(r => r.json())
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac/gallery?visible_only=true')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbImages(data);
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     // Lock background scroll when lightbox modal is open
@@ -72,11 +79,7 @@ const IqacGallery = () => {
         setSelectedImage(null);
     };
 
-    const getUrl = (fp) => {
-        if (!fp) return '';
-        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
-        return fp;
-    };
+    const getUrl = (fp) => resolveBackendFileUrl(fp, apiBase);
 
     // Extract ONLY the academic years that admin has selected and posted (visible only)
     const availableYears = useMemo(() => {
@@ -106,14 +109,14 @@ const IqacGallery = () => {
             .filter(Boolean);
         const unique = Array.from(new Set(cats));
         unique.sort((a, b) => {
-            const idxA = DEFAULT_CATEGORIES.indexOf(a);
-            const idxB = DEFAULT_CATEGORIES.indexOf(b);
+            const idxA = CATEGORY_ORDER.indexOf(a);
+            const idxB = CATEGORY_ORDER.indexOf(b);
             if (idxA !== -1 && idxB !== -1) return idxA - idxB;
             if (idxA !== -1) return -1;
             if (idxB !== -1) return 1;
             return a.localeCompare(b);
         });
-        return unique.length > 0 ? unique : DEFAULT_CATEGORIES;
+        return unique;
     }, [dbImages, selectedYear]);
 
     // Automatically set selectedCategory to the first available category
@@ -183,7 +186,9 @@ const IqacGallery = () => {
                     </div>
 
                     {/* Gallery Grid */}
-                    {filteredImages.length > 0 ? (
+                    {loading ? (
+                        <SectionLoader label="Loading gallery photos..." minHeight="220px" />
+                    ) : filteredImages.length > 0 ? (
                         <div className="iqac-gallery-grid">
                             {filteredImages.map((img, idx) => (
                                 <div key={img.id || idx} className="iqac-gallery-item" onClick={() => openImage(img)}>

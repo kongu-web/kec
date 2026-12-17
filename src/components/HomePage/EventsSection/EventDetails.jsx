@@ -5,8 +5,7 @@ import './EventDetails.css';
 
 import Navbar from '../navbar/Navbar';
 import Footer from '../Footer/Footer';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
 
 const formatTimeAMPM = (timeStr) => {
     if (!timeStr) return '';
@@ -31,8 +30,6 @@ const EventDetails = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-
         // First check static eventsData
         const staticEvent = eventsData.find(e => String(e.id) === String(id));
         if (staticEvent) {
@@ -44,12 +41,8 @@ const EventDetails = () => {
         // If not found, it might be a DB event (prefixed with 'db-' or just id number)
         const dbId = id.startsWith('db-') ? id.replace('db-', '') : id;
 
-        fetch(`${api_url}/kec/events`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch events");
-                return res.json();
-            })
-            .then(data => {
+        fetchJsonWithFallback('/kec/events')
+            .then(({ data, baseUrl }) => {
                 if (Array.isArray(data)) {
                     const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
                     const match = data.find(item => String(item.id) === String(dbId));
@@ -62,7 +55,7 @@ const EventDetails = () => {
 
                         setEvent({
                             id: `db-${match.id}`,
-                            image: match.image_path.startsWith('http') ? match.image_path : `${api_url}${match.image_path}`,
+                            image: resolveBackendFileUrl(match.image_path, baseUrl),
                             title: match.title,
                             date: displayDate,
                             description: match.description,

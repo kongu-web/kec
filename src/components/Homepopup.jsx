@@ -1,46 +1,47 @@
 import './Homepopup.css';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const API_URL = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-  ? 'http://localhost:8000'
-  : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../config/api';
 
 const Homepopup = () => {
   const navigate = useNavigate();
   const [showEventPopup, setShowEventPopup] = useState(false);
   const [popups, setPopups] = useState([]);
+  const [apiBase, setApiBase] = useState(API_URL);
 
   useEffect(() => {
+    let mounted = true;
     const fetchPopup = async () => {
       try {
-        const response = await fetch(`${API_URL}/kec/popup`);
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data) && data.length > 0) {
-            setPopups(data);
-            setShowEventPopup(true);
-          }
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/popup');
+        if (!mounted) return;
+        if (baseUrl) setApiBase(baseUrl);
+        if (Array.isArray(data) && data.length > 0) {
+          setPopups(data);
+          setShowEventPopup(true);
         }
       } catch (err) {
         console.error("Failed to fetch active home popup:", err);
       }
     };
     fetchPopup();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   if (!showEventPopup || popups.length === 0) return null;
 
   const resolveMediaUrl = (url) => {
     if (!url) return null;
-    return url.startsWith('/uploads') ? `${API_URL}${url}` : url;
+    return resolveBackendFileUrl(url, apiBase);
   };
 
   const handleLinkClick = async (e, item) => {
     e.preventDefault();
 
     try {
-      await fetch(`${API_URL}/kec/popup/${item.id}/click`, {
+      await fetch(`${apiBase}/kec/popup/${item.id}/click`, {
         method: 'POST'
       });
     } catch (err) {

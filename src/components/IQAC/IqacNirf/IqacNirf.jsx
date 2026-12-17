@@ -2,22 +2,22 @@ import React, { useState, useEffect } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacNirf.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
 const IqacNirf = () => {
     const [dbData, setDbData] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/nirf`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch NIRF documents");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/nirf')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbData(data);
                 }
@@ -26,17 +26,14 @@ const IqacNirf = () => {
                 console.error("Error fetching NIRF documents", err);
             })
             .finally(() => {
-                setLoading(false);
+                if (mounted) setLoading(false);
             });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
-    const getFileUrl = (path) => {
-        if (!path) return '#';
-        if (path.startsWith('http://') || path.startsWith('https://')) return path;
-        if (path.startsWith('/uploads/')) return `${API_URL}${path}`;
-        if (path.startsWith('uploads/')) return `${API_URL}/${path}`;
-        return path;
-    };
+    const getFileUrl = (path) => resolveBackendFileUrl(path, apiBase);
 
     const certificates = React.useMemo(() => {
         return dbData
@@ -45,7 +42,7 @@ const IqacNirf = () => {
                 displayName: doc.title,
                 file: getFileUrl(doc.file_path)
             }));
-    }, [dbData]);
+    }, [dbData, apiBase]);
 
     const reports = React.useMemo(() => {
         return dbData
@@ -54,7 +51,7 @@ const IqacNirf = () => {
                 displayName: doc.title,
                 file: getFileUrl(doc.file_path)
             }));
-    }, [dbData]);
+    }, [dbData, apiBase]);
 
     return (
         <div className="iqac-wrapper">
@@ -81,7 +78,9 @@ const IqacNirf = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NIRF Certificates</h2>
                         <div className="iqac-card-body">
-                            {certificates.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading NIRF certificates..." />
+                            ) : certificates.length > 0 ? (
                                 <div className="file-grid">
                                     {certificates.map((pdf, index) => (
                                         <a
@@ -109,7 +108,9 @@ const IqacNirf = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NIRF Reports</h2>
                         <div className="iqac-card-body">
-                            {reports.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading NIRF reports..." />
+                            ) : reports.length > 0 ? (
                                 <div className="file-grid">
                                     {reports.map((pdf, index) => (
                                         <a

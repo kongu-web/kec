@@ -10,6 +10,7 @@ import './IqacDownloads.css';
 import { useAuth } from '../../../context/AuthContext';
 import { FaHistory } from 'react-icons/fa';
 import archivedData from './archived_data.json';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
 
 
 
@@ -139,6 +140,7 @@ const IqacDownloads = () => {
     const [showControlledCopy, setShowControlledCopy] = useState(false);
     const [isoDbDocs, setIsoDbDocs] = useState([]);
     const [eomsDbDocs, setEomsDbDocs] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [logPage, setLogPage] = useState(1);
     const [eomsLogPage, setEomsLogPage] = useState(1);
     const [selectedLogDate, setSelectedLogDate] = useState('');
@@ -168,16 +170,25 @@ const IqacDownloads = () => {
     };
 
     useEffect(() => {
-        const api_url = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-        fetch(`${api_url}/kec/iso`)
-            .then(res => res.ok ? res.json() : [])
-            .then(data => { if (Array.isArray(data)) setIsoDbDocs(data); })
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iso')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
+                if (Array.isArray(data)) setIsoDbDocs(data);
+            })
             .catch(err => console.error("Error loading dynamic ISO docs:", err));
 
-        fetch(`${api_url}/kec/eoms`)
-            .then(res => res.ok ? res.json() : [])
-            .then(data => { if (Array.isArray(data)) setEomsDbDocs(data); })
+        fetchJsonWithFallback('/kec/eoms')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
+                if (Array.isArray(data)) setEomsDbDocs(data);
+            })
             .catch(err => console.error("Error loading dynamic EOMS docs:", err));
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const handleGoogleLogin = async () => {
@@ -416,7 +427,6 @@ const IqacDownloads = () => {
                                     const dynCopo = visibleIsoDocs.filter(d => (d.category || '') === 'copo_attainment');
                                     const dynPdf = visibleIsoDocs.filter(d => (d.category || '') === 'download_pdf' || d.category === 'download_files');
                                     const dynDoc = visibleIsoDocs.filter(d => (d.category || '') === 'download_doc');
-                                    const api_url = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
                                     return (
                                         <>
@@ -430,7 +440,7 @@ const IqacDownloads = () => {
                                                         {dynControlledCopy.length > 0 ? (
                                                             <div className="controlled-copy-files-flex">
                                                                 {dynControlledCopy.map((file, idx) => {
-                                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                    const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                                     return (
                                                                         <a
                                                                             key={idx}
@@ -460,7 +470,7 @@ const IqacDownloads = () => {
                                                 {dynQualityPlans.length > 0 ? (
                                                     <ul>
                                                         {dynQualityPlans.map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                             return (
                                                                 <li key={idx}>
                                                                     <a href={url} className="iqac-download-link flex-column align-items-center" target="_blank" rel="noopener noreferrer" download>
@@ -486,7 +496,7 @@ const IqacDownloads = () => {
                                                 {dynRoles.length > 0 ? (
                                                     <ul>
                                                         {dynRoles.map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                             return (
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" className="roles-link">
@@ -535,7 +545,7 @@ const IqacDownloads = () => {
                                                 {dynCopo.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynCopo.map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                             return (
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" download>
@@ -560,7 +570,7 @@ const IqacDownloads = () => {
                                                 {dynPdf.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynPdf.map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                             return (
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer">
@@ -585,7 +595,7 @@ const IqacDownloads = () => {
                                                 {dynDoc.length > 0 ? (
                                                     <ul className="iqac-file-list">
                                                         {dynDoc.map((file, idx) => {
-                                                            const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                            const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                             return (
                                                                 <li key={idx}>
                                                                     <a href={url} target="_blank" rel="noopener noreferrer" download>
@@ -649,7 +659,7 @@ const IqacDownloads = () => {
                                                             <>
                                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                                                     {filteredIsoLogDocs.slice((logPage - 1) * 10, logPage * 10).map((file, idx) => {
-                                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                                         const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
                                                                             : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
                                                                             : file.category === 'controlled_copy' ? 'Controlled Copy'
@@ -737,7 +747,6 @@ const IqacDownloads = () => {
                                     if (timeA !== timeB) return timeB - timeA;
                                     return (b.id || 0) - (a.id || 0);
                                 });
-                                const api_url = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
                                 const dynQualityPlans = visibleEomsDocs.filter(d => (d.category || '') === 'quality_plans');
                                 const dynRoles = visibleEomsDocs.filter(d => (d.category || '') === 'roles_responsibilities');
@@ -761,7 +770,7 @@ const IqacDownloads = () => {
                                                     {dynControlledCopy.length > 0 ? (
                                                         <div className="controlled-copy-files-flex">
                                                             {dynControlledCopy.map((file, idx) => {
-                                                                const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                                 return (
                                                                     <a
                                                                         key={idx}
@@ -791,7 +800,7 @@ const IqacDownloads = () => {
                                             <ul>
                                                 {dynQualityPlans.length > 0 ? (
                                                     dynQualityPlans.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} className="iqac-download-link flex-column align-items-center" target="_blank" rel="noopener noreferrer" download>
@@ -823,7 +832,7 @@ const IqacDownloads = () => {
                                             <ul>
                                                 {dynRoles.length > 0 ? (
                                                     dynRoles.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} target="_blank" rel="noopener noreferrer" className="roles-link">
@@ -885,7 +894,7 @@ const IqacDownloads = () => {
                                             {dynMdiPdf.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynMdiPdf.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} target="_blank" rel="noopener noreferrer">
@@ -909,7 +918,7 @@ const IqacDownloads = () => {
                                             {dynMdiDoc.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynMdiDoc.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} download>
@@ -933,7 +942,7 @@ const IqacDownloads = () => {
                                             {dynMdfPdf.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynMdfPdf.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} target="_blank" rel="noopener noreferrer">
@@ -957,7 +966,7 @@ const IqacDownloads = () => {
                                             {dynMdfDoc.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynMdfDoc.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} download>
@@ -981,7 +990,7 @@ const IqacDownloads = () => {
                                             {dynCopo.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynCopo.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} download>
@@ -1005,7 +1014,7 @@ const IqacDownloads = () => {
                                             {dynExcel.length > 0 ? (
                                                 <ul className="iqac-file-list">
                                                     {dynExcel.map((file, idx) => {
-                                                        const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                        const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                         return (
                                                             <li key={idx}>
                                                                 <a href={url} download>
@@ -1068,7 +1077,7 @@ const IqacDownloads = () => {
                                                         <>
                                                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                                                 {filteredEomsLogDocs.slice((eomsLogPage - 1) * 10, eomsLogPage * 10).map((file, idx) => {
-                                                                    const url = file.file_path.startsWith('/uploads/') ? `${api_url}${file.file_path}` : file.file_path;
+                                                                    const url = resolveBackendFileUrl(file.file_path, apiBase);
                                                                     const categoryLabel = file.category === 'quality_plans' ? 'Quality Plan'
                                                                         : file.category === 'roles_responsibilities' ? 'Roles & Responsibilities'
                                                                         : file.category === 'controlled_copy' ? 'Controlled Copy'

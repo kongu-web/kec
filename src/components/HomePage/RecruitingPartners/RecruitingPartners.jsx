@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./RecruitingPartners.css";
 import { companyImages } from "../../../utils/companyImages";
-
-const API_URL = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-  ? 'http://localhost:8000' 
-  : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in');
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
 
 export default function RecruitingPartners() {
   const [dynamicCore, setDynamicCore] = useState([]);
@@ -12,10 +9,10 @@ export default function RecruitingPartners() {
   const [dynamicMgmt, setDynamicMgmt] = useState([]);
 
   useEffect(() => {
-    const api_url = API_URL;
-    fetch(`${api_url}/kec/companies`)
-      .then(res => res.json())
-      .then(data => {
+    let mounted = true;
+    fetchJsonWithFallback('/kec/companies')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
         if (Array.isArray(data)) {
           const uploaded = data.filter(c => !c.is_hidden && c.logo && c.logo.startsWith('/uploads'));
           const core = [];
@@ -23,7 +20,7 @@ export default function RecruitingPartners() {
           const mgmt = [];
 
           uploaded.forEach(c => {
-            const logoUrl = `${api_url}${c.logo}`;
+            const logoUrl = resolveBackendFileUrl(c.logo, baseUrl);
             const cat = c.category || '';
             if (cat === 'CIVIL_CORE' || cat === 'MECH_AUTO' || cat === 'Core Companies' || cat === 'Mechanical / Mechatronics / Auto') {
               core.push(logoUrl);
@@ -40,6 +37,9 @@ export default function RecruitingPartners() {
         }
       })
       .catch(err => console.error("Error fetching recruiting partners:", err));
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const coreEngineering = [...dynamicCore, ...companyImages["Core Engineering"]];

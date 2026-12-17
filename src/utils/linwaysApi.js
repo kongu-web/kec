@@ -18,6 +18,9 @@ export const LINWAYS_ENDPOINTS = {
 
 // Fallback API Base (CORS-enabled api.kongu.edu for local dev; same-origin in production)
 const FALLBACK_API_BASE = (isLocal ? 'https://api.kongu.edu' : PROD_API_URL).replace(/\/+$/, '');
+let activeApiBase = API_BASE;
+
+export const getActiveApiBase = () => activeApiBase;
 
 /**
  * Robust fetch wrapper that attempts the primary API_BASE first,
@@ -28,6 +31,7 @@ const fetchWithFallback = async (endpointPath) => {
   try {
     const res = await fetch(`${API_BASE}${endpointPath}`);
     if (res.ok) {
+      activeApiBase = API_BASE;
       return await res.json();
     }
   } catch (err) {
@@ -35,6 +39,7 @@ const fetchWithFallback = async (endpointPath) => {
       try {
         const fallbackRes = await fetch(`${FALLBACK_API_BASE}${endpointPath}`);
         if (fallbackRes.ok) {
+          activeApiBase = FALLBACK_API_BASE;
           return await fallbackRes.json();
         }
       } catch (fallbackErr) {

@@ -6,37 +6,43 @@ import "swiper/css";
 import "swiper/css/navigation";
 
 import "./Banner.css";
-
-import img1 from "../../../assets/images/1.webp";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const defaultImages = [img1];
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
+import SectionLoader from "../../Common/SectionLoader/SectionLoader";
 
 export default function Banner() {
-  const [images, setImages] = useState(defaultImages);
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
     const fetchBanners = async () => {
-      const api_url = API_URL;
       try {
-        const res = await fetch(`${api_url}/kec/home-banners`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.length > 0) {
-            const formatted = data.map(b => 
-              b.image.startsWith('http') ? b.image : `${api_url}${b.image}`
-            );
-            setImages(formatted);
-          }
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/home-banners');
+        if (!mounted) return;
+        if (Array.isArray(data)) {
+          const formatted = data.map(b => resolveBackendFileUrl(b.image, baseUrl));
+          setImages(formatted);
         }
       } catch (err) {
-        console.error("Failed to fetch dynamic banners, using local defaults:", err);
+        console.error("Failed to fetch dynamic banners:", err);
+      } finally {
+        if (mounted) setLoading(false);
       }
     };
 
     fetchBanners();
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  if (loading) {
+    return (
+      <div className="Banner-container">
+        <SectionLoader label="Loading banners..." minHeight="320px" />
+      </div>
+    );
+  }
 
   return (
     <div className="Banner-container">

@@ -2,8 +2,7 @@ import React, { useRef } from "react";
 import { useNavigate } from 'react-router-dom';
 import "./EventsSection.css";
 import eventsData from "./eventsData";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { fetchJsonWithFallback, normalizeApiUrl } from "../../../config/api";
 
 const EventsSection = () => {
     const navigate = useNavigate();
@@ -104,8 +103,6 @@ const EventsSection = () => {
     });
 
     React.useEffect(() => {
-        const api_url = process.env.REACT_APP_API_URL || '';
-
         const formatDisplayDate = (dateObj) => {
             const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             const month = months[dateObj.getMonth()];
@@ -114,18 +111,14 @@ const EventsSection = () => {
             return `${month} ${day}, ${year}`;
         };
 
-        fetch(`${api_url}/kec/events`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch custom events");
-                return res.json();
-            })
-            .then(data => {
+        fetchJsonWithFallback('/kec/events')
+            .then(({ data, baseUrl }) => {
                 if (Array.isArray(data)) {
                     const dbEvents = data.map(item => {
                         const dateObj = new Date(item.date);
                         return {
                             id: `db-${item.id}`,
-                            image: item.image_path.startsWith('http') ? item.image_path : `${api_url}${item.image_path}`,
+                            image: item.image_path.startsWith('http') ? normalizeApiUrl(item.image_path, baseUrl) : `${baseUrl}${item.image_path}`,
                             title: item.title,
                             date: formatDisplayDate(dateObj),
                             description: item.description,

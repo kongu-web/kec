@@ -21,6 +21,20 @@ export const normalizeApiUrl = (url, baseUrl = API_URL) => {
   return url;
 };
 
+// Prefix backend-uploaded files (/uploads/...) with the responding API base, while
+// leaving frontend public files (/files/..., /assets/...) root-relative on the host.
+export const resolveBackendFileUrl = (path, baseUrl = API_URL) => {
+  if (!path || typeof path !== 'string') return '#';
+  const trimmed = path.trim();
+  if (!trimmed) return '#';
+  if (/^https?:\/\//i.test(trimmed)) return normalizeApiUrl(trimmed, baseUrl);
+  const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  if (cleanPath.startsWith('/uploads/')) {
+    return `${(baseUrl || API_URL).replace(/\/+$/, '')}${cleanPath}`;
+  }
+  return cleanPath;
+};
+
 export const fetchJsonWithFallback = async (path, options) => {
   const bases = API_URL !== REMOTE_FALLBACK_API_URL ? [API_URL, REMOTE_FALLBACK_API_URL] : [API_URL];
   let lastError;

@@ -19,8 +19,7 @@ import menaka from "../../../assets/images/Testimonials/menaka.webp";
 import nagarajan from "../../../assets/images/Testimonials/nagarajan.webp";
 import kalaiyarasi from "../../../assets/images/Testimonials/kalaiyarasi.webp";
 import aarthi from "../../../assets/images/Testimonials/aarthi.webp";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
 
 const testimonialsData = [
     {
@@ -307,29 +306,30 @@ const Testimonials = () => {
 
     // Fetch testimonials from database
     React.useEffect(() => {
+        let mounted = true;
         const fetchTestimonials = async () => {
-            const api_url = API_URL;
             try {
-                const res = await fetch(`${api_url}/kec/home-testimonials?limit=100`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.items && data.items.length > 0) {
-                        const formatted = data.items.map(t => ({
-                            id: t.id,
-                            name: t.name,
-                            role: `${t.designation}, ${t.company}, ${t.state}`,
-                            avatar: t.image.startsWith('http') ? t.image : `${api_url}${t.image}`,
-                            content: t.content
-                        }));
-                        setTestimonials([...formatted, ...testimonialsData]);
-                    }
+                const { data, baseUrl } = await fetchJsonWithFallback('/kec/home-testimonials?limit=100');
+                if (!mounted) return;
+                if (data && data.items && data.items.length > 0) {
+                    const formatted = data.items.map(t => ({
+                        id: t.id,
+                        name: t.name,
+                        role: `${t.designation}, ${t.company}, ${t.state}`,
+                        avatar: resolveBackendFileUrl(t.image, baseUrl),
+                        content: t.content
+                    }));
+                    setTestimonials([...formatted, ...testimonialsData]);
                 }
             } catch (err) {
-                console.error("Failed to fetch dynamic testimonials, using local defaults:", err);
+                console.error("Failed to fetch dynamic testimonials:", err);
             }
         };
 
         fetchTestimonials();
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     // Duplicate data for infinite loop effect (3 sets for smoother bidirectional scroll)

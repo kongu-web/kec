@@ -2,32 +2,36 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacBestPractices.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const API = process.env.REACT_APP_API_URL || API_URL;
-
 const IqacBestPractices = () => {
     const [uploaded, setUploaded] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API}/kec/iqac/best-practices`)
-            .then(r => r.json())
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac/best-practices')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
-    const getUrl = (fp) => {
-        if (!fp) return '#';
-        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
-        return fp;
-    };
+    const getUrl = (fp) => resolveBackendFileUrl(fp, apiBase);
 
     // Only manually uploaded files
     const allFiles = uploaded.map(d => ({ name: d.title, path: d.file_path }));
@@ -51,7 +55,9 @@ const IqacBestPractices = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Best Practice Documents</h2>
                         <div className="iqac-card-body">
-                            {allFiles.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading best practice documents..." />
+                            ) : allFiles.length > 0 ? (
                                 <div className="file-grid">
                                     {allFiles.map((file, idx) => (
                                         <a

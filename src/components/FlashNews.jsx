@@ -1,26 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import './FlashNews.css';
-
-const API_URL = process.env.REACT_APP_API_URL || '';
+import { fetchJsonWithFallback } from '../config/api';
 
 const FlashNews = () => {
   const [showAdmissionNews, setShowAdmissionNews] = useState(true);
   const [flashNews, setFlashNews] = useState([]);
 
   useEffect(() => {
+    let mounted = true;
     const fetchNews = async () => {
       try {
-        const response = await fetch(`${API_URL}/common/settings`);
-        if (response.ok) {
-          const data = await response.json();
-          const activeNews = (data.flash_news || []).filter(item => item.active);
-          setFlashNews(activeNews);
-        }
+        const { data } = await fetchJsonWithFallback('/common/settings');
+        if (!mounted) return;
+        const activeNews = (data.flash_news || []).filter(item => item.active);
+        setFlashNews(activeNews);
       } catch (err) {
         console.error("Failed to fetch flash news:", err);
       }
     };
     fetchNews();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   if (!showAdmissionNews || flashNews.length === 0) {

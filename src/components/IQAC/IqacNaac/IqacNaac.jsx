@@ -2,28 +2,35 @@ import React, { useState, useEffect, useMemo } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacNaac.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
 const IqacNaac = () => {
     const [dbData, setDbData] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/naac`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch NAAC documents");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/naac')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbData(data);
                 }
             })
             .catch(err => {
                 console.error("Error fetching NAAC documents", err);
+            })
+            .finally(() => {
+                if (mounted) setLoading(false);
             });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const certificates = useMemo(() => {
@@ -45,10 +52,7 @@ const IqacNaac = () => {
     }, [dbData]);
 
     const renderFileCard = (doc, index) => {
-        const isDynamic = doc.file_path.startsWith('/uploads/');
-        const downloadUrl = isDynamic
-            ? `${API_URL}${doc.file_path}`
-            : doc.file_path;
+        const downloadUrl = resolveBackendFileUrl(doc.file_path, apiBase);
         const cleanTitle = (doc.title || '').replace(/\s+AQAR$/i, '');
         return (
             <a
@@ -87,7 +91,9 @@ const IqacNaac = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NAAC Certificate</h2>
                         <div className="iqac-card-body">
-                            {certificates.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading NAAC certificate..." />
+                            ) : certificates.length > 0 ? (
                                 <div className="file-grid">
                                     {certificates.map((file, index) => renderFileCard(file, index))}
                                 </div>
@@ -100,7 +106,9 @@ const IqacNaac = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">SSR</h2>
                         <div className="iqac-card-body">
-                            {ssr.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading SSR documents..." />
+                            ) : ssr.length > 0 ? (
                                 <div className="file-grid">
                                     {ssr.map((file, index) => renderFileCard(file, index))}
                                 </div>
@@ -113,7 +121,9 @@ const IqacNaac = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">AQAR</h2>
                         <div className="iqac-card-body">
-                            {aqar.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading AQAR documents..." />
+                            ) : aqar.length > 0 ? (
                                 <div className="file-grid">
                                     {aqar.map((file, index) => renderFileCard(file, index))}
                                 </div>

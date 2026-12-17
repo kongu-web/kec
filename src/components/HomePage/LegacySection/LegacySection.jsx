@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./LegacySection.css";
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
+import SectionLoader from "../../Common/SectionLoader/SectionLoader";
 import {
   FaGraduationCap,
   FaTrophy,
@@ -34,17 +36,6 @@ const ICON_MAP = {
   faFileText: FaFileAlt
 };
 
-const StaticSectionCards = [
-  { title: "Placements", path: "/placement", icon_name: "faGraduationCap" },
-  { title: "Rankings", path: "/rankings", icon_name: "faTrophy" },
-  { title: "Achievements", path: "/achievements", icon_name: "faChartLine" },
-  { title: "Awards", path: "/awards", icon_name: "faTrophy" },
-  { title: "Updates", path: "/updates", icon_name: "faChartLine" },
-  { title: "News Clippings", path: "https://kongu.ac.in/kongu.ac.in/newspaper.php", icon_name: "faNewspaper" }
-];
-
-const API_URL = process.env.REACT_APP_API_URL || '';
-
 const localAssets = {
   'award.webp': award,
   'GraduationCap.webp': GraduationCap,
@@ -53,107 +44,55 @@ const localAssets = {
   'nirf.webp': nirf
 };
 
-const defaultCards = [
-  {
-    id: 1,
-    title: "AAAA Grade",
-    subtext: "Career 360, June 2026",
-    tag: null,
-    card_class: "light",
-    icon: "award.webp",
-    logo: null,
-    order_num: 1
-  },
-  {
-    id: 2,
-    title: "Band 101–150",
-    subtext: "National Ranking in India",
-    tag: null,
-    card_class: "dark",
-    icon: "GraduationCap.webp",
-    logo: "nirf.webp",
-    order_num: 2
-  },
-  {
-    id: 3,
-    title: "126th",
-    subtext: "Position in All India Rank",
-    tag: "Education World, May 2025",
-    card_class: "blue",
-    icon: "Group.webp",
-    logo: null,
-    order_num: 3
-  },
-  {
-    id: 4,
-    title: "53rd Position",
-    subtext: "IIRF, January 2025",
-    tag: null,
-    card_class: "light",
-    icon: "career-growth.webp",
-    logo: null,
-    order_num: 4
-  },
-  {
-    id: 5,
-    title: "55th in India",
-    subtext: "HANSA Research Survey, June 2026",
-    tag: "INCLUDING IITS & NITS",
-    card_class: "wide",
-    icon: "⭐",
-    logo: null,
-    order_num: 5
-  }
-];
-
 export default function LegacySection() {
-  const [cards, setCards] = useState(defaultCards);
+  const [cards, setCards] = useState([]);
   const [sectionCards, setSectionCards] = useState([]);
+  const [apiBase, setApiBase] = useState(API_URL);
+  const [loadingCards, setLoadingCards] = useState(true);
+  const [loadingSectionCards, setLoadingSectionCards] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/legacy-cards`)
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch legacy cards");
-        return res.json();
-      })
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
+    let mounted = true;
+    fetchJsonWithFallback('/kec/legacy-cards')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
+        if (baseUrl) setApiBase(baseUrl);
+        if (Array.isArray(data)) {
           const sorted = [...data].sort((a, b) => (Number(a.order_num) || 0) - (Number(b.order_num) || 0));
           setCards(sorted);
-        } else {
-          setCards(defaultCards);
         }
       })
       .catch(err => {
         console.error("Failed to fetch legacy cards:", err);
-        setCards(defaultCards);
-      });
-  }, []);
-
-  useEffect(() => {
-    fetch(`${API_URL}/kec/section-card`)
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch section cards");
-        return res.json();
       })
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
+      .finally(() => {
+        if (mounted) setLoadingCards(false);
+      });
+
+    fetchJsonWithFallback('/kec/section-card')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
+        if (baseUrl) setApiBase(baseUrl);
+        if (Array.isArray(data)) {
           setSectionCards(data);
-        } else {
-          setSectionCards(StaticSectionCards);
         }
       })
       .catch(err => {
         console.error("Failed to load section cards:", err);
-        setSectionCards(StaticSectionCards);
+      })
+      .finally(() => {
+        if (mounted) setLoadingSectionCards(false);
       });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const renderIcon = (iconVal) => {
     if (!iconVal) return null;
     if (iconVal.startsWith('/') || iconVal.startsWith('http')) {
-      const url = iconVal.startsWith('http') ? iconVal : `${API_URL}${iconVal}`;
-      return <img src={url} alt="Icon" loading="lazy" decoding="async" />;
+      return <img src={resolveBackendFileUrl(iconVal, apiBase)} alt="Icon" loading="lazy" decoding="async" />;
     }
     if (localAssets[iconVal]) {
       return <img src={localAssets[iconVal]} alt="Icon" loading="lazy" decoding="async" />;
@@ -164,8 +103,7 @@ export default function LegacySection() {
   const renderLogo = (logoVal) => {
     if (!logoVal) return null;
     if (logoVal.startsWith('/') || logoVal.startsWith('http')) {
-      const url = logoVal.startsWith('http') ? logoVal : `${API_URL}${logoVal}`;
-      return <img src={url} alt="Logo" loading="lazy" decoding="async" />;
+      return <img src={resolveBackendFileUrl(logoVal, apiBase)} alt="Logo" loading="lazy" decoding="async" />;
     }
     if (localAssets[logoVal]) {
       return <img src={localAssets[logoVal]} alt="Logo" loading="lazy" decoding="async" />;
@@ -268,42 +206,52 @@ export default function LegacySection() {
           {renderLogo("nirf.webp")}
         </div>
 
-        {cards.map((card, idx) => {
-          const isLastOdd = (cards.length % 2 !== 0) && (idx === cards.length - 1);
-          return (
-            <div key={card.id || idx} className={`legacy-card ${card.card_class || ''} ${isLastOdd ? 'wide-last' : ''}`}>
-              {renderIconWrapper(card)}
-              {renderTitle(card)}
+        {loadingCards ? (
+          <div style={{ gridColumn: "1 / -1", width: "100%" }}>
+            <SectionLoader label="Loading rankings & highlights..." minHeight="220px" />
+          </div>
+        ) : (
+          cards.map((card, idx) => {
+            const isLastOdd = (cards.length % 2 !== 0) && (idx === cards.length - 1);
+            return (
+              <div key={card.id || idx} className={`legacy-card ${card.card_class || ''} ${isLastOdd ? 'wide-last' : ''}`}>
+                {renderIconWrapper(card)}
+                {renderTitle(card)}
 
-              {card.card_class === 'dark' ? (
-                <small>{card.subtext}</small>
-              ) : (
-                <p>{card.subtext}</p>
-              )}
+                {card.card_class === 'dark' ? (
+                  <small>{card.subtext}</small>
+                ) : (
+                  <p>{card.subtext}</p>
+                )}
 
-              {card.tag && (
-                <span className={card.card_class === 'wide' || isLastOdd ? 'green-tag' : 'tag'}>
-                  {card.tag}
-                </span>
-              )}
+                {card.tag && (
+                  <span className={card.card_class === 'wide' || isLastOdd ? 'green-tag' : 'tag'}>
+                    {card.tag}
+                  </span>
+                )}
 
-              {card.card_class === 'light' && card.icon === 'career-growth.webp' && (
-                <div className="progress"></div>
-              )}
-            </div>
-          );
-        })}
+                {card.card_class === 'light' && card.icon === 'career-growth.webp' && (
+                  <div className="progress"></div>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
 
       <div className="legacy-buttons">
-        {sectionCards.map((btn, idx) => {
-          const IconComponent = ICON_MAP[btn.icon_name] || FaLink;
-          return (
-            <Link key={idx} to={btn.path} className="legacy-btn">
-              <IconComponent /> {btn.title}
-            </Link>
-          );
-        })}
+        {loadingSectionCards ? (
+          <SectionLoader compact label="Loading quick links..." />
+        ) : (
+          sectionCards.map((btn, idx) => {
+            const IconComponent = ICON_MAP[btn.icon_name] || FaLink;
+            return (
+              <Link key={idx} to={btn.path} className="legacy-btn">
+                <IconComponent /> {btn.title}
+              </Link>
+            );
+          })
+        )}
       </div>
     </section>
   );

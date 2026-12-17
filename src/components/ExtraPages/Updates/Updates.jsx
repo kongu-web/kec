@@ -6,8 +6,7 @@ import Navbar from "../../HomePage/navbar/Navbar";
 import Spinner from "../../Spinner";
 
 import { staticUpdates } from "./staticUpdates";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
 
 const Updates = () => {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -19,7 +18,7 @@ const Updates = () => {
   });
 
   useEffect(() => {
-    const api_url = process.env.REACT_APP_API_URL || '';
+    let mounted = true;
 
     const formatDate = (dateObj) => {
       const d = dateObj.getDate();
@@ -28,12 +27,9 @@ const Updates = () => {
       return `${d}.${m}.${y}`;
     };
 
-    fetch(`${api_url}/kec/updates`)
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch updates");
-        return res.json();
-      })
-      .then(data => {
+    fetchJsonWithFallback('/kec/updates')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
         if (Array.isArray(data)) {
           const dbFormatted = data.map(item => {
             const dateObj = new Date(item.date);
@@ -46,7 +42,7 @@ const Updates = () => {
             }
 
             return {
-              src: item.image_path.startsWith('http') ? item.image_path : `${api_url}${item.image_path}`,
+              src: resolveBackendFileUrl(item.image_path, baseUrl),
               name: displayName,
               date: dateObj
             };

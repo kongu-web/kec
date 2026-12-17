@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import "./CampusLife.css";
 import { Link } from "react-router-dom";
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
+import SectionLoader from "../../Common/SectionLoader/SectionLoader";
 
 import sports from "../../../assets/images/HomePage/sports.webp";
 import itpark from "../../../assets/images/itpark.webp";
@@ -13,74 +15,20 @@ import learning from "../../../assets/images/HomePage/learning.webp";
 import hostel from "../../../assets/images/HomePage/hostel.webp";
 import transport from "../../../assets/images/bus.webp";
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+const LOCAL_DEFAULT_ASSETS = {
+  "sports.webp": sports,
+  "cultural.webp": cultural,
+  "learning.webp": learning,
+  "clubs.webp": clubs,
+  "hostel.webp": hostel,
+  "transport.webp": transport,
+  "music.webp": music,
+  "gym.webp": gym,
+  "itpark.webp": itpark,
+  "healthcare.webp": healthcare,
+};
 
-const defaultItems = [
-  {
-    title: "Sports & Athletics",
-    desc: "State-level facilities",
-    img: sports,
-    path: "/facilities/physicaldept",
-  },
-  {
-    title: "Cultural Events",
-    desc: "Annual tech fest & symposiums",
-    img: cultural,
-    path: "https://enthusia.kongu.edu/",
-  },
-  {
-    title: "Learning Spaces",
-    desc: "24/7 library access",
-    img: learning,
-    path: "/facilities/library",
-  },
-  {
-    title: "Student Clubs",
-    desc: "50+ active clubs",
-    img: clubs,
-    path: "/student-centric-activities",
-  },
-  {
-    title: "World-Class Hostel Facilities",
-    desc: "Separate hostels for boys & girls with modern amenities, Wi-Fi, and 24/7 security",
-    img: hostel,
-    path: "/facilities/hostelsandaccomodation",
-  },
-  {
-    title: "Transport Facilities",
-    desc: "Extensive bus network for easy commute",
-    img: transport,
-    path: "/facilities/transport",
-  },
-  {
-    title: "Music & Arts",
-    desc: "Creative expression",
-    img: music,
-    path: "https://enthusia.kongu.edu/",
-  },
-  {
-    title: "Fitness Center",
-    desc: "Modern gym facilities",
-    img: gym,
-    path: "/facilities/physicaldept",
-  },
-  {
-    title: "IT & Innovation Hub",
-    desc: "State-of-the-art tech ecosystem",
-    img: itpark,
-    path: "/coe",
-  },
-  {
-    title: "Health Care",
-    desc: "24/7 medical support",
-    img: healthcare,
-    path: "/facilities/dispensary",
-  },
-];
-
-const fallbackImages = [sports, cultural, learning, clubs, hostel, transport, music, gym, itpark, healthcare];
-
-const getFallbackImage = (title, index) => {
+const getBundledAssetByTitle = (title) => {
   const t = (title || "").toLowerCase();
   if (t.includes("sport")) return sports;
   if (t.includes("cultural")) return cultural;
@@ -92,20 +40,20 @@ const getFallbackImage = (title, index) => {
   if (t.includes("fit") || t.includes("gym")) return gym;
   if (t.includes("it") || t.includes("innov")) return itpark;
   if (t.includes("health") || t.includes("medic")) return healthcare;
-  return fallbackImages[index % fallbackImages.length];
+  return sports;
 };
 
-const resolveImageUrl = (imgSrc, title, index) => {
-  if (!imgSrc) return getFallbackImage(title, index);
-  if (typeof imgSrc !== 'string') return imgSrc;
-  if (imgSrc.includes('/static/media/')) {
-    return getFallbackImage(title, index);
-  }
-  if (imgSrc.startsWith("http://") || imgSrc.startsWith("https://") || imgSrc.startsWith("data:") || imgSrc.startsWith("blob:")) {
+const resolveImageUrl = (imgSrc, title, baseUrl) => {
+  if (!imgSrc || typeof imgSrc !== 'string') return getBundledAssetByTitle(title);
+  if (imgSrc.startsWith("data:") || imgSrc.startsWith("blob:")) {
     return imgSrc;
   }
-  const cleanPath = imgSrc.startsWith('/') ? imgSrc : `/${imgSrc}`;
-  return `${API_URL}${cleanPath}`;
+  // Map DB placeholder /uploads/defaults/<file> directly to bundled local assets
+  const defaultMatch = imgSrc.match(/\/uploads\/defaults\/([^/?#]+)$/i);
+  if (defaultMatch && LOCAL_DEFAULT_ASSETS[defaultMatch[1].toLowerCase()]) {
+    return LOCAL_DEFAULT_ASSETS[defaultMatch[1].toLowerCase()];
+  }
+  return resolveBackendFileUrl(imgSrc, baseUrl);
 };
 
 // Dynamic Row Pattern:
@@ -133,29 +81,34 @@ const getGridStyle = (index) => {
 
 export default function CampusLife() {
   const [moments, setMoments] = useState([]);
+  const [apiBase, setApiBase] = useState(API_URL);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/campus-moments`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
+    let mounted = true;
+    fetchJsonWithFallback('/kec/campus-moments')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
+        if (baseUrl) setApiBase(baseUrl);
+        if (Array.isArray(data)) {
           setMoments(data);
         }
       })
-      .catch((err) => console.error("Error fetching campus moments:", err));
+      .catch((err) => console.error("Error fetching campus moments:", err))
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const displayItems = moments.length > 0
-    ? moments.map((m, idx) => ({
-        title: m.title,
-        desc: m.description,
-        img: resolveImageUrl(m.image, m.title, idx),
-        path: m.page_link || "/",
-      }))
-    : defaultItems.map((item, idx) => ({
-        ...item,
-        img: resolveImageUrl(item.img, item.title, idx),
-      }));
+  const displayItems = moments.map((m) => ({
+    title: m.title,
+    desc: m.description,
+    img: resolveImageUrl(m.image, m.title, apiBase),
+    path: m.page_link || "/",
+  }));
 
   return (
     <section className="campus-life">
@@ -165,12 +118,15 @@ export default function CampusLife() {
         Kongu Engineering College is a vibrant academic community where rigorous scholarship, innovation, and holistic development come together to shape future-ready professionals
       </p>
 
-      <div className="gallery">
-        {displayItems.map((item, i) => {
+      {loading ? (
+        <SectionLoader label="Loading campus moments..." minHeight="280px" />
+      ) : (
+        <div className="gallery">
+          {displayItems.map((item, i) => {
           const isExternal = item.path.startsWith("http://") || item.path.startsWith("https://");
           const cardSize = getCardSize(i);
           const gridStyle = getGridStyle(i);
-          const fallbackSrc = getFallbackImage(item.title, i);
+          const fallbackSrc = getBundledAssetByTitle(item.title);
 
           const cardContent = (
             <>
@@ -213,7 +169,8 @@ export default function CampusLife() {
             </Link>
           );
         })}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

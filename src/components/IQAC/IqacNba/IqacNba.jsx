@@ -2,40 +2,52 @@ import React, { useState, useEffect } from "react";
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacNba.css';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 const IqacNba = () => {
     const [dbData, setDbData] = useState([]);
     const [dcsData, setDcsData] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
+    const [loadingNba, setLoadingNba] = useState(true);
+    const [loadingDcs, setLoadingDcs] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/nba`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch NBA records");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/nba')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbData(data.filter(item => item && item.file_path && item.file_path.startsWith('/uploads/')));
                 }
             })
             .catch(err => {
                 console.error("Error fetching NBA records", err);
+            })
+            .finally(() => {
+                if (mounted) setLoadingNba(false);
             });
 
-        fetch(`${API_URL}/kec/nba/dcs`)
-            .then(res => res.json())
-            .then(data => {
+        fetchJsonWithFallback('/kec/nba/dcs')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDcsData(data.filter(item => item && item.file_path && item.file_path.startsWith('/uploads/')));
                 }
             })
             .catch(err => {
                 console.error("Error fetching NBA DCS documents", err);
+            })
+            .finally(() => {
+                if (mounted) setLoadingDcs(false);
             });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const accreditationData = React.useMemo(() => {
@@ -141,16 +153,14 @@ const IqacNba = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">NBA - DCS</h2>
                         <div className="iqac-card-body">
-                            {dcsData.length === 0 ? (
+                            {loadingDcs ? (
+                                <SectionLoader label="Loading DCS documents..." />
+                            ) : dcsData.length === 0 ? (
                                 <p className="text-muted mb-0">No DCS documents available.</p>
                             ) : (
                                 <div className="row">
                                     {dcsData.map((doc, idx) => {
-                                        const downloadUrl = !doc.file_path ? '#' : (
-                                            doc.file_path.startsWith('http://') || doc.file_path.startsWith('https://')
-                                                ? doc.file_path
-                                                : (doc.file_path.startsWith('/') ? `${API_URL}${doc.file_path}` : `${API_URL}/${doc.file_path}`)
-                                        );
+                                        const downloadUrl = resolveBackendFileUrl(doc.file_path, apiBase);
                                         return (
                                             <div key={idx} className="col-md-4 col-sm-6 mb-3">
                                                 <a
@@ -176,7 +186,9 @@ const IqacNba = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Programs Accredited by NBA</h2>
                         <div className="iqac-card-body p-0">
-                            {accreditationData.length === 0 ? (
+                            {loadingNba ? (
+                                <SectionLoader label="Loading NBA accreditation records..." />
+                            ) : accreditationData.length === 0 ? (
                                 <p className="text-muted p-4 mb-0">No NBA accreditation records uploaded yet.</p>
                             ) : (
                                 <div className="nba-table-wrapper">
@@ -193,11 +205,7 @@ const IqacNba = () => {
                                         {accreditationData.map((item, index) => (
                                             <React.Fragment key={index}>
                                                 {item.letters.map((letterItem, lIndex) => {
-                                                    const downloadUrl = !letterItem.pdf ? '#' : (
-                                                        letterItem.pdf.startsWith('http://') || letterItem.pdf.startsWith('https://')
-                                                            ? letterItem.pdf
-                                                            : (letterItem.pdf.startsWith('/') ? `${API_URL}${letterItem.pdf}` : `${API_URL}/${letterItem.pdf}`)
-                                                    );
+                                                    const downloadUrl = resolveBackendFileUrl(letterItem.pdf, apiBase);
                                                     return (
                                                         <tr key={`${index}-${lIndex}`}>
                                                             {lIndex === 0 && (

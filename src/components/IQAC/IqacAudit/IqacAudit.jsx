@@ -2,24 +2,17 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacAudit.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const API = process.env.REACT_APP_API_URL || API_URL;
-
 const cleanTitle = (str) => (str || '').replace(/\.pdf$/i, '').replace(/\.doc$/i, '').replace(/\.docx$/i, '').trim();
 
-const FileCard = ({ file }) => {
-    const getUrl = (fp) => {
-        if (!fp) return '#';
-        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
-        return fp;
-    };
+const FileCard = ({ file, apiBase }) => {
     return (
         <a
-            href={getUrl(file.file_path || file.path)}
+            href={resolveBackendFileUrl(file.file_path || file.path, apiBase)}
             className="file-card"
             target="_blank"
             rel="noopener noreferrer"
@@ -35,12 +28,15 @@ const FileCard = ({ file }) => {
 
 const IqacAudit = () => {
     const [uploaded, setUploaded] = useState({ audit_details: [], action_taken: [], audit_reports: [] });
+    const [apiBase, setApiBase] = useState(API_URL);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API}/kec/iqac/audit`)
-            .then(r => r.json())
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac/audit')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 const grouped = { audit_details: [], action_taken: [], audit_reports: [] };
                 if (Array.isArray(data)) {
                     data.forEach(doc => {
@@ -53,7 +49,12 @@ const IqacAudit = () => {
                 setUploaded(grouped);
             })
             .catch(() => {})
-            .finally(() => setLoading(false));
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     return (
@@ -80,11 +81,11 @@ const IqacAudit = () => {
                         <h2 className="iqac-card-title">Audit Details</h2>
                         <div className="iqac-card-body">
                             {loading ? (
-                                <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                                <SectionLoader label="Loading audit details..." />
                             ) : uploaded.audit_details.length > 0 ? (
                                 <div className="file-grid mb-5">
                                     {uploaded.audit_details.map((file, idx) => (
-                                        <FileCard key={file.id || idx} file={file} />
+                                        <FileCard key={file.id || idx} file={file} apiBase={apiBase} />
                                     ))}
                                 </div>
                             ) : (
@@ -99,11 +100,11 @@ const IqacAudit = () => {
                                 <h2 className="iqac-card-title">Action Taken Reports</h2>
                                 <div className="iqac-card-body">
                                     {loading ? (
-                                        <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                                        <SectionLoader label="Loading action taken reports..." />
                                     ) : uploaded.action_taken.length > 0 ? (
                                         <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
                                             {uploaded.action_taken.map((file, idx) => (
-                                                <FileCard key={file.id || idx} file={file} />
+                                                <FileCard key={file.id || idx} file={file} apiBase={apiBase} />
                                             ))}
                                         </div>
                                     ) : (
@@ -117,11 +118,11 @@ const IqacAudit = () => {
                                 <h2 className="iqac-card-title">Audit Reports</h2>
                                 <div className="iqac-card-body">
                                     {loading ? (
-                                        <div style={{ textAlign: 'center', padding: '1.5rem', color: '#666' }}>Loading...</div>
+                                        <SectionLoader label="Loading audit reports..." />
                                     ) : uploaded.audit_reports.length > 0 ? (
                                         <div className="file-grid" style={{ gridTemplateColumns: '1fr' }}>
                                             {uploaded.audit_reports.map((file, idx) => (
-                                                <FileCard key={file.id || idx} file={file} />
+                                                <FileCard key={file.id || idx} file={file} apiBase={apiBase} />
                                             ))}
                                         </div>
                                     ) : (

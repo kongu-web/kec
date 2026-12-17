@@ -1,39 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import './Slider.css';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
-const importAll = (r) => r.keys().map(r);
-const images = importAll(require.context('../../../assets/images/HomePage/Slider/', false, /\.(png|jpe?g|gif|svg)$/));
+import { fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 
 const Slider = () => {
   const [sliderImages, setSliderImages] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSliding, setIsSliding] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Fetch banners from database
   useEffect(() => {
+    let mounted = true;
     const fetchBanners = async () => {
-      const api_url = API_URL;
       try {
-        const res = await fetch(`${api_url}/kec/home-banners`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.length > 0) {
-            const formatted = data.map(b => 
-              b.image.startsWith('http') ? b.image : `${api_url}${b.image}`
-            );
-            setSliderImages(formatted);
-            return;
-          }
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/home-banners');
+        if (!mounted) return;
+        if (Array.isArray(data)) {
+          const formatted = data.map(b => resolveBackendFileUrl(b.image, baseUrl));
+          setSliderImages(formatted);
         }
       } catch (err) {
-        console.error("Failed to fetch dynamic banners, using local defaults:", err);
+        console.error("Failed to fetch dynamic banners:", err);
+      } finally {
+        if (mounted) setLoading(false);
       }
-      setSliderImages(images);
     };
 
     fetchBanners();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const handleNext = () => {
@@ -68,7 +65,9 @@ const Slider = () => {
     <div className="slider-container">
       <h1>Explore the Achievements of Our College and Students</h1>
       <div className={`slider ${isSliding ? 'sliding' : ''}`}>
-        {sliderImages.length > 0 && (
+        {loading ? (
+          <SectionLoader label="Loading highlights..." minHeight="260px" />
+        ) : sliderImages.length > 0 && (
           <img src={sliderImages[currentIndex]} alt={`Slide ${currentIndex}`} className="slider-image" />
         )}
       </div>

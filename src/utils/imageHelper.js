@@ -10,7 +10,8 @@ const LIVE_API_URL = (IS_LOCAL ? 'https://api.kongu.edu' : PROD_API_URL).replace
  * @param {string} fallbackImage - Fallback image URL/import if path is missing or invalid.
  * @returns {string} Fully resolved image URL.
  */
-export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
+export const getFormattedImageUrl = (imagePath, fallbackImage = null, baseUrl = null) => {
+  const effectiveBase = (baseUrl || API_URL).replace(/\/+$/, '');
   if (!imagePath || typeof imagePath !== 'string' || imagePath.trim() === '' || imagePath.toLowerCase() === 'n/a') {
     return fallbackImage;
   }
@@ -49,7 +50,7 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
       return fallbackImage;
     }
     if (!IS_LOCAL && /^https?:\/\/api\.kongu\.edu(\/|$)/i.test(cleanPath)) {
-      return cleanPath.replace(/^https?:\/\/api\.kongu\.edu/i, API_URL);
+      return cleanPath.replace(/^https?:\/\/api\.kongu\.edu/i, effectiveBase);
     }
     return cleanPath;
   }
@@ -58,7 +59,7 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
   if (cleanPath.includes('uploads/')) {
     const uploadIndex = cleanPath.indexOf('uploads/');
     const relativeUpload = '/' + cleanPath.substring(uploadIndex);
-    return `${API_URL}${relativeUpload}`;
+    return `${effectiveBase}${relativeUpload}`;
   }
 
   // 3. Static asset paths containing 'assets' (e.g. "../../../assets/...", "assets/...")
@@ -70,6 +71,14 @@ export const getFormattedImageUrl = (imagePath, fallbackImage = null) => {
 
   // 4. Other backend paths
   const normalizedUploadPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
-  const base = (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) ? LIVE_API_URL : API_URL;
+  const base = (effectiveBase.includes('localhost') || effectiveBase.includes('127.0.0.1')) ? LIVE_API_URL : effectiveBase;
   return `${base}${normalizedUploadPath}`;
+};
+
+export const getRemoteFallbackImageUrl = (url) => {
+  if (!IS_LOCAL || !url || typeof url !== 'string') return null;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1):8000(\/|$)/i.test(url)) {
+    return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, LIVE_API_URL);
+  }
+  return null;
 };

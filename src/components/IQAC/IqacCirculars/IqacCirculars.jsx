@@ -4,12 +4,10 @@ import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacCirculars.css';
-
-const API = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-    ? 'http://localhost:8000'
-    : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
 
 function inferAcademicYear(dateStr) {
     if (!dateStr) return '2026-2027';
@@ -30,18 +28,28 @@ function inferAcademicYear(dateStr) {
 const IqacCirculars = () => {
     const [isArchiveOpen, setIsArchiveOpen] = useState(false);
     const [uploaded, setUploaded] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [selectedYear, setSelectedYear] = useState('');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API}/kec/iqac/circulars`)
-            .then(r => r.json())
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac/circulars')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     // Only show files uploaded by admin (/uploads/...)
                     setUploaded(data.filter(d => d.file_path && d.file_path.startsWith('/uploads/')));
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     // Extract ONLY the academic years from admin-uploaded files
@@ -67,11 +75,7 @@ const IqacCirculars = () => {
         setIsArchiveOpen(!isArchiveOpen);
     };
 
-    const getUrl = (fp) => {
-        if (!fp) return '#';
-        if (fp.startsWith('/uploads/')) return `${API}${fp}`;
-        return fp;
-    };
+    const getUrl = (fp) => resolveBackendFileUrl(fp, apiBase);
 
     // Filter recent circulars for the selected academic year
     const recentFiles = useMemo(() => {
@@ -123,7 +127,9 @@ const IqacCirculars = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Recent Circulars</h2>
                         <div className="iqac-card-body">
-                            {recentFiles.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading circulars..." />
+                            ) : recentFiles.length > 0 ? (
                                 <div className="file-grid">
                                     {recentFiles.map((file, idx) => (
                                         <a
@@ -171,7 +177,9 @@ const IqacCirculars = () => {
                         </div>
                         {isArchiveOpen && (
                             <div className="iqac-card-body">
-                                {archivedFiles.length > 0 ? (
+                                {loading ? (
+                                    <SectionLoader label="Loading archived circulars..." />
+                                ) : archivedFiles.length > 0 ? (
                                     <div className="file-grid">
                                         {archivedFiles.map((file, idx) => (
                                             <a

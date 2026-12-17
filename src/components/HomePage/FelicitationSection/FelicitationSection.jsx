@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./FelicitationSection.css";
+import { fetchJsonWithFallback, normalizeApiUrl } from "../../../config/api";
+import SectionLoader from "../../Common/SectionLoader/SectionLoader";
 
 import video1 from "../../../assets/images/HomePage/video1thum.webp";
 import video2 from "../../../assets/images/HomePage/video2thum.webp";
@@ -14,8 +16,6 @@ import video10 from "../../../assets/images/HomePage/video10thum.webp";
 import video11 from "../../../assets/images/HomePage/video11thum.webp";
 import video12 from "../../../assets/images/HomePage/video12thum.webp";
 import video13 from "../../../assets/images/HomePage/video13thum.webp";
-
-const API_URL = process.env.REACT_APP_API_URL || '';
 
 const cleanId = (id) => {
   if (!id) return '';
@@ -116,6 +116,7 @@ function FelicitationSection() {
   const scrollRef = useRef(null);
   const lastEndedTimeRef = useRef(0);
   const [videos, setVideos] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const activeIndexRef = useRef(activeIndex);
@@ -164,34 +165,39 @@ function FelicitationSection() {
   };
 
   useEffect(() => {
+    let mounted = true;
     const fetchCelebrations = async () => {
       try {
-        const res = await fetch(`${API_URL}/kec/home-celebrations?page=1&limit=50`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.items && data.items.length > 0) {
-            const formatted = data.items.map(item => {
-              const ytId = getYouTubeId(item.youtube_link);
-              const thumbUrl = item.cover_image.startsWith('http')
-                ? item.cover_image
-                : `${API_URL}${item.cover_image}`;
-              return {
-                id: ytId,
-                title: item.event_name || 'Celebration Highlight',
-                desc: item.event_name || 'Celebration Highlight',
-                thumb: thumbUrl
-              };
-            });
-            setVideos(formatted);
-            return;
-          }
+        const { data, baseUrl } = await fetchJsonWithFallback('/kec/home-celebrations?page=1&limit=50');
+        if (!mounted) return;
+        if (data && data.items && data.items.length > 0) {
+          const formatted = data.items.map(item => {
+            const ytId = getYouTubeId(item.youtube_link);
+            const thumbUrl = item.cover_image.startsWith('http')
+              ? normalizeApiUrl(item.cover_image, baseUrl)
+              : `${baseUrl}${item.cover_image}`;
+            return {
+              id: ytId,
+              title: item.event_name || 'Celebration Highlight',
+              desc: item.event_name || 'Celebration Highlight',
+              thumb: thumbUrl
+            };
+          });
+          setVideos(formatted);
+          return;
         }
+        setVideos([]);
       } catch (err) {
         console.error("Failed to fetch home celebrations:", err);
+        if (mounted) setVideos([]);
+      } finally {
+        if (mounted) setLoading(false);
       }
-      setVideos([]);
     };
     fetchCelebrations();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const activeVideo = videos[activeIndex] || videos[0] || { id: "", title: "", desc: "", thumb: "" };
@@ -226,6 +232,22 @@ function FelicitationSection() {
       window.removeEventListener('message', handlePostMessage);
     };
   }, [playVideo]);
+
+  if (loading) {
+    return (
+      <section className="felicitation-section fallback-section">
+        <span className="section-pill">Felicitation Ceremony @ KEC</span>
+
+        <h2>Celebrating Excellence &amp; Achievement</h2>
+        <p className="section-subtitle">
+          Witness our proud moments as we honor outstanding performers,
+          innovators, and achievers
+        </p>
+
+        <SectionLoader label="Loading celebration highlights..." minHeight="220px" />
+      </section>
+    );
+  }
 
   if (videos.length === 0) {
     return (

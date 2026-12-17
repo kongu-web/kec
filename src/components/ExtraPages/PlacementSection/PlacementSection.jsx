@@ -7,8 +7,7 @@ import Footer from "../../HomePage/Footer/Footer";
 import PlacementStatus from "./PlacementStatus";
 import Spinner from "../../Spinner";
 import Slider from "./Slider";
-
-const API_URL = process.env.REACT_APP_API_URL || '';
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
 
 const PlacementSection = () => {
   const location = useLocation();
@@ -49,17 +48,18 @@ const PlacementSection = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
     // Fetch dynamic training details from the API
-    fetch(`${API_URL}/kec/training-details`)
-      .then((res) => res.json())
-      .then((data) => {
+    fetchJsonWithFallback('/kec/training-details')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
         if (Array.isArray(data)) {
           // Sort year wise: least year first, latest year last
           const sorted = data.sort((a, b) => a.year.localeCompare(b.year));
           setTrainingDetailsFiles(
             sorted.map((item) => ({
               name: item.year,
-              file: `${API_URL}${item.file_path}`,
+              file: resolveBackendFileUrl(item.file_path, baseUrl),
             }))
           );
         }
@@ -67,24 +67,29 @@ const PlacementSection = () => {
       .catch((err) => console.error("Error loading training details:", err));
 
     // Fetch dynamic training schedules from the API
-    fetch(`${API_URL}/kec/training-schedules`)
-      .then((res) => res.json())
-      .then((data) => {
+    fetchJsonWithFallback('/kec/training-schedules')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
         if (Array.isArray(data)) {
           // Sort year wise: least year first, latest year last
           const sorted = data.sort((a, b) => a.year.localeCompare(b.year));
           setTrainingSchedulesFiles(
             sorted.map((item) => ({
               name: item.year,
-              file: `${API_URL}${item.file_path}`,
+              file: resolveBackendFileUrl(item.file_path, baseUrl),
             }))
           );
         }
       })
       .catch((err) => console.error("Error loading training schedules:", err));
 
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      if (mounted) setLoading(false);
+    }, 1800);
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+    };
   }, []);
 
   return loading ? (

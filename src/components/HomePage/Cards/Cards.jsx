@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './Cards.css';
 import { useNavigate } from 'react-router-dom';
+import { fetchJsonWithFallback } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBuilding,
@@ -15,8 +17,6 @@ import {
   faLink,
   faFileText
 } from '@fortawesome/free-solid-svg-icons';
-
-const API_URL = process.env.REACT_APP_API_URL || API_URL;
 
 // Mapping string representation of icons to FontAwesome icons
 const ICON_MAP = {
@@ -33,48 +33,48 @@ const ICON_MAP = {
   faFileText: faFileText
 };
 
-const StaticCardData = [
-  { logo: <FontAwesomeIcon icon={faBuilding} color="#e06563" />, title: 'Placements', path: '/placement' },
-  { logo: <FontAwesomeIcon icon={faRankingStar} color="#e06563" />, title: 'Rankings', path: '/rankings' },
-  { logo: <FontAwesomeIcon icon={faStar} color="#e06563" />, title: 'Achievements', path: '/achievements' },
-  { logo: <FontAwesomeIcon icon={faAward} color="#e06563" />, title: 'Awards', path: '/awards' },
-  { logo: <FontAwesomeIcon icon={faTowerCell} color="#e06563" />, title: 'Updates', path: '/updates' },
-  { logo: <FontAwesomeIcon icon={faNewspaper} color="#e06563" />, title: 'News Clippings', path: '/news-clippings' },
-];
-
 const Cards = () => {
   const navigate = useNavigate();
   const [cards, setCards] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
     const fetchCards = async () => {
       try {
-        const response = await fetch(`${API_URL}/kec/section-card`);
-        if (response.ok) {
-          const data = await response.json();
-          if (data && data.length > 0) {
-            // Map the API results to the UI-friendly icon layout
-            const formatted = data.map(item => {
-              const iconObj = ICON_MAP[item.icon_name] || faLink;
-              return {
-                title: item.title,
-                path: item.path,
-                logo: <FontAwesomeIcon icon={iconObj} color={item.color || "#e06563"} />
-              };
-            });
-            setCards(formatted);
-            return;
-          }
+        const { data } = await fetchJsonWithFallback('/kec/section-card');
+        if (!mounted) return;
+        if (Array.isArray(data)) {
+          const formatted = data.map(item => {
+            const iconObj = ICON_MAP[item.icon_name] || faLink;
+            return {
+              title: item.title,
+              path: item.path,
+              logo: <FontAwesomeIcon icon={iconObj} color={item.color || "#e06563"} />
+            };
+          });
+          setCards(formatted);
         }
       } catch (err) {
         console.error("Failed to load dynamic section cards:", err);
+      } finally {
+        if (mounted) setLoading(false);
       }
-      // Fallback if data is empty or API failed
-      setCards(StaticCardData);
     };
 
     fetchCards();
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  if (loading) {
+    return (
+      <div className="kec-cards-container">
+        <SectionLoader compact label="Loading quick links..." />
+      </div>
+    );
+  }
 
   return (
     <div className="kec-cards-container">

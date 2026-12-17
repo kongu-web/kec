@@ -8,8 +8,8 @@ import '../IQAC.css';
 import './IqacComposition.css';
 import { fetchAllAdminFaculty, fetchAllLinwaysStaffs } from '../../../utils/linwaysApi';
 import { getFormattedImageUrl } from '../../../utils/imageHelper';
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 
 const isStrictNameMatch = (rawA, rawB) => {
     if (!rawA || !rawB) return false;
@@ -52,139 +52,63 @@ const isStrictNameMatch = (rawA, rawB) => {
     return false;
 };
 
-const teamMembers = [
-    {
-        id: 'principal',
-        name: 'Dr.R.Parameshwaran',
-        role: 'Chairman, IQAC',
-        image: '/assets/iqac/Team/Dr.R.Parameshwaran.jpg',
-        link: 'https://docs.google.com/document/u/2/d/e/2PACX-1vTe3K-ddwT5IklzhB0e-tc5tqOhlwkGBJNWmRPVZDNFcd0-IeEeUkjK83plS6k8nA/pub'
-    },
-    {
-        id: '1',
-        name: 'Dr.N.Senthilnathan',
-        role: 'Dean, IQAC',
-        image: '/assets/iqac/Team/senthilnathan.jpg',
-        link: '//sites.google.com/a/kongu.edu/eee-dept/'
-    },
-    {
-        id: '2',
-        name: 'Dr.P.Nirmala devi',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/nirmaladevi.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/p-nirmala-devi/'
-    },
-    {
-        id: '3',
-        name: 'Dr.P.Sundharesalingam',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/sundharesalingam.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/sundaresalingam-mba/'
-    },
-    {
-        id: '4',
-        name: 'Dr.V.Surendar',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/surendar.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/surendar-v/'
-    },
-    {
-        id: '5',
-        name: 'Dr.B.Venkatesan',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/venkatesan.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/venkatesan-balakrishnan/'
-    },
-    {
-        id: '6',
-        name: 'Dr.P.Ravichandran',
-        role: 'Coordinator, IQAC',
-        image: '/assets/images/faculty_images/mts/ravichandran.webp',
-        link: ''
-    },
-    {
-        id: '7',
-        name: 'Dr.N.Sasipriyaa',
-        role: 'Coordinator, IQAC',
-        image: '/assets/images/faculty_images/cse/sasipriyaa.webp',
-        link: ''
-    },
-    {
-        id: '8',
-        name: 'N.Dhivya bharathi',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/diviya.jpg',
-        link: 'https://sites.google.com/a/kongu.edu/dhivya-bharathi-food-technology/'
-    },
-    {
-        id: '9',
-        name: 'K.S.Parthasarathi',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/placeholder.jpg',
-        link: ''
-    },
-    {
-        id: '10',
-        name: 'E.Sowmiya',
-        role: 'Coordinator, IQAC',
-        image: '/assets/iqac/Team/Sowmiya.jpeg',
-        link: 'https://docs.google.com/document/d/e/2PACX-1vQg5hECooDHuglo3a63pf6YGhu7lyC2T0hNOUQCOKm5x5_zJhdbP_9JjrtX3iqkeA/pub'
-    }
-];
-
-const staffMembers = [
-    {
-        name: 'M.Shankar',
-        role: 'DataEntry Operator, IQAC',
-        image: '/assets/iqac/Team/Shankar.jpeg'
-    },
-    {
-        name: 'K.Hemanath',
-        role: 'Office Assistant, IQAC',
-        image: '/assets/iqac/Team/Hemanath.jpeg'
-    }
-];
-
 const IqacComposition = () => {
     const [formationFiles, setFormationFiles] = useState([]);
     const [dynamicMembers, setDynamicMembers] = useState([]);
     const [deptFacultyList, setDeptFacultyList] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
+    const [loadingMembers, setLoadingMembers] = useState(true);
+    const [loadingFormation, setLoadingFormation] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/iqac`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch documents");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iqac')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setFormationFiles(data);
                 }
             })
             .catch(err => {
                 console.error("Error fetching IQAC formation documents", err);
-                setFormationFiles([]);
+                if (mounted) setFormationFiles([]);
+            })
+            .finally(() => {
+                if (mounted) setLoadingFormation(false);
             });
 
-        fetch(`${API_URL}/kec/iqac/composition`)
-            .then(res => res.json())
-            .then(data => {
-                if (Array.isArray(data) && data.length > 0) {
+        fetchJsonWithFallback('/kec/iqac/composition')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
+                if (Array.isArray(data)) {
                     setDynamicMembers(data);
                 }
             })
-            .catch(() => {});
+            .catch(err => {
+                console.error("Error fetching IQAC composition members", err);
+                if (mounted) setDynamicMembers([]);
+            })
+            .finally(() => {
+                if (mounted) setLoadingMembers(false);
+            });
 
         Promise.all([
             fetchAllAdminFaculty().catch(() => []),
             fetchAllLinwaysStaffs().catch(() => [])
         ]).then(([adminFac, linwaysFac]) => {
+            if (!mounted) return;
             const combined = [
                 ...(Array.isArray(adminFac) ? adminFac : []),
                 ...(Array.isArray(linwaysFac) ? linwaysFac : [])
             ];
             setDeptFacultyList(combined);
         });
+
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     const handleCardClick = (link) => {
@@ -199,17 +123,12 @@ const IqacComposition = () => {
         return roleLower.includes('operator') || roleLower.includes('assistant');
     };
 
-    const facultyList = dynamicMembers.length > 0
-        ? dynamicMembers.filter(m => !isStaffRole(m))
-        : teamMembers;
-
-    const staffList = dynamicMembers.length > 0
-        ? dynamicMembers.filter(m => isStaffRole(m))
-        : staffMembers;
+    const facultyList = dynamicMembers.filter(m => !isStaffRole(m));
+    const staffList = dynamicMembers.filter(m => isStaffRole(m));
 
     const resolveMemberImage = (member) => {
         if (member.image && member.image.startsWith('/uploads')) {
-            return getFormattedImageUrl(member.image);
+            return resolveBackendFileUrl(member.image, apiBase);
         }
 
         if (deptFacultyList.length > 0 && member.name) {
@@ -221,7 +140,7 @@ const IqacComposition = () => {
             }
         }
 
-        return getFormattedImageUrl(member.image) || '/assets/iqac/Team/placeholder.jpg';
+        return member.image ? resolveBackendFileUrl(member.image, apiBase) : '/assets/iqac/Team/placeholder.jpg';
     };
 
     const renderMemberList = (members) => (
@@ -280,17 +199,25 @@ const IqacComposition = () => {
                     <h2 className="iqac-section-title text-center">TEAM IQAC @ KEC</h2>
 
                     {/* Faculty Grid */}
-                    {renderMemberList(facultyList)}
-
-                    {/* Staff Grid */}
-                    {renderMemberList(staffList)}
+                    {loadingMembers ? (
+                        <SectionLoader label="Loading IQAC team members..." />
+                    ) : dynamicMembers.length === 0 ? (
+                        <p className="iqac-text text-center text-muted">No IQAC team members uploaded yet.</p>
+                    ) : (
+                        <>
+                            {facultyList.length > 0 && renderMemberList(facultyList)}
+                            {staffList.length > 0 && renderMemberList(staffList)}
+                        </>
+                    )}
 
 
 
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Formation of IQAC</h2>
                         <div className="iqac-card-body">
-                            {formationFiles.length > 0 ? (
+                            {loadingFormation ? (
+                                <SectionLoader label="Loading formation documents..." />
+                            ) : formationFiles.length > 0 ? (
                                 <div className="file-grid">
                                     {[...formationFiles]
                                         .sort((a, b) => {
@@ -300,9 +227,7 @@ const IqacComposition = () => {
                                             return (b.title || '').localeCompare(a.title || '');
                                         })
                                         .map((doc, idx) => {
-                                        const downloadUrl = doc.file_path.startsWith('http')
-                                            ? doc.file_path
-                                            : `${API_URL}${doc.file_path}`;
+                                        const downloadUrl = resolveBackendFileUrl(doc.file_path, apiBase);
                                         return (
                                             <a
                                                 key={idx}

@@ -5,27 +5,23 @@ import Section from "../../HomePage/Section/Section";
 import Footer from "../../HomePage/Footer/Footer";
 import Spinner from "../../Spinner";
 import { staticAwards } from "./staticAwards";
-
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
+import { fetchJsonWithFallback, resolveBackendFileUrl } from "../../../config/api";
 
 const Awards = () => {
   const [pdfs, setPdfs] = useState(staticAwards);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const api_url = process.env.REACT_APP_API_URL || '';
+    let mounted = true;
 
     // Fetch custom awards from DB
-    fetch(`${api_url}/kec/awards`)
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch custom awards");
-        return res.json();
-      })
-      .then(data => {
+    fetchJsonWithFallback('/kec/awards')
+      .then(({ data, baseUrl }) => {
+        if (!mounted) return;
         if (Array.isArray(data) && data.length > 0) {
           const dbFormatted = data.map(item => ({
             name: item.description,
-            url: item.file_path.startsWith('http') ? item.file_path : `${api_url}${item.file_path}`
+            url: resolveBackendFileUrl(item.file_path, baseUrl)
           }));
           // Combine DB custom awards first, followed by hardcoded static awards
           setPdfs([...dbFormatted, ...staticAwards]);
@@ -35,11 +31,14 @@ const Awards = () => {
       })
       .catch(err => {
         console.log("Could not load awards from DB, displaying static only", err);
-        setPdfs(staticAwards);
+        if (mounted) setPdfs(staticAwards);
       })
       .finally(() => {
-        setLoading(false);
+        if (mounted) setLoading(false);
       });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (

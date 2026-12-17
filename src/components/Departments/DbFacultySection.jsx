@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getFacultyByDepartment, formatFacultyName } from "../../utils/facultyHelper";
-import { getFormattedImageUrl } from "../../utils/imageHelper";
-import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty } from "../../utils/linwaysApi";
+import { getFormattedImageUrl, getRemoteFallbackImageUrl } from "../../utils/imageHelper";
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, getActiveApiBase } from "../../utils/linwaysApi";
+import SectionLoader from "../Common/SectionLoader/SectionLoader";
 
 const cleanName = (s) => (s || "").toLowerCase().replace(/^(dr|mr|mrs|ms|prof)\.?:?\s*/i, "").replace(/[^a-z0-9]/g, "").trim();
 
@@ -204,7 +205,7 @@ const DbFacultySection = ({ deptName, dept }) => {
             const staticMatch = findStaticMatch(af.name);
 
             const rawImg = af.image_url || af.image || liveMatch?.image_url || liveMatch?.image || staticMatch?.image || null;
-            const formattedImg = getFormattedImageUrl(rawImg);
+            const formattedImg = getFormattedImageUrl(rawImg, null, getActiveApiBase());
             const staffId = liveMatch?.linways_staff_id || null;
 
             let cleanDisplayName = formatFacultyName(af.name || liveMatch?.name || staticMatch?.name || "Faculty Member");
@@ -265,7 +266,7 @@ const DbFacultySection = ({ deptName, dept }) => {
             const staticMatch = findStaticMatch(lf.name);
             const staticIdx = staticFac ? staticFac.findIndex(sf => isStrictNameMatch(sf.name, lf.name)) : -1;
             const rawImg = lf.image_url || lf.image || staticMatch?.image || null;
-            const formattedImg = getFormattedImageUrl(rawImg);
+            const formattedImg = getFormattedImageUrl(rawImg, null, getActiveApiBase());
             const staffId = lf.linways_staff_id || lf.id;
 
             let cleanDisplayName = formatFacultyName(lf.name || staticMatch?.name || "Faculty Member");
@@ -362,7 +363,13 @@ const DbFacultySection = ({ deptName, dept }) => {
 
   const visibleFacultyList = facultyList;
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="db-faculty-wrapper" style={{ width: "100%", marginTop: "4px" }}>
+        <SectionLoader label="Loading faculty members..." minHeight="200px" />
+      </div>
+    );
+  }
 
   return (
     <div className="db-faculty-wrapper" style={{ width: "100%", marginTop: "4px" }}>
@@ -418,7 +425,15 @@ const DbFacultySection = ({ deptName, dept }) => {
                       src={imageUrl}
                       alt={fac.name}
                       loading="lazy"
-                      onError={() => handleImageError(uniqueKey)}
+                      onError={(e) => {
+                        const remoteUrl = getRemoteFallbackImageUrl(e.currentTarget.src);
+                        if (remoteUrl && !e.currentTarget.dataset.retriedLive) {
+                          e.currentTarget.dataset.retriedLive = "1";
+                          e.currentTarget.src = remoteUrl;
+                          return;
+                        }
+                        handleImageError(uniqueKey);
+                      }}
                     />
                   ) : (
                     <div style={{

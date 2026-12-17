@@ -3,8 +3,8 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../HomePage/navbar/Navbar';
 import Spinner from '../Spinner';
 import { getFacultyByDepartment, formatFacultyName } from '../../utils/facultyHelper';
-import { getFormattedImageUrl } from '../../utils/imageHelper';
-import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, API_BASE } from '../../utils/linwaysApi';
+import { getFormattedImageUrl, getRemoteFallbackImageUrl } from '../../utils/imageHelper';
+import { fetchLinwaysDepartmentStaffs, fetchAdminDepartmentFaculty, fetchLinwaysStaffReport, fetchAllLinwaysStaffs, getActiveApiBase } from '../../utils/linwaysApi';
 import './FacultyPortfolioModal.css';
 
 const isStrictNameMatch = (rawA, rawB) => {
@@ -1110,9 +1110,9 @@ const FacultyPortfolioPage = () => {
   })();
 
   const facultyImg = matchedFaculty?.image_url || matchedFaculty?.image || reportData?.staff_info?.image_url || null;
-  const fallbackStaticImage = facultyImg ? getFormattedImageUrl(facultyImg) : null;
+  const fallbackStaticImage = facultyImg ? getFormattedImageUrl(facultyImg, null, getActiveApiBase()) : null;
   const rawImage = facultyImg || null;
-  const image = getFormattedImageUrl(rawImage, fallbackStaticImage);
+  const image = getFormattedImageUrl(rawImage, fallbackStaticImage, getActiveApiBase());
 
   const hasSpecificNetworkLinks = matchedFaculty && (matchedFaculty.googleScholar || matchedFaculty.orcid || matchedFaculty.scopus || matchedFaculty.researchGate);
   const rawProfileLink = reportData?.staff_info?.profile_link || matchedFaculty?.profile_link || matchedFaculty?.profileLink || null;
@@ -1325,6 +1325,12 @@ const FacultyPortfolioPage = () => {
                   alt={name} 
                   className="hero-photo" 
                   onError={(e) => {
+                    const remoteUrl = getRemoteFallbackImageUrl(e.currentTarget.src);
+                    if (remoteUrl && !e.currentTarget.dataset.retriedLive) {
+                      e.currentTarget.dataset.retriedLive = "1";
+                      e.currentTarget.src = remoteUrl;
+                      return;
+                    }
                     if (fallbackStaticImage && e.target.src !== fallbackStaticImage) {
                       e.target.src = fallbackStaticImage;
                     } else {

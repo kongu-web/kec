@@ -5,7 +5,8 @@ import {
   ArrowRight,
   Award
 } from "lucide-react";
-import API_URL from "../../../config/api";
+import { fetchJsonWithFallback } from "../../../config/api";
+import SectionLoader from "../../Common/SectionLoader/SectionLoader";
 import placementStudentsImg from "../../../assets/images/Placement/placement-hero.webp";
 
 // Top 15 Major Recruiting Companies
@@ -44,23 +45,14 @@ const TOP_RECRUITERS = [
 ];
 
 function ExcellenceInPlacements() {
-  const [data, setData] = useState({
-    year: "2026 - 2027",
-    offers_received: "123",
-    average_salary: "13.00",
-    above_8lpa: "23",
-    highest_salary: "344.00",
-    companies_visited: "56",
-    placement_percentage: "45.00"
-  });
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/kec/placement-overall`)
-      .then(res => {
-        if (!res.ok) throw new Error("API error");
-        return res.json();
-      })
-      .then(resultList => {
+    let mounted = true;
+    fetchJsonWithFallback('/kec/placement-overall')
+      .then(({ data: resultList }) => {
+        if (!mounted) return;
         if (Array.isArray(resultList) && resultList.length > 0) {
           // Sort rows strictly by starting year descending so the latest uploaded year is always displayed
           const sorted = [...resultList].sort((a, b) => {
@@ -82,10 +74,16 @@ function ExcellenceInPlacements() {
       })
       .catch((err) => {
         console.error("Failed to load overall placement stats for homepage:", err);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
       });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const pctNum = Math.min(100, Math.max(0, parseFloat(data.placement_percentage) || 0));
+  const pctNum = data ? Math.min(100, Math.max(0, parseFloat(data.placement_percentage) || 0)) : 0;
 
   return (
     <section className="eip-placement-section">
@@ -111,10 +109,17 @@ function ExcellenceInPlacements() {
           {/* Left Column: Heading + Radial Gauge + Connected Callouts + Know More */}
           <div className="eip-left-col">
             <h2>
-              Placement Statistics <span>({data.year})</span>
+              Placement Statistics {data?.year ? <span>({data.year})</span> : null}
             </h2>
-            {/* Radial Ring + Connected Callout Lines */}
-          <div className="eip-radial-infographic">
+            {loading ? (
+              <SectionLoader
+                variant="dark"
+                label="Loading placement statistics..."
+                minHeight="240px"
+              />
+            ) : (
+              /* Radial Ring + Connected Callout Lines */
+              <div className="eip-radial-infographic">
             <div className="eip-ring-container">
               <svg className="eip-ring-svg" viewBox="0 0 180 180" aria-hidden="true">
                 <defs>
@@ -161,7 +166,7 @@ function ExcellenceInPlacements() {
                 />
               </svg>
               <div className="eip-ring-center">
-                <strong>{data.placement_percentage}%</strong>
+                <strong>{data ? `${data.placement_percentage}%` : "--"}</strong>
                 <span>Placement<br />Status</span>
               </div>
             </div>
@@ -171,7 +176,7 @@ function ExcellenceInPlacements() {
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
                 <div className="eip-callout-text">
-                  <strong>{data.offers_received}</strong>
+                  <strong>{data ? data.offers_received : "--"}</strong>
                   <span>Offers Received</span>
                 </div>
               </li>
@@ -179,7 +184,7 @@ function ExcellenceInPlacements() {
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
                 <div className="eip-callout-text">
-                  <strong>{data.average_salary} LPA</strong>
+                  <strong>{data ? `${data.average_salary} LPA` : "--"}</strong>
                   <span>Average Salary</span>
                 </div>
               </li>
@@ -187,7 +192,7 @@ function ExcellenceInPlacements() {
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
                 <div className="eip-callout-text">
-                  <strong>{data.above_8lpa}</strong>
+                  <strong>{data ? data.above_8lpa : "--"}</strong>
                   <span>Above 8 LPA</span>
                 </div>
               </li>
@@ -195,7 +200,7 @@ function ExcellenceInPlacements() {
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
                 <div className="eip-callout-text">
-                  <strong>{data.highest_salary} LPA</strong>
+                  <strong>{data ? `${data.highest_salary} LPA` : "--"}</strong>
                   <span>Highest Salary</span>
                 </div>
               </li>
@@ -203,12 +208,13 @@ function ExcellenceInPlacements() {
                 <span className="eip-connector-line" aria-hidden="true" />
                 <span className="eip-connector-dot" aria-hidden="true" />
                 <div className="eip-callout-text">
-                  <strong>{data.companies_visited}</strong>
+                  <strong>{data ? data.companies_visited : "--"}</strong>
                   <span>Companies Visited</span>
                 </div>
               </li>
             </ul>
           </div>
+            )}
 
           <Link to="/placement" className="eip-know-more-btn">
             <span>Know More</span>

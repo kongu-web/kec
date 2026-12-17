@@ -2,22 +2,22 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '../../HomePage/navbar/Navbar';
 import Footer from '../../HomePage/Footer/Footer';
 import IqacNavbar from '../IqacNavbar';
+import { API_URL, fetchJsonWithFallback, resolveBackendFileUrl } from '../../../config/api';
+import SectionLoader from '../../Common/SectionLoader/SectionLoader';
 import '../IQAC.css';
 import './IqacISO.css';
 
-const API_URL = ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:8000' : (process.env.REACT_APP_API_URL || 'https://kongu.ac.in'));
-
 const IqacISO = () => {
     const [dbData, setDbData] = useState([]);
+    const [apiBase, setApiBase] = useState(API_URL);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${API_URL}/kec/iso`)
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch ISO documents");
-                return res.json();
-            })
-            .then(data => {
+        let mounted = true;
+        fetchJsonWithFallback('/kec/iso')
+            .then(({ data, baseUrl }) => {
+                if (!mounted) return;
+                if (baseUrl) setApiBase(baseUrl);
                 if (Array.isArray(data)) {
                     setDbData(data);
                 }
@@ -26,8 +26,11 @@ const IqacISO = () => {
                 console.error("Error fetching ISO documents", err);
             })
             .finally(() => {
-                setLoading(false);
+                if (mounted) setLoading(false);
             });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     // Filter active documents, excluding ISO 9001 downloads categories
@@ -45,8 +48,7 @@ const IqacISO = () => {
     }, [dbData]);
 
     const renderFileCard = (doc, index) => {
-        const isDynamic = doc.file_path && doc.file_path.startsWith('/uploads/');
-        const downloadUrl = isDynamic ? `${API_URL}${doc.file_path}` : doc.file_path;
+        const downloadUrl = resolveBackendFileUrl(doc.file_path, apiBase);
         const isPdf = (doc.file_path || '').toLowerCase().endsWith('.pdf');
 
         return (
@@ -94,7 +96,9 @@ const IqacISO = () => {
                     <div className="iqac-card">
                         <h2 className="iqac-card-title">Certificates &amp; Downloads</h2>
                         <div className="iqac-card-body">
-                            {certificates.length > 0 ? (
+                            {loading ? (
+                                <SectionLoader label="Loading ISO certificates..." />
+                            ) : certificates.length > 0 ? (
                                 <div className="file-grid">
                                     {certificates.map((file, index) => renderFileCard(file, index))}
                                 </div>
